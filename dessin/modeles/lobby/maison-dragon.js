@@ -173,7 +173,9 @@
     [9.9, 5.2, 8.3, 2.8],
     [11.4, 5.6, 7.3, 1.9]
   ];
+  const KFIN = K;
   const tete = (b, T, o) => {
+    const K = o.maison ? KFIN : KIT; // les petites têtes, vues de loin : moins de facettes (le lissage reste)
     const { L, noeud } = o,
       anneau = ([z, y0, y1, w]) => {
         const h = y1 - y0,
@@ -298,6 +300,12 @@
       b.add(K.sph(1, 12, 7), { s: [0.82 - i * 0.07, 0.3, 0.72], p: [0, 7.85 + (i > 3 ? 0.35 : 0), z], r: [-0.12, 0, 0], c: T.e, c2: T.e2, jit: 0.1 });
     }
     for (let i = 0; i < 3; i++) b.add(K.box(0.5, 1.7, 1.5, 0.1, 0.05), { p: [0, 10.7, 2 - i * 1.6], r: [-0.5, 0, 0], s: 0.75 + 0.2 * i, c: T.f, c2: T.corne, jit: 0.05 });
+    if (o.paupieres)
+      for (const s of [1, -1])
+        o.paupieres(q => q.group({ p: [s * 2.75, 8.5, 3.62], r: [-0.32, s * 0.5, s * 0.22] }, () => {
+          q.add(K.sph(1, 14, 9), { p: [0, 0, 0.17], s: [1.36, 0.84, 0.54], c: T.e, c2: T.e2, jit: 0.04 });
+          q.add(KIT.torus(1.02, 0.1, 5, 12, PI), { p: [0, -0.2, 0.36], r: [0.35, 0, PI], s: [1.05, 0.42, 1], c: K.mix(T.f, 0x2a0810, 0.4), jit: 0 });
+        }));
     //@TETE
   };
   MODELS['cel.dragon'] = ctx => {
@@ -408,20 +416,30 @@
         26
       ),
       rQ = chQ.map((_, i) => g * (2.25 * Math.pow(1 - i / 27.5, 0.8) + 0.12) * (i < 2 ? 0.7 + 0.2 * i : 1));
-    b.add(K.tube(chQ, rQ, 9), { c: T.f, c2: T.e, jit: 0.1 });
-    chQ.forEach((p, i) => {
-      if (!i || i > 24) return;
+    //: Le bout de la queue devient une pièce à part : il la remuera quand tu rentres.
+    const epines = (de, a) => chQ.forEach((p, i) => {
+      if (i < de || i >= a) return;
       const q = chQ[i + 1],
         ry = Math.atan2(q[0] - p[0], q[2] - p[2]),
         r = rQ[i];
       b.add(K.cone(0.3, 1.1, 4), { p: [p[0], p[1] + r + 0.25 * g, p[2]], r: [0, ry, 0], s: [0.5 * g, 0.9 * g * (0.5 + r / (2.4 * g)), g], c: T.corne, jit: 0.05 });
-    });
+      });
+    const QB = 17;
+    b.add(K.tube(chQ.slice(0, QB + 2), rQ.slice(0, QB + 2), 9), { c: T.f, c2: T.e, jit: 0.1 });
+    epines(1, QB);
     //: Même chose pour la queue et les cous.
-    ecaillesDe(ch => ecailler(chQ, rQ, 9, 1, ch, 1, 25));
+    ecaillesDe(ch => ecailler(chQ, rQ, 9, 1, ch, 1, QB));
+    piece('le bout de la queue');
+    b.add(K.tube(chQ.slice(QB), rQ.slice(QB), 9), { c: T.f, c2: T.e, jit: 0.1 });
+    epines(QB, 25);
+    ecaillesDe(ch => ecailler(chQ, rQ, 9, 1, ch, QB, 25));
     b.group({ p: chQ[26], r: [-0.9, -0.35, 0], s: g }, () =>
       b.add(K.prism([[0, 3], [1.5, 0.2], [0.5, 0.5], [0, -0.4], [-0.5, 0.5], [-1.5, 0.2]], 0.3, { y0: -0.15 }), { c: T.corne, jit: 0.05 })
     );
-    b.group({ p: [0, 0.25 * g, ZH], s: g }, () => tete(b, T, { L, noeud: piece, maison: true }));
+    const pp = K.make(130),
+      PT = [0, 6.25 * g, ZH - g]; // la nuque : la tête tourne autour
+    b.group({ p: [0, 0.25 * g, ZH], s: g }, () => tete(b, T, { L, noeud: piece, maison: true, paupieres: fn => pp.group({ p: [0, 0.25 * g, ZH], s: g }, () => fn(pp)) }));
+    parts.push({ name: 'paupieres', b: pp, parent: 'tete', pivot: [0, 9.6 * g, ZH + 3.7 * g] });
     piece('le collier');
     const col0 = Array.from({ length: 21 }, (_, j) => {
         const a = (j / 20) * PI,
@@ -681,9 +699,8 @@
       b.add(peauA, { c: K.mix(T.f, 0x2a1020, 0.25), c2: L >= 5 ? 0xff8a4a : K.mix(T.e2, 0xffa060, 0.35), jit: 0.06 });
     };
     if (L >= 3) {
-      piece('les ailes');
       for (const s of [1, -1])
-        if (L < 5) aile(s, [[4.6, 9, -0.5], [8.4, 13.4, -4.5], [9.2, 14.2, 1.6]], [[13, 9.8, -4.5], [12.6, 9.4, -9.5], [10, 9.2, -14], [6, 9, -15.5]], 0.8);
+        if (L < 5) piece('aile' + s), aile(s, [[4.6, 9, -0.5], [8.4, 13.4, -4.5], [9.2, 14.2, 1.6]], [[13, 9.8, -4.5], [12.6, 9.4, -9.5], [10, 9.2, -14], [6, 9, -15.5]], 0.8);
     }
     if (L >= 3) {
       piece('le trésor');
@@ -715,7 +732,7 @@
       const nf = K.make(90);
       for (const s of [1, -1])
         for (let i = 0; i < 4; i++) nf.add(K.ico((0.26 + 0.16 * i) * g, 1), { p: [s * (1.25 + 0.28 * i) * g, (8.4 + 0.75 * i) * g, ZH + (11.1 + 0.3 * i) * g], c: 0xb8bcc8, c2: 0xf2f3f7, jit: 0.04 });
-      parts.push({ name: 'souffle', b: nf, parent: 'body', pivot: [0, 8 * g, ZH + 11 * g], anim: [{ k: 'pos', axis: 'y', amp: 0.3, sp: 1.3 }] });
+      parts.push({ name: 'souffle', b: nf, parent: 'tete', pivot: [0, 8 * g, ZH + 11 * g], anim: [{ k: 'pos', axis: 'y', amp: 0.3, sp: 1.3 }] });
     }
     // la tour sur le dos : (TX, TZ) son centre, YT son pied ; toutes ses pièces sont dans son repère, en g
     const TZ = ZA + (ZQ - ZA) * 0.46,
@@ -841,8 +858,7 @@
       });
     }
     if (L >= 5) {
-      piece('les ailes ouvertes');
-      for (const s of [1, -1]) aile(s, [[5, 9.4, -0.5], [10, 16.5, -3.5], [15, 22.5, -2.5]], [[19.8, 16.5, -3.5], [19.2, 11, -6], [15.5, 8.2, -9], [9.5, 7.2, -10.5]], 1);
+      for (const s of [1, -1]) piece('aile' + s), aile(s, [[5, 9.4, -0.5], [10, 16.5, -3.5], [15, 22.5, -2.5]], [[19.8, 16.5, -3.5], [19.2, 11, -6], [15.5, 8.2, -9], [9.5, 7.2, -10.5]], 1);
     }
     // un ruban de lave posé au sol, le long de points [x, z, demi-largeur] (en g)
     const coulee = (P, y) => {
@@ -887,7 +903,7 @@
         bb.add(K.tube(K.curve([[0, 0.45, -0.4], [0.5, 0.25, -1], [1.1, 0.35, -0.9], [1.35, 0.8, -0.6]], 8), [0.34, 0.3, 0.26, 0.22, 0.18, 0.14, 0.1, 0.06, 0], 6), { c, c2: cl, jit: 0.06 });
         for (let i = 0; i < 4; i++) bb.add(K.cone(0.13, 0.4, 4), { p: [0, 2.45 - i * 0.5, -0.42 - (i > 0 ? 0.12 : 0)], r: [-0.8, 0, 0], c: 0xffb060, jit: 0.04 });
       });
-      parts.push({ name: 'bebe', b: bb, parent: 'body', pivot: po, anim: [{ k: 'rot', axis: 'z', amp: 0.09, sp: 2.2 }, { k: 'pos', axis: 'y', amp: 0.12 * g, sp: 4.4, abs: true }] });
+      parts.push({ name: 'bebe', b: bb, parent: 'tete', pivot: po, anim: [{ k: 'rot', axis: 'z', amp: 0.09, sp: 2.2 }, { k: 'pos', axis: 'y', amp: 0.12 * g, sp: 4.4, abs: true }] });
       for (const s of [1, -1]) {
         const ab = K.make(97),
           pv = [po[0] + s * 0.35 * kb, po[1] + 1.3 * kb, po[2] - 0.4 * kb],
@@ -913,25 +929,39 @@
     // les deux cous du niveau 6 : leur chemin (en g), puis le bout où s'attache la tête
     const cou = s => K.curve([[4, 8.4, 0], [7.6, 12.2, 3.4], [10.4, 16.4, 2.4], [10.6, 21, 2.6]].map(p => [s * p[0] * g, p[1] * g, p[2] * g]), 12);
     if (L >= 6) {
-      piece('les deux cous');
       for (const s of [1, -1]) {
         const c = cou(s),
           rc = c.map((_, i) => (2.1 - 0.075 * i) * g),
-          e = { v: [], n: null },
           eo = { v: [], n: null };
-        b.add(K.tube(c, rc, 9), { c: T.f, c2: T.e, jit: 0.1 });
-        ecaillesDe(ch => ecailler(c, rc, 11, -1, () => (rnd() < 0.2 ? eo.v : ch())));
-        for (let i = 2; i < 12; i++) b.add(K.cone(0.32, 1.5, 8), { p: [c[i][0], c[i][1] + 0.5 * g, c[i][2] - rc[i] * 1.05], r: [-1.1, 0, 0], s: g, c: T.f, c2: ORL, jit: 0.05 });
-        b.add(eo, { c: OR, c2: ORL, jit: 0.04 });
+        //: Chaque cou est coupé en trois, avec une articulation : il pourra se plier pour dormir.
+        for (let q = 0; q < 3; q++) {
+          const de = q * 4,
+            a = de + 4;
+          piece('cou' + (s > 0 ? 'D' : 'G') + (q + 1));
+          b.add(K.tube(c.slice(de, Math.min(13, a + 2)), rc.slice(de, Math.min(13, a + 2)), 9), { c: T.f, c2: T.e, jit: 0.1 });
+          if (q) b.add(K.sph(rc[de] * 1.02, 12, 8), { p: c[de], c: T.f, c2: T.e, jit: 0.04 });
+          ecaillesDe(ch => ecailler(c, rc, 11, -1, () => (rnd() < 0.2 ? eo.v : ch()), de, a));
+          b.add({ v: eo.v.splice(0), n: null }, { c: OR, c2: ORL, jit: 0.04 });
+          for (let i = Math.max(2, de); i < a; i++) b.add(K.cone(0.32, 1.5, 8), { p: [c[i][0], c[i][1] + 0.5 * g, c[i][2] - rc[i] * 1.05], r: [-1.1, 0, 0], s: g, c: T.f, c2: ORL, jit: 0.05 });
+        }
       }
     }
     if (L >= 6) {
       for (const s of [1, -1]) {
         const t = K.make(100 + s),
+          pj = K.make(130 + s),
+          noms = [],
           c = cou(s)[12],
           k = 0.44 * g;
-        t.group({ p: c, r: [0.16, s * 0.32, 0], s: k }, () => t.group({ p: [0, -6.2, 1.2] }, () => tete(t, T, { L, noeud: () => {}, ouvre: -0.1 })));
-        parts.push({ name: s > 0 ? 'teteD' : 'teteG', b: t, parent: 'body', pivot: c, anim: [{ k: 'rot', axis: 'y', amp: 0.13, sp: 0.8, ph: s }, { k: 'rot', axis: 'x', amp: 0.05, sp: 1.1, ph: s * 2 }] });
+        t.group({ p: c, r: [0.16, s * 0.32, 0], s: k }, () => t.group({ p: [0, -6.2, 1.2] }, () => tete(t, T, { L, noeud: n => noms.push([n, t.items.length]), ouvre: -0.1, paupieres: fn => pj.group({ p: c, r: [0.16, s * 0.32, 0], s: k }, () => pj.group({ p: [0, -6.2, 1.2] }, () => fn(pj))) })));
+        const im = noms.findIndex(n => n[0] === 'la mâchoire du bas'),
+          mj = K.make(140 + s),
+          cote = s > 0 ? 'D' : 'G',
+          bouge = t.items.splice(noms[im][1], noms[im + 1][1] - noms[im][1]);
+        mj.items.push(...bouge);
+        parts.push({ name: 'machoire' + cote, b: mj, parent: 'tete' + cote, pivot: [3, 7, 11].map(i => bouge[0].m[i]) });
+        parts.push({ name: 'paupieres' + cote, b: pj, parent: 'tete' + cote, pivot: [c[0] + s * 0.32 * 4.9 * k, c[1] + 2.5 * k, c[2] + 5 * k] });
+        parts.push({ name: s > 0 ? 'teteD' : 'teteG', b: t, parent: 'cou' + cote + '3', pivot: c, anim: [{ k: 'rot', axis: 'y', amp: 0.13, sp: 0.8, ph: s }, { k: 'rot', axis: 'x', amp: 0.05, sp: 1.1, ph: s * 2 }] });
       }
     }
     if (L >= 6) {
@@ -985,9 +1015,116 @@
         });
     }
     //@CORPS
+    // ---- les pièces qui bougent : on les sort du corps, chacune autour de son articulation ----
+    const mobiles = {
+      'la mâchoire du bas': ['machoire', 'body', [0, 0.25 * g, ZH - 2.6 * g]],
+      'le bout de la queue': ['queue', 'body', chQ[QB]]
+    };
+    for (const n of ['la mâchoire du haut', 'les rides et les cicatrices', 'les joues et les crocs', 'les yeux', 'les cornes', 'la couronne']) mobiles[n] = ['tete', 'body', PT];
+    if (L >= 6)
+      for (const s of [1, -1])
+        for (let q = 0; q < 3; q++) {
+          const n = 'cou' + (s > 0 ? 'D' : 'G');
+          mobiles[n + (q + 1)] = [n + (q + 1), q ? n + q : 'body', cou(s)[q * 4]];
+        }
+    if (L >= 3) for (const s of [1, -1]) mobiles['aile' + s] = [s > 0 ? 'voileD' : 'voileG', 'body', (L < 5 ? [4.6, 9, -0.5] : [5, 9.4, -0.5]).map((x, i) => x * g * (i ? 1 : s))];
+    const garde = [],
+      restent = [],
+      sorties = {};
+    morceaux.forEach(([nom, de], i) => {
+      const items = b.items.slice(de, i + 1 < morceaux.length ? morceaux[i + 1][1] : b.items.length),
+        M = mobiles[nom];
+      if (!M) return restent.push([nom, garde.length]), garde.push(...items);
+      if (!sorties[M[0]]) parts.unshift((sorties[M[0]] = { name: M[0], b: K.make(150), parent: M[1], pivot: M[2] }));
+      sorties[M[0]].b.items.push(...items);
+    });
+    b.items.splice(0, b.items.length, ...garde);
+    morceaux.splice(0, morceaux.length, ...restent);
+    // ---- la vie du dragon : vie(e) rend la pose de chaque pièce, { nom: { r, p, s, a } } (r et p s'ajoutent au repos, s multiplie, a : la force des petits mouvements `anim`)
+    // e.eveil  0 le joueur est hors ligne, il dort · 1 en ligne, il est réveillé      e.gueule  0 fermée · 1 ouverte, on peut entrer (le repos)
+    // e.souffle −1…1 la respiration · e.clin 1 les yeux fermés un instant · e.regard [gauche/droite, haut/bas] · e.queue −1…1 · e.ailes 0…1 déployées · e.feu 0…1 · e.saut 0…1 le bébé
+    // Rien n'est branché au jeu. À faire là-bas : `eveil` suit la présence, `gueule` la distance (ouvrir dès 14 m de la gueule, fermer après 20 m, jamais si quelqu'un est dedans).
+    const doux = x => {
+        const k = Math.max(0, Math.min(1, x));
+        return k * k * (3 - 2 * k);
+      },
+      entre = (x, a, b2) => doux((x - a) / (b2 - a)), // 0 avant a, 1 après b
+      vie = e => {
+        const { eveil = 1, gueule = 1, souffle = 0, clin = 0, regard = [0, 0], queue = 0, ailes = 0, feu: braise = 1, saut = 0 } = e,
+          q = 1 - gueule,
+          dort = 1 - eveil,
+          yeux = v => {
+            const f = Math.max(clin, 1 - entre(v, 0.15, 0.6));
+            return { s: f < 0.02 ? [0, 0, 0] : [1, f, 1] };
+          },
+          R = {
+            tete: { r: [0.27 * q + 0.012 * souffle - 0.03 * regard[1] * gueule, 0.09 * regard[0], 0], p: [0, (-1.05 * q + 0.1 * souffle) * g, 0] },
+            machoire: { r: [-0.13 * q, 0, 0] },
+            paupieres: yeux(eveil),
+            queue: { r: [0, 0.2 * queue, 0] },
+            souffle: { s: [1, 1, 1].map(x => x * (1 + 0.25 * souffle)) },
+            bebe: { r: [0.95 * dort, 0, 0.25 * dort], p: [0, (-0.1 * dort + 1.6 * saut) * g, 0.3 * dort * g], s: [1, 1 - 0.12 * dort + 0.04 * souffle * dort, 1], a: eveil },
+            aileD: { a: eveil },
+            aileG: { a: eveil },
+            coeur: { s: [1, 1, 1].map(x => x * (0.65 + 0.35 * eveil)) }
+          };
+        for (const [n, s, retard] of [['D', 1, 0], ['G', -1, 0.22]]) {
+          // la tête de droite se réveille la première, l'autre la suit
+          const v = entre(eveil, retard, 0.78 + retard),
+            d = 1 - v;
+          R['voile' + n] = { r: [0, 0, s * (-0.3 * d + 0.16 * ailes + 0.015 * souffle)] };
+          R['cou' + n + 1] = { r: [1.12 * d + 0.015 * souffle, 0, s * (0.1 * d)] };
+          R['cou' + n + 2] = { r: [0.62 * d - 0.05 * regard[1] * v, 0.16 * regard[0] * v, 0] };
+          R['cou' + n + 3] = { r: [0.2 * d, 0.16 * regard[0] * v, 0] };
+          R['tete' + n] = { r: [-1.75 * d - 0.22 * regard[1] * v, 0.25 * regard[0] * v, 0], a: 0.15 + 0.85 * v };
+          R['machoire' + n] = { r: [-0.36 * (1 - v * Math.min(1, 0.25 + braise)), 0, 0] };
+          R['paupieres' + n] = yeux(v);
+          R['feu' + n] = { s: [1, 1, 1].map(x => x * braise * entre(v, 0.7, 1)) };
+        }
+        return R;
+      },
+      onde = (t, T, ph = 0) => Math.sin((2 * PI * t) / T + ph),
+      cligne = (t, ...L2) => Math.max(0, ...L2.map(x => 1 - Math.abs(t - x) / 0.16)),
+      scenes = [
+        //: Il dort : la gueule fermée, les deux têtes couchées, il respire lentement.
+        { nom: 'Il dort', duree: 8, pose: t => vie({ eveil: 0, gueule: 0, souffle: onde(t, 4), queue: 0.15 * onde(t, 8), feu: 0 }) },
+        //: Tu te connectes : la grande tête ouvre les yeux, puis une tête se lève, puis l'autre, et elles crachent le feu.
+        {
+          nom: 'Tu te connectes',
+          duree: 16,
+          pose: t => {
+            const v = Math.min((t - 1) / 4.5, (15.5 - t) / 3.5),
+              eveil = Math.max(0, Math.min(1, v));
+            return vie({ eveil, gueule: entre(t, 5, 6.2) - entre(t, 11, 12.4), souffle: onde(t, 4), ailes: entre(t, 4.5, 6) - entre(t, 8, 10), feu: (entre(t, 5.6, 6.4) - entre(t, 9.5, 11)) * (1 + 0.35 * Math.max(0, onde(t, 2))), clin: cligne(t, 5.2, 8.6), queue: (entre(t, 6, 7) - entre(t, 9, 10)) * onde(t, 1), saut: Math.max(0, onde(t, 1)) * 0.4 * (entre(t, 6.5, 7) - entre(t, 8.5, 9)) });
+          }
+        },
+        //: Il veille : les têtes regardent autour, elles clignent des yeux, le feu va et vient.
+        {
+          nom: 'Il veille',
+          duree: 16,
+          pose: t => vie({ souffle: onde(t, 4), regard: [1.1 * onde(t, 16) + 0.3 * onde(t, 16 / 3), 0.5 * onde(t, 8, 1)], clin: cligne(t, 2.5, 6.8, 7.3, 12.4), queue: 0.35 * onde(t, 4), ailes: 0.3 + 0.3 * onde(t, 8), feu: 0.25 + 0.75 * doux(0.5 + 0.9 * onde(t, 8)) })
+        },
+        //: Tu t'éloignes : il te suit des yeux, puis la gueule se ferme. Tu reviens : elle se rouvre.
+        {
+          nom: 'Tu pars, tu reviens',
+          duree: 12,
+          pose: t => vie({ gueule: 1 - entre(t, 1.5, 3) + entre(t, 7, 8), souffle: onde(t, 4), regard: [0.5 * onde(t, 12), -0.4 * (entre(t, 0.5, 2) - entre(t, 9, 11))], clin: cligne(t, 4.5, 8.3), queue: 0.2 * onde(t, 4), feu: 0.2 + 0.8 * (entre(t, 0, 0.5) * 0 + entre(t, 7.4, 8.2) - entre(t, 9.5, 11.5)) })
+        },
+        //: Mon idée : quand tu rentres, il te fait la fête. Il baisse les têtes vers toi, remue la queue, et le bébé saute.
+        {
+          nom: 'Il te fait la fête',
+          duree: 8,
+          pose: t => {
+            const f = entre(t, 0.4, 1.6) - entre(t, 6, 7.6);
+            return vie({ souffle: onde(t, 4), regard: [0.25 * f * onde(t, 2), -1.5 * f], queue: f * onde(t, 1), ailes: f * (0.5 + 0.5 * onde(t, 2)), saut: f * Math.abs(onde(t, 2)), clin: cligne(t, 2, 5.2), feu: 1 - 0.85 * f });
+          }
+        }
+      ];
     return {
       parts: [{ name: 'body', b }].concat(parts),
       morceaux,
+      vie,
+      scenes,
       bake: { ground: 0.15, groundH: 0.9 },
       porte: [0, 17 * g],
       rad: 21 * g
