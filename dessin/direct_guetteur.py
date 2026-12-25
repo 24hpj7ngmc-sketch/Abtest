@@ -2,7 +2,8 @@
 # Le Direct, le guetteur (25/12) : montre dans l'onglet Direct un modèle du jeu pendant que Claude l'écrit. Lancé, une fois, par
 # « direct_blender.py --blend … --modele atelier/gfx/models/cel-hall.js --cle cel.hall », il s'arrête à --fin (ou après 3 h sans changement).
 # Il ne regarde que ce fichier : à chaque enregistrement, les lignes changées et les seules pièces 3D qui ont changé partent (sans Blender).
-import difflib, fcntl, hashlib, json, os, subprocess, sys, time
+# Une ligne « //: J'agrandis les ailes pour qu'on les voie de loin. » dans le fichier part dans le journal de bord, avant la pièce.
+import difflib, fcntl, hashlib, json, os, re, subprocess, sys, time
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
@@ -11,7 +12,7 @@ from direct_blender import ajouter_ligne, ecrire_json, lancer_facteur, lire_json
 
 def lignes_changees(avant, apres):
     # le plus gros morceau changé : ce qui part (m), ce qui arrive (x), et le nombre de lignes en tout
-    A, B = avant.split('\n'), apres.split('\n')
+    A, B = ([l for l in t.split('\n') if not l.lstrip().startswith('//:')] for t in (avant, apres))
     L = [c for c in difflib.SequenceMatcher(None, A, B, autojunk=False).get_opcodes() if c[0] != 'equal']
     if not L:
         return None
@@ -50,15 +51,21 @@ def guetter(sac, dossier):
             except OSError:
                 vu = m.get('fait')
             if m.get('fait') == vu:
-                time.sleep(0.4)
+                time.sleep(0.15)
                 continue
             fin = time.time() + 3 * 3600
             with open(f, encoding='utf-8') as x:
                 neuf = x.read()
+            # les phrases nouvelles d'abord : on lit ce qu'il fait et pourquoi, puis on le voit
+            dites = re.findall(r'^\s*//: *(.+)$', texte or '', re.M)
+            for p in re.findall(r'^\s*//: *(.+)$', neuf, re.M):
+                if p not in dites:
+                    ajouter_ligne(sac, 'G', {'t': maintenant(), 'no': p.strip().replace(os.environ.get('DIRECT_CODE') or '\0', '•••')[:300], 'o': []})
             c = texte is not None and lignes_changees(texte, neuf)
             if c:
                 ajouter_ligne(sac, 'G', {'t': maintenant(), 'a': dict(c, s=os.path.basename(f)), 'o': []})
             texte = neuf
+            lancer_facteur(sac, {'dossier': dossier})  # les phrases et les lignes partent sans attendre la 3D
             r = subprocess.run(['nice', '-n', '10', 'node', os.path.join(ICI, 'direct_modele.js'), f, m['cle'], str(m['niveau'])], capture_output=True, timeout=60)
             m = lire_json(etat, m)
             m['fait'] = vu

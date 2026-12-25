@@ -163,7 +163,7 @@ function ouvrirDirect() {
   // le chantier (12-direct2-chantier.js) : sa fiche relue toutes les 2 secondes
   verifierChantier();
   clearInterval(CH.minuterie);
-  CH.minuterie = setInterval(verifierChantier, 2000);
+  CH.minuterie = setInterval(verifierChantier, 1000);
   clearInterval(DI.minuterie);
   DI.minuterie = setInterval(() => {
     if (document.visibilityState === 'visible') verifierDirect();

@@ -2,7 +2,7 @@
 // yeux de Grand Dieu tout-puissant, et qu'on peut revoir depuis le début. Le Claude qui travaille lance son script Blender avec
 // dessin/direct_blender.py : chaque objet créé part aussitôt (sa forme et ses couleurs, pas une photo), et c'est le téléphone qui le
 // dessine ; on tourne donc autour pendant que ça se construit. Des images (croquis, rendus) peuvent se glisser entre les pièces.
-// Les pièces n'arrivent pas par le site (rien à republier) mais par une base Firestore : cet onglet relit sa fiche toutes les 2 secondes et
+// Les pièces n'arrivent pas par le site (rien à republier) mais par une base Firestore : cet onglet relit sa fiche toutes les secondes et
 // ne demande la suite que s'il y en a. Le réglage « projet/code » vient d'un lien (…/dessin/#direct=projet/code), gardé sur le téléphone,
 // jamais dans le dépôt (il est public). « dossier:… » lit les mêmes fichiers dans un dossier du site (les essais).
 // Une fiche : { session, titre, qui, etat (encours, pense, fini), pense (ce que le Claude cherche), n (le dernier lot), heure }. Un lot : { n, d } ; d = base64(gzip(JSON)), une liste de groupes
@@ -18,9 +18,7 @@ const CH = {
   vivant: new Map(),
   blocs: [],
   anim: [],
-  // le rythme (direct continu) : l'arrivée du dernier envoi, l'écart habituel entre deux envois, la pièce en train de monter
-  tSalve: 0,
-  ecart: 60000,
+  // la pièce en train de monter
   cours: null,
   // k : le nombre de groupes montrés ; mode : direct, film ou pause
   k: 0,
@@ -102,7 +100,11 @@ async function verifierChantier() {
     const f = await CH.src.fiche();
     CH.reseau = 'ok';
     if (f && f.session) {
-      if (!CH.fiche || CH.fiche.session !== f.session) viderChantier();
+      if (!CH.fiche || CH.fiche.session !== f.session) {
+        viderChantier();
+        // un chantier qui commence pendant qu'on regarde se construit depuis le début
+        CH.neuf = !CH.lue;
+      }
       CH.fiche = f;
       // le chantier passe devant l'ancien Direct tant qu'il est le plus récent
       const passe = !DI.data || String(f.heure) >= String(DI.data.heure || '');
@@ -115,7 +117,6 @@ async function verifierChantier() {
         for (const l of L.sort((a, b) => a.n - b.n)) {
           if (l.n !== CH.lu + 1) break;
           const L = await ouvrirLot(l.d);
-          if (L.some(g => (g.o || []).length)) salve();
           for (const g of L) ajouterGroupe(g);
           CH.lu = l.n;
           suite = true;
@@ -129,6 +130,7 @@ async function verifierChantier() {
         montrerChantier(CH.k, true);
       }
     }
+    CH.lue = true;
   } catch (e) {
     CH.reseau = 'horsligne';
   } finally {
@@ -191,11 +193,10 @@ function viderChantier() {
   for (const b of CH.blocs) if (b.mesh) b.mesh.geometry.dispose();
   for (const a of CH.anim) a.mesh.geometry.dispose();
   if (CH.racine) while (CH.racine.children.length) CH.racine.remove(CH.racine.children[0]);
-  Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, boite: null, neuf: true, tSalve: 0, ecart: 60000, cours: null });
+  Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, boite: null, neuf: true, cours: null });
 }
 function ajouterGroupe(g) {
   const n = CH.G.length + 1;
-  g.arr = performance.now();
   g.P = [];
   g.ote = [];
   for (const o of g.o || []) {
@@ -392,27 +393,13 @@ function finirAnims(t) {
     return false;
   });
 }
-// un envoi arrive : l'écart avec le précédent dit combien de temps étaler celui-ci
-function salve() {
-  const t = performance.now(),
-    e = t - CH.tSalve;
-  if (CH.tSalve && e > 10000) CH.ecart = (CH.ecart + e) / 2;
-  CH.tSalve = t;
-}
-// combien de temps monter le groupe suivant : tout est posé avant l'envoi suivant (d'après l'écart habituel), jamais plus de 2 minutes après
+// combien de temps monter le groupe suivant : du direct, sans retard ajouté ; tout ce qui attend est posé en 6 secondes, une pièce seule en 2,5
 function dureeGroupe() {
-  const N = CH.G.length,
-    t = performance.now(),
-    g = CH.G[CH.kVu];
+  const N = CH.G.length;
   if (CH.mode === 'film') return Math.min(2000, 40000 / N);
-  const fin = CH.tSalve + (CH.fiche && CH.fiche.etat === 'fini' ? 20000 : Math.max(10000, Math.min(120000, CH.ecart * 0.9)));
-  let cumul = 0,
-    pas = Infinity;
-  for (let i = CH.kVu; i < N; i++) {
-    cumul += CH.G[i].u;
-    pas = Math.min(pas, (Math.min(CH.G[i].arr + 120000, i === N - 1 ? fin : Infinity) - t) / cumul);
-  }
-  return Math.max(120, Math.min(12000, pas * g.u));
+  let u = 0;
+  for (let i = CH.kVu; i < N; i++) u += CH.G[i].u;
+  return Math.max(120, Math.min(2500, (6000 * CH.G[CH.kVu].u) / u));
 }
 // ---------------------------------------------------------------- le dessin (appelé par boucleDirect)
 function boucleChantier(now) {
@@ -451,7 +438,7 @@ function boucleChantier(now) {
       a = c.clientHeight ? Math.max(0.2, c.clientWidth / c.clientHeight) : 1,
       but = { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 },
       // la caméra va vers la pièce qui monte, si elle monte assez longtemps ; toucher la vue l'arrête, « Centrer » la relance
-      x = CH.auto && CH.anim.length && CH.cours && CH.cours.d >= 1500 ? CH.cours.g : null,
+      x = CH.auto && CH.anim.length && CH.cours && CH.cours.d >= 1000 ? CH.cours.g : null,
       f = CH.cadre ? 1 - Math.exp(-dt * (x ? 1.2 : 2)) : 1;
     if (x) {
       const L = x.P.length ? x.P : x.ote,
@@ -563,7 +550,7 @@ function basculerChantier(oui) {
   DI.dirty = true;
   majDirect();
 }
-// le fichier en cours : tout de suite en direct (même si les pièces s'étalent encore), à sa place dans « Revoir » ; les lignes s'écrivent
+// le fichier en cours : tout de suite en direct, à sa place dans « Revoir » ; les lignes s'écrivent
 function majCode() {
   const e = $('#dicode'),
     direct = CH.mode === 'direct';
@@ -619,9 +606,7 @@ function majChantier() {
   const l = [];
   if (pense) l.push(ilYaDirect(f.heure).replace('il y a', 'depuis'));
   else if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));
-  // les pièces s'étalent : on dit franchement qu'il y a du retard (toucher « En direct » le rattrape)
-  if (CH.mode === 'direct' && k < N) l.push('encore ' + nb(N - k) + (N - k > 1 ? ' étapes' : ' étape') + ' à poser, « En direct » rattrape');
-  else if (CH.tris) l.push(nb(CH.tris) + ' triangles');
+  if (CH.tris) l.push(nb(CH.tris) + ' triangles');
   $('#diquand').textContent = l.join(' · ');
   $('#direct .dihtitre').firstChild.textContent = 'Étape ' + nb(k) + ' sur ' + nb(N);
   $('#diverif').textContent = '';

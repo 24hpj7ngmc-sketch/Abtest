@@ -34,11 +34,10 @@ class Dossier:
             json.dump(data, f, ensure_ascii=False)
         os.replace(p + '.tmp', p)
 
-    def fiche(self, data):
-        self.ecrire('fiche', data)
-
-    def lot(self, session, n, data):
-        self.ecrire('%s/%d' % (session, n), data)
+    def envoi(self, fiche, lot=None):
+        if lot:
+            self.ecrire('%s/%d' % (fiche['session'], lot['n']), lot)
+        self.ecrire('fiche', fiche)
 
 
 class Firestore:
@@ -46,18 +45,16 @@ class Firestore:
         e = os.environ
         if not e.get('DIRECT_CODE'):
             sys.exit('Direct : il manque DIRECT_CODE, rien n’est envoyé (les pièces restent dans le sac).')
-        self.base = e.get('DIRECT_HOTE', 'https://firestore.googleapis.com') + '/v1/projects/%s/databases/(default)/documents/direct/%s' % (e.get('DIRECT_PROJET', 'abtest-jeu'), e['DIRECT_CODE'])
+        self.nom = 'projects/%s/databases/(default)/documents' % e.get('DIRECT_PROJET', 'abtest-jeu')
+        self.url = e.get('DIRECT_HOTE', 'https://firestore.googleapis.com') + '/v1/' + self.nom + ':commit'
+        self.doc = self.nom + '/direct/' + e['DIRECT_CODE']
 
-    def ecrire(self, url, data):
-        champs = {k: {'integerValue': str(v)} if isinstance(v, int) else {'stringValue': v} for k, v in data.items()}
-        r = urllib.request.Request(url, json.dumps({'fields': champs}).encode(), {'Content-Type': 'application/json'}, method='PATCH')
+    def envoi(self, fiche, lot=None):
+        # le lot et la fiche en une seule fois : moitié moins d'attente, et jamais l'un sans l'autre
+        L = ([('%s/%s/%d' % (self.doc, fiche['session'], lot['n']), lot)] if lot else []) + [(self.doc, fiche)]
+        champs = lambda d: {k: {'integerValue': str(v)} if isinstance(v, int) else {'stringValue': v} for k, v in d.items()}
+        r = urllib.request.Request(self.url, json.dumps({'writes': [{'update': {'name': n, 'fields': champs(d)}} for n, d in L]}).encode(), {'Content-Type': 'application/json'})
         urllib.request.urlopen(r, timeout=60).read()
-
-    def fiche(self, data):
-        self.ecrire(self.base, data)
-
-    def lot(self, session, n, data):
-        self.ecrire('%s/%s/%d' % (self.base, session, n), data)
 
 
 def lire_json(p, defaut):
@@ -133,7 +130,7 @@ def vider_sac(lignes, poste, sortie):
                 time.sleep(attente)
                 attente *= 2
 
-    while vide < 20:
+    while vide < 60:
         t0 = time.time()
         if 'lot' not in e:
             with open(lignes, 'rb') as f:
@@ -150,21 +147,21 @@ def vider_sac(lignes, poste, sortie):
                         n += 1
             if a == e['de']:
                 vide += 1
-                time.sleep(0.5)
+                time.sleep(0.15)
                 continue
             # le lot est décidé avant de partir : s'il faut le renvoyer, ce sera exactement le même
             e.update(lot=[a, n], fiche=fiche)
             ecrire_json(poste, e)
         vide = 0
         a, n = e['lot']
+        lot = None
         if n:
             with open(lignes, 'rb') as f:
                 f.seek(e['de'])
                 L = [l[1:].decode().rstrip() for l in f.read(a - e['de']).splitlines() if l[:1] == b'G']
             d = base64.b64encode(gzip.compress(('[' + ','.join(L) + ']').encode(), 6)).decode()
-            if not envoyer(sortie.lot, fiche['session'], e['n'] + 1, {'n': e['n'] + 1, 'd': d}):
-                return
-        if not envoyer(sortie.fiche, dict(fiche, n=e['n'] + (1 if n else 0), heure=maintenant() if n else fiche['heure'])):
+            lot = {'n': e['n'] + 1, 'd': d}
+        if not envoyer(sortie.envoi, dict(fiche, n=e['n'] + (1 if n else 0), heure=maintenant() if n else fiche['heure']), lot):
             return
         e['n'] += 1 if n else 0
         e['de'] = a
