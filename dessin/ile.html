@@ -7217,7 +7217,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=148;
+const NUMERO_ATELIER=149;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -11162,6 +11162,8 @@ blocs: [],
 anim: [],
 // la pièce en train de monter
 cours: null,
+// l'image montrée : depuis quand (elle reste 3 secondes)
+tImg: -1e9,
 // k : le nombre de groupes montrés ; mode : direct, film ou pause
 k: 0,
 kVu: 0,
@@ -11335,7 +11337,7 @@ function viderChantier() {
 for (const b of CH.blocs) if (b.mesh) b.mesh.geometry.dispose();
 for (const a of CH.anim) a.mesh.geometry.dispose();
 if (CH.racine) while (CH.racine.children.length) CH.racine.remove(CH.racine.children[0]);
-Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, boite: null, neuf: true, cours: null });
+Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, boite: null, neuf: true, cours: null, gVu: undefined, tImg: -1e9 });
 }
 function ajouterGroupe(g) {
 const n = CH.G.length + 1;
@@ -11366,6 +11368,8 @@ b.forme = false;
 }
 g.o = null;
 g.n = n;
+// une phrase ou des lignes seules gardent le nom de la pièce d'avant
+if (!g.ph && n > 1) g.ph = CH.G[n - 2].ph;
 // sa part du temps de montage : une grosse pièce monte plus longtemps, sans écraser les petites
 g.u = g.P.length + g.ote.length ? 1 + Math.min(4, Math.sqrt(g.P.reduce((a, p) => a + p.n, 0) / 3000)) : 0.05;
 CH.G.push(g);
@@ -11759,7 +11763,7 @@ r.value = k;
 r.style.setProperty('--p', (N ? (100 * k) / N : 0) + '%');
 $('#dichdir').classList.toggle('on', CH.mode === 'direct');
 $('#dichfilm').classList.toggle('on', CH.mode === 'film');
-const notes = CH.G.filter(x => x.no && x.n <= k),
+const notes = CH.G.filter(x => x.no && (x.n <= k || CH.mode === 'direct')),
 j = $('#dichj'),
 cle = f.session + notes.map(x => x.n).join();
 if (j.dataset.cle !== cle) {

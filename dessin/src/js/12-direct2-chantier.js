@@ -20,6 +20,8 @@ const CH = {
   anim: [],
   // la pièce en train de monter
   cours: null,
+  // l'image montrée : depuis quand (elle reste 3 secondes)
+  tImg: -1e9,
   // k : le nombre de groupes montrés ; mode : direct, film ou pause
   k: 0,
   kVu: 0,
@@ -193,7 +195,7 @@ function viderChantier() {
   for (const b of CH.blocs) if (b.mesh) b.mesh.geometry.dispose();
   for (const a of CH.anim) a.mesh.geometry.dispose();
   if (CH.racine) while (CH.racine.children.length) CH.racine.remove(CH.racine.children[0]);
-  Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, boite: null, neuf: true, cours: null });
+  Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, boite: null, neuf: true, cours: null, gVu: undefined, tImg: -1e9 });
 }
 function ajouterGroupe(g) {
   const n = CH.G.length + 1;
@@ -224,6 +226,8 @@ function ajouterGroupe(g) {
   }
   g.o = null;
   g.n = n;
+  // une phrase ou des lignes seules gardent le nom de la pièce d'avant
+  if (!g.ph && n > 1) g.ph = CH.G[n - 2].ph;
   // sa part du temps de montage : une grosse pièce monte plus longtemps, sans écraser les petites
   g.u = g.P.length + g.ote.length ? 1 + Math.min(4, Math.sqrt(g.P.reduce((a, p) => a + p.n, 0) / 3000)) : 0.05;
   CH.G.push(g);
@@ -617,7 +621,7 @@ function majChantier() {
   r.style.setProperty('--p', (N ? (100 * k) / N : 0) + '%');
   $('#dichdir').classList.toggle('on', CH.mode === 'direct');
   $('#dichfilm').classList.toggle('on', CH.mode === 'film');
-  const notes = CH.G.filter(x => x.no && x.n <= k),
+  const notes = CH.G.filter(x => x.no && (x.n <= k || CH.mode === 'direct')),
     j = $('#dichj'),
     cle = f.session + notes.map(x => x.n).join();
   if (j.dataset.cle !== cle) {
