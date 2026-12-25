@@ -1180,6 +1180,8 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct.plein.chantier .dicode{grid-template-rows:auto minmax(0,1fr);border-color:transparent}
 #direct.plein.chantier .dicode>:not(pre){padding-top:12px}
 #direct.plein.chantier .dicode pre{max-height:none;cursor:auto}
+#direct .dicode pre>span{display:block;width:max-content;padding:0 13px;color:var(--a-tx2);text-align:left;overflow:visible}
+#direct .dicode pre>.divient{color:var(--a-tx3)}
 /* le coin : 44 px pour le doigt, un arc de 14 px */
 #direct.plein.chantier .dicoin{display:block;position:absolute;z-index:3;width:44px;height:44px;margin:-32px 0 0 -32px;touch-action:none;cursor:nwse-resize}
 #direct .dicoin::after{content:"";position:absolute;right:14px;bottom:14px;width:13px;height:13px;border:solid rgba(255,255,255,.55);border-width:0 3px 3px 0;border-radius:0 0 13px 0}

@@ -6,7 +6,7 @@
 // ne demande la suite que s'il y en a. Le réglage « projet/code » vient d'un lien (…/dessin/#direct=projet/code), gardé sur le téléphone,
 // jamais dans le dépôt (il est public). « dossier:… » lit les mêmes fichiers dans un dossier du site (les essais).
 // Une fiche : { session, titre, qui, etat (encours, pense, fini), pense (ce que le Claude cherche), n (le dernier lot), heure }. Un lot : { n, d } ; d = base64(gzip(JSON)), une liste de groupes
-// { t (heure), ph (phrase), a: { s (fichier), m (lignes enlevées), x (lignes écrites), n (combien) }, no (une note du journal de bord), o: [opérations] } : { o:'+', id, b, v, i, c, m, l } (une pièce), { o:'-', id } (enlevée), { o:'img', src }.
+// { t (heure), ph (phrase), a: { s (fichier), m (lignes enlevées), x (lignes écrites), n (combien), d (le début du fichier, au départ) }, no (une note du journal de bord), o: [opérations] } : { o:'+', id, b, v, i, c, m, l } (une pièce), { o:'-', id } (enlevée), { o:'img', src }.
 // Un modèle animé (direct_modele.js) : pt = la part d'une pièce, { o:'parts', L } la table des parts, { o:'scene', id, nom, d, n, P } une scène.
 const CH = {
   cle: 'atelier.direct.flux',
@@ -827,21 +827,30 @@ function majCode() {
     direct = CH.mode === 'direct';
   let g = null;
   for (let i = direct ? CH.G.length : CH.kVu; i > 0 && !g; i--) if (CH.G[i - 1].a) g = CH.G[i - 1];
-  e.hidden = !g;
-  if (!g) return;
+  // la fenêtre reste toujours là (25/12, sa demande) : les dernières lignes, ou un mot tant que rien n'est écrit
+  e.hidden = false;
+  if (!g) {
+    clearInterval(CH.frappe);
+    CH.codeVu = null;
+    e.firstChild.textContent = 'Code';
+    e.children[1].textContent = '';
+    if (!e.lastChild.querySelector('.divient')) e.lastChild.replaceChildren(cree('span', 'divient', 'Les lignes de code s’écriront ici.'));
+    return;
+  }
   const a = g.a,
     pre = e.lastChild,
     s = Math.round((Date.now() - Date.parse(g.t)) / 1000);
   e.firstChild.textContent = a.s;
-  e.children[1].textContent = nb(a.n) + (a.n > 1 ? ' lignes changées' : ' ligne changée') + (direct && s < 600 ? ', il y a ' + (s < 60 ? Math.max(0, s) + ' s' : Math.floor(s / 60) + ' min') : '');
+  e.children[1].textContent = nb(a.n) + (a.d ? ' lignes' : a.n > 1 ? ' lignes changées' : ' ligne changée') + (direct && s < 600 ? ', il y a ' + (s < 60 ? Math.max(0, s) + ' s' : Math.floor(s / 60) + ' min') : '');
   if (CH.codeVu === g) return;
   CH.codeVu = g;
   clearInterval(CH.frappe);
   pre.textContent = '';
   if (a.m) pre.appendChild(cree('del', '', a.m.replace(/^/gm, '− ')));
   if (!a.x) return;
-  const t = a.x.replace(/^/gm, '+ '),
-    ins = cree('ins', '', '');
+  // d : le fichier tel qu'il est au départ du chantier, rien n'y a encore changé
+  const t = a.d ? a.x : a.x.replace(/^/gm, '+ '),
+    ins = cree(a.d ? 'span' : 'ins', '', '');
   pre.appendChild(ins);
   // il s'écrit en 4 secondes au plus ; une page ouverte après coup le montre entier
   if (!direct || s > 30 || matchMedia('(prefers-reduced-motion: reduce)').matches) {

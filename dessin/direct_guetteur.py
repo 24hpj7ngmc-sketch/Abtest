@@ -61,7 +61,11 @@ def guetter(sac, dossier):
             for p in re.findall(r'^\s*//: *(.+)$', neuf, re.M):
                 if p not in dites:
                     ajouter_ligne(sac, 'G', {'t': maintenant(), 'no': p.strip().replace(os.environ.get('DIRECT_CODE') or '\0', '•••')[:300], 'o': []})
-            c = texte is not None and lignes_changees(texte, neuf)
+            if texte is None and 'fait' not in m:
+                # le chantier commence : le haut du fichier, pour que la fenêtre du code ne soit jamais vide
+                c = dict(lignes_changees('', neuf) or {'x': '', 'm': ''}, m='', n=neuf.count('\n') + 1, d=1)
+            else:
+                c = texte is not None and lignes_changees(texte, neuf)
             if c:
                 ajouter_ligne(sac, 'G', {'t': maintenant(), 'a': dict(c, s=os.path.basename(f)), 'o': []})
             texte = neuf
