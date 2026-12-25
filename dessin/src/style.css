@@ -1180,6 +1180,8 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct.plein.chantier .dicode{grid-template-rows:auto minmax(0,1fr);border-color:transparent}
 #direct.plein.chantier .dicode>:not(pre){padding-top:12px}
 #direct.plein.chantier .dicode pre{max-height:none;cursor:auto}
+#direct .dicode pre>span{display:block;width:max-content;padding:0 13px;color:var(--a-tx2);text-align:left;overflow:visible}
+#direct .dicode pre>.divient{color:var(--a-tx3)}
 /* le coin : 44 px pour le doigt, un arc de 14 px */
 #direct.plein.chantier .dicoin{display:block;position:absolute;z-index:3;width:44px;height:44px;margin:-32px 0 0 -32px;touch-action:none;cursor:nwse-resize}
 #direct .dicoin::after{content:"";position:absolute;right:14px;bottom:14px;width:13px;height:13px;border:solid rgba(255,255,255,.55);border-width:0 3px 3px 0;border-radius:0 0 13px 0}
@@ -1214,7 +1216,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #studio{position:fixed;left:0;right:0;bottom:0;top:100px;z-index:20;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:var(--a-bg)}
 #ahaut .asegs #astudio.actif{box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05),inset 0 -2px 0 var(--a-ac)}
 /* les six colonnes : elles défilent de côté quand elles ne tiennent pas */
-#studio .stcols{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:8px;min-height:0;overflow-x:auto;overflow-y:hidden;padding:10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior:contain;scroll-snap-type:x proximity;scroll-padding:0 10px}
+#studio .stcols{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:8px;min-height:0;overflow-x:auto;overflow-y:hidden;padding:10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior:contain;scroll-snap-type:x proximity;scroll-padding:0 10px}
 #studio .stcols::-webkit-scrollbar{display:none}
 #studio .stcol{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;overflow:hidden;scroll-snap-align:start}
 #studio .stch{flex:none;display:flex;align-items:center;gap:6px;height:38px;margin:0;padding:0 8px;border-bottom:1px solid var(--a-bd);color:var(--a-tx2);font-size:12.5px;font-weight:700;white-space:nowrap}
@@ -1355,7 +1357,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 @media (min-width:700px){
   #studio,#studio.choisie{grid-template-columns:minmax(0,1fr) clamp(220px,30%,340px);grid-template-rows:minmax(0,1fr)}
   #studio .stpan,#studio:not(.choisie) .stpan{display:flex;border-top:0;border-left:1px solid var(--a-bd)}
-  #studio .stcols{grid-template-columns:repeat(6,minmax(76px,1fr));gap:5px;padding-left:calc(8px + env(safe-area-inset-left));padding-right:6px}
+  #studio .stcols{grid-template-columns:repeat(5,minmax(76px,1fr));gap:5px;padding-left:calc(8px + env(safe-area-inset-left));padding-right:6px}
   #studio .stfh{padding-left:12px}
   #studio .stfx{display:none}
   #studio .stfdefile{padding-left:12px}
@@ -1566,7 +1568,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
   #stetape .sah{padding-top:0;padding-bottom:0}
 }
 
-/* ---- le Studio, l'étape Au jeu (12-studio7-jeu.js) : la vue, puis les vérifications et l'envoi */
+/* ---- le Studio, l'étape Final (12-studio7-jeu.js) : la vue, puis les vérifications et l'envoi */
 #stetape .sm[data-mode=jeu]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,42%) minmax(0,1fr);grid-template-areas:"vue" "d"}
 #stetape .sm[data-mode=jeu] :is(.smrail,.smg,.smtabs,.smd,.smformes,#smaimant,#smile,#smgomme,.safrise,.sad){display:none}
 #stetape .sm:not([data-mode=jeu]) .sjd{display:none}

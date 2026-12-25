@@ -1,8 +1,8 @@
-// Le Studio, étape Au jeu (étape 7 du chantier, 07/12) : vérifier la création et l'envoyer.
+// Le Studio, étape Final (étape 7 du chantier, 07/12 ; « Au jeu » jusqu'au 25/12) : vérifier la création et l'envoyer.
 // L'écran est l'éditeur en mode « jeu » : la vue 3D (le modèle joué par le kit, comme à l'étape Animation), et à droite (en portrait :
 // dessous) les vérifications, les collisions, la version de loin, « Sur l'île » et « Envoyer au jeu ».
 //
-// Ce que cette étape ajoute au fichier du modèle (seulement quand la carte est à l'étape Au jeu), au format du lobby :
+// Ce que cette étape ajoute au fichier du modèle (seulement quand la carte est à l'étape Final), au format du lobby :
 // - col : les cercles [x, z, rayon] qui arrêtent le joueur au sol (comme les bâtiments du lobby, lus par lobCercles()) ; calculés
 //   d'après les pièces à hauteur de joueur ; m.traverse = [ids] : les pièces qu'on traverse (une porte) ;
 // - rad : le rayon d'emprise (tout le modèle tient dans ce disque autour de l'origine) ;
@@ -154,14 +154,14 @@ function messageJeuStudio(c) {
   const jeu = JEUX_STUDIO.find(j => j[0] === c.jeu) || JEUX_STUDIO[0],
     V = verificationsStudio(c);
   return [
-    'Studio de l’Atelier · création ' + c.id + ' « ' + c.nom + ' » · étape 6 sur 6 : Au jeu.',
+    'Studio de l’Atelier · création ' + c.id + ' « ' + c.nom + ' » · étape 5 sur 5 : Final.',
     'Ma demande : cette création est prête. Fais-la entrer dans ' + jeu[1] + '.',
     'Les vérifications du Studio (' + V.filter(v => v.ok).length + ' sur ' + V.length + ') :',
     ...V.map(v => '– ' + v.nom + ' : ' + v.v + (v.ok ? '' : ' (À REVOIR)') + ' ;'),
     'Le fichier joint ' + nomFichierModeleStudio(c) + ' est le modèle (clé « ' + cleModeleStudio(c) + ' ») : une recette du kit K avec ses collisions',
     '(col : des cercles [x, z, rayon] au sol), son emprise (rad), ses niveaux (ctx.lvl), sa version de loin (ctx.loin) et ses pièces animées.',
     'Le fichier joint studio-' + c.id + '-' + slugStudio(c.nom) + '.json est la création telle qu’elle est sur mon téléphone.',
-    'Comment faire : dessin/LISEZMOI.md § 13 (« L’étape Au jeu »). D’abord range-le en proposition dans dessin/modeles/' + jeu[0] + '/ et montre-le',
+    'Comment faire : dessin/LISEZMOI.md § 13 (« L’étape Final »). D’abord range-le en proposition dans dessin/modeles/' + jeu[0] + '/ et montre-le',
     'dans le Direct. Il n’entre dans le jeu que si Grand Dieu tout-puissant le décide (CLAUDE.md) : demande-le-lui si ce n’est pas lui qui t’écrit.'
   ].join('\n');
 }

@@ -1179,7 +1179,7 @@ function montrerModeleStudio(c, corps, champ) {
     corps.appendChild(r);
   }
   // (l'étape Animation, 12-studio6-animation.js : le modèle, joué par le kit, avec sa frise)
-  // (l'étape Au jeu, 12-studio7-jeu.js : le même modèle joué, avec ses vérifications)
+  // (l'étape Final, 12-studio7-jeu.js : le même modèle joué, avec ses vérifications, puis l'envoi)
   const jeu = champ === 'jeu',
     animation = champ === 'animation' || jeu;
   champ = champ === 'maquette' ? 'maquette' : 'modele';
@@ -1484,12 +1484,22 @@ function majProprietesStudio(enGeste) {
         dm.id = 'smdepuismaquette';
         d.appendChild(dm);
       }
+      // (l'étape Maquette est retirée depuis le 25/12 ; ses blocs, s'il y en a, se revoient ici)
+      if (aPiecesStudio(c.maquette)) {
+        const vm = btnAcc('stgros contour', () => ((STU.etape = 2), remplirEtapeStudio(), noterEcranBientot()), ico('cube'), cree('span', '', 'Voir l’ancienne maquette'));
+        vm.id = 'smvoirmaquette';
+        d.appendChild(vm);
+      }
       const env = btnAcc('stgros' + (modeleStudio(c).pieces.length ? '' : ' contour'), () => feuilleFichierModeleStudio(c), ico('envoi'), cree('span', '', 'Enregistrer le modèle'));
       env.id = 'smenregistrer';
       env.disabled = !modeleStudio(c).pieces.length;
       d.appendChild(env);
     }
-    if (c.etape === ici) {
+    if (maq) {
+      const rv = btnAcc('stgros contour', () => ((STU.etape = 3), remplirEtapeStudio(), noterEcranBientot()), ico('gauche'), cree('span', '', 'Revenir au 3D/Modèle'));
+      rv.id = 'smrevenir';
+      d.appendChild(rv);
+    } else if (c.etape === ici) {
       const fin = btnAcc('stgros contour', () => {
         STU.etape = ici + 1;
         changerStudio(c, x => (x.etape = ici + 1));
