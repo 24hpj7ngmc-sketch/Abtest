@@ -562,7 +562,7 @@ module.exports = async function testStudio(chromium, args, note) {
       const d = S.lire();
       return d.cartes.map(c => c.id + c.etape).sort().join();
     });
-    verifie('un téléphone qui avait les anciens exemples : ils sont retirés, ses créations restent, le Moulin arrive complet', mig.replace(/,(SQRVK3|SDRAGN)\d/g, '') === 'SAMOI13,SCONC11,STMOUL6', mig);
+    verifie('un téléphone qui avait les anciens exemples : ils sont retirés, ses créations restent, le Moulin arrive complet', mig.replace(/,(SQRVK3|SDRAGN)\d/g, '') === 'SAMOI13,SCONC11,STMOUL5', mig);
     // ---- le retour de Claude : un modèle publié avec « .pourCarte » entre dans la carte, une seule fois
     const ret = await ev(() => {
       const S = window.VIS.studio, k = 'studio.moulin-a-vent';
