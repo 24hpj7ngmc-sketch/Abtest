@@ -18,7 +18,9 @@ module.exports = async function testPage3d(chromium, args, note) {
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const captures = process.env.CAPTURES || os.tmpdir();
   const b = await chromium.launch({ args });
+  // PROFIL='iPhone 13' : un seul téléphone, à lancer en même temps que les autres
   for (const profil of ['iPhone 13', 'iPhone 13 landscape', 'Pixel 7', 'Pixel 7 landscape']) {
+    if (process.env.PROFIL && process.env.PROFIL !== profil) continue;
     const paysage = profil.includes('landscape');
     const ctx = await b.newContext(Object.assign({}, devices[profil]));
     // sans la bulle d'aide des gestes (elle se ferme au premier geste)

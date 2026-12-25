@@ -60,10 +60,17 @@ let rates = 0;
   o = await ou();
   O("3D droite: Bibliothèque", o.acc && o.seg === "abiblio" && await p.locator("#abib3d").isVisible() && !await p.locator("#arecherche").isVisible(), o);
   await S("biblio");
-  await gl(330, 420, 60, 424);
+  // (à 150 px : au-dessus du volet, qui garde ses glissés)
+  await gl(330, 150, 60, 154);
   o = await ou();
   O("Bibliothèque gauche: rebond", o.acc && o.seg === "abiblio", o);
-  await gl(60, 420, 330, 424);
+  // le volet glisse d'une page à l'autre, sans changer d'onglet
+  const yv = await ev(() => document.querySelector("#p3pages").getBoundingClientRect().top + 60);
+  await gl(330, yv, 60, yv + 2);
+  o = await ou();
+  O("Bibliothèque: le volet passe à sa page 2, l'onglet reste", o.seg === "abiblio" && await ev(() => VIS.page3.VOLET.page) === 1, o);
+  await gl(60, yv, 330, yv + 2);
+  await gl(60, 150, 330, 154);
   o = await ou();
   O("Bibliothèque droite: Direct", !o.acc && o.seg === "adirect", o);
   const yd = await ev(() => document.querySelector("#direct").getBoundingClientRect().top + 12);
@@ -189,7 +196,7 @@ let rates = 0;
     await w(500);
     if (de === 1) await cols(vers === 0 ? 0 : 9999);
     await w(300);
-    const s2 = vers > de ? -1 : 1, x0 = s2 < 0 ? 340 : 50, yb = de === 2 ? barre : 420, y1 = de === 0 ? barre : yb;
+    const s2 = vers > de ? -1 : 1, x0 = s2 < 0 ? 340 : 50, yb = de > 1 ? barre : 420, y1 = de === 0 ? barre : yb;
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y: y1 }] });
     for (let i = 1; i <= 10; i++) {
       await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 + s2 * i * 20, y: y1 }] });

@@ -193,12 +193,20 @@ function placerEntete() {
     acc = accOuvert(),
     parent = acc ? $('#accueil') : $('#app');
   if (h.parentNode !== parent) parent.prepend(h);
+  placerVolet();
   allumerSegments();
+}
+// le volet (12-volet.js) : dans la Bibliothèque quand elle est montrée (13-accueil.js), sinon sur la page 3D, avant la liste
+const VOLET_EL = $('#p3volet');
+function placerVolet() {
+  const b = ACC.page === 'biblio' && !$('#apbi').hidden && $('#abvolet');
+  if (b && ($('#accueil').classList.contains('glvu') || accOuvert())) b.appendChild(VOLET_EL);
+  else if (!accOuvert() && VOLET_EL.parentNode !== $('#p3defile')) $('#p3bande').before(VOLET_EL);
 }
 // le segment allumé (la page 3D : Bibliothèque ; le Direct ouvert : le sien, 12-direct.js)
 function allumerSegments() {
   const hors = !DI.on && !studioOuvert(),
-    bib = !accOuvert() || ACC.page === 'biblio';
+    bib = !accOuvert() || ongletAcc() === 'biblio';
   for (const [id, on] of [
     ['#aaccueil', hors && !bib],
     ['#astudio', studioOuvert()],
@@ -229,13 +237,15 @@ function entrees3() {
         .filter(e => e && !(e.ici && e.it !== undefined && (!e.it || estSupprime(e.it))));
     P3.ctx = '';
   }
-  return TOUS.filter(i => !estSupprime(i))
+  return TOUS.filter(i => !estSupprime(i) && !estSorti(refM(i)))
     .map(entreeDe)
     .concat(fichesDe(PAGE));
 }
 // les catégories : « Récemment » d'abord, puis les autres dans « Mon ordre » (celles du catalogue, l'île d'un modèle venu d'ailleurs,
 // Dessins 2D, Scènes, celles créées sur ce téléphone, même vides) : [{ g, nom, ic, L (ses choses, par nom ; pour Récemment, par date),
 // cache, cree… }] ; tout : avec les catégories cachées (le mode « Modifier »)
+// (dans « Tout », sans rangement à lui : les personnages, les lieux, le combat, les objets ; 25/12)
+const ORDRE_TOUT = 'Héros,Habitants,Créatures,Bestiaire,Bâtiments,Ville,Décor,Expositions,Véhicules,Armes,Défenses,Objets'.split(',');
 function categories3(tout) {
   const ctx = ctx3(),
     E = entrees3(),
@@ -246,7 +256,7 @@ function categories3(tout) {
     if (!groupes.has(g)) groupes.set(g, []);
     groupes.get(g).push(e);
   }
-  const depart = ctx === TOUT ? [...new Set(E.map(e => (e.it ? categorieCourte(categorieBase(e.it)).nom : '')))] : ordreDepartCat(),
+  const depart = ctx === TOUT ? [...new Set(ORDRE_TOUT.concat(E.map(e => (e.it ? categorieDe({ it: e.it, r: '' }, ctx) : ''))))] : ordreDepartCat(),
     rang = g => (depart.includes(g) ? depart.indexOf(g) : g.startsWith('c:') ? 2e6 + +g.slice(2) : 1e6);
   const noms = [...groupes.keys()].sort((a, b) => rang(a) - rang(b));
   const C = selonOrdre(noms, ORDRE.g[ctx], g => g).map(g =>
@@ -310,6 +320,8 @@ function ouvrir3() {
 }
 // une autre catégorie : ses modèles s'affichent dessous, le modèle de la vue ne change pas
 function choisirCat3(g) {
+  // touchée dans la Bibliothèque : la page 3D s'ouvre sur elle
+  if (accOuvert()) fermerAccueil();
   P3.cat = g;
   fermerRecherche3(true);
   remplir3();

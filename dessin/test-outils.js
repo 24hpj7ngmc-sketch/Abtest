@@ -36,6 +36,20 @@ function serveur(dir) {
   return new Promise(res => s.listen(0, '127.0.0.1', () => res(s)));
 }
 
+// les projets (le volet, sur Projets), les collections et le Cahier sont dans l'onglet Bibliothèque (25/12) : l'ouvrir s'il ne l'est pas
+const DANS_BIBLIO = /\.p3prj|#p3nouvelle|#acollections|#acahier|data-org="collections"/;
+async function ouvrirBiblio(p, sel) {
+  if (!DANS_BIBLIO.test(sel)) return;
+  if (!(await p.locator('#apbi').isVisible())) {
+    await p.locator('#abiblio').tap();
+    await p.waitForTimeout(250);
+  }
+  if (/p3prj|p3nouvelle/.test(sel) && !(await p.locator('#p3nouvelle').isVisible())) {
+    await p.locator('#p3vprojets').tap();
+    await p.waitForTimeout(250);
+  }
+}
+
 module.exports = async function testOutils(chromium, args, note) {
   const dir = __dirname;
   const srv = await serveur(dir);
@@ -83,6 +97,7 @@ module.exports = async function testOutils(chromium, args, note) {
     const verifie = (nom, cond, detail) => note('outils ' + profil + ' : ' + nom, cond, detail);
     const ev = (fn, a) => p.evaluate(fn, a);
     const tape = async (sel, attente) => {
+      await ouvrirBiblio(p, sel);
       await p.locator(sel).first().tap();
       await p.waitForTimeout(attente || 250);
     };
@@ -170,12 +185,14 @@ module.exports = async function testOutils(chromium, args, note) {
       await p.waitForTimeout(300);
     };
     // amener un élément vers le haut de sa page (sous l'en-tête), pour le toucher
-    const amener = sel =>
-      ev(s => {
+    const amener = async sel => {
+      await ouvrirBiblio(p, sel);
+      return ev(s => {
         const e = document.querySelector(s),
           pg = e.closest('.apanneau');
         pg.scrollTop += e.getBoundingClientRect().top - pg.getBoundingClientRect().top - 40;
       }, sel);
+    };
 
     // ---------------------------------------------------------------- une nouvelle ouverture : l'accueil ; les dossiers devenus projets
     await p.goto(base + 'index.html');
@@ -184,6 +201,7 @@ module.exports = async function testOutils(chromium, args, note) {
       'étape 2 : une nouvelle ouverture de l’appli montre l’accueil',
       (await vu('#accueil')) && (await ev(() => window.VIS.accueil.ACC.page)) === 'accueil'
     );
+    await ouvrirBiblio(p, '.p3prj');
     const cv = await ev(() => {
       const R = window.VIS.rangement.RG,
         brut = JSON.parse(localStorage.getItem('atelier.rangement'));
@@ -198,7 +216,7 @@ module.exports = async function testOutils(chromium, args, note) {
           .filter(k => k.startsWith('atelier.'))
           .sort()
           .join(),
-        lignes: [...document.querySelectorAll('#aprojets .arow[data-p^="p:"]')].map(
+        lignes: [...document.querySelectorAll('#apbi .p3prj[data-p^="p:"]')].map(
           l => l.dataset.p + ':' + l.querySelector('b').textContent
         ),
         mesDossiers:
@@ -206,6 +224,7 @@ module.exports = async function testOutils(chromium, args, note) {
           (/Mes dossiers/.test(document.querySelector('#accueil').innerText) ? 1 : 0)
       };
     });
+    await tape('#aaccueil');
     verifie(
       'les dossiers de l’étape 1 deviennent des projets (mêmes noms, même contenu, d1 → p1, d3 → p3), une seule fois',
       cv.projets.join(' / ') ===
@@ -496,7 +515,7 @@ module.exports = async function testOutils(chromium, args, note) {
     const fa = await filtre('o:app');
     // plus les fiches faites en 3D par son Claude d'après un dessin de l'appli (origine 'app' : creature.j, hero.gg…)
     const ficheApp = await ev(() =>
-      (typeof PROPOS !== 'undefined' ? PROPOS : []).filter(k => MODELS[k] && MODELS[k].origine && MODELS[k].origine.de === 'app')
+      (typeof PROPOS !== 'undefined' ? PROPOS : []).filter(k => MODELS[k] && MODELS[k].origine && MODELS[k].origine.de === 'app' && !['creature.j', 'hero.braise.armure', 'studio.fontaine-des-voeux', 'studio.tour-de-guet'].includes(k))
     );
     verifie(
       'filtre « Dans l’appli » : la taverne retouchée, le dessin de Planche, la scène',
@@ -522,24 +541,12 @@ module.exports = async function testOutils(chromium, args, note) {
 
     // ---------------------------------------------------------------- un projet : créé, rempli (modèle, dessin, scène), renommé, supprimé
     await tape('#apm .aretour');
-    await amener('#anvprojet');
-    await tape('#anvprojet');
-    const nv = await ev(() => ({
-      titre: document.querySelector('#mmtitre').textContent,
-      couleurs: document.querySelectorAll('#mmcorps .mmcouleurs button').length,
-      gris: (document.querySelector('#mmcorps .mmgris') || {}).textContent,
-      champ: !!document.querySelector('#mmnom')
-    }));
-    verifie(
-      '« Nouveau projet » : un nom, six couleurs, la phrase grise (le projet reste sur ce téléphone)',
-      nv.titre === 'Nouveau projet' && nv.couleurs === 6 && /reste sur ce téléphone/.test(nv.gris || '') && nv.champ,
-      JSON.stringify(nv)
-    );
-    await taille44M('« Nouveau projet »');
+    await tape('#p3nouvelle', 400);
     await p.locator('#mmnom').fill('Golems');
     await tape('#mmcorps .mmcouleurs button[data-c="2"]');
     if (portrait) await p.screenshot({ path: path.join(captures, 'outils2-nouveau-projet.png') });
-    await tape('#mmcreer', 400);
+    await tape('#mmnvvide', 400);
+    await ev(() => window.VIS.accueil.liste('p:' + window.VIS.rangement.RG.projets.find(q => q.nom === 'Golems').id));
     const pg = await ev(() => {
       const P = window.VIS.rangement.RG.projets.find(p => p.nom === 'Golems');
       return {
@@ -550,7 +557,7 @@ module.exports = async function testOutils(chromium, args, note) {
       };
     });
     verifie(
-      'le projet « Golems » (ocre) est créé, sa liste s’ouvre',
+      'le projet « Golems » (ocre) est créé, sa liste s’ouvre (la liste d’un projet)',
       pg.p &&
         pg.p.coul === 2 &&
         pg.p.m.length === 0 &&
@@ -577,8 +584,8 @@ module.exports = async function testOutils(chromium, args, note) {
     }
     await ev(() => window.VIS.accueil.page('accueil'));
     await p.waitForTimeout(250);
-    await amener('#aprojets [data-p="p:' + pid + '"]');
-    await tape('#aprojets [data-p="p:' + pid + '"]');
+    await ev(x => window.VIS.accueil.liste('p:' + x), pid);
+    await p.waitForTimeout(250);
     const dedans = await ev(() => [...document.querySelectorAll('#alignes .alig')].map(l => l.dataset.r));
     verifie(
       'le projet contient un modèle, un dessin de Planche et une scène (ajoutés par ⋯ → Ajouter au projet…)',
@@ -598,26 +605,28 @@ module.exports = async function testOutils(chromium, args, note) {
       )) === ['index.html|dragon.feu.v2', 's:' + sid].sort().join() &&
         (await ev(() => window.VIS.modifs.PL.items.some(d => d.id === 'tx1')))
     );
-    // renommer et changer la couleur : l'appui long sur la ligne du projet, dans l'accueil
+    // renommer et changer la couleur : « Modifier » du volet, le crayon du projet
     await tape('#apm .aretour');
-    await amener('#aprojets [data-p="p:' + pid + '"]');
-    await appuiLong('#aprojets [data-p="p:' + pid + '"]');
+    await ouvrirBiblio(p, '.p3prj');
+    await tape('#p3modifier');
+    await tape('#p3projets [data-p="p:' + pid + '"] [data-act="nom"]');
     verifie(
-      'l’appui long sur un projet ouvre ses options',
+      'le crayon d’un projet (Modifier) ouvre ses options',
       (await vu('#mmenu')) && (await ev(() => document.querySelector('#mmtitre').textContent)) === 'Golems'
     );
     await tape('#mmcorps button:has-text("Renommer")');
     await p.locator('#mmnom').fill('Golems de pierre');
     await tape('#mmcorps .mmcouleurs button[data-c="4"]');
     await tape('#mmcreer', 400);
+    await tape('#p3modifier');
     const rn = await ev(id => {
       const P = window.VIS.rangement.RG.projets.find(p => p.id === id);
-      const l = document.querySelector('#aprojets [data-p="p:' + id + '"]');
+      const l = document.querySelector('#apbi .p3prj[data-p="p:' + id + '"]');
       return {
         nom: P && P.nom,
         coul: P && P.coul,
         ligne: l && l.querySelector('b').textContent,
-        pc: l && getComputedStyle(l.querySelector('.aprj')).getPropertyValue('--pc').trim()
+        pc: l && getComputedStyle(l).getPropertyValue('--pc').trim()
       };
     }, pid);
     verifie(
@@ -626,7 +635,7 @@ module.exports = async function testOutils(chromium, args, note) {
       JSON.stringify(rn)
     );
     // supprimer, avec confirmation : le projet disparaît, son contenu reste
-    await tape('#aprojets [data-p="p:' + pid + '"]');
+    await ev(x => window.VIS.accueil.liste('p:' + x), pid);
     await tape('#aprojetopt');
     await tape('#mmsupprojet');
     verifie(
@@ -638,55 +647,24 @@ module.exports = async function testOutils(chromium, args, note) {
     const sp = await ev(
       id => ({
         projets: window.VIS.rangement.RG.projets.map(p => p.id).join(),
-        ligne: !!document.querySelector('#aprojets [data-p="p:' + id + '"]'),
+        ligne: !!document.querySelector('#apbi .p3prj[data-p="p:' + id + '"]'),
         page: window.VIS.accueil.ACC.page,
         dragon: window.VIS.tous.some(i => i.id === 'dragon.feu.v2')
       }),
       pid
     );
     verifie(
-      'le projet supprimé disparaît (retour à l’accueil), le modèle et la scène restent',
+      'le projet supprimé disparaît (retour à la Bibliothèque), le modèle et la scène restent',
       sp.projets === 'p1,p3' &&
         !sp.ligne &&
-        sp.page === 'accueil' &&
+        sp.page === 'biblio' &&
         sp.dragon &&
         (await ev(s => window.VIS.scene.SCST.l.some(x => x.id === s), sid)),
       JSON.stringify(sp)
     );
 
-    // ---------------------------------------------------------------- Organiser : glisser au doigt, cacher une collection, l'ordre gardé
-    await amener('#aprojets');
-    await tape('[data-org="projets"]');
-    const org = await ev(() => ({
-      lignes: [...document.querySelectorAll('#aprojets .aorg')].map(l => l.dataset.o),
-      poignees: document.querySelectorAll('#aprojets .aorg .apoignee').length,
-      bouton: document.querySelector('[data-org="projets"]').textContent,
-      nouveau: !!document.querySelector('#anvprojet'),
-      ta: getComputedStyle(document.querySelector('#aprojets .apoignee')).touchAction
-    }));
-    verifie(
-      'Organiser (Projets) : une poignée ≡ par ligne (touch-action: none), « Terminé »',
-      org.lignes.join() === 'index.html,toit.html,ile.html,p:p1,p:p3' &&
-        org.poignees === 5 &&
-        org.bouton === 'Terminé' &&
-        !org.nouveau &&
-        org.ta === 'none',
-      JSON.stringify(org)
-    );
-    await taille44('Organiser (Projets)');
-    if (portrait) await p.screenshot({ path: path.join(captures, 'outils2-organiser.png') });
-    await amener('#aprojets');
-    await doigt(await centre('#aprojets [data-o="p:p3"] .apoignee'), {
-      x: (await centre('#aprojets [data-o="p:p3"] .apoignee')).x,
-      y: (await centre('#aprojets [data-o="index.html"]')).y - 18
-    });
-    const apres = await ev(() => [...document.querySelectorAll('#aprojets .aorg')].map(l => l.dataset.o).join());
-    await tape('[data-org="projets"]');
-    verifie(
-      'au doigt : « À montrer à Frédéric » glissé en premier',
-      apres === 'p:p3,index.html,toit.html,ile.html,p:p1',
-      apres
-    );
+    // ---------------------------------------------------------------- Organiser : cacher une collection, gardé au rechargement
+    // (l'ordre des projets : « Modifier » du volet, dessin/test-volet.js)
     // cacher une collection (l'œil)
     await amener('#acollections');
     await tape('[data-org="collections"]');
@@ -698,16 +676,14 @@ module.exports = async function testOutils(chromium, args, note) {
     await taille44('Organiser (Collections)');
     await tape('[data-org="collections"]');
     await recharger();
+    await pret();
+    await tape('#abiblio');
     const garde = await ev(() => ({
-      p: [...document.querySelectorAll('#aprojets .arow[data-p]')].map(l => l.dataset.p).join(),
-      c: [...document.querySelectorAll('#acollections .arow[data-c]')].map(l => l.dataset.c).join(),
-      cle: JSON.parse(localStorage.getItem('atelier.ordre') || '{}').p
+      c: [...document.querySelectorAll('#acollections .arow[data-c]')].map(l => l.dataset.c).join()
     }));
     verifie(
-      'après rechargement : l’ordre des Projets gardé, « Récents » caché',
-      garde.p === 'p:p3,index.html,toit.html,ile.html,p:p1' &&
-        garde.c === 'fav,miens,scenes,suggestions' &&
-        Array.isArray(garde.cle),
+      'après rechargement : « Récents » caché',
+      garde.c === 'fav,miens,scenes,suggestions',
       JSON.stringify(garde)
     );
     // la liste : « Organiser » range les catégories (tri « Mon ordre »), qui se replient
@@ -905,7 +881,15 @@ module.exports = async function testOutils(chromium, args, note) {
     await ctx.close();
   }
 
+  // PARTIE=outils, etape2, etape7 ou etape8, PROFIL='Pixel 7' ou 'Pixel 7 landscape' : un seul morceau, à lancer en même temps que les autres
+  const PARTIE = process.env.PARTIE || '',
+    faire = x => !PARTIE || PARTIE === x;
   for (const profil of ['Pixel 7', 'Pixel 7 landscape']) {
+    if (process.env.PROFIL && process.env.PROFIL !== profil) continue;
+    if (!faire('outils')) {
+      if (faire('etape2')) await etape2(profil);
+      continue;
+    }
     const ctx = await b.newContext(Object.assign({}, devices[profil], { acceptDownloads: true }));
     // la vitrine de la page 3D ne tourne pas toute seule pendant les tests (étape 4)
     await ctx.addInitScript(() => {
@@ -919,6 +903,7 @@ module.exports = async function testOutils(chromium, args, note) {
     });
     const verifie = (nom, cond, detail) => note('outils ' + profil + ' : ' + nom, cond, detail);
     const tape = async (sel, attente) => {
+      await ouvrirBiblio(p, sel);
       await p.locator(sel).first().tap();
       await p.waitForTimeout(attente || 250);
     };
@@ -984,9 +969,8 @@ module.exports = async function testOutils(chromium, args, note) {
         !haut.tabs,
       JSON.stringify(haut)
     );
-    // la page d'accueil, dans l'ordre : recherche, Dernières avancées (étape 7, à la place de Reprendre), le Cahier de l'île (11/12),
-    // Projets, Collections ; plus de
-    // carte « Ton modèle » ni de grosses cartes d'inspiration ; étape 8 : plus de Nouveau ni d'Importer
+    // la page d'accueil, dans l'ordre : recherche, Dernières avancées (étape 7, à la place de Reprendre) ; le reste est dans la
+    // Bibliothèque (25/12) ; plus de carte « Ton modèle » ni de grosses cartes d'inspiration ; étape 8 : plus de Nouveau ni d'Importer
     const ordre = await ev(() => ({
       blocs: [...document.querySelectorAll('#acorps .arech,#acorps .anv,#acorps .asec h2')].map(e =>
         e.tagName === 'H2' ? e.textContent : e.className.split(' ')[0]
@@ -995,8 +979,8 @@ module.exports = async function testOutils(chromium, args, note) {
       anciens: document.querySelectorAll('#amodele,.inspi,.tuile,.tonmod').length
     }));
     verifie(
-      'accueil : recherche, Dernières avancées, Cahier de l’île, Projets, Collections (sans Nouveau ni Importer, ni « Ton modèle » ni inspiration en grand)',
-      ordre.blocs.join() === 'arech,Dernières avancées,Cahier de l’île,Projets,Collections' && ordre.nv === 0 && ordre.anciens === 0,
+      'accueil : la recherche et Dernières avancées seulement (sans Nouveau ni Importer, ni « Ton modèle » ni inspiration en grand)',
+      ordre.blocs.join() === 'arech,Dernières avancées' && ordre.nv === 0 && ordre.anciens === 0,
       JSON.stringify(ordre)
     );
     verifie("accueil : pas d'émoji", await sansEmoji());
@@ -1029,30 +1013,67 @@ module.exports = async function testOutils(chromium, args, note) {
         : rep.vide === 'Les avancées de ton collègue apparaîtront ici.',
       JSON.stringify(rep)
     );
+    // la Bibliothèque (25/12) : la 3D et la 2D, le volet de la page 3D (ses catégories : tous les modèles), projets, collections, Cahier
+    await taille44('accueil');
+    await tape('#abiblio');
+    await p.waitForFunction(() => ['toit.html', 'ile.html'].every(x => window.LOTS && window.LOTS[x]));
+    await p.waitForTimeout(400);
+    const bi = await ev(() => ({
+      h: [...document.querySelectorAll('#apbi .asec h2')].map(e => e.textContent).join(),
+      v: [...document.querySelectorAll('#apbi #p3bascule .p3seg')].map(e => e.textContent).join(),
+      n: [...document.querySelectorAll('#apbi #p3tuiles .p3tuile[data-g]:not(.p3recent) .p3n')].reduce((n, e) => n + +e.textContent, 0),
+      t: parseInt(document.querySelector('#abib3d span').textContent, 10)
+    }));
+    verifie(
+      'Bibliothèque : 3D et 2D, le volet [ Catégories | Projets ] (le compte y est), Collections, Cahier de l’île',
+      bi.h === 'Bibliothèque,Collections,Cahier de l’île' &&
+        bi.v === 'Catégories,Projets' &&
+        bi.n === bi.t &&
+        bi.t > 140,
+      JSON.stringify(bi)
+    );
+    // le tri (25/12, dessin/src/js/11-tri.js) : un modèle commun une seule fois ; les vieux essais sortis, mais la recherche les retrouve
+    const tri = await ev(() => {
+      const L = window.VIS.tout.entrees().map(e => e.r),
+        n = {};
+      for (const r of L) n[r.split('|')[1]] = (n[r.split('|')[1]] || 0) + 1;
+      return { deux: Object.keys(n).filter(k => n[k] > 1).join(), essais: L.filter(r => /tour-de-guet|dragon\.feu$|creature\.j|braise\.armure/.test(r)).join() };
+    });
+    await ev(() => window.VIS.accueil.liste('tout'));
+    await p.locator('#achercher').fill('tour de guet');
+    await p.waitForTimeout(300);
+    const trouve = await p.locator('#alignes .alig[data-r="index.html|studio.tour-de-guet"]').count();
+    await p.locator('#achercher').fill('');
+    verifie(
+      'le tri : pas de doublon d’une île à l’autre (sauf la pelle et le marteau, dessinés autrement) ; vieux essais sortis, retrouvés par la recherche',
+      tri.deux.split(',').sort().join() === 'vm.marteau,vm.pelle' && !tri.essais && trouve === 1,
+      JSON.stringify({ tri, trouve })
+    );
     // Projets : les trois îles et leurs nombres de modèles
+    await ouvrirBiblio(p, '.p3prj');
     const pj = await ev(() =>
-      [...document.querySelectorAll('#aprojets .arow[data-p]')].map(b => ({
+      [...document.querySelectorAll('#apbi .p3prj:not(#p3tout)')].map(b => ({
         p: b.dataset.p,
-        n: (b.querySelector('.anb') || {}).textContent,
+        n: b.querySelector('.p3n').textContent,
         attendu: window.VIS.accueil.nb(b.dataset.p)
       }))
     );
     verifie(
       'Projets : Île céleste, Dernier Toit, L’Île des Cinq, avec leurs nombres',
-      pj.map(x => x.p).join() === 'index.html,toit.html,ile.html' &&
-        pj.every(x => x.attendu > 20 && x.n === x.attendu + ' modèles'),
+      pj.map(x => x.p).sort().join() === 'ile.html,index.html,toit.html' &&
+        pj.every(x => x.attendu > 20 && x.n === String(x.attendu)),
       JSON.stringify(pj)
     );
     const colls = await ev(() => [...document.querySelectorAll('#acollections .arow')].map(b => b.dataset.c).join());
     verifie(
-      'Collections : Favoris, Récents, Mes créations, Scènes, Suggestions de Claude ; « Nouveau projet » sous les Projets',
-      colls === 'fav,recents,miens,scenes,suggestions' && (await vu('#anvprojet')) && !(await vu('#adossiers')),
+      'Collections : Favoris, Récents, Mes créations, Scènes, Suggestions de Claude ; « Nouvelle création » dans les Projets',
+      colls === 'fav,recents,miens,scenes,suggestions' && (await vu('#p3nouvelle')) && !(await vu('#adossiers')),
       colls
     );
-    await taille44('accueil');
-    // deux colonnes en paysage : à gauche la recherche, Nouveau, Dernières avancées ; à droite Projets et Collections
+    await taille44('Bibliothèque');
+    // la Bibliothèque sur deux colonnes en paysage : à gauche les modèles ; à droite Projets, Collections, Cahier
     const cols = await ev(() => {
-      const c = [...document.querySelectorAll('#acorps .acol')].map(x => x.getBoundingClientRect());
+      const c = [...document.querySelectorAll('#apbi .acol')].map(x => x.getBoundingClientRect());
       return {
         cote: c.length === 2 && c[1].left > c[0].right - 1,
         dessous: c.length === 2 && c[1].top >= c[0].bottom - 1
@@ -1065,7 +1086,7 @@ module.exports = async function testOutils(chromium, args, note) {
     );
     if (profil === 'Pixel 7') await p.screenshot({ path: path.join(captures, 'outils-accueil.png') });
     await taille44('accueil');
-    // les collections ouvrent la liste au bon filtre ; « ‹ Accueil » revient
+    // les collections ouvrent la liste au bon filtre ; « ‹ Bibliothèque » revient
     for (const [c, f, fil] of [
       ['fav', 'fav', 'Favoris'],
       ['recents', 'recents', 'Récents'],
@@ -1084,7 +1105,7 @@ module.exports = async function testOutils(chromium, args, note) {
         JSON.stringify(l)
       );
       await tape('#apm .aretour');
-      verifie('« ‹ Accueil » revient à l’accueil (' + fil + ')', (await page()) === 'accueil' && (await vu('#acorps')));
+      verifie('« ‹ Bibliothèque » revient à la Bibliothèque (' + fil + ')', (await page()) === 'biblio' && (await vu('#apbi')));
     }
     // Suggestions de Claude : les trois idées de son Claude, en liste (petite image, titre, une ligne)
     await tape('#acollections [data-c="suggestions"]');
@@ -1110,7 +1131,7 @@ module.exports = async function testOutils(chromium, args, note) {
     );
     await taille44('Scènes');
     await tape('#aps .aretour');
-    verifie('Scènes → « ‹ Accueil »', (await page()) === 'accueil');
+    verifie('Scènes → « ‹ Bibliothèque »', (await page()) === 'biblio');
     // Réglages (le bouton de l'en-tête) : Animation coupe et relance ; le fond de départ est Studio
     await tape('#areglages');
     const an0 = await ev(() => window.VIS.etat.anim);
@@ -1227,36 +1248,32 @@ module.exports = async function testOutils(chromium, args, note) {
         )
       )
     );
-    await p.locator('#aprojets [data-p="toit.html"]').tap();
+    await ouvrirBiblio(p, '.p3prj[data-p="toit.html"]');
+    await p.locator('.p3prj[data-p="toit.html"]').tap();
     await p.waitForURL(/toit\.html/);
     await p.waitForFunction(() => window.VIS && window.VIS.info);
     await p.waitForTimeout(300);
     const toit = await ev(() => ({
       voyage: sessionStorage.getItem('test.voyage'),
       acc: !document.querySelector('#accueil').hidden,
-      page: window.VIS.accueil.ACC.page,
-      fil: document.querySelector('#afil b').textContent,
-      n: document.querySelectorAll('#alignes .alig').length
+      n: document.querySelectorAll('#p3tuiles .p3tuile[data-g]').length
     }));
     verifie(
-      'Projets → Dernier Toit : un voile, puis sa liste ouverte (Abtest › Dernier Toit)',
-      toit.voyage === 'Dernier Toit' && toit.acc && toit.page === 'liste' && toit.fil === 'Dernier Toit' && toit.n > 20,
+      'Projets → Dernier Toit : un voile, puis sa page 3D, ses catégories',
+      toit.voyage === 'Dernier Toit' && !toit.acc && toit.n > 4,
       JSON.stringify(toit)
     );
-    await tape('#apm .aretour');
-    const pt = await ev(() => document.querySelector('#aprojets .arow.ici').dataset.p);
-    verifie('sur Dernier Toit, son projet est marqué « Ouvert »', pt === 'toit.html', pt);
-    await p.locator('#aprojets [data-p="index.html"]').tap();
+    await ouvrirBiblio(p, '.p3prj[data-p="index.html"]');
+    const pt = await ev(() => document.querySelector('#apbi .p3prj.actif').dataset.p);
+    verifie('sur Dernier Toit, son projet est allumé', pt === 'toit.html', pt);
+    await p.locator('.p3prj[data-p="index.html"]').tap();
     await p.waitForURL(/index\.html/);
     await p.waitForFunction(() => window.VIS && window.VIS.info);
     await p.waitForTimeout(300);
     verifie(
-      'Projets → Île céleste : sa liste ouverte',
-      (await vu('#apm')) &&
-        (await page()) === 'liste' &&
-        (await ev(() => document.querySelector('#afil b').textContent)) === 'Île céleste'
+      'Projets → Île céleste : sa page 3D',
+      !(await vu('#accueil')) && (await vu('#p3tuiles .p3tuile'))
     );
-    await tape('#apm .aretour');
     // 3D ferme l'accueil ; il ne revient pas au rechargement ; le segment Accueil de l'en-tête (le même sur la page 3D depuis l'étape 3)
     // le rouvre ; 2D ouvre Planche
     await tape('#abiblio');
@@ -1357,9 +1374,9 @@ module.exports = async function testOutils(chromium, args, note) {
         'filtre du statut : la raie',
         (await p.locator('#alignes .alig').count()) === 1 && (await p.locator(ligne + ' .apill').count()) === 1
       );
-      // le projet est dans les Projets de l'accueil : il ouvre la liste sur lui (sans les filtres : le projet est le filtre)
-      await tape('#apm .aretour');
-      await tape('#aprojets .arow[data-p^="p:"]');
+      // la liste d'un projet (sans les filtres : le projet est le filtre)
+      await ev(() => window.VIS.accueil.liste('p:' + window.VIS.rangement.RG.projets[0].id));
+      await p.waitForTimeout(250);
       const lp = await ev(() => ({
         f: window.VIS.accueil.ACC.filtre,
         n: document.querySelectorAll('#alignes .alig').length,
@@ -1368,7 +1385,7 @@ module.exports = async function testOutils(chromium, args, note) {
         filtres: !!(document.querySelector('#afiltres') || {}).offsetParent
       }));
       verifie(
-        "le projet dans les Projets de l'accueil ouvre la liste sur lui, le fil à son nom",
+        'la liste d’un projet : le fil à son nom, sans les filtres',
         lp.f.startsWith('p:') && lp.n === 1 && lp.fil === 'Créatures du test' && lp.opt && !lp.filtres,
         JSON.stringify(lp)
       );
@@ -1644,24 +1661,26 @@ module.exports = async function testOutils(chromium, args, note) {
           )
         )
       );
-      await p.locator('#aprojets [data-p="toit.html"]').tap();
+      await ouvrirBiblio(p, '.p3prj[data-p="toit.html"]');
+      await p.locator('.p3prj[data-p="toit.html"]').tap();
       await p.waitForURL(/toit\.html/);
       await p.waitForFunction(() => window.VIS && window.VIS.info);
       await p.waitForTimeout(300);
       const voyage = await ev(() => sessionStorage.getItem('test.voyage'));
       verifie(
-        "changer d'île depuis l'accueil : un voile, puis la liste de l'accueil sur Dernier Toit",
-        voyage === 'Dernier Toit' && (await vu('#accueil')) && (await page()) === 'liste',
+        'changer d’île depuis la Bibliothèque : un voile, puis la page 3D de Dernier Toit',
+        voyage === 'Dernier Toit' && !(await vu('#accueil')) && (await vu('#p3tuiles .p3tuile')),
         voyage + ' ' + (await page())
       );
       await versAccueil();
-      await p.locator('#aprojets [data-p="index.html"]').tap();
+      await ouvrirBiblio(p, '.p3prj[data-p="index.html"]');
+      await p.locator('.p3prj[data-p="index.html"]').tap();
       await p.waitForURL(/index\.html/);
       await p.waitForFunction(() => window.VIS && window.VIS.info);
       await p.waitForTimeout(300);
       verifie(
         "de retour sur l'Île céleste : au dernier modèle vu là",
-        (await vu('#accueil')) && (await ev(() => window.VIS.etat.it.id)) === 'dragon.feu.v2'
+        !(await vu('#accueil')) && (await ev(() => window.VIS.etat.it.id)) === 'dragon.feu.v2'
       );
       await tape('#abiblio');
       await tape('#abib3d');
@@ -1687,10 +1706,10 @@ module.exports = async function testOutils(chromium, args, note) {
     await p2.close();
     verifie('aucune erreur de page (outils)', errs.length === 0, [...new Set(errs)].join(' | '));
     await ctx.close();
-    await etape2(profil);
+    if (faire('etape2')) await etape2(profil);
   }
-  await etape7();
-  await etape8();
+  if (faire('etape7')) await etape7();
+  if (faire('etape8')) await etape8();
   await b.close();
   srv.close();
 
@@ -1775,12 +1794,16 @@ module.exports = async function testOutils(chromium, args, note) {
     await p.screenshot({ path: path.join(captures, 'etape8-1-accueil.png') });
     // tout reste joignable : Nouveau modèle sur la page 3D, la 2D dans l'en-tête, Scènes dans Collections (Nouvelle scène), la page
     // d'envoi dans « Plus » et dans Nouveau modèle
+    await p.locator('#abiblio').tap();
+    await p.waitForTimeout(250);
     verifie(
       'Nouveau et Importer joignables ailleurs (3D : Nouveau modèle ; 2D : en-tête ; Scènes : Collections)',
-      (await p.locator('#abib2d').count()) === 1 &&
+      (await p.locator('#abiblio').count()) === 1 &&
         (await p.locator('#acollections [data-c="scenes"]').count()) === 1 &&
         (await p.locator('#p3nouv').count()) === 1
     );
+    await p.locator('#aaccueil').tap();
+    await p.waitForTimeout(250);
 
     // 2. tirer pour actualiser (sur l'accueil, page tout en haut)
     await ev(() => {
@@ -1815,7 +1838,12 @@ module.exports = async function testOutils(chromium, args, note) {
       JSON.stringify({ top0, t40 })
     );
     // pas de tirage si la page n'est pas tout en haut
-    await ev(() => (document.querySelector('#acorps').scrollTop = 200));
+    // (l'accueil allégé tient dans l'écran : on l'allonge pour l'essai ; le rechargement plus bas l'efface)
+    await ev(() => {
+      const c = document.querySelector('#acorps');
+      c.firstChild.style.paddingBottom = '900px';
+      c.scrollTop = 200;
+    });
     await p.waitForTimeout(200);
     await geste(200, 300, 200, 400, { lacher: false });
     const pasHaut = await ev(() => ({ vu: document.querySelector('#tirer').classList.contains('vu'), qui: window.GLISSER.GESTE.qui }));
@@ -1927,10 +1955,12 @@ module.exports = async function testOutils(chromium, args, note) {
     await p.waitForTimeout(600);
     o = await ou();
     verifie('le bord gauche ne glisse pas ; l’en-tête, si', !o.acc && o.seg === 'astudio', JSON.stringify(o));
-    // la ligne d'un projet, glissée clairement de côté : change d'onglet (ici, Accueil → Studio sur une ligne)
+    // la ligne d'une liste, glissée clairement de côté : change d'onglet (ici, la recherche de l'Accueil → Studio, sur une ligne)
     await p.locator('#aaccueil').tap();
     await p.waitForTimeout(400);
-    const pj = await centre('#aprojets .arow');
+    await p.locator('#arecherche').tap();
+    await p.waitForTimeout(400);
+    const pj = await centre('#alignes .alig');
     await geste(330, pj.y, 60, pj.y + 5);
     o = await ou();
     verifie('une ligne de liste glissée de côté change d’onglet', !o.acc && o.seg === 'astudio', JSON.stringify({ pj, o }));
@@ -2024,6 +2054,7 @@ module.exports = async function testOutils(chromium, args, note) {
     const verifie = (nom, cond, detail) => note('outils ' + profil + ' : ' + nom, cond, detail);
     const ev = (fn, a) => p.evaluate(fn, a);
     const tape = async (sel, attente) => {
+      await ouvrirBiblio(p, sel);
       await p.locator(sel).first().tap();
       await p.waitForTimeout(attente || 250);
     };
@@ -2053,7 +2084,7 @@ module.exports = async function testOutils(chromium, args, note) {
     await p.goto(base + 'index.html');
     await p.waitForFunction(() => window.VIS && window.VIS.info, null, { timeout: 60000 });
     await p.waitForTimeout(1200);
-    // la place : sous la recherche (étape 8 : Nouveau / Importer ont quitté l'accueil), avant Projets ; plus de Reprendre
+    // la place : sous la recherche (étape 8 : Nouveau / Importer ont quitté l'accueil), seule sur l'accueil ; plus de Reprendre
     const pl = await ev(() => {
       const h = [...document.querySelectorAll('#acorps .asec h2')].map(x => x.textContent),
         r = s => document.querySelector(s).getBoundingClientRect(),
@@ -2067,9 +2098,6 @@ module.exports = async function testOutils(chromium, args, note) {
         vieux: document.querySelectorAll('#areprendre,.acarte').length,
         apresNv: r('#aavancees').top > r('#arecherche').bottom,
         rang: Math.round(r('#aavancees').height),
-        projets: Math.round(r('#aprojets').top),
-        // le Cahier de l'île (11/12), entre les Dernières avancées et Projets : sa hauteur ne compte pas dans la place de Projets
-        cahier: Math.round(r('#acahier').bottom - r('#aavancees').bottom),
         cartes,
         entieres: cartes.filter(c => c.l >= 0 && c.r <= innerWidth).length,
         cinquieme: cartes[4] ? cartes[4].l < innerWidth : false,
@@ -2077,8 +2105,8 @@ module.exports = async function testOutils(chromium, args, note) {
       };
     });
     verifie(
-      '« Dernières avancées » à la place de Reprendre (sous la recherche, avant le Cahier de l’île et Projets)',
-      pl.h[0] === 'Dernières avancées' && pl.h[1] === 'Cahier de l’île' && pl.h[2] === 'Projets' && pl.vieux === 0 && pl.apresNv,
+      '« Dernières avancées » à la place de Reprendre (sous la recherche), seules sur l’accueil',
+      pl.h.join() === 'Dernières avancées' && pl.vieux === 0 && pl.apresNv,
       JSON.stringify(pl.h)
     );
     verifie(
@@ -2088,11 +2116,10 @@ module.exports = async function testOutils(chromium, args, note) {
         pl.cartes.every(c => c.w >= 80 && c.w <= 88 && c.e.map(x => x[0]).join() === 'avant,pendant,apres' && c.e[0][1] < c.e[1][1] && c.e[1][1] < c.e[2][1]),
       JSON.stringify(pl.cartes.slice(0, 5))
     );
-    // le haut de Projets : 526 px sur main avant l'étape 7 (iPhone 13, portrait), avec Reprendre (199 px)
     verifie(
-      'la rangée fait la hauteur de l’ancienne Reprendre ; le haut de Projets descend de 30 px au plus (sans le Cahier de l’île)',
-      pl.rang >= 170 && pl.rang <= 200 && pl.cahier > 0 && pl.cahier <= 130 && pl.projets - pl.cahier <= 526 + 30,
-      'rangée ' + pl.rang + ' px, Cahier ' + pl.cahier + ' px, Projets à ' + pl.projets + ' px (526 avant)'
+      'la rangée fait la hauteur de l’ancienne Reprendre',
+      pl.rang >= 170 && pl.rang <= 200,
+      'rangée ' + pl.rang + ' px'
     );
     // le dragon tête 2 : son croquis, la première 3D (le dragon de départ), aujourd'hui avec le bord vert
     const dr = await ev(() => {

@@ -40,7 +40,7 @@ const INSPIRATION = [
 // ACC.premier : le modèle qui va s'afficher au démarrage (pas encore fabriqué quand l'accueil s'ouvre) ; ACC.page : la page montrée ;
 // ACC.filtre, ACC.q, ACC.tri : la liste « Mes modèles » (13-accueil-liste.js)
 // ACC.org : la section en mode rangement (« projets », « collections », « liste » : 12-organiser.js), ou rien
-const ACC = { premier: null, page: 'accueil', filtre: 'tout', q: '', tri: 'nom', org: '' };
+const ACC = { premier: null, page: 'accueil', filtre: 'tout', q: '', tri: 'nom', org: '', depuis: 'biblio' };
 const PAGES_ACC = {
   accueil: '#acorps',
   liste: '#apm',
@@ -54,11 +54,17 @@ const PAGES_ACC = {
 // les noms des onglets d'avant le 03/12 (une île ouverte juste avant la mise à jour)
 const ANCIENS_ACC = { atelier: 'accueil', modeles: 'liste' };
 const accOuvert = () => !$('#accueil').hidden;
+// ACC.depuis : l'onglet d'où l'on a ouvert la liste, les scènes ou les suggestions (l'accueil par sa recherche, sinon la Bibliothèque) :
+// c'est lui qui reste allumé, et où ramène « ‹ »
+const SOUS_BIBLIO = ['liste', 'scenes', 'suggestions'];
+const ongletAcc = () => (ACC.page === 'biblio' || (SOUS_BIBLIO.includes(ACC.page) && ACC.depuis === 'biblio') ? 'biblio' : 'accueil');
+const versOngletAcc = () => allerPageAcc(ongletAcc());
 function ouvrirAccueil(page) {
   if (R.on || SC.on || CP.on) return;
   // l'éditeur de la page 3D se ferme : en revenant, la vitrine (12-page3d.js)
   if (ED.on) fermerEditeur();
   page = ANCIENS_ACC[page] || page;
+  ACC.depuis = 'biblio';
   ACC.page = PAGES_ACC[page] ? page : 'accueil';
   ACC.org = '';
   fermerListe();
@@ -93,6 +99,7 @@ const depuisAccueil = fn => () => {
 };
 // une autre page de l'accueil (en haut de la page)
 function allerPageAcc(page) {
+  if (ACC.page === 'accueil' || ACC.page === 'biblio') ACC.depuis = ACC.page;
   ACC.page = PAGES_ACC[page] ? page : 'accueil';
   ACC.org = '';
   fermerTri();
@@ -182,10 +189,11 @@ function sectionAcc(parent, titre, action, fn, id) {
   parent.appendChild(s);
   return s;
 }
-// le haut d'une page de l'accueil : « ‹ Accueil », son titre, une ligne d'explication
+// le haut d'une page de l'accueil : « ‹ Accueil » (ou « ‹ Bibliothèque »), son titre, une ligne d'explication
 function boutonRetour() {
-  const b = btnAcc('aretour', () => allerPageAcc('accueil'), ico('gauche'), cree('span', '', 'Accueil'));
-  b.setAttribute('aria-label', 'Revenir à l’accueil');
+  const bib = ongletAcc() === 'biblio',
+    b = btnAcc('aretour', versOngletAcc, ico('gauche'), cree('span', '', bib ? 'Bibliothèque' : 'Accueil'));
+  b.setAttribute('aria-label', bib ? 'Revenir à la bibliothèque' : 'Revenir à l’accueil');
   return b;
 }
 function teteAcc(c, titre, sous, icone) {
@@ -289,12 +297,17 @@ function remplirHautAcc() {
   $('#areglages').classList.toggle('actif', accOuvert() && ACC.page === 'reglages');
 }
 
-// l'onglet Bibliothèque (25/12) : deux tuiles, la page 3D et la page 2D (retirées de l'accueil le même jour, à sa demande)
+// l'onglet Bibliothèque (25/12, à sa demande) : la page 3D et la page 2D, le volet de la page 3D ([ Catégories | Projets ], ses pages qui
+// glissent : 12-volet.js, le même, déplacé ici), puis ce qui était sur l'accueil : collections, Cahier de l'île
+// (la liste des projets, en double du volet, n'est plus là)
 function remplirBiblio() {
   const c = $('#apbi'),
     w = cree('div', 'amaison'),
     g = cree('div', 'acol'),
-    bib = cree('div', 'abib');
+    d = cree('div', 'acol'),
+    bib = cree('div', 'abib'),
+    st = c.scrollTop;
+  if (c.contains(VOLET_EL)) VOLET_EL.remove();
   c.innerHTML = '';
   sectionAcc(g, 'Bibliothèque');
   const tuile = (id, ic, titre, sous, fn) => {
@@ -302,12 +315,19 @@ function remplirBiblio() {
     b.id = id;
     bib.appendChild(b);
   };
-  const nb = ['index.html', 'toit.html', 'ile.html'].map(nbModeles);
-  tuile('abib3d', 'cube', 'Modèles 3D', nb.includes(null) ? 'Voir, comparer, retoucher' : nb.reduce((x, y) => x + y) + ' modèles', ouvrirPage3);
+  const nb = nbTout();
+  tuile('abib3d', 'cube', 'Modèles 3D', nb ? nb + ' modèles' : 'Voir, comparer, retoucher', ouvrirPage3);
   tuile('abib2d', 'crayon', 'Dessins 2D', 'Tes dessins', () => versPlanche());
   g.appendChild(bib);
-  w.appendChild(g);
+  const v = cree('div');
+  v.id = 'abvolet';
+  g.appendChild(v);
+  remplirRangement(d);
+  w.append(g, d);
   c.appendChild(w);
+  placerVolet();
+  if (P3.pret) remplir3();
+  c.scrollTop = st;
 }
 // ---------------------------------------------------------------- la page d'accueil
 function remplirMaison() {
@@ -315,9 +335,8 @@ function remplirMaison() {
     st = c.scrollTop;
   c.innerHTML = '';
   const w = cree('div', 'amaison'),
-    g = cree('div', 'acol'),
-    d = cree('div', 'acol');
-  w.append(g, d);
+    g = cree('div', 'acol seul');
+  w.append(g);
   c.appendChild(w);
   // 1. la recherche : ouvre la liste de l'île, le clavier ouvert (dans le même toucher, pour que le téléphone l'ouvre)
   const r = btnAcc(
@@ -346,91 +365,12 @@ function remplirMaison() {
     for (const a of L) rang.appendChild(carteAvancee(a));
     g.appendChild(rang);
   }
-  // 3 bis. le Cahier de l'île (11/12) : le livre du game design (dessin/cahier/), ouvert dans la même fenêtre ; son bouton
-  // « Retour à l'Atelier » ramène à cette page (?de=)
-  sectionAcc(g, 'Cahier de l’île');
-  const cah = cree('div', 'agroupe');
-  const lc = ligneAcc({
-    img: 'cahier/img/citadelle.png',
-    titre: 'Cahier de l’île',
-    sous: 'Le livre du game design',
-    fn: () => (location.href = 'cahier/index.html?de=' + encodeURIComponent(PAGE))
-  });
-  lc.id = 'acahier';
-  cah.appendChild(lc);
-  g.appendChild(cah);
-  // 4. Projets : les trois îles (chaque île est une page à part), puis ses projets (11-ranger.js), dans l'ordre rangé (« Organiser »,
-  // 12-organiser.js), et « Nouveau projet »
-  const orgP = ACC.org === 'projets';
-  sectionAcc(d, 'Projets').appendChild(boutonOrganiser('projets'));
-  const pj = cree('div', 'agroupe' + (orgP ? ' aorganise' : ''));
-  pj.id = 'aprojets';
-  const lignesP = [];
-  for (const p of ['index.html', 'toit.html', 'ile.html']) {
-    const n = nbModeles(p);
-    lignesP.push({
-      id: p,
-      titre: PAGES_NOM[p],
-      tuile: () => {
-        const t = cree('span', 'atuile');
-        t.appendChild(ico('dossier'));
-        return t;
-      },
-      ligne: () =>
-        ligneAcc({
-          ic: 'dossier',
-          titre: PAGES_NOM[p],
-          sous: p === PAGE ? 'Ouvert' : '',
-          n: n === null ? null : n + ' modèle' + (n > 1 ? 's' : ''),
-          fn: () => (p === PAGE ? ouvrirListeAcc('tout') : allerA(p, '', 'accueil:liste')),
-          cls: p === PAGE ? 'ici' : ''
-        })
-    });
-  }
-  for (const p of RG.projets) {
-    const tuile = () => {
-      const t = cree('span', 'atuile aprj');
-      t.style.setProperty('--pc', couleurProjet(p));
-      t.appendChild(ico('dossier'));
-      return t;
-    };
-    const n = p.m.length;
-    lignesP.push({
-      id: 'p:' + p.id,
-      titre: p.nom,
-      tuile,
-      ligne: () =>
-        ligneAcc({
-          tuile: tuile(),
-          titre: p.nom,
-          n: n + ' élément' + (n > 1 ? 's' : ''),
-          fn: () => ouvrirListeAcc('p:' + p.id),
-          long: () => optionsProjet(p)
-        })
-    });
-  }
-  for (const o of selonOrdre(lignesP, ORDRE.p, o => o.id)) {
-    const b = orgP ? ligneOrg({ id: o.id, titre: o.titre, tuile: o.tuile() }) : o.ligne();
-    b.dataset.p = o.id;
-    pj.appendChild(b);
-  }
-  if (orgP)
-    rangeable(pj, ids => {
-      ORDRE.p = ids;
-      sauverOrdre();
-    });
-  else {
-    const np = ligneAcc({
-      ic: 'plus',
-      titre: 'Nouveau projet',
-      fn: () => creerProjetPuis(p => ouvrirListeAcc('p:' + p.id)),
-      cls: 'ajout'
-    });
-    np.id = 'anvprojet';
-    pj.appendChild(np);
-  }
-  d.appendChild(pj);
-  // 5. Collections : favoris, récents, ses créations, scènes, suggestions de son Claude (ses dossiers d'avant sont devenus des projets),
+  c.scrollTop = st;
+}
+// la suite de la Bibliothèque : ses collections, puis le Cahier de l'île (25/12 : ils étaient sur l'accueil ; les projets
+// sont dans le volet)
+function remplirRangement(d) {
+  // Collections : favoris, récents, ses créations, scènes, suggestions de son Claude (ses dossiers d'avant sont devenus des projets),
   // dans l'ordre rangé ; une collection cachée n'est montrée qu'en mode rangement (l'œil la remontre)
   const orgC = ACC.org === 'collections';
   sectionAcc(d, 'Collections').appendChild(boutonOrganiser('collections'));
@@ -440,7 +380,7 @@ function remplirMaison() {
   const col = (id, ic, titre, n, fn, cls) => cols.push({ id, ic, titre, n, fn, cls });
   col('fav', 'etoile', 'Favoris', RG.fav.length, () => ouvrirListeAcc('fav'));
   col('recents', 'horloge', 'Récents', RG.recents.length, () => ouvrirListeAcc('recents'));
-  const miens = TOUS.filter(i => i.groupe === MIENS && !estSupprime(i)).length;
+  const miens = TOUS.filter(i => i.groupe === MIENS && !estSupprime(i) && !estSorti(refM(i))).length;
   if (miens) col('miens', 'crayon', 'Mes créations', miens, () => ouvrirListeAcc('miens'));
   col('scenes', 'calques', 'Scènes', scenesIci().length, () => allerPageAcc('scenes'));
   col('suggestions', 'etincelle', 'Suggestions de Claude', INSPIRATION.length, () => allerPageAcc('suggestions'), 'violet');
@@ -475,7 +415,19 @@ function remplirMaison() {
   if (!orgC && cols.every(o => ORDRE.cache.includes(o.id)))
     co.appendChild(cree('p', 'avide', 'Toutes les collections sont cachées. Touche « Organiser » pour les remontrer.'));
   d.appendChild(co);
-  c.scrollTop = st;
+  // le Cahier de l'île (11/12) : le livre du game design (dessin/cahier/), ouvert dans la même fenêtre ; son bouton
+  // « Retour à l'Atelier » ramène à cette page (?de=)
+  sectionAcc(d, 'Cahier de l’île');
+  const cah = cree('div', 'agroupe');
+  const lc = ligneAcc({
+    img: 'cahier/img/citadelle.png',
+    titre: 'Cahier de l’île',
+    sous: 'Le livre du game design',
+    fn: () => (location.href = 'cahier/index.html?de=' + encodeURIComponent(PAGE))
+  });
+  lc.id = 'acahier';
+  cah.appendChild(lc);
+  d.appendChild(cah);
 }
 // le nombre de modèles d'une île : la liste des vignettes prêtes d'avance (VIGS_DEPOT, clés « page|clé ») ; pour l'île ouverte, sans
 // les modèles supprimés sur ce téléphone. null : on ne sait pas (pas de liste)
@@ -483,9 +435,9 @@ function nbModeles(p) {
   const k = Object.keys(VIGS_DEPOT).filter(r => r.startsWith(p + '|'));
   if (p === PAGE)
     return k.length
-      ? k.filter(r => !SUPPR.has(r.slice(p.length + 1))).length
-      : TOUS.filter(i => !estSupprime(i)).length;
-  return k.length || null;
+      ? k.filter(r => !SUPPR.has(r.slice(p.length + 1)) && !estSorti(r)).length
+      : TOUS.filter(i => !estSupprime(i) && !estSorti(refM(i))).length;
+  return k.filter(r => !estSorti(r)).length || null;
 }
 
 // ---------------------------------------------------------------- Suggestions de Claude

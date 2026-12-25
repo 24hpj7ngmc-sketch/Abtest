@@ -244,6 +244,7 @@ body.scenes #app>#ahaut,body.scenes #bas,body.comparer #app>#ahaut,body.comparer
 @media (min-width:760px),(orientation:landscape) and (min-width:600px){
 :is(#accueil,.pro) .amaison{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
 :is(#accueil,.pro) .acol{min-width:0}
+:is(#accueil,.pro) .acol.seul{grid-column:1/-1}
 :is(#accueil,.pro) .aav{margin-right:0;padding-right:0}
 }
 @media (orientation:landscape) and (max-height:540px){
@@ -339,39 +340,39 @@ body.editeur:not(.retouche,.scenes,.comparer) #scene{grid-row:2;grid-column:1}
 body.editeur:not(.retouche,.scenes,.comparer) #v3 .v3rang{bottom:10px}
 body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + env(safe-area-inset-right))}
 #p3vtete{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;min-height:44px;margin:-6px 0 4px}
-#p3 .p3bascule{grid-column:2;grid-row:1;position:relative;display:flex;height:44px;padding:0 3px}
-#p3 .p3bascule::before{content:'';position:absolute;inset:4px 0;border:1px solid var(--a-bd);border-radius:11px;background:var(--a-s1)}
-#p3 .p3seg{position:relative;z-index:1;height:44px;min-width:44px;padding:0 13px;font-size:14px;font-weight:550;color:var(--a-tx2);white-space:nowrap}
-#p3 .p3seg::before{content:'';position:absolute;z-index:-1;inset:6px 0;border-radius:8px;border:1px solid transparent}
-#p3 .p3seg.actif{color:var(--a-tx);font-weight:600}
-#p3 .p3seg.actif::before{background:var(--a-s3);border-color:#353c48}
-#p3 .p3seg:focus-visible{outline:none}
-#p3 .p3seg:focus-visible::before{border-color:var(--a-ac)}
-#p3 .p3points{grid-column:1;grid-row:1;justify-self:start;flex:none;display:flex;align-items:center;justify-content:flex-start;min-width:44px;height:44px;padding:0 6px 0 0}
-#p3 .p3point{width:15px;height:44px;display:flex;align-items:center;justify-content:center}
-#p3 .p3point.actif{width:28px}
-#p3 .p3point i{display:block;width:7px;height:7px;border-radius:4px;background:#3d4452;transition:width .2s,background .2s}
-#p3 .p3point.actif i{width:20px;background:var(--a-ac)}
-#p3 .p3points:disabled{opacity:.35}
-#p3 .p3modif{grid-column:3;grid-row:1;justify-self:end;flex:none;min-height:44px;padding:0 0 0 10px;color:var(--a-ac);font-size:14px;font-weight:600}
-#p3 .p3modif.actif{font-weight:700}
+:is(#p3,#p3volet) .p3bascule{grid-column:2;grid-row:1;position:relative;display:flex;height:44px;padding:0 3px}
+:is(#p3,#p3volet) .p3bascule::before{content:'';position:absolute;inset:4px 0;border:1px solid var(--a-bd);border-radius:11px;background:var(--a-s1)}
+:is(#p3,#p3volet) .p3seg{position:relative;z-index:1;height:44px;min-width:44px;padding:0 13px;font-size:14px;font-weight:550;color:var(--a-tx2);white-space:nowrap}
+:is(#p3,#p3volet) .p3seg::before{content:'';position:absolute;z-index:-1;inset:6px 0;border-radius:8px;border:1px solid transparent}
+:is(#p3,#p3volet) .p3seg.actif{color:var(--a-tx);font-weight:600}
+:is(#p3,#p3volet) .p3seg.actif::before{background:var(--a-s3);border-color:#353c48}
+:is(#p3,#p3volet) .p3seg:focus-visible{outline:none}
+:is(#p3,#p3volet) .p3seg:focus-visible::before{border-color:var(--a-ac)}
+:is(#p3,#p3volet) .p3points{grid-column:1;grid-row:1;justify-self:start;flex:none;display:flex;align-items:center;justify-content:flex-start;min-width:44px;height:44px;padding:0 6px 0 0}
+:is(#p3,#p3volet) .p3point{width:15px;height:44px;display:flex;align-items:center;justify-content:center}
+:is(#p3,#p3volet) .p3point.actif{width:28px}
+:is(#p3,#p3volet) .p3point i{display:block;width:7px;height:7px;border-radius:4px;background:#3d4452;transition:width .2s,background .2s}
+:is(#p3,#p3volet) .p3point.actif i{width:20px;background:var(--a-ac)}
+:is(#p3,#p3volet) .p3points:disabled{opacity:.35}
+:is(#p3,#p3volet) .p3modif{grid-column:3;grid-row:1;justify-self:end;flex:none;min-height:44px;padding:0 0 0 10px;color:var(--a-ac);font-size:14px;font-weight:600}
+:is(#p3,#p3volet) .p3modif.actif{font-weight:700}
 #p3pages{display:flex;align-items:flex-start;margin:0 calc(-16px - env(safe-area-inset-right)) 0 -16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 #p3pages::-webkit-scrollbar{display:none}
-#p3 .p3page{flex:0 0 100%;box-sizing:border-box;min-width:0;padding:2px calc(16px + env(safe-area-inset-right)) 2px 16px;scroll-snap-align:start;scroll-snap-stop:always}
+:is(#p3,#p3volet) .p3page{flex:0 0 100%;box-sizing:border-box;min-width:0;padding:2px calc(16px + env(safe-area-inset-right)) 2px 16px;scroll-snap-align:start;scroll-snap-stop:always}
 #p3tuiles,#p3projets{display:contents}
-#p3 .p3grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,auto);gap:8px;align-content:start}
-#p3 .p3case{visibility:hidden}
+:is(#p3,#p3volet) .p3grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,auto);gap:8px;align-content:start}
+:is(#p3,#p3volet) .p3case{visibility:hidden}
 #p3volet.modif .p3page{display:block}
-#p3 .p3ajout{background:transparent;border:1px dashed #434b5a;color:var(--a-tx2)}
-#p3 .p3ajout .ico{color:var(--a-ac)}
-#p3 .p3ajout b{color:var(--a-tx)}
-#p3 .p3tuile.p3prj .ico{color:var(--pc)}
-#p3 .p3tuile.p3prj.actif .ico{color:var(--pc)}
-#p3 .p3org .arow{min-height:52px}
-#p3 .p3org .aorg.fixe::after{content:'';flex:none;width:44px}
-#p3 .p3org .aorg .atx b{font-size:15px;font-weight:550}
-#p3 .p3aide{margin:10px 2px 4px;color:var(--a-tx3);font-size:13px;line-height:1.45}
-#p3 .p3date{color:var(--a-tx2)}
+:is(#p3,#p3volet) .p3ajout{background:transparent;border:1px dashed #434b5a;color:var(--a-tx2)}
+:is(#p3,#p3volet) .p3ajout .ico{color:var(--a-ac)}
+:is(#p3,#p3volet) .p3ajout b{color:var(--a-tx)}
+:is(#p3,#p3volet) .p3tuile.p3prj .ico{color:var(--pc)}
+:is(#p3,#p3volet) .p3tuile.p3prj.actif .ico{color:var(--pc)}
+:is(#p3,#p3volet) .p3org .arow{min-height:52px}
+:is(#p3,#p3volet) .p3org .aorg.fixe::after{content:'';flex:none;width:44px}
+:is(#p3,#p3volet) .p3org .aorg .atx b{font-size:15px;font-weight:550}
+:is(#p3,#p3volet) .p3aide{margin:10px 2px 4px;color:var(--a-tx3);font-size:13px;line-height:1.45}
+:is(#p3,#p3volet) .p3date{color:var(--a-tx2)}
 #p3 #p3dessiner{margin-top:4px}
 #mmcorps .mmsec{display:block;margin:10px 4px 0;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
 #mmcorps #mmnom.vide{border-color:#d9534f;outline-color:#d9534f}
@@ -391,14 +392,14 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #mmcorps a.mmgros{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 10px 8px 14px;border-radius:10px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx);text-decoration:none}
 #mmcorps a.mmgros .mmtx{flex:1}
 #mmcorps button.mmcat .ico{color:var(--a-tx2)}
-#p3 :is(.p3tuile,.p3case){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:66px;padding:7px 2px 6px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);text-align:center;color:var(--a-tx)}
-#p3 :is(.p3tuile,.p3case) .ico{width:22px;height:22px;margin-bottom:3px;color:var(--a-tx2)}
-#p3 :is(.p3tuile,.p3case) b{max-width:100%;font-size:13px;font-weight:600;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#p3 :is(.p3tuile,.p3case) .p3n{font-size:12px;line-height:1.2;color:var(--a-tx3);font-variant-numeric:tabular-nums}
-#p3 .p3tuile.actif{background:#25304f;border-color:var(--a-ac);box-shadow:inset 0 0 0 1px rgba(91,124,250,.35)}
-#p3 .p3tuile.actif .ico{color:#8ea4ff}
-#p3 .p3tuile.actif .p3n{color:#aebcff}
-#p3 .p3tuile:active{background:var(--a-s3)}
+:is(#p3,#p3volet) :is(.p3tuile,.p3case){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:66px;padding:7px 2px 6px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);text-align:center;color:var(--a-tx)}
+:is(#p3,#p3volet) :is(.p3tuile,.p3case) .ico{width:22px;height:22px;margin-bottom:3px;color:var(--a-tx2)}
+:is(#p3,#p3volet) :is(.p3tuile,.p3case) b{max-width:100%;font-size:13px;font-weight:600;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#p3,#p3volet) :is(.p3tuile,.p3case) .p3n{font-size:12px;line-height:1.2;color:var(--a-tx3);font-variant-numeric:tabular-nums}
+:is(#p3,#p3volet) .p3tuile.actif{background:#25304f;border-color:var(--a-ac);box-shadow:inset 0 0 0 1px rgba(91,124,250,.35)}
+:is(#p3,#p3volet) .p3tuile.actif .ico{color:#8ea4ff}
+:is(#p3,#p3volet) .p3tuile.actif .p3n{color:#aebcff}
+:is(#p3,#p3volet) .p3tuile:active{background:var(--a-s3)}
 #p3bande{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:2px;min-height:48px;margin:12px calc(-16px - env(safe-area-inset-right)) 0 -16px;padding:2px calc(6px + env(safe-area-inset-right)) 2px 10px;background:var(--a-bg);border-bottom:1px solid var(--a-bd);transition:box-shadow .15s}
 #p3bande.colle{box-shadow:0 8px 16px -6px rgba(0,0,0,.6)}
 #p3 .p3titre{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 6px;color:var(--a-tx2)}
@@ -464,9 +465,9 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #mmcorps .aparcours.mmparcours{border-bottom-color:var(--a-bd)}
 #p3 .alig .acor{width:22px;justify-content:center}
 #p3 .alig .acor .aorimot{display:none}
-#p3{container-type:inline-size}
+#p3,#abvolet{container-type:inline-size}
 @container (max-width:380px){
-#p3 :is(.p3tuile,.p3case) b{font-size:12px}
+:is(#p3,#p3volet) :is(.p3tuile,.p3case) b{font-size:12px}
 }
 #p3 #p3chercher:focus-visible{outline:none}
 #mmcorps .statuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -1150,7 +1151,7 @@ const F3 = (() => {
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = '373ba5093a9d2fa3';
+const EMPREINTE_PAGE = '252e39b1ab599cdf';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -4041,7 +4042,7 @@ function dessinsCharges2() {
   if (P2.suivre) suivre2();
 }
 // le numéro de version de l'Atelier (le même que dans l'Atelier : fabriquer.py numero()), à côté de « Abtest »
-const NUMERO_ATELIER=189;
+const NUMERO_ATELIER=190;
 function remplirHaut2() {
   const h = $('#ahaut'),
     l1 = cree('div', 'al1'),

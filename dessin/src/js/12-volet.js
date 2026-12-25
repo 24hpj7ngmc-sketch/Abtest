@@ -486,12 +486,21 @@ function remplirModifPrj3() {
     const tu = cree('span', 'atuile aprj');
     tu.style.setProperty('--pc', o.coul);
     tu.appendChild(ico(o.ic));
-    const cache = TU.cacheP.includes(o.id);
+    const cache = TU.cacheP.includes(o.id),
+      extra = [];
+    // un projet à lui : ses options (renommer, couleur, supprimer)
+    if (o.id.startsWith('p:')) {
+      const r = btnAcc('aoeil', () => optionsProjet(projetDe(o.id.slice(2))), ico('crayon'));
+      r.dataset.act = 'nom';
+      r.setAttribute('aria-label', 'Renommer ' + o.nom + ', changer sa couleur ou le supprimer');
+      extra.push(r);
+    }
     const l = ligneOrg({
       id: o.id,
       titre: o.nom,
       tuile: tu,
       cache,
+      extra,
       oeil: () => {
         TU.cacheP = cache ? TU.cacheP.filter(x => x !== o.id) : TU.cacheP.concat(o.id);
         sauverTU();
@@ -509,7 +518,7 @@ function remplirModifPrj3() {
   });
   t.appendChild(box);
   t.appendChild(
-    cree('p', 'p3aide', 'Glisse ≡ pour changer l’ordre (le même que sur l’accueil). Renommer, la couleur, supprimer : ⋯ du projet, sur l’accueil.')
+    cree('p', 'p3aide', 'Glisse ≡ pour changer l’ordre. Le crayon : renommer, la couleur, supprimer.')
   );
 }
 

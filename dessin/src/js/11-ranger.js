@@ -283,7 +283,7 @@ function categorieBase(it) {
   // un modèle d'une autre île (« Tout », 12-lots.js) : les fonctions et les groupes de son lot
   const f = it.k && (it.lot ? it.lot.MODELS : MODELS)[it.k],
     groupes = it.lot ? it.lot.groupes : groupesCatalogue();
-  const nom = f && typeof f.categorie === 'string' ? f.categorie.replace(/\s+/g, ' ').trim() : '';
+  const nom = BONNE_PLACE[refM(it)] || (f && typeof f.categorie === 'string' ? f.categorie : '').replace(/\s+/g, ' ').trim();
   if (f && typeof f.categorieIcone === 'string') it.catIcone = f.categorieIcone;
   if (nom) {
     it.catChamp = nom;

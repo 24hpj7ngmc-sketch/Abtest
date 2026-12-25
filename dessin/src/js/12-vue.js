@@ -342,7 +342,7 @@ function echap() {
   // l'accueil : le menu du tri, puis d'une page de l'accueil à l'accueil, puis on le ferme
   if (ouvert('#accueil')) {
     if ($('#atrimenu')) return fermerTri();
-    if (ACC.page !== 'accueil') return allerPageAcc('accueil');
+    if (ACC.page !== 'accueil') return allerPageAcc(ACC.page === 'biblio' ? 'accueil' : ongletAcc());
     return fermerAccueil();
   }
   if (document.body.classList.contains('plein') && (R.on || SC.on || CP.on)) return pleinEcran(false);

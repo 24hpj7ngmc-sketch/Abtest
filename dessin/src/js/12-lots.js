@@ -112,14 +112,22 @@ function montrerVoulu() {
 const itemAilleurs = (page, id) => (LOT.items[page] || []).find(i => i.id === id) || null;
 // les modèles de « Tout » : ceux de cette île, puis ceux des lots chargés (sans ceux qu'on a supprimés)
 function entreesTout() {
-  const E = TOUS.filter(i => !estSupprime(i)).map(entreeDe);
+  // (sans les sortis ni les jumeaux d'une île à l'autre : 11-tri.js)
+  const vus = new Set(),
+    neuf = i => {
+      const j = jumeau(refM(i));
+      return !estSupprime(i) && !estSorti(refM(i)) && !vus.has(j) && vus.add(j);
+    };
+  const E = TOUS.filter(neuf).map(entreeDe);
   for (const p of AUTRES_PAGES)
-    for (const it of LOT.items[p] || []) if (!estSupprime(it)) E.push({ r: refM(it), page: p, id: it.id, it, n: it.n, ici: false });
+    for (const it of LOT.items[p] || []) if (neuf(it)) E.push({ r: refM(it), page: p, id: it.id, it, n: it.n, ici: false });
   return E;
 }
-// le nombre de modèles des trois îles (la tuile « Tout »)
+// le nombre de modèles des trois îles, chacun une fois (la tuile « Tout »), d'après la liste des vignettes
 function nbTout() {
-  let n = 0;
-  for (const p of Object.keys(PAGES_NOM)) n += nbModeles(p) || (LOT.items[p] || []).length;
-  return n;
+  return new Set(
+    Object.keys(VIGS_DEPOT)
+      .filter(r => !estSorti(r) && !(r.startsWith(PAGE + '|') && SUPPR.has(r.slice(PAGE.length + 1))))
+      .map(jumeau)
+  ).size;
 }

@@ -300,7 +300,7 @@ function optionsProjet(p) {
           if (LST.filtre === 'p:' + p.id) LST.filtre = 'tout';
           if (ACC.filtre === 'p:' + p.id) {
             ACC.filtre = 'tout';
-            if (accOuvert() && ACC.page === 'liste') ACC.page = 'accueil';
+            if (accOuvert() && ACC.page === 'liste') ACC.page = 'biblio';
           }
           fermerM();
           apresRangement();

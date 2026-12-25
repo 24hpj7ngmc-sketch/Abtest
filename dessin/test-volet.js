@@ -26,7 +26,9 @@ module.exports = async function testVolet(chromium, args, note) {
   const srv = await serveur(__dirname);
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const b = await chromium.launch({ args });
+  // PROFIL='iPhone 13' : un seul téléphone, à lancer en même temps que les autres
   for (const profil of ['iPhone 13', 'iPhone 13 landscape', 'Pixel 7', 'Pixel 7 landscape']) {
+    if (process.env.PROFIL && process.env.PROFIL !== profil) continue;
     const paysage = profil.includes('landscape');
     const ctx = await b.newContext(Object.assign({}, devices[profil]));
     // sans l'accueil ni la bulle d'aide ; la vitrine ne tourne pas toute seule
@@ -176,14 +178,14 @@ module.exports = async function testVolet(chromium, args, note) {
       JSON.stringify({ ctx: tout.ctx, titre: tout.titre, lots: tout.lots, ilesDe: tout.ilesDe })
     );
     verifie(
-      'Tout : les catégories réunies par nom, les nombres additionnés (Héros, Armes, Habitants, Décor) ; chaque modèle une fois',
-      nT('Héros') === nB(/^Héros/) + tout.herosProp &&
-        nT('Héros') === 18 + tout.herosProp &&
-        nT('Armes') === nB(/^Armes/) &&
-        nT('Habitants') === nB(/^Habitants/) &&
-        nT('Décor') === nB(/^Décors/) &&
+      'Tout : les catégories réunies par nom, un modèle commun à plusieurs îles compté une fois (11-tri.js)',
+      nT('Héros') === 9 &&
+        nT('Armes') === 14 &&
+        nT('Habitants') === nB(/^Habitants/) / 3 &&
+        nT('Tourelles') === -1 &&
+        nT('Zombies') === -1 &&
         tout.tuiles.filter(t => t[0] !== 'Récemment').reduce((a, t) => a + t[1], 0) === tout.nb &&
-        tout.nb === tout.iles.reduce((a, n) => a + n, 0),
+        tout.nb < tout.iles.reduce((a, n) => a + n, 0),
       JSON.stringify({ tuiles: tout.tuiles, nb: tout.nb, iles: tout.iles, herosProp: tout.herosProp })
     );
     // le volet : chaque page a 2 rangées de 4 (des cases invisibles complètent) ; « ＋ Catégorie » au bout de la dernière page des
@@ -296,8 +298,8 @@ module.exports = async function testVolet(chromium, args, note) {
         JSON.stringify({ l0, l1, l2, l3, pg1 })
       );
       // un modèle d'une autre île dans la vitrine (sa ligne touchée) ; l'adresse le garde
-      await tape('.p3tuile[data-g="Héros"]', 300);
-      await tape('#p3lignes .alig[data-r="toit.html|hero.roc"] .amod', 900);
+      await tape('.p3tuile[data-g="Défenses"]', 300);
+      await tape('#p3lignes .alig[data-r="toit.html|mur"] .amod', 900);
       await p.waitForFunction(() => !window.VIS.rangement.CHG.it && window.VIS.info && window.VIS.etat.it.page === 'toit.html', null, { timeout: 30000 }).catch(() => null);
       const ail = await ev(() => ({
         it: window.VIS.etat.it.page + '|' + window.VIS.etat.it.id,
@@ -307,13 +309,13 @@ module.exports = async function testVolet(chromium, args, note) {
         ligne: (document.querySelector('#p3lignes .alig.courant') || {}).textContent || ''
       }));
       verifie(
-        'Tout : un modèle de Dernier Toit s’affiche dans la vitrine (« Héros · Dernier Toit ») ; l’adresse le garde',
-        ail.it === 'toit.html|hero.roc' && ail.tris > 100 && !ail.err && ail.hash.includes('m=toit.html%7Chero.roc') && /Héros · Dernier Toit/.test(ail.ligne),
+        'Tout : un modèle de Dernier Toit s’affiche dans la vitrine (« Défenses · Dernier Toit ») ; l’adresse le garde',
+        ail.it === 'toit.html|mur' && ail.tris > 100 && !ail.err && ail.hash.includes('m=toit.html%7Cmur') && /Défenses · Dernier Toit/.test(ail.ligne),
         JSON.stringify(ail)
       );
       // ◀ ▶ passent d'une île à l'autre, sans recharger
-      const L = await ev(() => window.VIS.page3.categories().find(k => k.g === 'Héros').L.map(e => (e.page || 'index.html') + '|' + e.id));
-      const i0 = L.indexOf('toit.html|hero.roc');
+      const L = await ev(() => window.VIS.page3.categories().find(k => k.g === 'Défenses').L.map(e => (e.page || 'index.html') + '|' + e.id));
+      const i0 = L.indexOf('toit.html|mur');
       await tape('#suiv', 500);
       await p.waitForFunction(() => !window.VIS.rangement.CHG.it && window.VIS.info, null, { timeout: 30000 });
       const s1 = await ev(() => (window.VIS.etat.it.page || 'index.html') + '|' + window.VIS.etat.it.id + '|' + !window.VIS.info.erreur);
@@ -357,9 +359,10 @@ module.exports = async function testVolet(chromium, args, note) {
       JSON.stringify(c1)
     );
     verifie(
-      'plus de « Propositions » : les dragons et les requins dans « Créatures »',
+      'plus de « Propositions » : le dragon, les requins, la raie dans « Créatures » ; les vieux essais sortis',
       !c1.noms.some(n => /Proposition/.test(n)) &&
-        ['dragon.feu', 'dragon.feu.v2', 'requin.eau', 'requin.eau.lisse', 'requin.six'].every(id => c1.creatures.includes(id)),
+        ['dragon.feu.v2', 'requin.six', 'inspi.raie'].every(id => c1.creatures.includes(id)) &&
+        !c1.creatures.includes('dragon.feu'),
       JSON.stringify(c1.creatures)
     );
     let m = await mesure('#p3 button,#v3 button');

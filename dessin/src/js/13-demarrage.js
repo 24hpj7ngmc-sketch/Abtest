@@ -37,7 +37,7 @@ try{ouvrirDepart=sessionStorage.getItem('atelier.ouvrir')||'';sessionStorage.set
 // après un rechargement : l'écran où l'on était (12-ecran.js), avec son modèle (l'adresse gardée) et l'angle de la vue
 const EC=ouvrirDepart?null:lireEcran();
 const h0=lireHash()||(EC&&EC.h?lireHash(EC.h.slice(1)):null)||lireHash(dernierSauve());
-const premier=h0?h0.it:(TOUS.find(i=>!estSupprime(i))||TOUS[0]);
+const premier=h0?h0.it:(TOUS.find(i=>!estSupprime(i)&&!estSorti(refM(i)))||TOUS[0]);
 // l'accueil : à une nouvelle ouverture de l'appli (rien de gardé dans sessionStorage), sauf si l'adresse vise un modèle ; après un
 // rechargement, seulement si l'on y était
 let accueilAuDepart=false;

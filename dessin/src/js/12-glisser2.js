@@ -30,10 +30,10 @@ function arriverPage(k) {
   // l'Accueil (0) ou la Bibliothèque (3) : une page de #accueil, sous la place de l'en-tête
   ACC.page = k === 3 ? 'biblio' : 'accueil';
   ACC.org = '';
+  $('#accueil').classList.add('glvu');
   remplirAccueil();
   PLACE_GL.style.height = haut.offsetHeight + 'px';
   $('#accueil').prepend(PLACE_GL);
-  $('#accueil').classList.add('glvu');
   const p = $(PAGES_ACC[ACC.page]);
   p.scrollTop = 0;
   return p;
@@ -49,8 +49,9 @@ function partirPage(k) {
 }
 (() => {
   // l'onglet montré : 1 le Studio, 2 le Direct, 3 la Bibliothèque, 0 un autre (12-glisser.js s'en occupe)
-  const ici = () => (studioOuvert() ? 1 : DI.on ? (DI.plein ? 0 : 2) : accOuvert() && ACC.page === 'biblio' ? 3 : 0);
-  const PAGES = ['', '#studio', '#direct', '#apbi'];
+  const ici = () => (studioOuvert() ? 1 : DI.on ? (DI.plein ? 0 : 2) : accOuvert() && ongletAcc() === 'biblio' && !ACC.org ? 3 : 0);
+  // (la Bibliothèque : aussi sa liste, ses scènes, ses suggestions)
+  const page = de => (de === 3 ? PAGES_ACC[ACC.page] : ['', '#studio', '#direct'][de]);
   const ONGLETS = ['#aaccueil', '#astudio', '#adirect', '#abiblio'];
   const allumer = k => ONGLETS.forEach((s, n) => $(s).classList.toggle('actif', n === k));
   let g = null;
@@ -58,9 +59,9 @@ function partirPage(k) {
     const t = e.target,
       de = ici();
     if (!de || e.touches.length !== 1 || GESTE.qui || !t || !t.closest) return 0;
-    if (e.touches[0].clientX < GL.bord || t.closest('input,textarea,select,#dicv,.dietapes')) return 0;
+    if (e.touches[0].clientX < GL.bord || t.closest('input,textarea,select,#dicv,.dietapes,#p3volet')) return 0;
     if ((STU.ouverte && de === 1) || ($('#stfeuille') && !$('#stfeuille').hidden)) return 0;
-    return t.closest('#ahaut') || t.closest(PAGES[de]) ? de : 0;
+    return t.closest('#ahaut') || t.closest(page(de)) ? de : 0;
   }
   // une rangée sous le doigt peut-elle encore défiler dans ce sens ?
   function defile(t, dx) {
@@ -78,7 +79,7 @@ function partirPage(k) {
     g.vers = o ? vers : -1;
     g.sens = Math.sign(dx);
     g.x0 += dx;
-    g.page = $(PAGES[g.de]);
+    g.page = $(page(g.de));
     GESTE.qui = 'glisser';
     if (o) g.suite = arriverPage(vers);
   }

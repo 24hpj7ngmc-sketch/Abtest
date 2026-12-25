@@ -22,7 +22,8 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
   // g : le geste en cours ; fin : le dernier glissé lâché (sa page finit de glisser)
   let g = null,
     fin = null,
-    raf = 0;
+    raf = 0,
+    copie = null;
   // arrivé de Planche en glissant (src/planche/js/16-glisser.js) : l'accueil arrive en fondu
   try {
     if (sessionStorage.getItem('atelier.glisse')) {
@@ -48,7 +49,7 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
     const b = document.body.classList;
     if (['editeur', 'retouche', 'scenes', 'comparer', 'plein', 'direct', 'studio'].some(c => b.contains(c))) return false;
     if (!$('#liste').hidden || ['#plus', '#mmenu', '#phmenu', '#edsheet'].some(s => !$(s).hidden)) return false;
-    if (ACC.org || (accOuvert() && ACC.page === 'biblio')) return false;
+    if (ACC.org || (accOuvert() && ongletAcc() === 'biblio')) return false;
     const t = e.target;
     if (!t || !t.closest) return false;
     if (accOuvert() ? !t.closest('#accueil') : !t.closest('#ahaut,#p3,#p3nouveau')) return false;
@@ -78,12 +79,17 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
       ];
     } else {
       // 3D → Bibliothèque : comme son segment l'ouvrira (en haut)
+      // (son volet y passe ; une image reste sur la page 3D pendant le geste)
+      const x = $('#p3pages').scrollLeft;
+      copie = VOLET_EL.cloneNode(true);
       ACC.page = 'biblio';
       ACC.org = '';
+      $('#accueil').classList.add('glvu');
       remplirAccueil();
       $('#apbi').scrollTop = 0;
       $('#accueil').prepend(place);
-      $('#accueil').classList.add('glvu');
+      $('#p3bande').before(copie);
+      $('#p3pages').scrollLeft = x;
       g.mob = [[$('#apbi'), -W]].concat(page3().map(n => [n, 0]));
     }
     for (const [n] of g.mob) n.style.willChange = 'transform';
@@ -109,6 +115,8 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
         n.style.willChange = '';
       }
     place.remove();
+    if (copie) copie.remove();
+    copie = null;
     $('#accueil').classList.remove('glvu');
     if (t && t.vers === 2) partirPage(1);
     document.body.classList.remove('glisse');

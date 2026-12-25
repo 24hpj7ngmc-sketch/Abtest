@@ -96,6 +96,8 @@ function squeletteListeAcc() {
 }
 function remplirListeAcc() {
   squeletteListeAcc();
+  // « ‹ » ramène à l'onglet d'où l'on vient
+  $('#apm .aretour').replaceWith(boutonRetour());
   const ch = $('#achercher');
   if (ch.value !== ACC.q) ch.value = ACC.q;
   remplirLignesAcc();
@@ -160,8 +162,10 @@ function nomFiltre(f) {
 function entreesAcc() {
   const f = ACC.filtre;
   let L = [];
-  if (f === 'tout') L = TOUS.map(entreeDe);
-  else if (f === 'miens') L = TOUS.filter(i => i.groupe === MIENS).map(entreeDe);
+  // (les modèles sortis de la Bibliothèque, 11-tri.js : seulement quand on les cherche)
+  const la = TOUS.filter(i => ACC.q.trim() || !estSorti(refM(i)));
+  if (f === 'tout') L = la.map(entreeDe);
+  else if (f === 'miens') L = la.filter(i => i.groupe === MIENS).map(entreeDe);
   else if (f === 'fav') L = RG.fav.map(deRef);
   else if (f === 'recents') L = RG.recents.map(deRef);
   else if (f.startsWith('s:'))
@@ -175,7 +179,7 @@ function entreesAcc() {
     // par origine : les modèles de l'île, les dessins de Planche, les scènes de l'île et les dessins envoyés dont le parcours passe par
     // elle (12-origine.js)
     const o = f.slice(2);
-    L = TOUS.map(entreeDe).concat(
+    L = la.map(entreeDe).concat(
       (PL.items || []).map(d => entreeProjet('d:' + d.id)),
       scenesIci().map(s => entreeProjet('s:' + s.id)),
       (IMAGES_DEPOT || []).map(p => ({ r: 'i:' + p, p, n: nomDessin(p) }))
