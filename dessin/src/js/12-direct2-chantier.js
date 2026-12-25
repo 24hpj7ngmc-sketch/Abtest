@@ -1,0 +1,448 @@
+// Le Direct, deuxième partie (25/12) : le chantier, une création longue (une île, un bâtiment…) qui se construit pièce par pièce sous les
+// yeux de Grand Dieu tout-puissant, et qu'on peut revoir depuis le début. Le Claude qui travaille lance son script Blender avec
+// dessin/direct_blender.py : chaque objet créé part aussitôt (sa forme et ses couleurs, pas une photo), et c'est le téléphone qui le
+// dessine ; on tourne donc autour pendant que ça se construit. Des images (croquis, rendus) peuvent se glisser entre les pièces.
+// Les pièces n'arrivent pas par le site (rien à republier) mais par une base Firestore : cet onglet relit sa fiche toutes les 2 secondes et
+// ne demande la suite que s'il y en a. Le réglage « projet/code » vient d'un lien (…/dessin/#direct=projet/code), gardé sur le téléphone,
+// jamais dans le dépôt (il est public). « dossier:… » lit les mêmes fichiers dans un dossier du site (les essais).
+// Une fiche : { session, titre, qui, etat, n (le dernier lot), heure }. Un lot : { n, d } ; d = base64(gzip(JSON)), une liste de groupes
+// { t (heure), ph (phrase), o: [opérations] } : { o:'+', id, b, v, i, c, m, l } (une pièce), { o:'-', id } (enlevée), { o:'img', src }.
+const CH = {
+  cle: 'atelier.direct.flux',
+  src: null,
+  fiche: null,
+  on: false,
+  lu: 0,
+  G: [],
+  P: [],
+  vivant: new Map(),
+  blocs: [],
+  anim: [],
+  // k : le nombre de groupes montrés (à virgule pendant la lecture) ; mode : direct, film ou pause
+  k: 0,
+  kVu: 0,
+  mode: 'direct',
+  auto: true,
+  boite: null,
+  minuterie: 0,
+  occupe: false,
+  racine: null,
+  tPrec: 0
+};
+const CH_BLOC = 12000;
+(function () {
+  const m = /^#direct=(.+)$/.exec(location.hash);
+  if (!m) return;
+  try {
+    localStorage.setItem(CH.cle, decodeURIComponent(m[1]));
+    history.replaceState(null, '', '#direct');
+  } catch (_) {}
+})();
+// ---------------------------------------------------------------- lire la base (ou un dossier)
+function sourceChantier() {
+  let r = '';
+  try {
+    r = localStorage.getItem(CH.cle) || '';
+  } catch (_) {}
+  if (!r) return null;
+  if (r.startsWith('dossier:')) {
+    const base = new URL(r.slice(8).replace(/\/*$/, '/'), location.href);
+    if (base.origin !== location.origin) return null;
+    const lire = async f => {
+      const x = await fetch(base + f + '?t=' + Date.now(), { cache: 'no-store' });
+      if (x.status === 404) return null;
+      if (!x.ok) throw new Error('HTTP ' + x.status);
+      return x.json();
+    };
+    return {
+      fiche: () => lire('fiche.json'),
+      lots: async (s, de, a) => (await Promise.all(Array.from({ length: Math.min(20, a - de) }, (_, i) => lire(s + '/' + (de + 1 + i) + '.json')))).filter(Boolean)
+    };
+  }
+  const m = /^([a-z0-9-]+)\/([A-Za-z0-9_-]+)$/.exec(r);
+  if (!m) return null;
+  const doc = 'https://firestore.googleapis.com/v1/projects/' + m[1] + '/databases/(default)/documents/direct/' + m[2],
+    val = v => ('integerValue' in v ? +v.integerValue : v.stringValue),
+    champs = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, val(v)]));
+  return {
+    fiche: async () => {
+      const x = await fetch(doc, { cache: 'no-store' });
+      if (x.status === 404) return null;
+      if (!x.ok) throw new Error('HTTP ' + x.status);
+      return champs(await x.json());
+    },
+    lots: async (s, de) => {
+      const q = {
+        from: [{ collectionId: s }],
+        where: { fieldFilter: { field: { fieldPath: 'n' }, op: 'GREATER_THAN', value: { integerValue: String(de) } } },
+        orderBy: [{ field: { fieldPath: 'n' } }],
+        limit: 20
+      };
+      const x = await fetch(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
+      if (!x.ok) throw new Error('HTTP ' + x.status);
+      return (await x.json()).filter(r => r.document).map(r => champs(r.document));
+    }
+  };
+}
+const octetsB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function ouvrirLot(d) {
+  const f = new Blob([octetsB64(d)]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(f).text());
+}
+async function verifierChantier() {
+  if (!DI.on || CH.occupe || document.visibilityState !== 'visible') return;
+  if (!CH.src) CH.src = sourceChantier();
+  if (!CH.src) return;
+  CH.occupe = true;
+  try {
+    const f = await CH.src.fiche();
+    CH.reseau = 'ok';
+    if (f && f.session) {
+      if (!CH.fiche || CH.fiche.session !== f.session) viderChantier();
+      CH.fiche = f;
+      // le chantier passe devant l'ancien Direct tant qu'il est le plus récent
+      const passe = !DI.data || String(f.heure) >= String(DI.data.heure || '');
+      if (passe !== CH.on) basculerChantier(passe);
+      while (CH.on && DI.on && CH.lu < f.n) {
+        const L = await CH.src.lots(f.session, CH.lu, f.n);
+        if (!L.length) break;
+        // les lots se suivent : un trou (un lot pas encore lisible) attend la relecture suivante
+        let suite = false;
+        for (const l of L.sort((a, b) => a.n - b.n)) {
+          if (l.n !== CH.lu + 1) break;
+          for (const g of await ouvrirLot(l.d)) ajouterGroupe(g);
+          CH.lu = l.n;
+          suite = true;
+        }
+        if (!suite) break;
+      }
+      // on arrive en cours de route : tout ce qui est déjà fait est là d'un coup, la suite se construit sous les yeux
+      if (CH.neuf && CH.G.length) {
+        CH.neuf = false;
+        CH.k = CH.G.length;
+      }
+    }
+  } catch (e) {
+    CH.reseau = 'horsligne';
+  } finally {
+    CH.occupe = false;
+    if (CH.on) majChantier();
+  }
+}
+// ---------------------------------------------------------------- les pièces
+function viderChantier() {
+  for (const b of CH.blocs) if (b.mesh) b.mesh.geometry.dispose();
+  for (const a of CH.anim) a.mesh.geometry.dispose();
+  if (CH.racine) while (CH.racine.children.length) CH.racine.remove(CH.racine.children[0]);
+  Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, boite: null, neuf: true });
+}
+function ajouterGroupe(g) {
+  const n = CH.G.length + 1;
+  for (const o of g.o || []) {
+    if (o.o === 'img') g.img = String(o.src).startsWith('data:image/') ? o.src : '';
+    const vieux = (o.o === '+' || o.o === '-') && CH.vivant.get(o.id);
+    if (vieux) {
+      vieux.g1 = n;
+      CH.vivant.delete(o.id);
+    }
+    if (o.o !== '+') continue;
+    const p = lirePiece(o);
+    p.g0 = n;
+    p.g1 = Infinity;
+    CH.vivant.set(o.id, p);
+    CH.P.push(p);
+    let b = CH.blocs[CH.blocs.length - 1];
+    if (!b || b.n + p.n > CH_BLOC) CH.blocs.push((b = { n: 0, P: [], mesh: null, forme: false }));
+    p.de = b.n;
+    p.bloc = b;
+    b.n += p.n;
+    b.P.push(p);
+    b.forme = false;
+  }
+  g.o = null;
+  CH.G.push(g);
+}
+// une pièce : v = les sommets (16 bits, dans la boîte b), i = les triangles, m = la couleur de chaque triangle (dans c), l = lisse
+function lirePiece(o) {
+  const V = new Uint16Array(octetsB64(o.v).buffer),
+    brut = octetsB64(o.i).buffer,
+    I = o.g ? new Uint32Array(brut) : new Uint16Array(brut),
+    M = o.m ? octetsB64(o.m) : null,
+    [x0, y0, z0, dx, dy, dz] = o.b,
+    n = I.length,
+    pos = new Float32Array(n * 3),
+    nor = new Float32Array(n * 3),
+    col = new Float32Array(n * 3),
+    som = o.l ? new Float32Array(V.length) : null;
+  for (let t = 0; t < n; t += 3) {
+    for (let j = 0; j < 3; j++) {
+      const s = I[t + j] * 3,
+        q = (t + j) * 3;
+      pos[q] = x0 + (V[s] / 65535) * dx;
+      pos[q + 1] = y0 + (V[s + 1] / 65535) * dy;
+      pos[q + 2] = z0 + (V[s + 2] / 65535) * dz;
+      const c = o.c[M ? M[t / 3] : 0] || o.c[0];
+      col.set(c, q);
+    }
+    const a = t * 3,
+      ux = pos[a + 3] - pos[a],
+      uy = pos[a + 4] - pos[a + 1],
+      uz = pos[a + 5] - pos[a + 2],
+      vx = pos[a + 6] - pos[a],
+      vy = pos[a + 7] - pos[a + 1],
+      vz = pos[a + 8] - pos[a + 2],
+      N = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx],
+      l = Math.hypot(...N) || 1;
+    for (let j = 0; j < 3; j++) {
+      if (som) for (let e = 0; e < 3; e++) som[I[t + j] * 3 + e] += N[e];
+      else for (let e = 0; e < 3; e++) nor[a + j * 3 + e] = N[e] / l;
+    }
+  }
+  if (som)
+    for (let t = 0; t < n; t++) {
+      const s = I[t] * 3,
+        l = Math.hypot(som[s], som[s + 1], som[s + 2]) || 1;
+      for (let e = 0; e < 3; e++) nor[t * 3 + e] = som[s + e] / l;
+    }
+  return { n, pos, nor, col, min: [x0, y0, z0], max: [x0 + dx, y0 + dy, z0 + dz] };
+}
+const viePiece = (p, k) => p.g0 <= k && k < p.g1;
+let CH_MAT = null;
+function meshChantier(pos, nor, col, idx) {
+  if (!CH_MAT) CH_MAT = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (idx) g.setIndex(new THREE.BufferAttribute(idx, 1));
+  const m = new THREE.Mesh(g, CH_MAT);
+  m.castShadow = m.receiveShadow = true;
+  // la boîte change à chaque pièce : on ne trie pas par le champ de vue
+  m.frustumCulled = false;
+  return m;
+}
+// un bloc : ses pièces dans un seul maillage (peu d'ordres de dessin, même pour une île) ; l'index dit lesquelles se voient
+function formerBloc(b) {
+  if (!b.forme) {
+    if (b.mesh) {
+      CH.racine.remove(b.mesh);
+      b.mesh.geometry.dispose();
+    }
+    const pos = new Float32Array(b.n * 3),
+      nor = new Float32Array(b.n * 3),
+      col = new Float32Array(b.n * 3);
+    for (const p of b.P) {
+      pos.set(p.pos, p.de * 3);
+      nor.set(p.nor, p.de * 3);
+      col.set(p.col, p.de * 3);
+    }
+    b.mesh = meshChantier(pos, nor, col, new Uint32Array(b.n));
+    CH.racine.add(b.mesh);
+    b.forme = true;
+  }
+  const ix = b.mesh.geometry.index;
+  let n = 0;
+  for (const p of b.P) if (viePiece(p, CH.kVu) && !p.anim) for (let i = 0; i < p.n; i++) ix.array[n++] = p.de + i;
+  ix.count = n;
+  ix.needsUpdate = true;
+  b.mesh.visible = n > 0;
+  b.sale = false;
+}
+// montrer les k premiers groupes ; les pièces qui viennent d'arriver tombent en place
+function montrerChantier(k, saut) {
+  k = Math.max(0, Math.min(CH.G.length, k));
+  const a = CH.kVu,
+    lo = Math.min(a, k),
+    hi = Math.max(a, k);
+  if (saut || k < a) finirAnims();
+  CH.kVu = k;
+  const t = performance.now();
+  let mn = null,
+    mx = null,
+    tris = 0;
+  for (const p of CH.P) {
+    if ((p.g0 > lo && p.g0 <= hi) || (p.g1 > lo && p.g1 <= hi)) p.bloc.sale = true;
+    if (!viePiece(p, k)) continue;
+    tris += p.n / 3;
+    mn = mn ? mn.map((v, i) => Math.min(v, p.min[i])) : p.min.slice();
+    mx = mx ? mx.map((v, i) => Math.max(v, p.max[i])) : p.max.slice();
+    if (!saut && p.g0 > a && !p.anim && CH.anim.length < 24) {
+      const c = p.min.map((v, i) => (v + p.max[i]) / 2),
+        pos = p.pos.slice();
+      for (let i = 0; i < pos.length; i++) pos[i] -= c[i % 3];
+      const m = meshChantier(pos, p.nor, p.col, null);
+      m.position.set(c[0], c[1], c[2]);
+      m.scale.setScalar(0.01);
+      CH.racine.add(m);
+      p.anim = true;
+      CH.anim.push({ p, m, mesh: m, c, h: p.max[1] - p.min[1], t });
+    }
+  }
+  CH.boite = mn && { min: mn, max: mx };
+  CH.tris = tris;
+  majChantier();
+}
+function finirAnims(t) {
+  CH.anim = CH.anim.filter(x => {
+    const u = t === undefined ? 1 : (t - x.t) / 420;
+    if (u < 1 && viePiece(x.p, CH.kVu)) {
+      const e = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);
+      x.m.scale.setScalar(Math.max(0.01, e));
+      x.m.position.y = x.c[1] + (1 - u) * (1 - u) * Math.min(2, x.h + 0.3);
+      return true;
+    }
+    x.p.anim = false;
+    x.p.bloc.sale = true;
+    CH.racine.remove(x.m);
+    x.m.geometry.dispose();
+    return false;
+  });
+}
+// ---------------------------------------------------------------- le dessin (appelé par boucleDirect)
+function boucleChantier(now) {
+  const dt = Math.min(0.1, (now - CH.tPrec) / 1000 || 0);
+  CH.tPrec = now;
+  const N = CH.G.length;
+  // une image reste 3 secondes à l'écran avant la pièce suivante
+  const g = CH.G[CH.kVu - 1];
+  if (g !== CH.gVu) {
+    CH.gVu = g;
+    CH.tImg = g && g.img ? now : -1e9;
+  }
+  if (CH.k < N && CH.mode !== 'pause' && now - CH.tImg > 3000) {
+    // en direct : ce qui est arrivé d'un coup se pose en une dizaine de secondes, une pièce à la fois si possible ; le film dure 40 s au plus
+    CH.k = Math.min(N, CH.k + dt * (CH.mode === 'film' ? Math.max(2, N / 40) : Math.max(1.5, (N - CH.k) / 8)));
+    if (CH.k >= N && CH.mode === 'film') CH.mode = 'direct';
+  }
+  if (Math.floor(CH.k) !== CH.kVu) montrerChantier(Math.floor(CH.k), Math.abs(Math.floor(CH.k) - CH.kVu) > 40);
+  finirAnims(now);
+  for (const b of CH.blocs) if (b.sale || !b.forme) formerBloc(b);
+  const v = DI.vue;
+  if (CH.boite) {
+    // une île (elle descend sous zéro) flotte, sans le sol de l'Atelier ; un bâtiment est posé dessus, un rien plus haut
+    const b = poserDirect(CH.boite, { ref: 0, sol: CH.boite.min[1] < -0.3 ? 0 : 1 });
+    DI.sol.position.y = -0.02;
+    // le cadrage suit la construction tant qu'on n'a pas touché la vue
+    const c = $('#dicv'),
+      a = c.clientHeight ? Math.max(0.2, c.clientWidth / c.clientHeight) : 1,
+      but = { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 },
+      f = CH.cadre ? 1 - Math.exp(-dt * 2.5) : 1;
+    Object.assign(v, b);
+    if (CH.auto) for (const x in but) v[x] += (but[x] - v[x]) * f;
+    CH.cadre = true;
+  } else {
+    DI.rep.visible = false;
+    fondDirect(false);
+  }
+  if (DI.tourne) v.az += dt * 9;
+  const c = $('#dicv'),
+    w = c.clientWidth,
+    h = c.clientHeight;
+  if (!w || !h) return;
+  if (renderer._cw !== w || renderer._ch !== h) renderer.setSize(w, h, false);
+  if (c.width !== cv.width || c.height !== cv.height) {
+    c.width = cv.width;
+    c.height = cv.height;
+  }
+  camDirect(w / h);
+  renderer.render(DI.scene, DI.cam);
+  c.getContext('2d').drawImage(cv, 0, 0);
+  CH.images = (CH.images || 0) + 1;
+}
+// ---------------------------------------------------------------- l'onglet
+function construireChantier() {
+  if ($('#dichantier')) return;
+  const p = cree('div', 'dichantier');
+  p.id = 'dichantier';
+  const r = cree('input');
+  r.type = 'range';
+  r.id = 'dichk';
+  r.min = 0;
+  r.step = 1;
+  r.setAttribute('aria-label', 'Revoir la construction');
+  r.addEventListener('input', () => {
+    CH.k = +r.value;
+    CH.mode = CH.k >= CH.G.length ? 'direct' : 'pause';
+    montrerChantier(CH.k, true);
+  });
+  const l = cree('div', 'dichl'),
+    film = btnAcc('', () => {
+      CH.k = 0;
+      CH.mode = 'film';
+      montrerChantier(0, true);
+    }, ico('tourne'), cree('span', '', 'Revoir du début')),
+    dir = btnAcc('', () => {
+      CH.k = CH.G.length;
+      CH.mode = 'direct';
+      montrerChantier(CH.k, true);
+    }, ico('direct'), cree('span', '', 'En direct'));
+  film.id = 'dichfilm';
+  dir.id = 'dichdir';
+  l.append(film, dir);
+  p.append(r, l);
+  $('#direct .dihisto').appendChild(p);
+  const im = cree('img', 'dichimg');
+  im.id = 'dichimg';
+  im.alt = 'Image de l’étape';
+  im.hidden = true;
+  $('#dicv').after(im);
+  const touche = () => (CH.auto = false);
+  $('#dicv').addEventListener('pointerdown', touche);
+  $('#dicv').addEventListener('wheel', touche, { passive: true });
+  $('#dicentre').addEventListener('click', () => (CH.auto = true));
+}
+function basculerChantier(oui) {
+  construireChantier();
+  CH.on = oui;
+  $('#direct').classList.toggle('chantier', oui);
+  if (oui) {
+    retirerDirect();
+    DI.affiche = 0;
+    if (!CH.racine) CH.racine = new THREE.Group();
+    DI.scene.add(CH.racine);
+    CH.cadre = false;
+  } else {
+    DI.scene.remove(CH.racine);
+    DI.sol.position.y = 0;
+    $('#dichimg').hidden = true;
+    $('#direct .dihtitre').firstChild.textContent = 'Dernières étapes';
+    DI.cleVue = '';
+    afficherEtapeDirect();
+  }
+  DI.dirty = true;
+  majDirect();
+}
+function majChantier() {
+  const f = CH.fiche,
+    p = $('#direct');
+  if (!f || !p || !CH.on) return;
+  const N = CH.G.length,
+    k = CH.kVu,
+    g = CH.G[k - 1],
+    hors = CH.reseau === 'horsligne',
+    vieux = !(Date.now() - Date.parse(f.heure) < DI.perime),
+    et = hors ? 'horsligne' : (f.etat === 'fini' || vieux) && !(k < N && CH.mode === 'direct') ? 'fini' : 'encours';
+  p.dataset.etat = et;
+  p.classList.toggle('sansmodele', !k);
+  $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? 'Terminé' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
+  $('#dinom').textContent = f.titre || 'Direct';
+  $('#diphrase').textContent = (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
+  const l = [];
+  if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));
+  if (CH.tris) l.push(nb(CH.tris) + ' triangles');
+  $('#diquand').textContent = l.join(' · ');
+  $('#direct .dihtitre').firstChild.textContent = 'Étape ' + nb(k) + ' sur ' + nb(N);
+  $('#diverif').textContent = '';
+  $('#divide').hidden = $('#dimsg').hidden = $('#diancien').hidden = true;
+  const r = $('#dichk');
+  r.max = N;
+  r.value = k;
+  r.style.setProperty('--p', (N ? (100 * k) / N : 0) + '%');
+  $('#dichdir').classList.toggle('on', CH.mode === 'direct');
+  $('#dichfilm').classList.toggle('on', CH.mode === 'film');
+  const im = $('#dichimg'),
+    s = (g && g.img) || '';
+  if (s && im.src !== s) im.src = s;
+  im.hidden = !s;
+}
+window.CHANTIER = { CH, verifier: verifierChantier };

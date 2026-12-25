@@ -160,6 +160,10 @@ function ouvrirDirect() {
   if (plein) pleinDirect(true, true);
   majDirect();
   verifierDirect();
+  // le chantier (12-direct2-chantier.js) : sa fiche relue toutes les 2 secondes
+  verifierChantier();
+  clearInterval(CH.minuterie);
+  CH.minuterie = setInterval(verifierChantier, 2000);
   clearInterval(DI.minuterie);
   DI.minuterie = setInterval(() => {
     if (document.visibilityState === 'visible') verifierDirect();
@@ -172,6 +176,7 @@ function fermerDirect() {
   if (!DI.on) return;
   DI.on = false;
   clearInterval(DI.minuterie);
+  clearInterval(CH.minuterie);
   garderEcranDirect(false);
   if (DI.plein) pleinDirect(false, true);
   document.body.classList.remove('direct');
@@ -503,6 +508,7 @@ function poserDirect(r, f) {
 }
 // montre l'étape choisie (ou la dernière) ; l'angle de vue reste, sauf pour un autre modèle (une autre clé) : on recadre
 function afficherEtapeDirect() {
+  if (CH.on) return;
   const q = DI.montre !== null ? DI.etapes.get(DI.montre) : derniereDirect();
   if (!q) {
     retirerDirect();
@@ -718,13 +724,14 @@ function glisserDirect(p) {
 function boucleDirect(now) {
   const dt = Math.min(0.1, (now - DI.tPrec) / 1000 || 0);
   if (!renderer || !DI.scene) return;
+  if (CH.on) return boucleChantier(now);
   // les vignettes des étapes : une par image
   if (DI.vigs.length) {
     vignetteDirect(DI.vigs.shift());
     DI.dirty = true;
   }
-  // 30 images par seconde au plus (le téléphone reste longtemps sur cet onglet)
-  if (now - DI.tPrec < 32 && !DI.dirty) return;
+  // 60 images par seconde au plus
+  if (now - DI.tPrec < 14 && !DI.dirty) return;
   DI.tPrec = now;
   if (DI.obj) {
     DI.t += dt;
@@ -790,6 +797,7 @@ function vignetteDirect(q) {
 function majDirect() {
   const p = $('#direct');
   if (!p) return;
+  if (CH.on) return majChantier();
   const d = DI.data,
     et = etatDirect(d),
     q = DI.montre !== null ? DI.etapes.get(DI.montre) : derniereDirect(),
@@ -836,6 +844,7 @@ function majDirect() {
 // « mis à jour il y a 2 min » et « vérifié il y a 4 s » (refait toutes les 10 secondes)
 function majTexteDirect() {
   if (!$('#direct')) return;
+  if (CH.on) return majChantier();
   const d = DI.data,
     q = DI.montre !== null ? DI.etapes.get(DI.montre) : derniereDirect(),
     l = [];
