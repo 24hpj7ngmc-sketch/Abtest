@@ -553,7 +553,7 @@ function legendeEtapeStudio(c, n) {
   if (k === 'maquette') return nb(c.maquette, 'bloc') || (c.rendu ? 'Volumes' : 'Pas de blocs');
   if (k === 'modele') return c.rendu && c.modele && c.modele.pieces.length === 1 ? 'Rendu par Claude' : nb(c.modele, 'pièce') || 'Pas de pièces';
   if (k === 'animation') { const q = c.modele && Array.isArray(c.modele.parties) ? c.modele.parties.length : 0; return q ? q + ' mouvement' + (q > 1 ? 's' : '') : 'Immobile'; }
-  if (k === 'test') return 'Vérifié';
+  if (k === 'test') return 'Contrôles';
   return c.envoye ? 'Envoyé' : 'Prêt';
 }
 // ---------------------------------------------------------------- le tableau
