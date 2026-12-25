@@ -125,6 +125,7 @@ function recetteStudio(c, niveau, loin) {
 }
 // la durée montrée par la frise : le plus long des mouvements (2 s au moins)
 function dureeAnimationStudio(m) {
+  if (SM.animFilm && SM.animFilm.d) return SM.animFilm.d;
   let d = 0;
   for (const x of partiesValidesStudio(m)) for (const v of x.pt.mouv) d = Math.max(d, +v.per || 0);
   return Math.max(2, Math.min(20, d || 4));
@@ -136,15 +137,83 @@ function courbeAnimationStudio(v, t) {
   if (v.t === 'rebond') return Math.abs(Math.sin(Math.PI * u)) * 2 - 1;
   return Math.sin(2 * Math.PI * u);
 }
+// ---------------------------------------------------------------- un modèle publié joue ses propres mouvements (25/12)
+// Une création posée d'un bloc (une seule pièce « modele », sans mouvement ajouté à la main) : l'étape Animation joue ce que sa recette fait
+// bouger (`anim`, et `scenes`, comme le Direct) ; l'étape Simulation joue sa partie enregistrée, si elle en a une (MODELS[clé].film()).
+// (sa partie enregistrée, si la carte est ce modèle, posé d'un bloc)
+function filmPublieStudio(c) {
+  const p = c.modele && Array.isArray(c.modele.pieces) && c.modele.pieces.length === 1 && c.modele.pieces[0];
+  return !!(p && p.f === 'modele' && MODELS[p.k] && MODELS[p.k].film);
+}
+function filmStudio(c) {
+  const m = modeleStudio(c, 'modele'),
+    p = m.pieces[0];
+  if (m.pieces.length !== 1 || p.f !== 'modele' || p.cache || p.sym || partiesValidesStudio(m).length || typeof MODELS[p.k] !== 'function') return null;
+  const partie = SM.jeu && typeof MODELS[p.k].film === 'function',
+    x = ctxPieceStudio(),
+    cle = [p.k, x.lvl, x.el, partie].join('|');
+  if (SM.film && SM.film.cle === cle) return SM.film.R ? SM.film : null;
+  SM.film = { cle, R: null, scenes: [], d: 0 };
+  try {
+    const it = TOUS.find(i => i.k === p.k),
+      R = partie ? MODELS[p.k].film() : MODELS[p.k](Object.assign({}, (it && it.ctx) || {}, x));
+    if (R.parts && ((R.scenes && R.scenes.length) || R.parts.some(q => (q.anim || []).length))) {
+      SM.film.R = R;
+      SM.film.scenes = R.scenes || [];
+      SM.film.d = SM.film.scenes.reduce((a, q) => a + q.duree, 0);
+    }
+  } catch (_) {}
+  return SM.film.R ? SM.film : null;
+}
+// la pose à l'instant t : les anim du kit, et la scène par-dessus (les mêmes règles que le Direct, bougerParts)
+function poserAnimationStudio(t) {
+  const F = SM.animFilm;
+  if (!F || !F.scenes.length) return K.pose(SM.anim3d, t, 0, 1);
+  let u = t % F.d,
+    i = 0;
+  while (i < F.scenes.length - 1 && u >= F.scenes[i].duree) u -= F.scenes[i++].duree;
+  const P = F.scenes[i].pose(u) || {},
+    N = SM.anim3d.userData.nodes;
+  for (const nom in N) {
+    const g = N[nom],
+      o = g.userData.rest,
+      q = P[nom] || {},
+      r = [...(q.r || [0, 0, 0])],
+      p = [...(q.p || [0, 0, 0])],
+      s = [...(q.s || [1, 1, 1])];
+    for (const a of g.userData.anim || []) {
+      const j = 'xyz'.indexOf(a.axis),
+        w = t * (a.sp || 1) + (a.ph || 0),
+        v = (a.base || 0) + (a.spin ? w : (a.abs ? Math.abs(Math.sin(w)) : Math.sin(w)) * (a.amp === undefined ? 1 : a.amp) * (q.a === undefined ? 1 : q.a));
+      if (a.k === 'scl') s[j] *= 1 + v;
+      else (a.k === 'pos' ? p : r)[j] += v;
+    }
+    g.position.set(o[0] + p[0], o[1] + p[1], o[2] + p[2]);
+    g.rotation.set(r[0], r[1], r[2]);
+    g.visible = s.every(v => Math.abs(v) > 0.002);
+    if (g.visible) g.scale.set(s[0], s[1], s[2]);
+  }
+}
 // ---------------------------------------------------------------- la scène : le modèle joué par le kit
 function synchroniserAnimationStudio(c) {
   const m = modeleStudio(c, 'modele'),
     loin = SM.jeu && SM.loin,
-    cle = JSON.stringify([m, c.element, SM.niveau, loin]);
+    film = loin ? null : filmStudio(c),
+    cle = JSON.stringify([m, c.element, SM.niveau, loin, film && film.cle]);
   if (cle !== SM.animCle || !SM.anim3d) {
     oterAnimationStudio();
     try {
-      SM.anim3d = K.inst(K.prep(recetteStudio(c, SM.niveau, loin)), { cast: false, recv: false });
+      const p = m.pieces[0];
+      SM.anim3d = K.inst(K.prep(film ? film.R : recetteStudio(c, SM.niveau, loin)), { cast: false, recv: false });
+      SM.animFilm = film;
+      if (film) {
+        // (une partie se regarde de plus près que toute la map)
+        if (film.R.cadre) Object.assign(SM.vue, film.R.cadre);
+        const o = optionsPieceStudio(p, K.EL.neutre, false);
+        SM.anim3d.position.set(...(o.p || [0, 0, 0]));
+        SM.anim3d.rotation.set(...(o.r || [0, 0, 0]));
+        SM.anim3d.scale.set(...[].concat(o.s === undefined ? [1, 1, 1] : typeof o.s === 'number' ? [o.s, o.s, o.s] : o.s));
+      }
       SM.scene.add(SM.anim3d);
     } catch (e) {
       SM.anim3d = null;
@@ -152,13 +221,13 @@ function synchroniserAnimationStudio(c) {
     SM.animCle = cle;
   }
   SM.groupe3d.visible = false;
-  if (SM.anim3d) K.pose(SM.anim3d, SM.at, 0, 1);
+  if (SM.anim3d) poserAnimationStudio(SM.at);
 }
 function oterAnimationStudio() {
   if (!SM.anim3d) return;
   SM.scene.remove(SM.anim3d);
   if (SM.anim3d.traverse) SM.anim3d.traverse(o => o.geometry && o.geometry.dispose && o.geometry.dispose());
-  SM.anim3d = null;
+  SM.anim3d = SM.animFilm = null;
   SM.animCle = '';
 }
 // on quitte le mode animation (une autre étape, ou le tableau)
@@ -180,7 +249,7 @@ function tictacAnimationStudio() {
     SM.dirty = true;
   }
   if (SM.dirty && SM.anim3d) {
-    K.pose(SM.anim3d, SM.at, 0, 1);
+    poserAnimationStudio(SM.at);
     teteAnimationStudio();
   }
 }
@@ -394,10 +463,10 @@ function majAnimationStudio(c) {
       n++;
     }
   });
-  if (!n) courbes.appendChild(cree('p', 'savide', m.pieces.length ? 'Aucun mouvement. Touche une pièce dans la vue, puis « Animer ».' : 'Le modèle est vide.'));
+  if (!n) courbes.appendChild(cree('p', 'savide', SM.animFilm ? 'Ce modèle joue ses propres mouvements.' : m.pieces.length ? 'Aucun mouvement. Touche une pièce dans la vue, puis « Animer ».' : 'Le modèle est vide.'));
   // la règle : une marque par seconde (par demi-seconde si c'est court)
   const regle = $('#saregle'),
-    pas = D <= 3 ? 0.5 : D <= 8 ? 1 : D <= 12 ? 2 : 4;
+    pas = D <= 3 ? 0.5 : D <= 8 ? 1 : D <= 12 ? 2 : D <= 20 ? 4 : Math.ceil(D / 60) * 10;
   regle.replaceChildren();
   for (let t = 0; t <= D + 1e-6; t += pas) {
     const s = cree('span', '', nombreAnimStudio(t, 1) + ' s');

@@ -1186,7 +1186,7 @@ function montrerModeleStudio(c, corps, champ) {
   const neuf = !SM.on || SM.id !== c.id || SM.champ !== champ || SM.animation !== animation || SM.jeu !== jeu;
   if (!animation) quitterAnimationStudio();
   else if (!SM.animation) Object.assign(SM, { animation: true, at: 0, ajoue: true, aquand: 0, animCle: '' });
-  if (animation && SM.jeu !== jeu) Object.assign(SM, { jeu, loin: false, ajoue: true });
+  if (animation && SM.jeu !== jeu) Object.assign(SM, { jeu, loin: false, ajoue: true, at: 0 });
   if (SM.on && neuf) photoModeleStudio();
   SM.on = true;
   SM.id = c.id;
