@@ -1604,3 +1604,46 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 
 /* l'étape Concept : le croquis d'exemple */
 #stetape .stfeuillec[data-x] .stftx span{color:var(--a-tx2)}
+/* ---------------------------------------------------------------- l'accueil du 25/12 : Dis ton idée et le Carnet (13-carnet.js), la carte de l'île (13-carte.js) */
+#accueil .aidee{display:flex;flex-direction:column;align-items:center;padding:12px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd)}
+#accueil .aidee>b{margin-top:9px;font-size:16px;font-weight:600}
+#accueil .aidee>span{margin-top:1px;font-size:13px;color:var(--a-tx2)}
+#accueil .aidmicro{display:grid;place-items:center;width:46px;height:46px;margin-top:4px;border-radius:50%;background:var(--a-ac);color:#fff;box-shadow:0 0 0 6px rgba(91,124,250,.16)}
+#accueil .aidmicro:active{background:#4b6be6}
+#accueil .aidmicro .ico{width:22px;height:22px}
+.idmodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin-top:10px}
+:is(#accueil,#mmcorps) .idmodes button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px;border-radius:10px;font-size:14px;font-weight:600}
+:is(#accueil,#mmcorps) .idmodes button.on{background:rgba(91,124,250,.18);border-color:var(--a-ac);color:#fff}
+#accueil .asec .anbidee{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:9px;background:var(--a-s3);color:var(--a-tx2);font-style:normal;letter-spacing:0}
+#accueil .aligidee{display:flex;align-items:center}
+#accueil .aligidee+.aligidee,#accueil .aligidee+.atoutidee{border-top:1px solid var(--a-bd)}
+#accueil .aligidee .arow{flex:1;min-width:0}
+#accueil .alancer{flex:none;padding:0 14px;color:var(--a-ac);font-size:14px;font-weight:600}
+#accueil .atoutidee{justify-content:center;font-size:14px}
+#accueil .agroupe>.avide{margin:0;padding:14px;font-size:14px;color:var(--a-tx3);text-align:center}
+#acarte{position:relative;height:210px;border-radius:12px;overflow:hidden;border:1px solid var(--a-bd);background:#a9d3ec}
+#acarte canvas{display:block;width:100%;height:100%;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#acarte .iletiq,#acarte .ilici{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;font-weight:600;line-height:1}
+#acarte .iletiq{padding:6px 9px;border-radius:9px;background:rgba(14,16,20,.82);color:#fff;pointer-events:none}
+#acarte .ilici{min-height:44px;padding:0 12px;border-radius:10px;background:var(--a-ac);color:#fff}
+#acarte .ilaide{position:absolute;left:10px;bottom:10px;padding:6px 9px;border-radius:9px;background:rgba(14,16,20,.62);color:#fff;font-size:12px;line-height:1;pointer-events:none}
+#accueil #acarte .ilferme{display:none;position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;background:rgba(14,16,20,.82);color:#fff}
+body.ilplein #acarte{position:fixed;inset:0;z-index:5;height:auto;border:0;border-radius:0}
+body.ilplein #acarte canvas{touch-action:none}
+body.ilplein #accueil #acarte .ilferme{display:grid;place-items:center}
+body.ilplein #acarte .ilaide{bottom:calc(16px + env(safe-area-inset-bottom))}
+#adire{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;width:max-content;max-width:86vw;padding:11px 15px;border-radius:12px;background:var(--a-s3);border:1px solid var(--a-bd);font-size:14px;text-align:center}
+#adire[hidden]{display:none}
+#mmcorps .idmodes{margin:2px 0 10px}
+#mmcorps :is(.idmodes,.idcible,.idtexte,.idphoto,.idlieu){flex:none}
+#mmcorps .idcible{display:block;width:100%;min-height:46px;margin-bottom:10px;padding:0 12px;border-radius:10px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx);font:inherit;font-size:16px}
+#mmcorps .idcible[hidden],#mmcorps .idphoto[hidden]{display:none}
+#mmcorps .idlieu{display:flex;align-items:center;gap:8px;margin:0 2px 10px;color:var(--a-tx2)}
+#mmcorps .idlieu .ico{flex:none;width:18px;height:18px;color:var(--a-ac)}
+#mmcorps .idtexte{display:block;box-sizing:border-box;width:100%;padding:12px;border-radius:10px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx);font:inherit;font-size:16px;line-height:1.4;resize:none;-webkit-user-select:text;user-select:text}
+#mmcorps button.idmicro.on{background:rgba(91,124,250,.18);border-color:var(--a-ac)}
+#mmcorps button.idmicro .ico{color:var(--a-ac)}
+#mmcorps button.idenvoyer{background:var(--a-ac);border-color:var(--a-ac);color:#fff}
+#mmcorps button.idenvoyer .ico{color:#fff}
+#mmcorps button.idjeter,#mmcorps button.idjeter .ico{color:#ff8f86}
+#mmcorps .idphoto{max-height:30vh}

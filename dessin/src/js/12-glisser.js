@@ -53,7 +53,7 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
     const t = e.target;
     if (!t || !t.closest) return false;
     if (accOuvert() ? !t.closest('#accueil') : !t.closest('#ahaut,#p3,#p3nouveau')) return false;
-    if (t.closest('#scene,#p3volet,.aav,.apoignee,input,textarea,select')) return false;
+    if (t.closest('#scene,#p3volet,.aav,#acarte,.apoignee,input,textarea,select')) return false;
     // une rangée qui défile de côté garde son geste
     for (let n = t; n && n !== document.body; n = n.parentElement)
       if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return false;

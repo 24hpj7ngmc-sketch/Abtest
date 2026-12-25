@@ -969,7 +969,7 @@ module.exports = async function testOutils(chromium, args, note) {
         !haut.tabs,
       JSON.stringify(haut)
     );
-    // la page d'accueil, dans l'ordre : recherche, Dernières avancées (étape 7, à la place de Reprendre) ; le reste est dans la
+    // la page d'accueil, dans l'ordre : Dis ton idée, la carte, le Carnet, Dernières avancées ; le reste est dans la
     // Bibliothèque (25/12) ; plus de carte « Ton modèle » ni de grosses cartes d'inspiration ; étape 8 : plus de Nouveau ni d'Importer
     const ordre = await ev(() => ({
       blocs: [...document.querySelectorAll('#acorps .arech,#acorps .anv,#acorps .asec h2')].map(e =>
@@ -979,8 +979,8 @@ module.exports = async function testOutils(chromium, args, note) {
       anciens: document.querySelectorAll('#amodele,.inspi,.tuile,.tonmod').length
     }));
     verifie(
-      'accueil : la recherche et Dernières avancées seulement (sans Nouveau ni Importer, ni « Ton modèle » ni inspiration en grand)',
-      ordre.blocs.join() === 'arech,Dernières avancées' && ordre.nv === 0 && ordre.anciens === 0,
+      'accueil : Dis ton idée, la carte de l’île, le Carnet et Dernières avancées seulement (sans Nouveau ni Importer, ni « Ton modèle » ni inspiration en grand)',
+      ordre.blocs.join() === 'La carte de l’île,Carnet d’idées,Dernières avancées' && ordre.nv === 0 && ordre.anciens === 0,
       JSON.stringify(ordre)
     );
     verifie("accueil : pas d'émoji", await sansEmoji());
@@ -1163,7 +1163,7 @@ module.exports = async function testOutils(chromium, args, note) {
     verifie("Échap : d'une page à l'accueil, puis la 3D", e1 === 'accueil' && !(await vu('#accueil')));
     await versAccueil();
     // la recherche : la liste de l'île, le clavier prêt
-    await tape('#arecherche');
+    await ev(() => window.VIS.accueil.liste('tout', true));
     const rc = await ev(() => ({
       page: window.VIS.accueil.ACC.page,
       f: window.VIS.accueil.ACC.filtre,
@@ -1491,7 +1491,7 @@ module.exports = async function testOutils(chromium, args, note) {
 
       // comparer, par les options : le dragon tête 2 (ses dessins, les versions de son Claude, maintenant)
       await versAccueil();
-      await tape('#arecherche');
+      await ev(() => window.VIS.accueil.liste('tout', true));
       await p.locator('#achercher').fill('tête 2');
       await p.waitForTimeout(200);
       await tape('#alignes .alig:has(.anm b:text-is("Dragon, type feu, tête 2 (essai)")) .aopt');
@@ -1687,7 +1687,7 @@ module.exports = async function testOutils(chromium, args, note) {
     } else {
       // en paysage : la liste en vignettes aussi
       await versAccueil();
-      await tape('#arecherche');
+      await ev(() => window.VIS.accueil.liste('tout', true));
       await tape('#avue');
       await taille44('paysage, la liste en vignettes');
       await tape('#avue');
@@ -1782,13 +1782,13 @@ module.exports = async function testOutils(chromium, args, note) {
       return {
         nv: document.querySelectorAll('#anouveau,#aimporter,#anvmenu,#acorps .anv').length,
         h0: h[0],
-        ecart: Math.round(r('#acorps .asec').top - r('#arecherche').bottom),
-        mots: /Nouveau\b(?! projet)|Importer/.test(document.querySelector('#acorps').innerText)
+        ecart: Math.round(r('#acorps .asec').top - r('#acorps .aidee').bottom),
+        mots: /Importer/.test(document.querySelector('#acorps').innerText)
       };
     });
     verifie(
-      'l’accueil : plus de Nouveau ni d’Importer ; « Dernières avancées » juste sous la recherche',
-      acc.nv === 0 && !acc.mots && acc.h0 === 'Dernières avancées' && acc.ecart >= 0 && acc.ecart <= 30,
+      'l’accueil : pas d’Importer ; la carte de l’île juste sous « Dis ton idée »',
+      acc.nv === 0 && !acc.mots && acc.h0 === 'La carte de l’île' && acc.ecart >= 0 && acc.ecart <= 30,
       JSON.stringify(acc)
     );
     await p.screenshot({ path: path.join(captures, 'etape8-1-accueil.png') });
@@ -1958,7 +1958,7 @@ module.exports = async function testOutils(chromium, args, note) {
     // la ligne d'une liste, glissée clairement de côté : change d'onglet (ici, la recherche de l'Accueil → Studio, sur une ligne)
     await p.locator('#aaccueil').tap();
     await p.waitForTimeout(400);
-    await p.locator('#arecherche').tap();
+    await p.evaluate(() => window.VIS.accueil.liste('tout', true));
     await p.waitForTimeout(400);
     const pj = await centre('#alignes .alig');
     await geste(330, pj.y, 60, pj.y + 5);
@@ -2096,7 +2096,7 @@ module.exports = async function testOutils(chromium, args, note) {
       return {
         h,
         vieux: document.querySelectorAll('#areprendre,.acarte').length,
-        apresNv: r('#aavancees').top > r('#arecherche').bottom,
+        apresNv: r('#aavancees').top > r('#acorps .aidee').bottom,
         rang: Math.round(r('#aavancees').height),
         cartes,
         entieres: cartes.filter(c => c.l >= 0 && c.r <= innerWidth).length,
@@ -2105,8 +2105,8 @@ module.exports = async function testOutils(chromium, args, note) {
       };
     });
     verifie(
-      '« Dernières avancées » à la place de Reprendre (sous la recherche), seules sur l’accueil',
-      pl.h.join() === 'Dernières avancées' && pl.vieux === 0 && pl.apresNv,
+      '« Dernières avancées » à la place de Reprendre, après la carte et le Carnet',
+      pl.h.join() === 'La carte de l’île,Carnet d’idées,Dernières avancées' && pl.vieux === 0 && pl.apresNv,
       JSON.stringify(pl.h)
     );
     verifie(

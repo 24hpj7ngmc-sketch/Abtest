@@ -551,6 +551,21 @@ body.v3colle #suiv{top:max(48px,calc(50% - 16px));margin-top:0}
 #mmcorps #f3envoyer.mmgros .ico{color:#fff}
 #mmcorps #f3fiche{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0 0 4px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s2);color:var(--a-tx);font-size:15px;font-weight:550}
 #mmcorps #f3envoyer.mmgros .mmtx{flex:none}
+:is(#accueil,#mmcorps) .idmodes button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px;border-radius:10px;font-size:14px;font-weight:600}
+:is(#accueil,#mmcorps) .idmodes button.on{background:rgba(91,124,250,.18);border-color:var(--a-ac);color:#fff}
+#mmcorps .idmodes{margin:2px 0 10px}
+#mmcorps :is(.idmodes,.idcible,.idtexte,.idphoto,.idlieu){flex:none}
+#mmcorps .idcible{display:block;width:100%;min-height:46px;margin-bottom:10px;padding:0 12px;border-radius:10px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx);font:inherit;font-size:16px}
+#mmcorps .idcible[hidden],#mmcorps .idphoto[hidden]{display:none}
+#mmcorps .idlieu{display:flex;align-items:center;gap:8px;margin:0 2px 10px;color:var(--a-tx2)}
+#mmcorps .idlieu .ico{flex:none;width:18px;height:18px;color:var(--a-ac)}
+#mmcorps .idtexte{display:block;box-sizing:border-box;width:100%;padding:12px;border-radius:10px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx);font:inherit;font-size:16px;line-height:1.4;resize:none;-webkit-user-select:text;user-select:text}
+#mmcorps button.idmicro.on{background:rgba(91,124,250,.18);border-color:var(--a-ac)}
+#mmcorps button.idmicro .ico{color:var(--a-ac)}
+#mmcorps button.idenvoyer{background:var(--a-ac);border-color:var(--a-ac);color:#fff}
+#mmcorps button.idenvoyer .ico{color:#fff}
+#mmcorps button.idjeter,#mmcorps button.idjeter .ico{color:#ff8f86}
+#mmcorps .idphoto{max-height:30vh}
 @keyframes tirer-tourne{to{transform:rotate(360deg)}}
 /* Planche, l'appli de dessin 2D de l'Atelier : graphite et blanc, accent bleu de l'Atelier (#5b7cfa, depuis le 04/12 ; vermillon avant) ;
    en sombre, depuis l'étape 10 (05/12), les gris et la police de l'Atelier (#0e1014, #15181d, #1c2027, #262b34, Inter) ; la feuille au centre, les outils dans la marge (sur téléphone, en bas). */
@@ -1151,7 +1166,7 @@ const F3 = (() => {
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = '252e39b1ab599cdf';
+const EMPREINTE_PAGE = 'e8e86208de466d5c';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -1226,6 +1241,7 @@ const ICO = {
   copier: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>',
   telecharger: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/>',
   cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
   crayon: '<path d="M4 20l1.2-4.4L15.8 5a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.4 18.8z"/><path d="M13.8 7l3.2 3.2"/>',
   loupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>',
   reglages: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
@@ -4042,7 +4058,7 @@ function dessinsCharges2() {
   if (P2.suivre) suivre2();
 }
 // le numéro de version de l'Atelier (le même que dans l'Atelier : fabriquer.py numero()), à côté de « Abtest »
-const NUMERO_ATELIER=190;
+const NUMERO_ATELIER=191;
 function remplirHaut2() {
   const h = $('#ahaut'),
     l1 = cree('div', 'al1'),

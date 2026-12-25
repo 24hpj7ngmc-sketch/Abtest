@@ -1,5 +1,5 @@
 // Test (25/12) : la barre à quatre onglets, la Bibliothèque, les glissés et la page vue au milieu de chaque geste, sur un iPhone 13 simulé.
-// PARTIE=gestes et PARTIE=milieu : les deux moitiés, à lancer en même temps (sans PARTIE, tout) ; CAPTURES=<dossier> : des captures.
+// PARTIE=gestes, PARTIE=2d et PARTIE=milieu : les trois parts, à lancer en même temps (sans PARTIE, tout) ; CAPTURES=<dossier> : des captures.
 const { chromium, devices } = require("playwright");
 const { serveur } = require("./test-outils.js");
 const CAP = process.env.CAPTURES;
@@ -43,7 +43,7 @@ let rates = 0;
     const r = document.querySelector("#ahaut .asegs").getBoundingClientRect();
     return r.top + r.height / 2;
   });
-  if (process.env.PARTIE !== "milieu") {
+  if (!["milieu", "2d"].includes(process.env.PARTIE)) {
   O("barre", o.segs === "Accueil,Studio,Direct,Bibliothèque" && o.seg === "aaccueil", o);
   await S("accueil");
   await p.tap("#abiblio");
@@ -58,7 +58,7 @@ let rates = 0;
   O("3D gauche: rebond", !o.acc && o.u === "index.html" && !/studio/.test(o.cl), o);
   await gl(60, 60, 330, 64);
   o = await ou();
-  O("3D droite: Bibliothèque", o.acc && o.seg === "abiblio" && await p.locator("#abib3d").isVisible() && !await p.locator("#arecherche").isVisible(), o);
+  O("3D droite: Bibliothèque", o.acc && o.seg === "abiblio" && await p.locator("#abib3d").isVisible() && !await p.locator("#aidee").isVisible(), o);
   await S("biblio");
   // (à 150 px : au-dessus du volet, qui garde ses glissés)
   await gl(330, 150, 60, 154);
@@ -90,7 +90,7 @@ let rates = 0;
   await p.tap("#aaccueil");
   await w(500);
   o = await ou();
-  O("Accueil: sa première page, sans les tuiles", o.acc && o.seg === "aaccueil" && await p.locator("#arecherche").isVisible() && !await p.locator("#abib3d").isVisible() && await ev(() => !/Bibliothèque/.test(document.querySelector("#acorps").textContent)), o);
+  O("Accueil: sa première page, sans les tuiles", o.acc && o.seg === "aaccueil" && await p.locator("#aidee").isVisible() && !await p.locator("#abib3d").isVisible() && await ev(() => !/Bibliothèque/.test(document.querySelector("#acorps").textContent)), o);
   O("la barre tient", await ev(() => [...document.querySelectorAll(".asegs button")].every((b2) => b2.scrollWidth <= b2.clientWidth) && document.querySelector(".asegs").scrollWidth <= document.querySelector(".asegs").clientWidth));
   await gl(330, 60, 60, 64);
   o = await ou();
@@ -165,6 +165,8 @@ let rates = 0;
     }
     return r;
   })).size === 1);
+  }
+  if (!["milieu", "gestes"].includes(process.env.PARTIE)) {
   await p.tap("#aaccueil");
   await w(500);
   await p.tap("#abiblio");
@@ -188,7 +190,7 @@ let rates = 0;
   o = await ou();
   O("ancien lien #p3", o.h === "#p3" && !o.acc, o);
   }
-  if (process.env.PARTIE !== "gestes") {
+  if (!["gestes", "2d"].includes(process.env.PARTIE)) {
   // au milieu de chaque geste, la page qui arrive est celle de l'onglet voisin (et rien d'autre dessous)
   const PG = ["#acorps", "#studio", "#direct", "#apbi"], NOMS = ["aaccueil", "astudio", "adirect", "abiblio"];
   for (const [de, vers] of [[0, 1], [1, 0], [1, 2], [2, 1], [2, 3], [3, 2]]) {

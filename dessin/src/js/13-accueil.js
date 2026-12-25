@@ -4,7 +4,7 @@
 // - L'en-tête (sur toutes les pages de l'accueil) : le logo, « Atelier », l'étiquette du projet « Abtest » (il n'y a qu'un projet : pas
 //   de menu), le bouton Réglages ; puis quatre segments (25/12) : Accueil, Studio, Direct, Bibliothèque.
 //   La page 3D et la page 2D (Planche) s'ouvrent par les deux tuiles de la Bibliothèque (#apbi) ; Bibliothèque y est allumé.
-// - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Dernières avancées (depuis l'étape 7 : le travail de son collègue, avant / pendant / après, 12 au
+// - La page d'accueil (#acorps) : Dis ton idée, la carte de l'île, le Carnet d'idées (25/12), Dernières avancées (depuis l'étape 7 : le travail de son collègue, avant / pendant / après, 12 au
 //   plus : 12-avancees.js ; elles remplacent Reprendre), Projets (les trois îles), Collections
 //   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude), Projets (les trois îles, ses projets, Nouveau projet).
 //   En paysage : sur deux colonnes.
@@ -338,15 +338,11 @@ function remplirMaison() {
     g = cree('div', 'acol seul');
   w.append(g);
   c.appendChild(w);
-  // 1. la recherche : ouvre la liste de l'île, le clavier ouvert (dans le même toucher, pour que le téléphone l'ouvre)
-  const r = btnAcc(
-    'arech',
-    () => ouvrirListeAcc('tout', true),
-    ico('loupe'),
-    cree('span', '', 'Rechercher un modèle, une scène, un dessin')
-  );
-  r.id = 'arecherche';
-  g.appendChild(r);
+  // 1. (25/12, croquis retenus par Grand Dieu tout-puissant) Dis ton idée (13-carnet.js), la carte de l'île (13-carte.js), le Carnet d'idées ;
+  // la recherche a quitté l'accueil (elle reste dans la page 3D et dans les listes de la Bibliothèque)
+  g.appendChild(blocIdee());
+  blocCarte(g);
+  blocCarnet(g);
   // 2. (étape 8 : la rangée « Nouveau » / « Importer » et son menu ont quitté l'accueil, à la demande de Frédéric ; un modèle 3D :
   // « Nouveau modèle » de la page 3D (12-nouveau.js) ; un dessin 2D : Bibliothèque › « Dessins 2D » ; envoyer un croquis : Nouveau modèle › photo, ou
   // « Envoyer à ton Claude » d'une fiche ; une scène : la page Scènes, depuis Collections)

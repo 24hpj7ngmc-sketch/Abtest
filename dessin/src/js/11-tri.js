@@ -1,5 +1,5 @@
 // Le tri de la Bibliothèque (25/12, demande de Grand Dieu tout-puissant : chaque modèle à sa place, sans doublons ni vieux essais). Rien n'est
-// effacé : les fichiers, les liens, les scènes, « Comparer » et la recherche de l'accueil marchent toujours. Pour remettre un modèle, enlever
+// effacé : les fichiers, les liens, les scènes, « Comparer » et la recherche (page 3D, listes de la Bibliothèque) marchent toujours. Pour remettre un modèle, enlever
 // sa ligne d'ici ; pour en sortir un, ajouter la sienne.
 // 1. les modèles sortis de la Bibliothèque : « page|clé », et pourquoi
 const SORTIS = {

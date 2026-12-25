@@ -342,6 +342,7 @@ function echap() {
   // l'accueil : le menu du tri, puis d'une page de l'accueil à l'accueil, puis on le ferme
   if (ouvert('#accueil')) {
     if ($('#atrimenu')) return fermerTri();
+    if (CIL.plein) return pleinIle(false);
     if (ACC.page !== 'accueil') return allerPageAcc(ACC.page === 'biblio' ? 'accueil' : ongletAcc());
     return fermerAccueil();
   }

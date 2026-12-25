@@ -47,6 +47,8 @@ function boutonIc(ic, txt, on, fn, cls) {
 }
 // la feuille qui monte du bas (comme « Plus »), par-dessus la liste
 function feuilleM(titre, remplir) {
+  // une idée ouverte (13-carnet.js) garde son texte
+  fermerIdee(true);
   $('#mmtitre').textContent = titre;
   const c = $('#mmcorps');
   c.innerHTML = '';
@@ -56,6 +58,7 @@ function feuilleM(titre, remplir) {
   caleClavier();
 }
 function fermerM() {
+  fermerIdee(true);
   const a = document.activeElement;
   if (a && a.blur && $('#mmenu').contains(a)) a.blur();
   $('#mmenu').hidden = true;

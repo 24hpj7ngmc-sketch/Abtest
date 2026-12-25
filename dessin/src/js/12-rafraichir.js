@@ -38,7 +38,7 @@ const TIRER = { seuil: 70, mort: 6 };
   };
   // la page qui défile sous ce doigt, ou null (pas de tirage ici)
   function defileur(t) {
-    if (!t || !t.closest || t.closest('#scene,.apoignee') || studioOuvert()) return null;
+    if (!t || !t.closest || t.closest('#scene,.apoignee') || studioOuvert() || CIL.plein) return null;
     // le Direct (07/12) : on tire depuis l'en-tête ou le haut de l'onglet (pas sur la 3D, qu'un doigt fait tourner), sauf en plein écran
     if (document.body.classList.contains('direct')) return !DI.plein && t.closest('#ahaut,#direct .ditete') ? $('#direct') : null;
     if (!t.closest('#lhaut,#lcherche,#lcorps,#ahaut,.apanneau,#p3defile')) return null;

@@ -531,7 +531,8 @@ def main():
     ret = retouches()
     tpl = tpl.replace('/*@RETOUCHES@*/', json.dumps(ret, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
     for tag, val in (('/*@SCENES@*/', scenes()), ('/*@IMAGES@*/', images()), ('/*@VIGNETTES@*/', vignettes()), ('/*@DATES@*/', dates()),
-                     ('/*@PREMIERES@*/', premieres()), ('/*@NUMERO@*/', NUMERO)):
+                     ('/*@PREMIERES@*/', premieres()), ('/*@NUMERO@*/', NUMERO),
+                     ('/*@CARTE@*/', json.loads(lire(os.path.join(ICI, 'src', 'carte-ile.json'))))):
         assert tpl.count(tag) == 1, tag
         tpl = tpl.replace(tag, json.dumps(val, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
     moteur = lire(os.path.join(A, 'gfx', 'three-lite.js'))
