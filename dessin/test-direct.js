@@ -4,6 +4,7 @@
 const http = require('http'),
   fs = require('fs'),
   path = require('path'),
+  os = require('os'),
   zlib = require('zlib'),
   { execFileSync } = require('child_process'),
   { chromium, devices } = require('playwright');
@@ -16,8 +17,19 @@ const t0 = Date.now(),
   verifie = (nom, vrai, vu) => (vrai ? ok++ : (rates++, console.log('RATÉ', nom, vu === undefined ? '' : JSON.stringify(vu))));
 
 // le chantier d'essai : les vraies pièces du Hall des héros, puis une retouche de la première
-const pieces = JSON.parse(execFileSync('node', [path.join(__dirname, 'direct_modele.js'), path.join(RACINE, 'atelier/gfx/models/cel-hall.js'), 'cel.hall', '1'], { maxBuffer: 1 << 28 })),
-  groupe = (p, k, plus) => ({ t: new Date().toISOString(), ph: p.nom, o: p.ops.map((o, i) => ({ ...o, o: '+', id: 'm' + k + '.' + i })), ...plus }),
+// (avec une part qui bouge et deux scènes, ajoutées dans un fichier à part)
+const MODELE = path.join(os.tmpdir(), 'essai-direct-' + process.pid + '.js');
+fs.writeFileSync(MODELE, `MODELS['essai'] = ctx => {
+  const r = MODELS['cel.hall'](ctx), b = K.make(1);
+  b.add(K.box(6, 2, 2), { at: [15, 8, 0], c: 0xd9503f });
+  r.parts.push({ name: 'bras', b, parent: 'body', pivot: [12, 8, 0], anim: [{ k: 'pos', axis: 'y', amp: 0.1, sp: 2 }] });
+  r.scenes = [{ nom: 'Il salue', duree: 4, pose: t => ({ bras: { r: [0, 0, Math.sin(t * Math.PI / 2)] } }) }, { nom: 'Il dort', duree: 6, pose: () => ({ bras: { r: [0, 0, -1], a: 0 } }) }];
+  return r;
+};`);
+const sorties = JSON.parse(execFileSync('node', [path.join(__dirname, 'direct_modele.js'), MODELE, 'essai', '1'], { maxBuffer: 1 << 28 }));
+fs.unlinkSync(MODELE);
+const pieces = sorties,
+  groupe = (p, k, plus) => ({ t: new Date().toISOString(), ph: p.nom, o: p.ops.map((o, i) => ({ o: '+', ...o, id: 'm' + k + '.' + i })), ...plus }),
   lot = L => ({ d: zlib.gzipSync(JSON.stringify(L)).toString('base64') }),
   avant = lot(pieces.map((p, k) => ({ ...groupe(p, k), no: 'Je pose ' + p.nom + ', à sa place.', t: new Date(Date.now() - 6e5).toISOString() })));
 
@@ -46,9 +58,12 @@ async function essai(nav, url, appareil) {
   await p.goto(url + '#direct=dossier:essai-direct', { waitUntil: 'commit' });
   await attend('ce qui est déjà fait est là', () => window.CHANTIER && CHANTIER.CH.G.length > 0 && CHANTIER.CH.tris > 100, 20000);
   await clic('#diplein');
+  dit('sans code encore, la fenêtre est là', await p.evaluate(() => document.querySelector('#dicode').offsetHeight > 60 && /s’écriront ici/.test(document.querySelector('#dicode pre').textContent)));
+  if (process.env.PHOTO) await p.screenshot({ path: process.env.PHOTO + 'vide' + (appareil.includes('land') ? 1 : 0) + '.png' });
   // une retouche arrive : la note et le code tout de suite, la pièce ensuite
-  apres = lot([{ t: new Date().toISOString(), no: NOTE, o: [] }, { t: new Date().toISOString(), a: { s: 'essai.js', m: 'const a = 1;', x: 'const a = 2;\nconst b = 3;', n: 2 }, o: [] }, groupe(pieces[0], 0, { ph: 'Je reprends : ' + pieces[0].nom })]);
+  apres = lot([{ t: new Date().toISOString(), no: NOTE, o: [] }, { t: new Date().toISOString(), a: { s: 'essai.js', m: 'const a = 1;', x: 'const a = 2;\nconst b = 3;', n: 2 }, o: [] }, groupe(pieces[1], 1, { ph: 'Je reprends : ' + pieces[1].nom }), groupe(pieces.at(-1), pieces.length - 1)]);
   lots = 2;
+  await attend('le mouvement qui vient d’être écrit se joue', () => document.querySelector('#discene').textContent === 'Il dort');
   await attend('la note s’écrit petit à petit', () => document.querySelector('#dinote').classList.contains('ecrit') && document.querySelector('#dinote span').textContent.length > 5);
   await attend('le code en cours', () => /const b = 3/.test(document.querySelector('#dicode ins')?.textContent));
   await p.evaluate(() => (window.avance += 6000));
@@ -68,6 +83,24 @@ async function essai(nav, url, appareil) {
   dit('debout le code en haut, couché le texte ; les boutons libres', enHaut.b <= enBas.h && m.phrase.b <= m.code.h && !croise(enBas, m.outils), m);
   dit('la 3D a sa place', !croise(m.libre, m.code) && !croise(m.libre, m.note) && m.libre.b - m.libre.h > 200 && m.libre.d - m.libre.g > 300, m.libre);
   dit('rien ne dépasse', [m.note, m.code, m.outils].every(x => x.g >= 0 && x.d <= m.W && x.b <= m.H), m);
+  // les mouvements : la part bouge autour de son pivot, le bouton garde une scène, puis les enchaîne de nouveau
+  const bras = () => p.evaluate(() => (CHANTIER.bouger(performance.now() / 1000), (({ g: { rotation: r, position: o } }) => [r.x, r.y, r.z, o.x, o.y, o.z])(CHANTIER.CH.parts.get('bras')))),
+    b1 = await bras();
+  await p.evaluate(() => (window.avance += 700));
+  const b2 = await bras();
+  dit('la part bouge', b1.some((x, i) => Math.abs(x - b2[i]) > 0.01) && Math.abs(b1[3] - 12) < 0.01 && Math.abs(b1[4] - 8) < 0.2, [b1, b2]);
+  const nomScene = () => p.evaluate(() => document.querySelector('#discene').textContent + document.querySelector('#discene').classList.contains('on'));
+  await clic('#discene');
+  await clic('#discene');
+  await p.evaluate(() => (window.avance += 1000));
+  const b3 = await bras();
+  dit('le bouton garde une scène', (await nomScene()) === 'Il dorttrue' && Math.abs(b3[2] + 1) < 0.001 && b3[4] === 8, [await nomScene(), b3]);
+  await clic('#discene');
+  await p.evaluate(() => (window.avance += 6500));
+  await bras();
+  dit('puis elles s’enchaînent', (await nomScene()) === 'Il saluefalse', await nomScene());
+  dit('le bouton des mouvements a sa place', await p.evaluate(() => ((a, b) => a.width > 60 && a.left >= 0 && a.right <= b.left)(document.querySelector('#discene').getBoundingClientRect(), document.querySelector('#direct .dioutils').getBoundingClientRect())));
+  dit('le code reste quand rien ne s’écrit', await p.evaluate(() => /const b = 3/.test(document.querySelector('#dicode').textContent) && document.querySelector('#dicode').offsetHeight > 60));
   // les bulles : on les déplace, leur coin change leur taille, elles restent dans l'écran, la 3D va où il y a de la place
   const couche = m.W > m.H,
     mes = () => p.evaluate(() => {
