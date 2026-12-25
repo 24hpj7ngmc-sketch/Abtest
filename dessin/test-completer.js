@@ -88,18 +88,18 @@ let rates = 0;
   O("ancien lien #p3", o.h === "#p3" && !o.acc, o);
   await ev(() => {
     const Z = VIS.studio;
-    localStorage.setItem("atelier.studio", JSON.stringify({ v: 1, ex: 2, oublies: [], cartes: [{ id: "SPHARE", nom: "Tour du dragon", etape: 1, qui: "pote", refs: [] }, { id: "SVIEUX", nom: "Ancien final", etape: 5 }, { id: "SMAIN1", nom: "Pont", etape: 2, maquette: { v: 1, pieces: [{ id: "p1", nom: "à la main", f: "cube", p: [0, 0.5, 0], r: [0, 0, 0], s: [1, 1, 1], c: "#cccccc", mat: "pierre", niv: 1 }], groupes: [] }, modele: { v: 1, pieces: [{ id: "p1", nom: "à la main", f: "cube", p: [0, 0.5, 0], r: [0, 0, 0], s: [1, 1, 1], c: "#cccccc", mat: "pierre", niv: 1 }], groupes: [] } }] }));
+    localStorage.setItem("atelier.studio", JSON.stringify({ v: 1, ex: 2, oublies: [], cartes: [{ id: "SPHARE", nom: "Tour du dragon", etape: 1, qui: "pote", refs: [] }, { id: "SVIEUX", nom: "Ancien final", etape: 5 }, { id: "SSIX", nom: "Gardé avec Test", etape: 6, ve: 2 }, { id: "SMAIN1", nom: "Pont", etape: 2, maquette: { v: 1, pieces: [{ id: "p1", nom: "à la main", f: "cube", p: [0, 0.5, 0], r: [0, 0, 0], s: [1, 1, 1], c: "#cccccc", mat: "pierre", niv: 1 }], groupes: [] }, modele: { v: 1, pieces: [{ id: "p1", nom: "à la main", f: "cube", p: [0, 0.5, 0], r: [0, 0, 0], s: [1, 1, 1], c: "#cccccc", mat: "pierre", niv: 1 }], groupes: [] } }] }));
     Z.STU.data = null;
     Z.lire();
     Z.maj && Z.maj();
   });
   O("carte à l’ancienne étape Maquette: passe à 3D/Modèle, blocs gardés", await ev(() => {
     const c2 = VIS.studio.lire().cartes.find((x2) => x2.id === "SMAIN1");
-    return VIS.studio.lire().cartes.find((x2) => x2.id === "SVIEUX").etape === 6 && c2.etape === 3 && c2.maquette.pieces.length === 1;
+    return VIS.studio.lire().cartes.find((x2) => x2.id === "SVIEUX").etape === 5 && VIS.studio.lire().cartes.find((x2) => x2.id === "SSIX").etape === 5 && c2.etape === 3 && c2.maquette.pieces.length === 1;
   }));
   await p.tap("#astudio");
   await w(500);
-  O("six colonnes, sans Maquette, avec Test et Final", await ev(() => [...document.querySelectorAll("#stcols .stch span")].map((x2) => x2.textContent).join() === "Commande,2D/Concept,3D/Modèle,Animation,Test,Final"));
+  O("cinq colonnes, sans Maquette, avec Final", await ev(() => [...document.querySelectorAll("#stcols .stch span")].map((x2) => x2.textContent).join() === "Commande,2D/Concept,3D/Modèle,Animation,Final"));
   await S("tableau");
   const ouvrir = async (id, e) => {
     await ev(([id2, e2]) => {
@@ -194,23 +194,8 @@ let rates = 0;
   O("retour au 3D/Modèle", await ev(() => document.querySelector("#stetape").dataset.e === "modele"));
   await ev(() => VIS.studio.etape("STMOUL", 5));
   await w(900);
-  O("Test : six contrôles", await p.locator("#sjverifs .sjverif").count() === 6);
-  await S("test");
-  await p.locator("#sjessai").scrollIntoViewIfNeeded();
-  await S("test-bas");
-  await p.tap("#sjessai");
-  O("Essai en direct : la demande déjà écrite", await p.locator("#stfeuille textarea").inputValue() === "Lance un essai dans le Direct." && !await p.locator("#stenvoi").isDisabled());
-  await ev(() => document.querySelector("#stfeuille .stfent button").click());
-  await ev(() => {
-    VIS.studio.lire().cartes.find((x2) => x2.id === "STMOUL").etape = 5;
-    VIS.studio.etape("STMOUL", 5);
-  });
-  await w(400);
-  await p.locator("#sjfini").scrollIntoViewIfNeeded();
-  await p.tap("#sjfini");
-  await w(500);
-  O("Test fini : la carte passe à Final, l’envoi est là", await ev(() => VIS.studio.lire().cartes.find((x2) => x2.id === "STMOUL").etape === 6 && document.querySelector("#stetape").dataset.e === "jeu" && !!document.querySelector("#sjenvoyer") && !document.querySelector("#sjessai")));
-  await w(700);
+  O("Final : six contrôles", await p.locator("#sjverifs .sjverif").count() === 6);
+  O("Final : l’envoi est là, aucune étape Test", await ev(() => document.querySelector("#stetape").dataset.e === "jeu" && !!document.querySelector("#sjenvoyer") && !/Test/.test(document.querySelector("#stetape").textContent)));
   await S("final");
   O("aucune erreur", !E.length, E);
   await b.close();

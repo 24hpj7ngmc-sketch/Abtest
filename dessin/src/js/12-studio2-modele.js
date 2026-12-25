@@ -283,7 +283,7 @@ function codeModele2Studio(c) {
     if (p.sym) L.push(ligne(p, true));
   }
   // la création, pour la rouvrir dans le Studio (sans les images, les notes ni les demandes)
-  const garde = { ve: 2, id: c.id, nom: c.nom, etape: c.etape, qui: c.qui, sert: c.sert, taille: c.taille, element: c.element, budget: c.budget, jeu: c.jeu, notes: c.notes, modif: c.modif, modele: m };
+  const garde = { id: c.id, nom: c.nom, etape: c.etape, qui: c.qui, sert: c.sert, taille: c.taille, element: c.element, budget: c.budget, jeu: c.jeu, notes: c.notes, modif: c.modif, modele: m };
   // (sa maquette, si elle en a une, et la marque de l'exemple : pour retrouver la création entière sur un autre téléphone)
   if (c.maquette && c.maquette.pieces && c.maquette.pieces.length) garde.maquette = c.maquette;
   // (ce que Claude a fait, et ce qui est validé)
@@ -1179,8 +1179,8 @@ function montrerModeleStudio(c, corps, champ) {
     corps.appendChild(r);
   }
   // (l'étape Animation, 12-studio6-animation.js : le modèle, joué par le kit, avec sa frise)
-  // (les étapes Test et Final, 12-studio7-jeu.js : le même modèle joué, avec ses vérifications, puis l'envoi)
-  const jeu = champ === 'jeu' || champ === 'test',
+  // (l'étape Final, 12-studio7-jeu.js : le même modèle joué, avec ses vérifications, puis l'envoi)
+  const jeu = champ === 'jeu',
     animation = champ === 'animation' || jeu;
   champ = champ === 'maquette' ? 'maquette' : 'modele';
   const neuf = !SM.on || SM.id !== c.id || SM.champ !== champ || SM.animation !== animation || SM.jeu !== jeu;

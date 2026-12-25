@@ -1,10 +1,10 @@
 // Le « Studio » (commande de Grand Dieu tout-puissant du 07/12, maquette validée : maquettes/studio/) : l'outil de création de l'Atelier.
-// Un onglet de l'en-tête (Accueil | Studio | Direct). Chaque création est une CARTE qui avance dans six étapes, comme dans un
-// vrai studio : Commande → 2D/Concept → 3D/Modèle → Animation → Test → Final. Dans chaque étape, les outils pour faire à la main, et le
+// Un onglet de l'en-tête (Accueil | Studio | Direct). Chaque création est une CARTE qui avance dans cinq étapes, comme dans un
+// vrai studio : Commande → 2D/Concept → 3D/Modèle → Animation → Final. Dans chaque étape, les outils pour faire à la main, et le
 // bouton « Claude » pour demander à son Claude de peaufiner par-dessus.
 // Étape 1 du chantier (ce fichier, aujourd'hui) : l'onglet, le tableau des cartes (une colonne par étape), la fiche de commande (à quoi
 // ça sert, taille, élément, budget de triangles, qui s'en occupe, pour quel jeu, images de référence), l'écran d'une étape avec sa barre
-// (‹ · STUDIO / nom · les six étapes · annuler · rétablir · Claude) et la demande à Claude. Les outils des étapes Concept, Maquette,
+// (‹ · STUDIO / nom · les cinq étapes · annuler · rétablir · Claude) et la demande à Claude. Les outils des étapes Concept, Maquette,
 // Modèle, Animation et Au jeu arrivent une par une (LISEZMOI § 13) ; en attendant, leur écran le dit et garde des notes.
 // Où c'est rangé (rien ne part sur internet) : localStorage « atelier.studio » = { v: 1, cartes: [ carte… ] } ; les images de référence
 // dans IndexedDB « atelier-studio » (une entrée par image : un JPEG de 960 px au plus). Une carte :
@@ -16,20 +16,18 @@
 // le partage du téléphone (comme les fiches « du dessin à la 3D », 12-fiche3d.js) ; le travail de Claude se suit dans l'onglet Direct.
 // La Maquette a été retirée le 25/12 (« Maquette, on peut supprimer ») : elle garde sa place dans la liste, pour que le numéro d'étape des
 // cartes déjà gardées ne change pas, mais on ne la montre plus ; une carte qui y était passe à 3D/Modèle, ses blocs restent (c.maquette)
-// et se revoient par « Voir l'ancienne maquette » (12-studio2-modele.js). Le même jour, Test est ajouté après Animation et « Au jeu »
-// devient « Final » (sa clé reste « jeu ») : il passe du numéro 5 au 6. Une carte sans « ve: 2 » a encore les anciens numéros :
-// carteSaineStudio la met à jour, une fois.
+// et se revoient par « Voir l'ancienne maquette » (12-studio2-modele.js). Le même jour, « Au jeu » devient
+// « Final » (sa clé reste « jeu », son numéro 5).
 const ETAPES_STUDIO = [
   { k: 'commande', n: 'Commande', i: 'fiche' },
   { k: 'concept', n: '2D/Concept', i: 'pinceau' },
   { k: 'maquette', n: 'Maquette', i: 'cube', retiree: true },
   { k: 'modele', n: '3D/Modèle', i: 'sculpt' },
   { k: 'animation', n: 'Animation', i: 'os' },
-  { k: 'test', n: 'Test', i: 'cible' },
   { k: 'jeu', n: 'Final', i: 'envoi' }
 ];
 const ETAPES_VUES_STUDIO = ETAPES_STUDIO.filter(e => !e.retiree);
-// l'étape d'après, et le rang montré (1 à 6) d'une étape
+// l'étape d'après, et le rang montré (1 à 5) d'une étape
 const suivanteStudio = n => (ETAPES_STUDIO[n + 1] && ETAPES_STUDIO[n + 1].retiree ? n + 2 : n + 1);
 const rangStudio = n => ETAPES_STUDIO.slice(0, n).filter(e => !e.retiree).length + 1;
 // qui s'en occupe : nom, lettre et couleur de la pastille
@@ -104,9 +102,8 @@ function ecrireStudio() {
 }
 // une carte lue (ou reçue) : chaque champ à sa place
 function carteSaineStudio(c) {
-  const n = c.ve === 2 || +c.etape !== 5 ? +c.etape : 6;
+  const n = Math.min(+c.etape, ETAPES_STUDIO.length - 1); // (un 6 gardé le 25/12, quand Test existait : Final)
   return Object.assign(c, {
-    ve: 2,
     id: String(c.id),
     nom: String(c.nom || 'Sans nom').slice(0, 40),
     etape: Number.isInteger(n) && n >= 0 && n < ETAPES_STUDIO.length ? (ETAPES_STUDIO[n].retiree ? n + 1 : n) : 0,
@@ -136,7 +133,7 @@ function codeStudio() {
 // le jeu de cette page (une carte neuve est pour lui)
 const jeuIciStudio = () => (PAGE === 'toit.html' ? 'toit' : PAGE === 'ile.html' ? 'ile' : 'lobby');
 function nouvelleCarteStudio(nom, etape) {
-  const c = carteSaineStudio({ ve: 2, id: codeStudio(), nom, etape, jeu: jeuIciStudio() });
+  const c = carteSaineStudio({ id: codeStudio(), nom, etape, jeu: jeuIciStudio() });
   lireStudio().cartes.push(c);
   ecrireStudio();
   return c;
@@ -355,7 +352,7 @@ function construireStudio() {
   titre.append(cree('small', '', 'STUDIO'), cree('b', '', ''));
   const pas = cree('nav', 'stpas');
   pas.id = 'stpas';
-  pas.setAttribute('aria-label', 'Les six étapes');
+  pas.setAttribute('aria-label', 'Les cinq étapes');
   const an = btnAcc('stico', () => remonterStudio(-1), ico('annuler'));
   an.id = 'stannule';
   an.setAttribute('aria-label', 'Annuler');
@@ -535,8 +532,8 @@ function vignetteEtapeStudio(c, n) {
     im.alt = '';
     im.src = src;
     v.appendChild(im);
-    // (Animation, Test et Final montrent le même modèle : leur signe dit ce que l'étape lui a ajouté)
-    if (et.k === 'animation' || et.k === 'test' || et.k === 'jeu') v.appendChild(cree('i', 'stsigne')).appendChild(ico(et.i));
+    // (Animation et Final montrent le même modèle : leur signe dit ce que l'étape lui a ajouté)
+    if (et.k === 'animation' || et.k === 'jeu') v.appendChild(cree('i', 'stsigne')).appendChild(ico(et.i));
   } else {
     v.style.background = 'linear-gradient(135deg,' + el[2] + '55,' + el[2] + '18)';
     v.style.color = el[2];
@@ -553,7 +550,6 @@ function legendeEtapeStudio(c, n) {
   if (k === 'maquette') return nb(c.maquette, 'bloc') || (c.rendu ? 'Volumes' : 'Pas de blocs');
   if (k === 'modele') return c.rendu && c.modele && c.modele.pieces.length === 1 ? 'Rendu par Claude' : nb(c.modele, 'pièce') || 'Pas de pièces';
   if (k === 'animation') { const q = c.modele && Array.isArray(c.modele.parties) ? c.modele.parties.length : 0; return q ? q + ' mouvement' + (q > 1 ? 's' : '') : 'Immobile'; }
-  if (k === 'test') return 'Contrôles';
   return c.envoye ? 'Envoyé' : 'Prêt';
 }
 // ---------------------------------------------------------------- le tableau
@@ -668,7 +664,7 @@ function remplirPanneauStudio() {
         '',
         lireStudio().cartes.length
           ? 'Sa fiche de commande s’ouvre ici. Un second toucher ouvre son étape.'
-          : 'Chaque création est une carte qui avance dans six étapes, de la commande au final. Commence par le ＋ de la colonne Commande.'
+          : 'Chaque création est une carte qui avance dans cinq étapes, de la commande au final. Commence par le ＋ de la colonne Commande.'
       )
     );
     p.appendChild(v);
@@ -962,7 +958,7 @@ function remplirEtapeStudio() {
     et = ETAPES_STUDIO[n];
   e.dataset.e = et.k;
   e.querySelector('.sttitre b').textContent = c.nom;
-  // les six étapes : faites (une coche), celle de la carte (pleine), celle qu'on regarde (encadrée)
+  // les cinq étapes : faites (une coche), celle de la carte (pleine), celle qu'on regarde (encadrée)
   const pas = $('#stpas'),
     x = pas.scrollLeft;
   pas.innerHTML = '';
@@ -988,7 +984,7 @@ function remplirEtapeStudio() {
   $('#strefait').disabled = !h.ap.length;
   majValiderStudio(c, et.k);
   // l'étape Modèle : son éditeur 3D (12-studio2-modele.js), qui reste en place d'un changement à l'autre
-  if (et.k === 'modele' || et.k === 'maquette' || et.k === 'animation' || et.k === 'test' || et.k === 'jeu') {
+  if (et.k === 'modele' || et.k === 'maquette' || et.k === 'animation' || et.k === 'jeu') {
     $('#stecorps').dataset.e = 'modele' + c.id;
     return montrerModeleStudio(c, $('#stecorps'), et.k);
   }
@@ -1057,7 +1053,6 @@ const IDEES_STUDIO = {
   maquette: ['Monte la maquette d’après le croquis', 'Vérifie la taille à côté d’un joueur', 'Passe au modèle'],
   modele: ['Ajoute les détails', 'Style céleste', 'Fais la version niveau 6'],
   animation: ['Fais flotter le drapeau', 'Fais que la porte s’ouvre', 'Adoucis le mouvement'],
-  test: ['Lance un essai dans le Direct', 'Vérifie les collisions', 'Allège les triangles'],
   jeu: ['Prépare l’entrée dans le jeu', 'Fais une dernière vérification', 'Prends une belle photo']
 };
 // le message tout prêt pour son Claude (le fichier de la création est joint)
@@ -1066,7 +1061,7 @@ function messageClaudeStudio(c, n, demande) {
     el = ELEMENTS_STUDIO.find(e => e[0] === c.element) || ELEMENTS_STUDIO[0],
     jeu = JEUX_STUDIO.find(j => j[0] === c.jeu) || JEUX_STUDIO[0];
   return [
-    'Studio de l’Atelier · création ' + c.id + ' « ' + c.nom + ' » · étape ' + rangStudio(n) + ' sur 6 : ' + et.n + '.',
+    'Studio de l’Atelier · création ' + c.id + ' « ' + c.nom + ' » · étape ' + rangStudio(n) + ' sur 5 : ' + et.n + '.',
     'Ma demande : ' + demande,
     'La fiche de commande :',
     '– à quoi ça sert : ' + (c.sert || '(pas encore écrit)') + ' ;',
@@ -1130,8 +1125,7 @@ async function envoyerClaudeStudio(c, n, demande) {
   setTimeout(() => URL.revokeObjectURL(u), 4000);
   return 'enregistre';
 }
-// (deja : la demande déjà écrite)
-function feuilleClaudeStudio(c, n, deja) {
+function feuilleClaudeStudio(c, n) {
   if (!c) return;
   const et = ETAPES_STUDIO[n];
   feuilleStudio('Demander à Claude', f => {
@@ -1167,8 +1161,7 @@ function feuilleClaudeStudio(c, n, deja) {
       direStudio(r === 'partage' ? 'Envoyé. Le message est aussi copié.' : 'Fichier enregistré, message copié : envoie-les à ton Claude.');
     }, ico('envoi'), cree('span', '', 'Envoyer à mon Claude'));
     ok.id = 'stenvoi';
-    ta.value = deja || '';
-    ok.disabled = !deja;
+    ok.disabled = true;
     ta.addEventListener('input', () => (ok.disabled = !ta.value.trim()));
     f.append(ta, idees, ok);
   });
