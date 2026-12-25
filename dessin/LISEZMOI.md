@@ -20,7 +20,7 @@ C'est celle que Frédéric a fixée avec son Claude ; garde-la avec le dessinate
 - **Montre en images** : à chaque étape, des captures (planches PNG) envoyées en fichier. Une fois publié, il le voit dans l'Atelier.
 - **Une demande pas claire ?** Pose-lui 2 ou 3 questions à choix, avec une option recommandée, plutôt que de deviner.
 - **Dis franchement ce qui n'a pas été vérifié.** Ne dis jamais « ça marche sur ton téléphone » : tu ne l'as pas essayé.
-- **Ne brûle pas sa limite d'usage** : fais les petits changements toi-même, directement ; tests courts (`node dessin/test.js` est l'essentiel) ; pas de boucles de corrections sans fin.
+- **Ne brûle pas sa limite d'usage** : fais les petits changements toi-même, directement ; tests courts (1 min en tout, § 9) ; pas de boucles de corrections sans fin.
 - **Publie dès que c'est fini et testé** (§ 2), sans attendre qu'il le demande.
 - **Le pont avec Frédéric, c'est `dessin/JOURNAL.md`** : le Claude de Frédéric le lit. Pour lui laisser un mot (une proposition à faire entrer dans le jeu, un défaut de `kit.js`), écris une ligne « Pour Frédéric : … » dans l'entrée du jour, et dis au dessinateur de prévenir Frédéric.
 
@@ -42,7 +42,7 @@ C'est celle que Frédéric a fixée avec son Claude ; garde-la avec le dessinate
    python3 dessin/fabriquer.py            # refait dessin/index.html, toit.html, ile.html, planche.html et dessin/lots/
    node dessin/vignettes.js               # si un modèle a changé (le tien ou un du jeu) : refait ses vignettes (quelques secondes)
    python3 dessin/fabriquer.py            # (seulement si vignettes.js a refait quelque chose)
-   node dessin/test.js                    # doit finir par « … OK, 0 ratés »
+   # les tests de ce qui a changé, 1 min en tout (§ 9)
    ```
    Le test rate si un modèle n'a pas sa vignette à jour : il dit alors de lancer `node dessin/vignettes.js`. Commite `dessin/vignettes/` avec le reste.
    Si le test rate : corrige, ne pousse pas. Puis ajoute une entrée dans `dessin/JOURNAL.md` (date, ce qui a changé, fichiers touchés), commite **les sources et les pages fabriquées** ensemble (un commit par chose faite, message en français), et :
@@ -278,9 +278,9 @@ rechargement) ; IndexedDB `planche` (les dessins de Planche), `atelier-fiches` (
 
 L'histoire de chaque étape (ce qui a été remplacé, et pourquoi) : `dessin/HISTORIQUE.md` et `dessin/JOURNAL.md`.
 
-Pour changer quelque chose : modifie les fichiers de `dessin/src/` (jamais les pages fabriquées), puis `python3 dessin/fabriquer.py` et `node dessin/test.js` (environ vingt minutes : les modèles, puis l'interface, Planche, Retoucher, les outils, la page 3D et le volet), regarde le résultat avec une capture Playwright (profils `iPhone 13` et `Pixel 7` de Playwright, portrait et paysage) puis publie comme au § 2, point 3 (**sources et pages fabriquées ensemble**). Les pages restent des fichiers autonomes (pas de réseau, pas de service worker). Le style de code du § 7 vaut aussi ici. **Attention aux noms** : les fichiers `src/js/` partagent une même fonction, donc leurs noms ; une nouvelle `function x()` qui porte le nom d'une autre l'écrase sans aucune erreur (cherche le nom avec `grep` avant).
+Pour changer quelque chose : modifie les fichiers de `dessin/src/` (jamais les pages fabriquées), puis `python3 dessin/fabriquer.py` et les tests de tout ce qui a changé, **lancés ensemble, 1 min en tout** (`CLAUDE.md`, Économie ; 25/12) : `timeout 60 node dessin/test-completer.js` (barre, Studio), `timeout 60 node dessin/test-direct.js` (Direct, ≈ 4 s), ou une partie de `test.js` (`SEUL=planche`…) ; `node dessin/test.js` en entier (vingt minutes) est au master qualité. Dis ce qui n'est pas vérifié, regarde le résultat avec une capture Playwright (profils `iPhone 13` et `Pixel 7` de Playwright, portrait et paysage) puis publie comme au § 2, point 3 (**sources et pages fabriquées ensemble**). Les pages restent des fichiers autonomes (pas de réseau, pas de service worker). Le style de code du § 7 vaut aussi ici. **Attention aux noms** : les fichiers `src/js/` partagent une même fonction, donc leurs noms ; une nouvelle `function x()` qui porte le nom d'une autre l'écrase sans aucune erreur (cherche le nom avec `grep` avant).
 
-**Une seule règle : ne casse ni `node dessin/test.js` ni `atelier/publier.sh`** (qui appelle `dessin/fabriquer.py` à chaque publication ; il doit toujours finir sans erreur). Le jeu publié (`index.html` à la racine) ne doit pas changer à cause de l'Atelier.
+**Une seule règle : ne casse ni les tests de `node dessin/test.js` ni `atelier/publier.sh`** (qui appelle `dessin/fabriquer.py` à chaque publication ; il doit toujours finir sans erreur). Le jeu publié (`index.html` à la racine) ne doit pas changer à cause de l'Atelier.
 
 ## 10. Planche, l'appli de dessin 2D (`dessin/planche.html`)
 
