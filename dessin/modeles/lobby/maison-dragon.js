@@ -715,6 +715,110 @@
           for (let i = 0; i < 4; i++) d.add(K.oct(0.22), { p: [Math.cos(i * 1.7) * 0.7, 0.95, Math.sin(i * 1.7) * 0.7], c: [0xff4a6a, 0x4ad0ff, 0x6af08a, 0xc07aff][i], c2: 0xffffff, ch: 'g', jit: 0 });
         });
     }
+    // les deux cous du niveau 6 : leur chemin (en g), puis le bout où s'attache la tête
+    const cou = s => K.curve([[4, 8.4, 0], [7.6, 12.2, 3.4], [10.4, 16.4, 2.4], [10.6, 21, 2.6]].map(p => [s * p[0] * g, p[1] * g, p[2] * g]), 12);
+    if (L >= 6) {
+      //: Dernier niveau. Deux longs cous sortent de ses épaules.
+      piece('les deux cous');
+      for (const s of [1, -1]) {
+        const c = cou(s),
+          rc = c.map((_, i) => (2.1 - 0.075 * i) * g),
+          e = { v: [], n: null },
+          eo = { v: [], n: null };
+        b.add(K.tube(c, rc, 9), { c: T.f, c2: T.e, jit: 0.1 });
+        for (let i = 0; i < 12; i++) {
+          const f = c[i + 1].map((x, k) => x - c[i][k]),
+            lf = Math.hypot(...f),
+            u = f.map(x => x / lf),
+            q = [u[1], -u[0], 0],
+            lq = Math.hypot(...q),
+            m = q.map(x => x / lq),
+            n = [m[1] * u[2] - m[2] * u[1], m[2] * u[0] - m[0] * u[2], m[0] * u[1] - m[1] * u[0]],
+            pt = (a, k, d) => c[i].map((x, j) => x + (m[j] * Math.sin(a) + n[j] * Math.cos(a)) * rc[i] * k + u[j] * d * lf);
+          for (let j = 0; j < 9; j++) {
+            const a = ((j + (i % 2) / 2) / 9) * 2 * PI,
+              h = PI / 9,
+              [E, D, A, C] = [pt(a, 1.03, 0.75), pt(a, 1.16, -0.75), pt(a - h, 1.02, 0), pt(a + h, 1.02, 0)],
+              v1 = A.map((x, k) => x - E[k]),
+              v2 = D.map((x, k) => x - E[k]),
+              nx = [v1[1] * v2[2] - v1[2] * v2[1], v1[2] * v2[0] - v1[0] * v2[2], v1[0] * v2[1] - v1[1] * v2[0]],
+              dehors = nx.reduce((t, x, k) => t + x * (E[k] - c[i][k]), 0) > 0,
+              dest = rnd() < 0.2 ? eo : e;
+            if (dehors) dest.v.push(...E, ...A, ...D, ...E, ...D, ...C);
+            else dest.v.push(...E, ...D, ...A, ...E, ...C, ...D);
+          }
+          if (i > 1) b.add(K.cone(0.32, 1.5, 4), { p: [c[i][0], c[i][1] + 0.5 * g, c[i][2] - rc[i] * 1.05], r: [-1.1, 0, 0], s: g, c: T.f, c2: ORL, jit: 0.05 });
+        }
+        b.add(e, { c: T.e, c2: T.e2, jit: 0.12 });
+        b.add(eo, { c: OR, c2: ORL, ch: 's', jit: 0.05 });
+      }
+    }
+    if (L >= 6) {
+      //: Une tête au bout de chacun : le voilà avec trois têtes, qui bougent.
+      for (const s of [1, -1]) {
+        const t = K.make(100 + s),
+          c = cou(s)[12],
+          k = 0.44 * g;
+        t.group({ p: c, r: [0.16, s * 0.32, 0], s: k }, () => t.group({ p: [0, -6.2, 1.2] }, () => tete(t, T, { L, noeud: () => {}, ouvre: -0.1 })));
+        parts.push({ name: s > 0 ? 'teteD' : 'teteG', b: t, parent: 'body', pivot: c, anim: [{ k: 'rot', axis: 'y', amp: 0.13, sp: 0.8, ph: s }, { k: 'rot', axis: 'x', amp: 0.05, sp: 1.1, ph: s * 2 }] });
+      }
+    }
+    if (L >= 6) {
+      //: Les deux nouvelles têtes crachent le feu.
+      for (const s of [1, -1]) {
+        const fj = K.make(110 + s),
+          c = cou(s)[12],
+          k = 0.44 * g,
+          pv = [c[0] + s * 0.32 * 9 * k, c[1] - 3.6 * k, c[2] + 9.6 * k];
+        fj.group({ p: pv, r: [0.24, s * 0.32, 0], s: g }, () => {
+          for (const [l, r, c1, c2, z] of [[5.6, 1.15, 0xff4a10, 0xff9a30, 0], [4.2, 0.8, 0xff8a20, 0xffd050, 0.12], [2.8, 0.46, 0xffd850, 0xfffbd0, 0.24]]) {
+            fj.add(K.cone(r, l, 7), { p: [0, z, 1 + l / 2 - 0.2], r: [PI / 2, 0, 0], c: c2, c2: c1, ch: 'g', jit: 0 });
+            fj.add(K.cone(r, 1.3, 7), { p: [0, z, 0.2], r: [-PI / 2, 0, 0], c: c2, ch: 'g', jit: 0 });
+          }
+        });
+        parts.push({ name: s > 0 ? 'feuD' : 'feuG', b: fj, parent: s > 0 ? 'teteD' : 'teteG', pivot: pv, anim: [{ k: 'scl', axis: 'z', amp: 0.2, sp: 11, ph: s }, { k: 'scl', axis: 'x', amp: 0.1, sp: 14 }] });
+      }
+    }
+    if (L >= 6) {
+      //: Une couronne d'or pour la tête du milieu : c'est elle, la reine.
+      piece('la couronne');
+      b.group({ p: [0, 10.5 * g, ZH + 1.5 * g], s: g }, () => {
+        b.add(K.cyl(2.15, 1.95, 0.9, 16, { open: true }), { c: OR, c2: ORL, ch: 's', jit: 0.03 });
+        b.add(K.cyl(1.9, 1.75, 0.9, 16), { p: [0, -0.06, 0], c: 0x7a1830, jit: 0.03 });
+        for (let i = 0; i < 9; i++) {
+          const a = (i / 9) * 2 * PI,
+            h = i % 9 === 0 ? 2.5 : i % 2 ? 1.5 : 1.9;
+          b.add(K.cone(0.34, h, 4), { p: [Math.sin(a) * 2.12, 0.4 + h / 2, Math.cos(a) * 2.12], r: [0, a, 0], s: [1, 1, 0.6], c: OR, c2: ORL, ch: 's', jit: 0 });
+          b.add(K.oct(0.26), { p: [Math.sin(a) * 2.14, 0.05, Math.cos(a) * 2.14], c: i % 3 ? 0xff4a6a : 0x4ad0ff, c2: 0xffffff, ch: 'g', jit: 0 });
+        }
+      });
+    }
+    if (L >= 6) {
+      //: Au-dessus de la tour flotte le cœur de feu, avec ses anneaux d'or qui tournent.
+      const ch = [0, YT + 23 * g, TZ],
+        cf = K.make(120);
+      cf.add(K.oct(1.7 * g), { p: ch, s: [0.85, 1.35, 0.85], c: 0xff4a10, c2: 0xffe070, ch: 'g', jit: 0 });
+      cf.add(K.ico(2.5 * g, 1), { p: ch, s: [1, 1.25, 1], c: 0x3a1204, ch: 'x', jit: 0 });
+      parts.push({ name: 'coeur', b: cf, parent: 'body', pivot: ch, anim: [{ k: 'rot', axis: 'y', sp: 0.7, spin: true }, { k: 'pos', axis: 'y', amp: 0.35 * g, sp: 1.2 }] });
+      [[3.4, 0.35, 0.9], [4.2, -0.5, -0.6]].forEach(([r, inc, sp], i) => {
+        const an = K.make(121 + i);
+        an.group({ p: ch, r: [PI / 2 + inc, 0, 0], s: g }, () => {
+          an.add(K.torus(r, 0.15, 5, 30), { c: OR, c2: ORL, ch: 's', jit: 0 });
+          for (let q = 0; q < 6; q++) an.add(K.oct(0.32), { p: [Math.cos((q / 6) * 2 * PI) * r, Math.sin((q / 6) * 2 * PI) * r, 0], c: 0xffb040, c2: 0xfff4c0, ch: 'g', jit: 0 });
+        });
+        parts.push({ name: 'anneau' + i, b: an, parent: 'body', pivot: ch, anim: [{ k: 'rot', axis: 'y', sp, spin: true }] });
+      });
+      //: Et des cristaux de feu percent la roche, tout autour.
+      piece('les cristaux de feu');
+      for (const [x, z, t] of [[-16.2, 6, 1], [15.6, 11, 0.9], [16.8, -8, 1.1], [-15.6, -9.4, 1.2], [10.6, 15, 0.8], [-10.8, 14.4, 0.85], [0, -18, 1.1]])
+        b.group({ p: [x * g, 0.2 * g, z * g], s: t * g }, () => {
+          for (const [dx, dz, h, r, w] of [[0, 0, 3.6, 0.55, 0], [0.7, 0.3, 2.2, 0.4, -0.35], [-0.65, 0.2, 2.5, 0.42, 0.3], [0.1, -0.6, 1.8, 0.36, 0.1]])
+            b.group({ p: [dx, 0, dz], r: [0, 0, w] }, () => {
+              b.add(K.cyl(r, r * 0.7, h * 0.7, 6), { p: [0, h * 0.35, 0], c: 0xc02a10, c2: 0xff8a30, ch: 'g', jit: 0.12 });
+              b.add(K.cone(r, h * 0.3, 6), { p: [0, h * 0.85, 0], c: 0xff8a30, c2: 0xfff0a0, ch: 'g', jit: 0.08 });
+            });
+        });
+    }
     //@CORPS
     return {
       parts: [{ name: 'body', b }].concat(parts),
