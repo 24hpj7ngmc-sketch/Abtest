@@ -5,7 +5,7 @@
 // Les pièces n'arrivent pas par le site (rien à republier) mais par une base Firestore : cet onglet relit sa fiche toutes les 2 secondes et
 // ne demande la suite que s'il y en a. Le réglage « projet/code » vient d'un lien (…/dessin/#direct=projet/code), gardé sur le téléphone,
 // jamais dans le dépôt (il est public). « dossier:… » lit les mêmes fichiers dans un dossier du site (les essais).
-// Une fiche : { session, titre, qui, etat, n (le dernier lot), heure }. Un lot : { n, d } ; d = base64(gzip(JSON)), une liste de groupes
+// Une fiche : { session, titre, qui, etat (encours, pense, fini), pense (ce que le Claude cherche), n (le dernier lot), heure }. Un lot : { n, d } ; d = base64(gzip(JSON)), une liste de groupes
 // { t (heure), ph (phrase), o: [opérations] } : { o:'+', id, b, v, i, c, m, l } (une pièce), { o:'-', id } (enlevée), { o:'img', src }.
 const CH = {
   cle: 'atelier.direct.flux',
@@ -426,9 +426,13 @@ function majChantier() {
   p.classList.toggle('sansmodele', !k);
   $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? 'Terminé' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
   $('#dinom').textContent = f.titre || 'Direct';
-  $('#diphrase').textContent = (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
+  // tout ce qui est fait est montré, et la suite s'écrit : on dit que ça réfléchit, à quoi, et depuis quand
+  const pense = f.etat === 'pense' && et === 'encours' && k === N && CH.mode === 'direct';
+  p.classList.toggle('pense', pense);
+  $('#diphrase').textContent = pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
   const l = [];
-  if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));
+  if (pense) l.push(ilYaDirect(f.heure).replace('il y a', 'depuis'));
+  else if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));
   if (CH.tris) l.push(nb(CH.tris) + ' triangles');
   $('#diquand').textContent = l.join(' · ');
   $('#direct .dihtitre').firstChild.textContent = 'Étape ' + nb(k) + ' sur ' + nb(N);

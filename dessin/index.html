@@ -1136,6 +1136,8 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .disans{margin:0;color:var(--a-tx3);font-size:13px}
 /* le chantier (25/12, 12-direct2-chantier.js) : la barre pour revoir la construction, l'image d'une étape */
 #direct .dichantier,#direct:not(.chantier) .dichimg{display:none}
+#direct.chantier.pense .diphrase{animation:dipense 1.8s ease-in-out infinite}
+@keyframes dipense{50%{opacity:.45}}
 #direct.chantier .dichantier{display:flex;flex-direction:column;gap:8px;padding:0 calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
 #direct.chantier .dietapes{display:none}
 #direct .dichantier input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;touch-action:none}
@@ -32108,7 +32110,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=143;
+const NUMERO_ATELIER=144;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -36038,7 +36040,7 @@ window.DIRECT = { DI, verifier: verifierDirect, derniere: derniereDirect, plein:
 // Les pièces n'arrivent pas par le site (rien à republier) mais par une base Firestore : cet onglet relit sa fiche toutes les 2 secondes et
 // ne demande la suite que s'il y en a. Le réglage « projet/code » vient d'un lien (…/dessin/#direct=projet/code), gardé sur le téléphone,
 // jamais dans le dépôt (il est public). « dossier:… » lit les mêmes fichiers dans un dossier du site (les essais).
-// Une fiche : { session, titre, qui, etat, n (le dernier lot), heure }. Un lot : { n, d } ; d = base64(gzip(JSON)), une liste de groupes
+// Une fiche : { session, titre, qui, etat (encours, pense, fini), pense (ce que le Claude cherche), n (le dernier lot), heure }. Un lot : { n, d } ; d = base64(gzip(JSON)), une liste de groupes
 // { t (heure), ph (phrase), o: [opérations] } : { o:'+', id, b, v, i, c, m, l } (une pièce), { o:'-', id } (enlevée), { o:'img', src }.
 const CH = {
 cle: 'atelier.direct.flux',
@@ -36459,9 +36461,13 @@ p.dataset.etat = et;
 p.classList.toggle('sansmodele', !k);
 $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? 'Terminé' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
 $('#dinom').textContent = f.titre || 'Direct';
-$('#diphrase').textContent = (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
+// tout ce qui est fait est montré, et la suite s'écrit : on dit que ça réfléchit, à quoi, et depuis quand
+const pense = f.etat === 'pense' && et === 'encours' && k === N && CH.mode === 'direct';
+p.classList.toggle('pense', pense);
+$('#diphrase').textContent = pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
 const l = [];
-if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));
+if (pense) l.push(ilYaDirect(f.heure).replace('il y a', 'depuis'));
+else if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));
 if (CH.tris) l.push(nb(CH.tris) + ' triangles');
 $('#diquand').textContent = l.join(' · ');
 $('#direct .dihtitre').firstChild.textContent = 'Étape ' + nb(k) + ' sur ' + nb(N);
