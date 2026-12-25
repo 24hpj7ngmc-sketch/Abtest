@@ -507,7 +507,7 @@
   })]);
 
   const CHAMPIONS = ['braise', 'zephyr', 'ondine', 'sylve', 'roc', 'volt'],
-    ARMES = ['vm.lance', 'vm.sniper', 'vm.masse', 'vm.fusil', 'vm.pompe', 'vm.assaut'];
+    ARMES = ['vm.lance', 'vm.sniper', 'vm.assaut', 'vm.fusil', 'vm.pompe', 'vm.masse'];
   T.push(['les champions', (b, parts) => {
     //: Tes six champions prennent place, chacun sur le quai de son île. Trois pour le Soleil, trois pour la Lune, une île sur deux.
     CHAMPIONS.forEach((h, i) => surPart(parts, h, i, 0, 0.3, -11.6, q => poser(q, 'hero.' + h, { el: ILES[i] }, { s: 1.25 }), [{ k: 'pos', axis: 'y', amp: 0.05, sp: 2 + i * 0.13 }]));
