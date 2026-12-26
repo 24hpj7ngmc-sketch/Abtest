@@ -567,7 +567,14 @@ function boucleChantier(now) {
       but = { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 * loin },
       // la caméra va vers la pièce qui monte, si elle monte assez longtemps ; toucher la vue l'arrête, « Centrer » la relance
       x = CH.auto && CH.anim.length && CH.cours && CH.cours.d >= 1000 ? CH.cours.g : null,
-      f = CH.cadre ? 1 - Math.exp(-dt * (x ? 1.2 : 2)) : 1;
+      carte = carteDirect(),
+      f = CH.cadre || carte ? 1 - Math.exp(-dt * (x ? 1.2 : carte ? 1.6 : 2)) : 1;
+    if (carte) {
+      CARTE.tout = but.d;
+      but.d *= 0.6;
+      // l'arrivée : de haut et de loin, la caméra descend en tournant
+      if (!CH.cadre) Object.assign(v, { tx: b.cx, ty: b.cy, tz: b.cz, d: but.d * 2.4, el: 82, az: v.az - 40 });
+    }
     if (x) {
       const L = x.P.length ? x.P : x.ote,
         q = [0, 1, 2].map(i => (Math.min(...L.map(p => p.min[i])) + Math.max(...L.map(p => p.max[i]))) / 2),
@@ -585,15 +592,14 @@ function boucleChantier(now) {
     }
     Object.assign(v, b);
     if (CH.auto) for (const x in but) v[x] += (but[x] - v[x]) * f;
-    // dans une ville, le regard reste posé sur le sol, même en pente
-    else if (CH.sol !== null) v.ty += (CH.sol - v.ty) * (1 - Math.exp(-dt * 4));
+    if (carte) pasCarte(dt);
     CH.suit = !!x;
     CH.cadre = true;
   } else {
     DI.rep.visible = false;
     fondDirect(false);
   }
-  if (DI.tourne) v.az += dt * (CH.suit ? 3 : 9);
+  if (DI.tourne) v.az += dt * (CH.suit || carteDirect() ? 3 : 9);
   const c = $('#dicv'),
     w = c.clientWidth,
     h = c.clientHeight;
@@ -617,13 +623,12 @@ function boucleChantier(now) {
   CH.images = (CH.images || 0) + 1;
 }
 // la hauteur du sol sous le regard : les points les plus bas des pièces à moins de 12 m (sinon 40 m), sans le dessous de la scène
-function solChantier() {
-  const v = DI.vue;
+function solChantier(x, z) {
   for (const r of [12, 40]) {
     const Y = [];
     for (const p of CH.P) {
-      if (!viePiece(p, CH.kVu) || p.min[0] > v.tx + r || p.max[0] < v.tx - r || p.min[2] > v.tz + r || p.max[2] < v.tz - r) continue;
-      for (let i = 0; i < p.pos.length; i += 3) if (Math.abs(p.pos[i] - v.tx) < r && Math.abs(p.pos[i + 2] - v.tz) < r && p.pos[i + 1] > CH.boite.min[1] + 1 && p.nor[i + 1] > 0.3) Y.push(p.pos[i + 1]);
+      if (!viePiece(p, CH.kVu) || p.min[0] > x + r || p.max[0] < x - r || p.min[2] > z + r || p.max[2] < z - r) continue;
+      for (let i = 0; i < p.pos.length; i += 3) if (Math.abs(p.pos[i] - x) < r && Math.abs(p.pos[i + 2] - z) < r && p.pos[i + 1] > CH.boite.min[1] + 1 && p.nor[i + 1] > 0.3) Y.push(p.pos[i + 1]);
     }
     if (Y.length > 5) return Y.sort((a, b) => a - b)[Math.floor(Y.length * 0.2)];
   }

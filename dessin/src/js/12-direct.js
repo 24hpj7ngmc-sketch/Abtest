@@ -552,6 +552,8 @@ function retirerDirect() {
 }
 // ---------------------------------------------------------------- la caméra, les gestes
 function recentrerDirect(doux, f) {
+  // la carte y revient en douceur (« Centrer » relance le cadrage automatique)
+  if (carteDirect()) return;
   const q = DI.etapes.get(DI.affiche);
   f = f || (q && q.f) || {};
   const c = $('#dicv'),
@@ -589,8 +591,7 @@ function camDirect(aspect) {
   if (cm.matrixWorldInverse && cm.matrixWorldInverse.copy) cm.matrixWorldInverse.copy(cm.matrixWorld).invert();
 }
 // un doigt tourne, deux doigts zooment et déplacent (comme la vue de l'Atelier, 07-gestes.js) ; toucher arrête « Tourner tout seul ».
-// Une très grande scène (une ville, 26/12) : deux doigts glissent le long du sol, zooment là où ils sont, jusqu'à la rue, et tournent en pivotant
-const grandDirect = () => CH.on && DI.vue.R > 120;
+// Une grande scène se parcourt comme une carte : 12-direct3-carte.js
 function gestesDirect(c) {
   const P = new Map();
   let der = null;
@@ -616,27 +617,15 @@ function gestesDirect(c) {
     v.ty += dy * up[1] * k;
     v.tz += (-dx * dr[2] + dy * up[2]) * k;
   };
-  // le long du sol, sans sortir de la scène
-  const glisserSol = (dx, dy) => {
-    const v = DI.vue,
-      k = (2 * v.d * Math.tan((45 * Math.PI) / 360)) / Math.max(1, c.clientHeight),
-      az = (v.az * Math.PI) / 180,
-      av = (dy * k) / Math.max(0.3, Math.sin((v.el * Math.PI) / 180)),
-      B = CH.boite;
-    v.tx += -dx * k * Math.cos(az) - av * Math.sin(az);
-    v.tz += dx * k * Math.sin(az) - av * Math.cos(az);
-    if (!B) return;
-    v.tx = Math.max(B.min[0], Math.min(B.max[0], v.tx));
-    v.tz = Math.max(B.min[2], Math.min(B.max[2], v.tz));
-  };
-  // le début du geste à deux doigts : on ne zoome (ni ne pivote) qu'une fois les doigts vraiment écartés (ou tournés)
+  // le début du geste à deux doigts : on ne zoome qu'une fois les doigts vraiment écartés
   let deb = null;
   // un doigt dont la fin s'est perdue (l'iPhone en oublie) comptait encore : le doigt suivant ne faisait plus que zoomer
-  const oublier = n => {
+  const oublier = (n, e) => {
     for (const k of [...P.keys()].slice(0, Math.max(0, P.size - n))) P.delete(k);
     der = deb = mes();
+    if (carteDirect()) poserCarte(der, e.timeStamp);
   };
-  for (const x of ['touchstart', 'touchend', 'touchcancel']) c.addEventListener(x, e => e.touches.length < P.size && oublier(e.touches.length), { passive: true });
+  for (const x of ['touchstart', 'touchend', 'touchcancel']) c.addEventListener(x, e => e.touches.length < P.size && oublier(e.touches.length, e), { passive: true });
   c.addEventListener('pointerdown', e => {
     try {
       c.setPointerCapture(e.pointerId);
@@ -645,6 +634,7 @@ function gestesDirect(c) {
     P.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button });
     der = deb = mes();
     if (DI.tourne) tournerDirect(false);
+    if (carteDirect()) poserCarte(der, e.timeStamp);
   });
   c.addEventListener('pointermove', e => {
     const p = P.get(e.pointerId);
@@ -654,31 +644,19 @@ function gestesDirect(c) {
     const m = mes(),
       v = DI.vue;
     if (!m || !der) return;
-    if (m.n === 1) {
+    if (carteDirect() && p.b !== 2) glisserCarte(m);
+    else if (m.n === 1) {
       const dx = m.cx - der.cx,
         dy = m.cy - der.cy;
-      if (p.b === 2) bouger(dx, dy);
+      if (p.b === 2 && !carteDirect()) bouger(dx, dy);
       else {
         v.az -= dx * 0.45;
-        v.el = Math.max(DI.sol.visible ? -8 : grandDirect() ? 4 : -89, Math.min(DI.sol.visible ? 85 : 89, v.el + dy * 0.35));
+        v.el = Math.max(DI.sol.visible ? -8 : -89, Math.min(DI.sol.visible ? 85 : 89, v.el + dy * 0.35));
       }
     } else if (der.n >= 2 && der.dist > 0) {
-      const grand = grandDirect(),
-        tour = a => ((a + 540) % 360) - 180;
       if (!deb.zoome && Math.abs(m.dist - deb.dist) > 12) deb.zoome = true;
-      if (grand && !deb.pivote && Math.abs(tour(m.angle - deb.angle)) > 12) deb.pivote = true;
-      if (deb.zoome) {
-        const d = v.d;
-        v.d = Math.max(grand ? 8 : v.R * 0.08, Math.min(v.R * (grand ? 6 : 30), (v.d * der.dist) / Math.max(1, m.dist)));
-        if (grand) {
-          // ce qui est entre les doigts y reste
-          const q = c.getBoundingClientRect(),
-            u = d / v.d - 1;
-          glisserSol(-(m.cx - q.left - q.width / 2 + CH.ox) * u, -(m.cy - q.top - q.height / 2 + CH.oy) * u);
-        }
-      }
-      if (deb.pivote) v.az += tour(m.angle - der.angle);
-      (grand ? glisserSol : bouger)(m.cx - der.cx, m.cy - der.cy);
+      if (deb.zoome) v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, (v.d * der.dist) / Math.max(1, m.dist)));
+      bouger(m.cx - der.cx, m.cy - der.cy);
     }
     der = m;
     DI.dirty = true;
@@ -686,7 +664,9 @@ function gestesDirect(c) {
   const fin = e => {
     if (!P.delete(e.pointerId)) return;
     der = deb = mes();
-    if (!der && grandDirect()) CH.sol = solChantier();
+    if (!carteDirect()) return;
+    if (der) poserCarte(der, e.timeStamp);
+    else lacherCarte(e.type === 'pointercancel', e.timeStamp);
   };
   c.addEventListener('lostpointercapture', fin);
   c.addEventListener('pointerup', fin);
@@ -697,12 +677,13 @@ function gestesDirect(c) {
     e => {
       e.preventDefault();
       const v = DI.vue;
-      v.d = Math.max(grandDirect() ? 8 : v.R * 0.08, Math.min(v.R * 30, v.d * Math.exp(e.deltaY * 0.0015)));
+      if (carteDirect()) moletteCarte(e.clientX, e.clientY, Math.exp(e.deltaY * 0.0015));
+      else v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, v.d * Math.exp(e.deltaY * 0.0015)));
       DI.dirty = true;
     },
     { passive: false }
   );
-  c.addEventListener('dblclick', () => recentrerDirect(true));
+  c.addEventListener('dblclick', () => carteDirect() || recentrerDirect(true));
   for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) c.addEventListener(ev, e => e.preventDefault());
 }
 // ---------------------------------------------------------------- le dessin (appelé par la boucle, 08-boucle.js, à la place du dessin normal)

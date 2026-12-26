@@ -7888,7 +7888,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=193;
+const NUMERO_ATELIER=194;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -9879,7 +9879,7 @@ const jumeau = r => (PAS_PAREILS.includes(r) ? r : r.slice(r.indexOf('|') + 1));
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = '46a93c1a326d12d2';
+const EMPREINTE_PAGE = '6de68c5fd618bc2a';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -11572,6 +11572,8 @@ DI.info = null;
 }
 // ---------------------------------------------------------------- la caméra, les gestes
 function recentrerDirect(doux, f) {
+// la carte y revient en douceur (« Centrer » relance le cadrage automatique)
+if (carteDirect()) return;
 const q = DI.etapes.get(DI.affiche);
 f = f || (q && q.f) || {};
 const c = $('#dicv'),
@@ -11609,8 +11611,7 @@ if (cm.updateMatrixWorld) cm.updateMatrixWorld(true);
 if (cm.matrixWorldInverse && cm.matrixWorldInverse.copy) cm.matrixWorldInverse.copy(cm.matrixWorld).invert();
 }
 // un doigt tourne, deux doigts zooment et déplacent (comme la vue de l'Atelier, 07-gestes.js) ; toucher arrête « Tourner tout seul ».
-// Une très grande scène (une ville, 26/12) : deux doigts glissent le long du sol, zooment là où ils sont, jusqu'à la rue, et tournent en pivotant
-const grandDirect = () => CH.on && DI.vue.R > 120;
+// Une grande scène se parcourt comme une carte : 12-direct3-carte.js
 function gestesDirect(c) {
 const P = new Map();
 let der = null;
@@ -11636,27 +11637,15 @@ v.tx += (-dx * dr[0] + dy * up[0]) * k;
 v.ty += dy * up[1] * k;
 v.tz += (-dx * dr[2] + dy * up[2]) * k;
 };
-// le long du sol, sans sortir de la scène
-const glisserSol = (dx, dy) => {
-const v = DI.vue,
-k = (2 * v.d * Math.tan((45 * Math.PI) / 360)) / Math.max(1, c.clientHeight),
-az = (v.az * Math.PI) / 180,
-av = (dy * k) / Math.max(0.3, Math.sin((v.el * Math.PI) / 180)),
-B = CH.boite;
-v.tx += -dx * k * Math.cos(az) - av * Math.sin(az);
-v.tz += dx * k * Math.sin(az) - av * Math.cos(az);
-if (!B) return;
-v.tx = Math.max(B.min[0], Math.min(B.max[0], v.tx));
-v.tz = Math.max(B.min[2], Math.min(B.max[2], v.tz));
-};
-// le début du geste à deux doigts : on ne zoome (ni ne pivote) qu'une fois les doigts vraiment écartés (ou tournés)
+// le début du geste à deux doigts : on ne zoome qu'une fois les doigts vraiment écartés
 let deb = null;
 // un doigt dont la fin s'est perdue (l'iPhone en oublie) comptait encore : le doigt suivant ne faisait plus que zoomer
-const oublier = n => {
+const oublier = (n, e) => {
 for (const k of [...P.keys()].slice(0, Math.max(0, P.size - n))) P.delete(k);
 der = deb = mes();
+if (carteDirect()) poserCarte(der, e.timeStamp);
 };
-for (const x of ['touchstart', 'touchend', 'touchcancel']) c.addEventListener(x, e => e.touches.length < P.size && oublier(e.touches.length), { passive: true });
+for (const x of ['touchstart', 'touchend', 'touchcancel']) c.addEventListener(x, e => e.touches.length < P.size && oublier(e.touches.length, e), { passive: true });
 c.addEventListener('pointerdown', e => {
 try {
 c.setPointerCapture(e.pointerId);
@@ -11665,6 +11654,7 @@ if (e.isPrimary) P.clear();
 P.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button });
 der = deb = mes();
 if (DI.tourne) tournerDirect(false);
+if (carteDirect()) poserCarte(der, e.timeStamp);
 });
 c.addEventListener('pointermove', e => {
 const p = P.get(e.pointerId);
@@ -11674,31 +11664,19 @@ p.y = e.clientY;
 const m = mes(),
 v = DI.vue;
 if (!m || !der) return;
-if (m.n === 1) {
+if (carteDirect() && p.b !== 2) glisserCarte(m);
+else if (m.n === 1) {
 const dx = m.cx - der.cx,
 dy = m.cy - der.cy;
-if (p.b === 2) bouger(dx, dy);
+if (p.b === 2 && !carteDirect()) bouger(dx, dy);
 else {
 v.az -= dx * 0.45;
-v.el = Math.max(DI.sol.visible ? -8 : grandDirect() ? 4 : -89, Math.min(DI.sol.visible ? 85 : 89, v.el + dy * 0.35));
+v.el = Math.max(DI.sol.visible ? -8 : -89, Math.min(DI.sol.visible ? 85 : 89, v.el + dy * 0.35));
 }
 } else if (der.n >= 2 && der.dist > 0) {
-const grand = grandDirect(),
-tour = a => ((a + 540) % 360) - 180;
 if (!deb.zoome && Math.abs(m.dist - deb.dist) > 12) deb.zoome = true;
-if (grand && !deb.pivote && Math.abs(tour(m.angle - deb.angle)) > 12) deb.pivote = true;
-if (deb.zoome) {
-const d = v.d;
-v.d = Math.max(grand ? 8 : v.R * 0.08, Math.min(v.R * (grand ? 6 : 30), (v.d * der.dist) / Math.max(1, m.dist)));
-if (grand) {
-// ce qui est entre les doigts y reste
-const q = c.getBoundingClientRect(),
-u = d / v.d - 1;
-glisserSol(-(m.cx - q.left - q.width / 2 + CH.ox) * u, -(m.cy - q.top - q.height / 2 + CH.oy) * u);
-}
-}
-if (deb.pivote) v.az += tour(m.angle - der.angle);
-(grand ? glisserSol : bouger)(m.cx - der.cx, m.cy - der.cy);
+if (deb.zoome) v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, (v.d * der.dist) / Math.max(1, m.dist)));
+bouger(m.cx - der.cx, m.cy - der.cy);
 }
 der = m;
 DI.dirty = true;
@@ -11706,7 +11684,9 @@ DI.dirty = true;
 const fin = e => {
 if (!P.delete(e.pointerId)) return;
 der = deb = mes();
-if (!der && grandDirect()) CH.sol = solChantier();
+if (!carteDirect()) return;
+if (der) poserCarte(der, e.timeStamp);
+else lacherCarte(e.type === 'pointercancel', e.timeStamp);
 };
 c.addEventListener('lostpointercapture', fin);
 c.addEventListener('pointerup', fin);
@@ -11717,12 +11697,13 @@ c.addEventListener(
 e => {
 e.preventDefault();
 const v = DI.vue;
-v.d = Math.max(grandDirect() ? 8 : v.R * 0.08, Math.min(v.R * 30, v.d * Math.exp(e.deltaY * 0.0015)));
+if (carteDirect()) moletteCarte(e.clientX, e.clientY, Math.exp(e.deltaY * 0.0015));
+else v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, v.d * Math.exp(e.deltaY * 0.0015)));
 DI.dirty = true;
 },
 { passive: false }
 );
-c.addEventListener('dblclick', () => recentrerDirect(true));
+c.addEventListener('dblclick', () => carteDirect() || recentrerDirect(true));
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) c.addEventListener(ev, e => e.preventDefault());
 }
 // ---------------------------------------------------------------- le dessin (appelé par la boucle, 08-boucle.js, à la place du dessin normal)
@@ -12471,7 +12452,14 @@ loin = z ? c.clientHeight / z.h : 1,
 but = { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 * loin },
 // la caméra va vers la pièce qui monte, si elle monte assez longtemps ; toucher la vue l'arrête, « Centrer » la relance
 x = CH.auto && CH.anim.length && CH.cours && CH.cours.d >= 1000 ? CH.cours.g : null,
-f = CH.cadre ? 1 - Math.exp(-dt * (x ? 1.2 : 2)) : 1;
+carte = carteDirect(),
+f = CH.cadre || carte ? 1 - Math.exp(-dt * (x ? 1.2 : carte ? 1.6 : 2)) : 1;
+if (carte) {
+CARTE.tout = but.d;
+but.d *= 0.6;
+// l'arrivée : de haut et de loin, la caméra descend en tournant
+if (!CH.cadre) Object.assign(v, { tx: b.cx, ty: b.cy, tz: b.cz, d: but.d * 2.4, el: 82, az: v.az - 40 });
+}
 if (x) {
 const L = x.P.length ? x.P : x.ote,
 q = [0, 1, 2].map(i => (Math.min(...L.map(p => p.min[i])) + Math.max(...L.map(p => p.max[i]))) / 2),
@@ -12489,15 +12477,14 @@ v.az += e * (1 - Math.exp(-dt * 0.7));
 }
 Object.assign(v, b);
 if (CH.auto) for (const x in but) v[x] += (but[x] - v[x]) * f;
-// dans une ville, le regard reste posé sur le sol, même en pente
-else if (CH.sol !== null) v.ty += (CH.sol - v.ty) * (1 - Math.exp(-dt * 4));
+if (carte) pasCarte(dt);
 CH.suit = !!x;
 CH.cadre = true;
 } else {
 DI.rep.visible = false;
 fondDirect(false);
 }
-if (DI.tourne) v.az += dt * (CH.suit ? 3 : 9);
+if (DI.tourne) v.az += dt * (CH.suit || carteDirect() ? 3 : 9);
 const c = $('#dicv'),
 w = c.clientWidth,
 h = c.clientHeight;
@@ -12521,13 +12508,12 @@ c.getContext('2d').drawImage(cv, 0, 0);
 CH.images = (CH.images || 0) + 1;
 }
 // la hauteur du sol sous le regard : les points les plus bas des pièces à moins de 12 m (sinon 40 m), sans le dessous de la scène
-function solChantier() {
-const v = DI.vue;
+function solChantier(x, z) {
 for (const r of [12, 40]) {
 const Y = [];
 for (const p of CH.P) {
-if (!viePiece(p, CH.kVu) || p.min[0] > v.tx + r || p.max[0] < v.tx - r || p.min[2] > v.tz + r || p.max[2] < v.tz - r) continue;
-for (let i = 0; i < p.pos.length; i += 3) if (Math.abs(p.pos[i] - v.tx) < r && Math.abs(p.pos[i + 2] - v.tz) < r && p.pos[i + 1] > CH.boite.min[1] + 1 && p.nor[i + 1] > 0.3) Y.push(p.pos[i + 1]);
+if (!viePiece(p, CH.kVu) || p.min[0] > x + r || p.max[0] < x - r || p.min[2] > z + r || p.max[2] < z - r) continue;
+for (let i = 0; i < p.pos.length; i += 3) if (Math.abs(p.pos[i] - x) < r && Math.abs(p.pos[i + 2] - z) < r && p.pos[i + 1] > CH.boite.min[1] + 1 && p.nor[i + 1] > 0.3) Y.push(p.pos[i + 1]);
 }
 if (Y.length > 5) return Y.sort((a, b) => a - b)[Math.floor(Y.length * 0.2)];
 }
@@ -12885,6 +12871,188 @@ if (s && im.src !== s) im.src = s;
 im.hidden = !s || (!seule && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }
 window.CHANTIER = { CH, DI, bouger: bougerParts, verifier: verifierChantier, ranger: () => CH.ranger && CH.ranger() };
+// ---------------------------------------------------------------- une grande scène du Direct (une ville, une île) se parcourt comme une carte
+// de Clash of Clans (26/12, sa demande : « c'est chiant de zoomer à 2 doigts ») :
+// - un doigt fait glisser la carte (le point touché reste sous le doigt), elle continue sur sa lancée ;
+// - un toucher : la caméra vole jusque-là et s'approche ; tout près, elle se recentre seulement ; « Centrer » revient à la vue entière ;
+// - pincer zoome là où sont les doigts, les tourner pivote : jamais obligé ;
+// - la caméra plonge de loin et se couche de près, toute seule ; les bords et le zoom résistent, puis reviennent.
+// Les mêmes réglages que la page de la ville. Un objet plus petit ou tout en hauteur garde « un doigt tourne » (12-direct.js).
+const CARTE = {
+rayon: 60,
+loin: 46,
+pres: 36,
+elan: 0.32,
+vol: 900,
+approche: 3,
+tour: 14,
+// la distance de la vue entière (tenue à jour par boucleChantier), l'élan, le vol, le geste en cours
+tout: 0,
+vx: 0,
+vz: 0,
+v: null,
+g: null
+};
+function carteDirect() {
+const B = CH.boite;
+return !!(CH.on && B && DI.vue.R > CARTE.rayon && B.max[1] - B.min[1] < 0.6 * Math.max(B.max[0] - B.min[0], B.max[2] - B.min[2]));
+}
+const minCarte = () => Math.max(18, DI.vue.R * 0.05);
+const maxCarte = () => Math.max(minCarte() * 2, CARTE.tout);
+// l'inclinaison, d'après la distance
+function pencheCarte(d) {
+const m = minCarte(),
+u = Math.log(d / m) / Math.log((maxCarte() * 0.6) / m);
+return CARTE.pres + (CARTE.loin - CARTE.pres) * Math.max(0, Math.min(1, u));
+}
+// le point du sol sous un point de l'écran (à la hauteur du regard)
+function solSous(x, y) {
+const v = DI.vue,
+q = $('#dicv').getBoundingClientRect(),
+k = Math.tan((DI.cam.fov * Math.PI) / 360) / Math.max(1, q.height / 2),
+px = (x - q.left - q.width / 2 + CH.ox) * k,
+py = (y - q.top - q.height / 2 + CH.oy) * k,
+az = (v.az * Math.PI) / 180,
+el = (v.el * Math.PI) / 180,
+[sa, ca, se, ce] = [Math.sin(az), Math.cos(az), Math.sin(el), Math.cos(el)],
+// (vers l'horizon, le rayon ne descend plus : on s'arrête avant)
+s = (v.d * se) / Math.max(0.12, se + py * ce);
+return [v.tx + sa * ce * v.d + s * (-sa * ce + ca * px + se * sa * py), v.tz + ca * ce * v.d + s * (-ca * ce - sa * px + se * ca * py)];
+}
+// jusqu'où va le regard : de loin, il reste vers le milieu de la carte
+function bordsCarte(d) {
+const B = CH.boite;
+return [0, 2].map(i => {
+const c = (B.min[i] + B.max[i]) / 2,
+r = (B.max[i] - B.min[i]) / 2,
+l = Math.max(r * 0.15, r - d * 0.08);
+return [c - l, c + l];
+});
+}
+const borne = (x, [a, b]) => Math.max(a, Math.min(b, x));
+// le point a de la carte revient sous (x, y) ; au-delà du bord, elle résiste
+function tenirCarte(a, x, y) {
+const v = DI.vue,
+p = solSous(x, y),
+B = bordsCarte(v.d);
+['tx', 'tz'].forEach((n, i) => {
+const t = v[n] + a[i] - p[i],
+l = borne(t, B[i]);
+v[n] = l + (t - l) * 0.35;
+});
+}
+// (t : l'heure du doigt, pas celle où la page la traite : un téléphone occupé ne rate pas un toucher)
+function poserCarte(m, t) {
+CARTE.v = null;
+CARTE.vx = CARTE.vz = 0;
+const avant = CARTE.g;
+if (!m) return (CARTE.g = null);
+// un doigt de plus ou de moins : le même geste continue depuis ici, ce n'est plus un toucher
+CARTE.g = { m, a: solSous(m.cx, m.cy), n: m.n, x0: m.cx, y0: m.cy, t0: t, dist: m.dist, angle: m.angle, d: 0, tourne: false, toucher: m.n === 1 && !(avant && avant.n > 1), suivi: [] };
+}
+function glisserCarte(m) {
+const g = CARTE.g,
+v = DI.vue;
+if (!g || m.n !== g.n) return;
+const der = g.m;
+g.m = m;
+if (g.toucher) {
+if (Math.hypot(m.cx - g.x0, m.cy - g.y0) < 10) return;
+g.toucher = false;
+g.a = solSous(m.cx, m.cy);
+}
+if (m.n > 1) {
+const ecart = a => ((a + 540) % 360) - 180;
+if (!g.d && Math.abs(m.dist - g.dist) > 12) {
+g.d = v.d;
+g.dist = m.dist;
+}
+if (!g.tourne && Math.abs(ecart(m.angle - g.angle)) > 12) g.tourne = true;
+else if (g.tourne) v.az += ecart(m.angle - der.angle);
+if (g.d) {
+const d = (g.d * g.dist) / Math.max(1, m.dist),
+l = borne(d, [minCarte(), maxCarte()]);
+v.d = l * Math.pow(d / l, 0.3);
+}
+}
+tenirCarte(g.a, m.cx, m.cy);
+const t = performance.now();
+g.suivi.push([t, v.tx, v.tz]);
+while (g.suivi.length > 2 && t - g.suivi[0][0] > 100) g.suivi.shift();
+}
+// tous les doigts sont levés
+function lacherCarte(annule, t) {
+const g = CARTE.g,
+v = DI.vue;
+CARTE.g = null;
+if (!g || annule) return;
+if (g.toucher) {
+if (t - g.t0 < 250) volerCarte(g.a);
+return;
+}
+const a = g.suivi[0],
+b = g.suivi[g.suivi.length - 1];
+if (g.n === 1 && a !== b && performance.now() - b[0] < 60) {
+const dt = Math.max(16, b[0] - a[0]) / 1000,
+x = (b[1] - a[1]) / dt,
+z = (b[2] - a[2]) / dt,
+f = Math.min(1, (2.5 * v.d) / Math.max(1e-6, Math.hypot(x, z)));
+CARTE.vx = x * f;
+CARTE.vz = z * f;
+}
+CH.sol = solChantier(v.tx + CARTE.vx * CARTE.elan, v.tz + CARTE.vz * CARTE.elan);
+}
+function volerCarte(p) {
+const v = DI.vue,
+d = v.d < minCarte() * 1.3 ? v.d : Math.max(minCarte(), v.d / CARTE.approche),
+B = bordsCarte(d);
+CARTE.v = { t: performance.now(), x0: v.tx, z0: v.tz, d0: v.d, az: v.az, x: borne(p[0], B[0]), z: borne(p[1], B[1]), d };
+CH.sol = solChantier(CARTE.v.x, CARTE.v.z);
+}
+// une image de la carte (après le cadrage de boucleChantier) ; dt en secondes
+function pasCarte(dt) {
+const v = DI.vue,
+C = CARTE,
+vers = k => 1 - Math.exp(-dt * k);
+if (C.v) {
+const w = C.v,
+u = Math.min(1, (performance.now() - w.t) / C.vol),
+s = u * u * u * (u * (u * 6 - 15) + 10),
+d = w.d0 * Math.pow(w.d / w.d0, s),
+// l'endroit touché se rapproche du milieu aussi vite que la carte grandit
+r = Math.abs(w.d0 - w.d) > 1e-3 ? (d - w.d) / (w.d0 - w.d) : 1 - s;
+v.d = d;
+v.tx = w.x + (w.x0 - w.x) * r;
+v.tz = w.z + (w.z0 - w.z) * r;
+v.az = w.az + (w.d < w.d0 ? C.tour * s : 0);
+if (u === 1) C.v = null;
+}
+v.el += (pencheCarte(v.d) - v.el) * vers(CH.auto ? 1.6 : 7);
+if (CH.auto) return;
+if (CH.sol !== null) v.ty += (CH.sol - v.ty) * vers(4);
+if (C.g) {
+// la caméra se penche encore : ce qu'on tient reste sous les doigts
+if (!C.g.toucher) tenirCarte(C.g.a, C.g.m.cx, C.g.m.cy);
+return;
+}
+if (C.v) return;
+v.tx += C.vx * dt;
+v.tz += C.vz * dt;
+C.vx *= Math.exp(-dt / C.elan);
+C.vz *= Math.exp(-dt / C.elan);
+v.d += (borne(v.d, [minCarte(), maxCarte()]) - v.d) * vers(9);
+const B = bordsCarte(v.d);
+v.tx += (borne(v.tx, B[0]) - v.tx) * vers(9);
+v.tz += (borne(v.tz, B[1]) - v.tz) * vers(9);
+}
+// la molette, sur un ordinateur
+function moletteCarte(x, y, f) {
+const a = solSous(x, y);
+DI.vue.d = borne(DI.vue.d * f, [minCarte(), maxCarte()]);
+CARTE.v = null;
+tenirCarte(a, x, y);
+}
+window.CHANTIER.carte = { CARTE, pas: pasCarte, sol: solSous };
 // L'écran où l'on est, gardé pour le rechargement (demandé par Frédéric le 03/12 : « rafraîchi ≠ page précédente ? BUG! »).
 // À chaque changement d'écran (un toucher, une touche, un défilement, un nouveau modèle) et quand la page se cache ou se recharge,
 // sessionStorage « atelier.ecran.<page> » garde : l'écran (accueil et sa page, son filtre, sa recherche, son tri, l'endroit où l'on avait
