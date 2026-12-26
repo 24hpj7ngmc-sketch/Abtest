@@ -83,5 +83,5 @@ requestAnimationFrame(boucle);
 // Studio, ni devant un film ou un chantier du Direct (en revenant dans l'appli : seulement pas en plein écran)
 window.VIS.ajour=AJOUR;
 suivreMiseAJour(PAGE,retour=>ECRAN.pret&&!GESTE.qui&&enVitrine3()&&!STU.ouverte&&!DI.plein&&!CIL.plein
-  &&!(DI.on&&CH.on&&!retour&&(CH.mode!=='direct'||CH.kVu<CH.G.length||!chantiersFinis()))
+  &&!(DI.on&&CH.on&&!retour&&(CH.mode!=='direct'||CH.kVu<CH.G.length||!(CH.fiche&&['fini','enligne'].includes(CH.fiche.etat))))
   &&['#plus','#phmenu','#mmenu','#edsheet','#rpop','#travail','#liste','#voyage'].every(s=>$(s).hidden),noterEcran);

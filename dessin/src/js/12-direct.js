@@ -690,10 +690,7 @@ function gestesDirect(c) {
 function boucleDirect(now) {
   const dt = Math.min(0.1, (now - DI.tPrec) / 1000 || 0);
   if (!renderer || !DI.scene) return;
-  if (CH.on) {
-    vivreChantiers(now);
-    return CC.on ? boucleCentre(now) : boucleChantier(now);
-  }
+  if (CH.on) return boucleChantier(now);
   // les vignettes des étapes : une par image
   if (DI.vigs.length) {
     vignetteDirect(DI.vigs.shift());
@@ -813,7 +810,7 @@ function majDirect() {
 // « mis à jour il y a 2 min » et « vérifié il y a 4 s » (refait toutes les 10 secondes)
 function majTexteDirect() {
   if (!$('#direct')) return;
-  if (CH.on) return CC.on ? majMur(listeChantiers()) : majChantier();
+  if (CH.on) return majChantier();
   const d = DI.data,
     q = DI.montre !== null ? DI.etapes.get(DI.montre) : derniereDirect(),
     l = [];

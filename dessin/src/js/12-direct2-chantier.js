@@ -72,7 +72,6 @@ function sourceChantier() {
     };
     return {
       fiche: () => lire('fiche.json'),
-      fiches: async () => Promise.all((await lire('fiches.json')).map(n => lire('fiches/' + n + '.json'))),
       lots: async (s, de, a) => (await Promise.all(Array.from({ length: Math.min(20, a - de) }, (_, i) => lire(s + '/' + (de + 1 + i) + '.json')))).filter(Boolean)
     };
   }
@@ -87,18 +86,6 @@ function sourceChantier() {
       if (x.status === 404) return null;
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return champs(await x.json());
-    },
-    // les fiches de tous les chantiers (direct4) : celles qui ont bougé depuis
-    fiches: async depuis => {
-      const q = {
-        from: [{ collectionId: 'fiches' }],
-        orderBy: [{ field: { fieldPath: 'heure' }, direction: 'DESCENDING' }],
-        limit: 8
-      };
-      if (depuis) q.where = { fieldFilter: { field: { fieldPath: 'heure' }, op: 'GREATER_THAN', value: { stringValue: depuis } } };
-      const x = await fetch(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
-      if (!x.ok) throw new Error('HTTP ' + x.status);
-      return (await x.json()).filter(r => r.document).map(r => champs(r.document));
     },
     lots: async (s, de) => {
       const q = {
@@ -124,7 +111,39 @@ async function verifierChantier() {
   if (!CH.src) return proposerRelier();
   CH.occupe = true;
   try {
-    await lireChantiers();
+    const f = await CH.src.fiche();
+    CH.reseau = 'ok';
+    if (f && f.session) {
+      if (!CH.fiche || CH.fiche.session !== f.session) {
+        viderChantier();
+        // un chantier qui commence pendant qu'on regarde se construit depuis le début
+        CH.neuf = !CH.lue;
+      }
+      CH.fiche = f;
+      // le chantier passe devant l'ancien Direct tant qu'il est le plus récent
+      const passe = !DI.data || String(f.heure) >= String(DI.data.heure || '');
+      if (passe !== CH.on) basculerChantier(passe);
+      while (CH.on && DI.on && CH.lu < f.n) {
+        const L = await CH.src.lots(f.session, CH.lu, f.n);
+        if (!L.length) break;
+        // les lots se suivent : un trou (un lot pas encore lisible) attend la relecture suivante
+        let suite = false;
+        for (const l of L.sort((a, b) => a.n - b.n)) {
+          if (l.n !== CH.lu + 1) break;
+          const L = await ouvrirLot(l.d);
+          for (const g of L) ajouterGroupe(g);
+          CH.lu = l.n;
+          suite = true;
+        }
+        if (!suite) break;
+      }
+      // on arrive en cours de route : tout ce qui est déjà fait est là d'un coup, la suite se construit sous les yeux
+      if (CH.neuf && CH.G.length) {
+        CH.neuf = false;
+        CH.k = CH.G.length;
+        montrerChantier(CH.k, true);
+      }
+    }
     CH.lue = true;
   } catch (e) {
     CH.reseau = 'horsligne';
@@ -184,15 +203,21 @@ function proposerRelier() {
   $('#direct .dihisto').prepend(b);
 }
 // ---------------------------------------------------------------- les pièces
+function viderChantier() {
+  for (const b of CH.blocs) if (b.mesh) b.mesh.geometry.dispose();
+  for (const a of CH.anim) a.mesh.geometry.dispose();
+  if (CH.racine) while (CH.racine.children.length) CH.racine.remove(CH.racine.children[0]);
+  CH.parts.clear();
+  CH.scenes.clear();
+  CH.scene = CH.joue = null;
+  Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null, neuf: true, cours: null, gVu: undefined, tImg: -1e9 });
+}
 function ajouterGroupe(g) {
   const n = CH.G.length + 1;
   g.P = [];
   g.ote = [];
   for (const o of g.o || []) {
-    if (o.o === 'img') {
-      g.img = String(o.src).startsWith('data:image/') ? o.src : '';
-      if (Array.isArray(o.film)) garderFilm(g, o.film, o.pas);
-    }
+    if (o.o === 'img') g.img = String(o.src).startsWith('data:image/') ? o.src : '';
     if (o.o === 'parts') poserParts(o.L);
     if (o.o === 'scene') {
       CH.scenes.set(o.id, o);
@@ -428,7 +453,6 @@ function sceneSuivante() {
   majScene();
 }
 function majScene() {
-  if (CC.on) return;
   const b = $('#discene'),
     s = CH.joue && CH.scenes.get(CH.joue.s.id);
   if (!b) return;
@@ -503,7 +527,6 @@ function dureeGroupe() {
   return Math.max(120, Math.min(2500, (6000 * CH.G[CH.kVu].u) / u));
 }
 // ---------------------------------------------------------------- le dessin (appelé par boucleDirect)
-const toileChantier = () => (CC.on ? CC.tous.get(CC.ici).tuile.toile : $('#dicv'));
 function boucleChantier(now) {
   const dt = Math.min(0.1, (now - CH.tPrec) / 1000 || 0);
   CH.tPrec = now;
@@ -538,7 +561,7 @@ function boucleChantier(now) {
     const b = poserDirect(CH.boite, { ref: 0, sol: CH.boite.min[1] < -0.3 ? 0 : 1 });
     DI.sol.position.y = -0.02;
     // le cadrage suit la construction tant qu'on n'a pas touché la vue
-    const c = toileChantier(),
+    const c = $('#dicv'),
       a = c.clientHeight ? Math.max(0.2, z ? z.w / z.h : c.clientWidth / c.clientHeight) : 1,
       loin = z ? c.clientHeight / z.h : 1,
       but = { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 * loin },
@@ -577,9 +600,7 @@ function boucleChantier(now) {
     fondDirect(false);
   }
   if (DI.tourne) v.az += dt * (CH.suit || carteDirect() ? 3 : 9);
-  // une carte sans 3D n'a rien à dessiner
-  if (CC.on && !CH.boite) return;
-  const c = toileChantier(),
+  const c = $('#dicv'),
     w = c.clientWidth,
     h = c.clientHeight;
   if (!w || !h) return;
@@ -616,7 +637,6 @@ function solChantier(x, z) {
 // en plein écran, la 3D se met au milieu du plus grand espace que l'en-tête, les deux bulles et les boutons laissent libre ;
 // mesuré deux fois par seconde (null : rien d'assez grand, elle reste au milieu de l'écran)
 function placeLibre() {
-  if (CC.on) return placeTuile();
   if (!DI.plein) return (CH.libre = null);
   const t = performance.now();
   if (CH.libre && t < CH.libre.t) return CH.libre;
@@ -696,7 +716,6 @@ function construireChantier() {
   im.alt = 'Image de l’étape';
   im.hidden = true;
   $('#dicv').after(im);
-  construireCentre();
   const touche = () => {
     CH.auto = false;
     CH.sol = null;
@@ -812,7 +831,8 @@ function basculerChantier(oui) {
   if (oui) {
     retirerDirect();
     DI.affiche = 0;
-    if (CH.racine) DI.scene.add(CH.racine);
+    if (!CH.racine) CH.racine = new THREE.Group();
+    DI.scene.add(CH.racine);
     CH.cadre = false;
   } else {
     DI.scene.remove(CH.racine);
@@ -830,12 +850,11 @@ function majCode() {
   const e = $('#dicode'),
     direct = CH.mode === 'direct';
   let g = null;
-  // en direct, les lettres arrivent une à une (vivreChantiers)
-  if (direct) g = plumeChantier(CC.ici, performance.now()).g;
-  else for (let i = CH.kVu; i > 0 && !g; i--) if (CH.G[i - 1].a) g = CH.G[i - 1];
+  for (let i = direct ? CH.G.length : CH.kVu; i > 0 && !g; i--) if (CH.G[i - 1].a) g = CH.G[i - 1];
   // la fenêtre reste toujours là (25/12, sa demande) : les dernières lignes, ou un mot tant que rien n'est écrit
   e.hidden = false;
   if (!g) {
+    clearInterval(CH.frappe);
     CH.codeVu = null;
     e.firstChild.textContent = 'Code';
     e.children[1].textContent = '';
@@ -847,11 +866,9 @@ function majCode() {
     s = Math.round((Date.now() - Date.parse(g.t)) / 1000);
   e.firstChild.textContent = a.s;
   e.children[1].textContent = nb(a.n) + (a.d ? ' lignes' : a.n > 1 ? ' lignes changées' : ' ligne changée') + (direct && s < 600 ? ', il y a ' + (s < 60 ? Math.max(0, s) + ' s' : Math.floor(s / 60) + ' min') : '');
-  if (direct) return void (CH.codeVu = null);
   if (CH.codeVu === g) return;
   CH.codeVu = g;
-  pre._g = null;
-  pre.classList.remove('tape');
+  clearInterval(CH.frappe);
   pre.textContent = '';
   if (a.m) pre.appendChild(cree('del', '', a.m.replace(/^/gm, '− ')));
   if (!a.x) return;
@@ -859,7 +876,18 @@ function majCode() {
   const t = a.d ? a.x : a.x.replace(/^/gm, '+ '),
     ins = cree(a.d ? 'span' : 'ins', '', '');
   pre.appendChild(ins);
-  ins.textContent = t;
+  // il s'écrit en 4 secondes au plus ; une page ouverte après coup le montre entier
+  if (!direct || s > 30 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    ins.textContent = t;
+    return;
+  }
+  let n = 0;
+  CH.frappe = setInterval(() => {
+    n += Math.max(2, Math.ceil(t.length / 80));
+    ins.textContent = t.slice(0, n);
+    pre.scrollTop = pre.scrollHeight;
+    if (n >= t.length) clearInterval(CH.frappe);
+  }, 50);
 }
 // la dernière note s'écrit comme au clavier, en 5 secondes au plus ; la fin, invisible, garde déjà sa place : rien ne saute.
 // Le texte agrandi montre aussi les notes d'avant, au-dessus
@@ -902,21 +930,20 @@ function majChantier() {
   const f = CH.fiche,
     p = $('#direct');
   if (!f || !p || !CH.on) return;
-  if (CC.on) return majTuile(CC.ici);
   const N = CH.G.length,
     k = CH.kVu,
     g = CH.G[k - 1],
     hors = CH.reseau === 'horsligne',
-    vieux = ficheVieille(f),
-    et = hors ? 'horsligne' : (FINIS.includes(f.etat) || vieux) && !(k < N && CH.mode === 'direct') ? 'fini' : 'encours';
+    vieux = !(Date.now() - Date.parse(f.heure) < DI.perime),
+    et = hors ? 'horsligne' : (f.etat === 'fini' || f.etat === 'enligne' || vieux) && !(k < N && CH.mode === 'direct') ? 'fini' : 'encours';
   p.dataset.etat = et;
   p.classList.toggle('sansmodele', !k);
-  $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? (f.etat === 'enligne' ? 'En ligne' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
+  $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? 'Terminé' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
   $('#dinom').textContent = f.titre || 'Direct';
   // tout ce qui est fait est montré, et la suite s'écrit : on dit que ça réfléchit, à quoi, et depuis quand
   const pense = f.etat === 'pense' && et === 'encours' && k === N && CH.mode === 'direct' && !(CH.cours && performance.now() < CH.cours.fin);
   p.classList.toggle('pense', pense);
-  $('#diphrase').textContent = f.etat === 'attend' && k === N ? f.pense : pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
+  $('#diphrase').textContent = pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
   const l = [];
   if (pense) l.push(ilYaDirect(f.heure).replace('il y a', 'depuis'));
   else if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));
@@ -954,8 +981,7 @@ function majChantier() {
     // un chantier sans pièce 3D (une appli, 26/12) : sa dernière image reste à l'écran, au lieu d'un fond vide
     seule = !CH.P.length,
     s = (g && g.img) || (seule && CH.G.slice(0, k).reduce((x, y) => y.img || x, '')) || '';
-  // un film prend la suite de sa première image
-  if (s && im._s !== s) im.src = im._s = s;
+  if (s && im.src !== s) im.src = s;
   // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
   im.hidden = !s || (!seule && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }
