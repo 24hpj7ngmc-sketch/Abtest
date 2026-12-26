@@ -973,9 +973,11 @@ function majChantier() {
   majScene();
   majCode();
   const im = $('#dichimg'),
-    s = (g && g.img) || '';
+    // un chantier sans pièce 3D (une appli, 26/12) : sa dernière image reste à l'écran, au lieu d'un fond vide
+    seule = !CH.P.length,
+    s = (g && g.img) || (seule && CH.G.slice(0, k).reduce((x, y) => y.img || x, '')) || '';
   if (s && im.src !== s) im.src = s;
   // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
-  im.hidden = !s || (CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
+  im.hidden = !s || (!seule && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }
 window.CHANTIER = { CH, DI, bouger: bougerParts, verifier: verifierChantier, ranger: () => CH.ranger && CH.ranger() };
