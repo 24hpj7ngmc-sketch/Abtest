@@ -44,7 +44,7 @@ async function essai(nav, url, appareil) {
   p.on('pageerror', e => dit('aucune erreur', false, e.message));
   await p.route('**/essai-direct/**', r => {
     const u = new URL(r.request().url()).pathname,
-      j = u.endsWith('fiche.json') ? { session: 's1', titre: 'Essai', qui: 'Essai', etat: 'pense', pense: '', n: lots, heure: new Date().toISOString() } : u.endsWith('/1.json') ? { n: 1, ...avant } : { n: 2, ...apres };
+      j = u.endsWith('fiche.json') ? { session: 's9', titre: 'Ailleurs', qui: 'Essai', etat: 'encours', pense: '', n: 0, heure: new Date().toISOString() } : u.endsWith('atelier/derniere.json') ? { session: 's1', titre: 'Essai', qui: 'Essai', etat: 'pense', pense: '', n: lots, heure: new Date().toISOString() } : u.endsWith('/1.json') ? { n: 1, ...avant } : { n: 2, ...apres };
     return r.fulfill({ json: j });
   });
   // comme sur iPhone : pas de vrai plein écran du navigateur
@@ -57,6 +57,7 @@ async function essai(nav, url, appareil) {
   });
   await p.goto(url + '#direct=dossier:essai-direct', { waitUntil: 'commit' });
   await attend('ce qui est déjà fait est là', () => window.CHANTIER && CHANTIER.CH.G.length > 0 && CHANTIER.CH.tris > 100, 20000);
+  dit('un chantier d’ailleurs ne prend pas la place', await p.evaluate(() => document.querySelector('#dinom').textContent === 'Essai'));
   await clic('#diplein');
   dit('sans code encore, la fenêtre est là', await p.evaluate(() => document.querySelector('#dicode').offsetHeight > 60 && /s’écriront ici/.test(document.querySelector('#dicode pre').textContent)));
   if (process.env.PHOTO) await p.screenshot({ path: process.env.PHOTO + 'vide' + (appareil.includes('land') ? 1 : 0) + '.png' });

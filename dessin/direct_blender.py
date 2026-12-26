@@ -17,6 +17,7 @@
 # Le Direct ne gêne jamais la création : Blender écrit les pièces dans un fichier (le sac), et un petit programme à part, le facteur,
 # les envoie. Réseau coupé : rien n'attend, rien ne se perd, le facteur réessaie (et repart au lancement suivant).
 # Le plus simple, pour toute conversation qui crée quelque chose : « direct_blender.py --chantier "Mon titre" --page appli/index.html », dès le début.
+# Le centre de contrôle montre tous les chantiers ; l'onglet Direct de l'Atelier, ceux de l'Atelier (--ou atelier ou centre ; sinon deviné).
 # Tout ce qui change dans le dépôt se voit alors tout seul. Ensuite, la même commande avec --note, --attend ou --en-ligne.
 import argparse, base64, datetime, fcntl, gzip, hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid
 
@@ -43,6 +44,8 @@ class Dossier:
             self.ecrire('%s/%d' % (fiche['session'], lot['n']), lot)
         self.ecrire('fiches/' + fiche['session'], fiche)
         self.ecrire('fiche', fiche)
+        if fiche.get('ou') == 'atelier':
+            self.ecrire('atelier/derniere', fiche)
 
 
 def code_du_projet():
@@ -69,9 +72,12 @@ class Firestore:
         self.doc = self.nom + '/direct/' + e['DIRECT_CODE']
 
     def envoi(self, fiche, lot=None):
-        # le lot et la fiche en une seule fois : moitié moins d'attente, et jamais l'un sans l'autre. La fiche part à deux endroits : la
-        # dernière qui a bougé (le Direct ne relit qu'elle), et celle de ce chantier (le centre de contrôle les montre tous)
+        # le lot et la fiche en une seule fois : moitié moins d'attente, et jamais l'un sans l'autre. La fiche part à deux
+        # endroits : la dernière qui a bougé, et celle de ce chantier (le centre de contrôle les montre tous). Un chantier de l'Atelier part
+        # aussi dans « atelier/derniere », la seule que relit l'onglet Direct de l'Atelier (26/12)
         L = ([('%s/%s/%d' % (self.doc, fiche['session'], lot['n']), lot)] if lot else []) + [('%s/fiches/%s' % (self.doc, fiche['session']), fiche), (self.doc, fiche)]
+        if fiche.get('ou') == 'atelier':
+            L.append((self.doc + '/atelier/derniere', fiche))
         champs = lambda d: {k: {'integerValue': str(v)} if isinstance(v, int) else {'stringValue': v} for k, v in d.items()}
         r = urllib.request.Request(self.url, json.dumps({'writes': [{'update': {'name': n, 'fields': champs(d)}} for n, d in L]}).encode(), {'Content-Type': 'application/json'})
         urllib.request.urlopen(r, timeout=60).read()
@@ -191,7 +197,7 @@ def vider_sac(lignes, poste, sortie):
 
 
 class Chantier:
-    def __init__(self, titre, qui='Claude', sac=None, dossier=None):
+    def __init__(self, titre, qui='Claude', sac=None, dossier=None, ou=None):
         # sac : gardé à côté du .blend, le même chantier continue d'un lancement à l'autre ; sinon un sac neuf
         self.suite, self.dossier = bool(sac), dossier
         self.sac = sac or tempfile.mkdtemp(prefix='direct.')
@@ -200,6 +206,8 @@ class Chantier:
         m = lire_json(self.etat, {})
         self.session = m.get('session') or 's' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')
         self.titre, self.qui = titre or m.get('titre'), qui or m.get('qui') or 'Claude'
+        # d'où vient le chantier : « atelier » (il se voit aussi dans l'onglet Direct de l'Atelier) ou « centre » (le centre de contrôle seulement)
+        self.ou = ou or m.get('ou') or 'centre'
         self.phrase, self.envoyes, self.ids = m.get('phrase', ''), m.get('envoyes', {}), {}
         # le modèle du jeu se montre déjà tout seul (--modele) : les pièces de Blender feraient double
         self.muet = os.path.exists(os.path.join(self.sac, 'modele.json'))
@@ -208,7 +216,7 @@ class Chantier:
         ajouter_ligne(self.sac, genre, data)
 
     def fiche(self, etat, pense=''):
-        self.ligne('F', {'session': self.session, 'titre': self.titre, 'qui': self.qui, 'etat': etat, 'pense': pense, 'heure': maintenant()})
+        self.ligne('F', {'session': self.session, 'titre': self.titre, 'qui': self.qui, 'ou': self.ou, 'etat': etat, 'pense': pense, 'heure': maintenant()})
 
     def facteur(self):
         lancer_facteur(self.sac, {'dossier': self.dossier})
@@ -240,7 +248,7 @@ class Chantier:
             ecrire_json(q, dict(lire_json(q, {}), fini=1))
 
     def garder(self):
-        ecrire_json(self.etat, {k: getattr(self, k) for k in ('session', 'titre', 'qui', 'phrase', 'envoyes')})
+        ecrire_json(self.etat, {k: getattr(self, k) for k in ('session', 'titre', 'qui', 'ou', 'phrase', 'envoyes')})
 
     def arrive(self, delai=20):
         # attend que tout soit parti (à la fin d'un travail seulement)
@@ -449,6 +457,7 @@ if __name__ == '__main__':
     a.add_argument('--avant', help='avec --page : du JavaScript joué avant la photo (ouvrir le bon écran)')
     a.add_argument('--couche', action='store_true', help='avec --page : le téléphone est couché')
     a.add_argument('--chantier', metavar='TITRE', help='tout en un : ce titre, et tout ce qui change dans le dépôt se voit')
+    a.add_argument('--ou', choices=['atelier', 'centre'], help='d’où vient le chantier (sinon deviné : un modèle 3D ou un fichier de dessin/ est à l’Atelier) ; le centre de contrôle montre tout')
     a.add_argument('--attend', help='le chantier attend sa réponse : la question, en une phrase')
     a.add_argument('--en-ligne', action='store_true', help='le chantier est fini et publié')
     a.add_argument('--fin', action='store_true', help='le travail est terminé')
@@ -478,7 +487,11 @@ if __name__ == '__main__':
         sys.exit('Direct : --modele et --cle vont ensemble.')
     if a.niveau and not a.modele and not os.path.exists(os.path.join(sac, 'modele.json')):
         sys.exit('Direct : --niveau va avec un modèle déjà suivi (--modele … --cle …).')
-    ch = Chantier(a.titre, a.qui, sac, a.dossier and os.path.abspath(a.dossier))
+    # au premier lancement seulement (ensuite, le chantier s'en souvient)
+    ou = a.ou or (lire_json(os.path.join(sac, 'chantier.json'), {}).get('ou') if sac else None)
+    if not ou and (a.modele or a.script or any(re.search(r'(^|/)dessin(/|$)', c) for c in (a.suivre or []) + [a.page or ''])):
+        ou = 'atelier'
+    ch = Chantier(a.titre, a.qui, sac, a.dossier and os.path.abspath(a.dossier), ou)
     if guet:
         ch.fiche('encours')
         ch.garder()

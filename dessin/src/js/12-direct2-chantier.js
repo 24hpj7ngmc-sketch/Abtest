@@ -71,7 +71,7 @@ function sourceChantier() {
       return x.json();
     };
     return {
-      fiche: () => lire('fiche.json'),
+      fiche: () => lire('atelier/derniere.json'),
       lots: async (s, de, a) => (await Promise.all(Array.from({ length: Math.min(20, a - de) }, (_, i) => lire(s + '/' + (de + 1 + i) + '.json')))).filter(Boolean)
     };
   }
@@ -81,8 +81,9 @@ function sourceChantier() {
     val = v => ('integerValue' in v ? +v.integerValue : v.stringValue),
     champs = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, val(v)]));
   return {
+    // le dernier chantier de l'Atelier (26/12 : les autres ne se voient que dans l'appli centre/)
     fiche: async () => {
-      const x = await fetch(doc, { cache: 'no-store' });
+      const x = await fetch(doc + '/atelier/derniere', { cache: 'no-store' });
       if (x.status === 404) return null;
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return champs(await x.json());
