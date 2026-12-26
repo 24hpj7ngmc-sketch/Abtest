@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hennebont vivante</title>
+<meta name="claude:search" content="La ville de Hennebont (Morbihan) en 3D, d'après le vrai plan : rues, maisons, remparts, basilique, viaduc et Blavet. On regarde vivre les voitures, le train, les habitants et les animaux, de jour comme de nuit. On tourne, on zoome, on choisit l'heure et on suit un passant. Maquette de ville, simulation, city builder à regarder.">
+<style>
+:root { color-scheme: dark; --encre: #f4f1e8; --fond: rgba(20, 27, 38, .74); --ardoise: #3a4658; --lampe: #ffc67a; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1a2436; color: var(--encre); font: 500 15px/1.35 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+#vue { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#charge { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; }
+#suivi { position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 99px; background: var(--fond); white-space: nowrap; }
+#suivi:empty { display: none; }
+#bas { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100% - 24px)); padding: 10px; border-radius: 20px; background: var(--fond); visibility: hidden; }
+.pret #bas { visibility: visible; }
+#temps { display: flex; align-items: center; gap: 10px; }
+#lire { min-width: 62px; text-align: right; font-variant-numeric: tabular-nums; }
+#heure { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--lampe); }
+button { font: inherit; color: inherit; border: 0; border-radius: 13px; background: var(--ardoise); min-height: 44px; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--lampe); outline-offset: 2px; }
+#joue { width: 44px; flex: none; display: grid; place-items: center; }
+#joue i { width: 12px; height: 14px; border: solid var(--encre); border-width: 0 4px; }
+#joue.stop i { width: 0; height: 0; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent var(--encre); margin-left: 3px; }
+#suivre { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
+#suivre button { padding: 0 2px; font-size: 14px; }
+#suivre button[aria-pressed=true] { background: var(--lampe); color: #2a1c08; }
+#source { position: fixed; right: calc(10px + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); font-size: 10px; opacity: .75; text-shadow: 0 1px 2px #000; }
+@media (max-width: 560px) { #source { top: auto; bottom: calc(142px + env(safe-area-inset-bottom)); } }
+</style>
+</head>
+<body>
+<canvas id="vue" aria-label="La ville de Hennebont en 3D. Un doigt tourne, deux doigts zooment et déplacent, toucher un passant ou une voiture le suit."></canvas>
+<div id="charge" role="status">Hennebont se réveille…</div>
+<div id="suivi" role="status"></div>
+<div id="source">© contributeurs OpenStreetMap</div>
+<div id="bas">
+  <div id="temps"><button id="joue" aria-pressed="true" aria-label="Arrêter l’heure"><i></i></button><input id="heure" type="range" min="0" max="23.99" step="0.01" aria-label="L’heure"><span id="lire"></span></div>
+  <div id="suivre" role="group" aria-label="Que regarder"><button data-g="" aria-pressed="true">Ville</button><button data-g="citadine suv utilitaire bus" aria-pressed="false">Voiture</button><button data-g="habitant" aria-pressed="false">Habitant</button><button data-g="chien chat goeland pigeon cygne canard" aria-pressed="false">Animal</button><button data-g="train" aria-pressed="false">Train</button></div>
+</div>
+<!--SCRIPTS-->
+</body>
+</html>
