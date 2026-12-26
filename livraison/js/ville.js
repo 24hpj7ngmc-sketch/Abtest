@@ -1,8 +1,8 @@
 'use strict';
-// La ville réaliste (dessin/hennebont/), dans un cadre sous les repères : on lui envoie la caméra, l'itinéraire et le scooter, elle répond à chaque image.
+// La ville réaliste (dessin/hennebont/), dans un cadre sous les repères : on lui envoie l'itinéraire, le scooter et où regarder ; la caméra et les gestes sont les siens, et elle renvoie sa vue à chaque image.
 // Tant qu'elle n'est pas prête, ou si le téléphone peine, l'appli garde la carte simple (carte.js).
 const Ville = (() => {
-  let cadre = null, prete = false, H, numero = 0, attente = 0, envoyees = new Map(), lent = 0, retour = {};
+  let cadre = null, prete = false, H, lent = 0, retour = {};
   const dire = m => cadre.contentWindow.postMessage({ livraison: 1, ...m }, '*');
 
   // une page tuée par le téléphone n'efface pas cette marque : à l'ouverture suivante, carte simple pendant un jour
@@ -33,7 +33,7 @@ const Ville = (() => {
     if (!cadre || e.source !== cadre.contentWindow || !e.data || !e.data.ville) return;
     const m = e.data;
     if (m.pret) { H = m; prete = true; retour.prete(); }
-    if (m.n) { attente = 0; const K = envoyees.get(m.n); for (const n of envoyees.keys()) if (n <= m.n) envoyees.delete(n); if (K) retour.image(K); }
+    if (m.K) retour.image(m);
     // moins de 12 images par seconde pendant 12 secondes de suite : trop lent pour guider
     if (m.cadence) { lent = m.cadence < 12 && !document.hidden ? lent + 1 : 0; Ville.cadence = m.cadence; if (lent > 2 && !Ville.forcee) { fermer(); retour.lente('Téléphone trop lent : carte simple'); } }
     if (m.perdue) { fermer(); noter(Date.now()); retour.lente('La ville a fait planter : carte simple'); }
@@ -56,14 +56,10 @@ const Ville = (() => {
     return (h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + c] * (1 - u) + h[k + c + 1] * u) * v;
   }
 
-  // une image à la fois : la suivante part quand la précédente est affichée
-  function envoyer(m) {
-    if (attente && performance.now() - attente < 700) return false;
-    attente = performance.now();
-    envoyees.set(++numero, m.K);
-    dire({ n: numero, ...m });
-    return true;
-  }
+  // ce que la ville doit savoir : la place entre les panneaux, le scooter, l'heure
+  const envoyer = m => dire(m);
+  // où regarder : { suivre: 1 } (verrouillée sur le livreur) ou { voler: { x, y, loin, cap, ms } }
+  const mener = ordre => dire({ ordre });
 
-  return { charger, fermer, sol, envoyer, itineraire: route => { if (prete) dire({ route }); }, get prete() { return prete; }, cadence: 0, forcee: /[?&]ville\b/.test(location.search) };
+  return { charger, fermer, sol, envoyer, mener, itineraire: route => { if (prete) dire({ route }); }, get prete() { return prete; }, cadence: 0, forcee: /[?&]ville\b/.test(location.search) };
 })();

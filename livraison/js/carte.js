@@ -9,7 +9,7 @@ const Carte = (() => {
 void main(){vec2 q=p.xy+n*bord.x+(length(n)>0.?normalize(n)*bord.y:vec2(0.));vec2 d=q-cam.xy;float f=d.x*rot.x+d.y*rot.y,r=d.x*rot.y-d.y*rot.x,z=p.z-cam.z;
 float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y*u,w*1.0001-2.,w);coul=teinte.a>0.?teinte:vec4(c,1.);brume=smoothstep(.55,1.,w/pro.z);}`;
   const FRAG = `precision mediump float;varying vec4 coul;varying float brume;void main(){gl_FragColor=vec4(mix(coul.rgb,vec3(.914,.937,.949),brume)*coul.a,coul.a);}`;
-  let C, gl, x2, L, H, dpr, prog, U, tampons = {}, route = null, reperes = [], moi = null, choisie = null, enVille = false, base = null, attente = false, lignes = [], noms = [], poses = [], posesA = 0, dedans = [0, 0], gauche = 0;
+  let C, gl, x2, L, H, dpr, prog, U, tampons = {}, route = null, reperes = [], moi = null, choisie = null, enVille = false, attente = false, lignes = [], noms = [], poses = [], posesA = 0, dedans = [0, 0], gauche = 0;
 
   const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 
@@ -116,7 +116,7 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
   // la caméra : VUE.x, VUE.y se trouve au milieu de l'écran, à la hauteur VUE.sy
   function camera() {
     const f = F * 760, y = (VUE.sy - 0.5) * H, a = VUE.pente + Math.atan(y / f), haut = VUE.loin * Math.sin(a), recul = VUE.loin * Math.cos(a), s = Math.sin(VUE.cap), c = Math.cos(VUE.cap);
-    return { f, x: VUE.x - s * recul, y: VUE.y - c * recul, z: haut + (enVille ? base : 0), s, c, sp: Math.sin(VUE.pente), cp: Math.cos(VUE.pente) };
+    return { f, x: VUE.x - s * recul, y: VUE.y - c * recul, z: haut, s, c, sp: Math.sin(VUE.pente), cp: Math.cos(VUE.pente) };
   }
 
   // le milieu de la carte visible : décalé quand les panneaux sont à gauche (téléphone couché)
@@ -125,14 +125,14 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
   function ecran(x, y, z = 0, K = camera()) {
     if (enVille) z += Ville.sol(x, y);
     const dx = x - K.x, dy = y - K.y, f = dx * K.s + dy * K.c, r = dx * K.c - dy * K.s, q = z - K.z, w = f * K.cp - q * K.sp;
-    return w < 4 ? null : [milieu() + K.f * r / w, H / 2 - K.f * (f * K.sp + q * K.cp) / w, w];
+    return w < 4 ? null : [milieu() + K.f * r / w, (K.cy || H / 2) - K.f * (f * K.sp + q * K.cp) / w, w];
   }
 
   // du doigt au sol
   function sol(px, py) {
     const K = camera(), r = (px - milieu()) / K.f, u = (H / 2 - py) / K.f, bas = K.sp - u * K.cp;
     if (bas < 0.02) return null;
-    const w = (K.z - (enVille ? base || 0 : 0)) / bas, f = w * (K.cp + u * K.sp), d = w * r;
+    const w = K.z / bas, f = w * (K.cp + u * K.sp), d = w * r;
     return [K.x + f * K.s + d * K.c, K.y + f * K.c - d * K.s];
   }
 
@@ -148,19 +148,17 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
     gl.drawArrays(gl.TRIANGLES, 0, t.n);
   }
 
-  // la ville réaliste, si elle est prête ; elle répond quand l'image est là, et les repères se posent dessus
+  // la ville réaliste mène sa caméra elle-même ; les repères se posent sur chaque image qu'elle annonce
   function dessinerVille() {
-    const s = Ville.sol(VUE.x, VUE.y);
-    base = base === null || Math.abs(s - base) > 25 ? s : base + (s - base) * 0.12;
-    const partie = Ville.envoyer({ K: camera(), milieu: milieu(), moi, heure: Carte.heure, but: { x: VUE.x, y: VUE.y, z: base, loin: VUE.loin } });
-    return partie && Math.abs(s - base) < 0.05;
+    Ville.envoyer({ milieu: milieu(), sy: (dedans[0] + (H - dedans[1] - dedans[0]) * (moi ? 0.6 : 0.5)) / H, moi, heure: Carte.heure });
+    return true;
   }
+  function vueVille(m) { Object.assign(VUE, m.but); ecrire(m.K); }
 
   function basculer(oui) {
     oui = oui && Ville.prete;
     if (oui === enVille) return;
     enVille = oui;
-    base = null;
     poses = [];
     if (oui) vider();
     gl.canvas.style.visibility = oui ? 'hidden' : '';
@@ -286,11 +284,11 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
   function cadrer(pts, haut, bas) {
     const X = pts.map(p => p[0]), Y = pts.map(p => p[1]), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), d = Math.max(...Y);
     const l = L - gauche - 130, h = Math.max(110, H - haut - bas - 125), f = F * 760;
-    return { x: (a + b) / 2, y: (c + d) / 2, cap: 0, pente: enVille ? 1.05 : Math.PI / 2, loin: Math.min(enVille ? 3000 : 6000, Math.max(260, f * Math.max((b - a) / l, (d - c) / h))), sy: (haut + 70 + (H - haut - bas - 125) / 2) / H };
+    return { x: (a + b) / 2, y: (c + d) / 2, cap: 0, pente: Math.PI / 2, loin: Math.min(6000, Math.max(260, f * Math.max((b - a) / l, (d - c) / h))), sy: (haut + 70 + (H - haut - bas - 125) / 2) / H };
   }
 
   return {
-    VUE, charger, taille, dessiner, itineraire, choisir, cadrer, ecran, sol, lireNoms, ecrire, basculer, heure: 12,
+    VUE, charger, taille, dessiner, itineraire, choisir, cadrer, ecran, sol, lireNoms, vueVille, basculer, heure: 12,
     get enVille() { return enVille; },
     // pendant que la ville arrive : le fond seul, pour ne pas porter les deux cartes à la fois
     attendre: a => { attente = a; },

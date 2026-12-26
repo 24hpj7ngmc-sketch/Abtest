@@ -53,10 +53,12 @@
   const appeler = c => () => dire(`Simulation : appel de ${c.nom}, ${c.tel}`);
 
   // ---- la caméra : un vol doux vers une vue
+  const envoyerVue = () => Carte.dessiner(); // la place et le scooter d'abord, l'ordre ensuite
   function verrouiller() { verrou = true; elan = null; $('centrer').hidden = true; }
   // « libre » : un vol demandé au doigt, le livreur continue sans la caméra
   function aller(vue, ms = 900, libre) {
     if (!libre) { suivi = null; centre = vue; verrouiller(); }
+    if (Carte.enVille) { vol = null; envoyerVue(); return Ville.mener({ voler: { x: vue.x, y: vue.y, loin: vue.loin, cap: vue.cap, ms: calme ? 1 : ms } }); }
     const de = { ...V }, d = vue.cap - de.cap;
     vol = { de, vers: { ...vue, cap: de.cap + Math.atan2(Math.sin(d), Math.cos(d)) }, t: 0, ms: calme ? 1 : ms };
     sale = true;
@@ -165,10 +167,10 @@
     const vers = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
     suivi.cap = vers(suivi.cap, cap, 1 - Math.exp(-dt * (2 + vitesse / 2)));
     Carte.moi({ x: o.p[0], y: o.p[1], cap: suivi.cap });
-    if (!verrou) sale = true; else {
+    if (Carte.enVille) { if (!raccord) { raccord = 1; envoyerVue(); Ville.mener({ suivre: 1 }); } } else if (verrou) {
     // la caméra rattrape doucement le scooter
     raccord = calme ? 1 : Math.min(1, raccord + dt / 1.1);
-    const k = calme ? 1 : (1 - Math.exp(-dt * 3.5)) * raccord * raccord, H = innerHeight, but = { loin: Carte.enVille ? 125 : 150, pente: Carte.enVille ? 0.72 : 0.62, sy: Math.min(0.7, (H - marge - 90) / H) };
+    const k = calme ? 1 : (1 - Math.exp(-dt * 3.5)) * raccord * raccord, H = innerHeight, but = { loin: 150, pente: 0.62, sy: Math.min(0.7, (H - marge - 90) / H) };
     V.x += (o.p[0] - V.x) * Math.min(1, k * vitesse);
     V.y += (o.p[1] - V.y) * Math.min(1, k * vitesse);
     V.cap = vers(V.cap, suivi.cap, k);
@@ -209,7 +211,7 @@
       $('es').setAttribute('aria-pressed', p === 'especes');
     };
     const [, b] = cadre(), l = lieu(c);
-    const vue = { x: l.x, y: l.y, cap: suivi.cap, pente: 0.75, loin: 130, sy: (innerHeight - b) * 0.62 / innerHeight };
+    const vue = { x: l.x, y: l.y, cap: Carte.enVille ? undefined : suivi.cap, pente: 0.75, loin: 130, sy: (innerHeight - b) * 0.62 / innerHeight };
     // il cherchait une maison : on ne lui reprend pas la vue
     if (verrou) aller(vue, 700); else { suivi = null; centre = vue; }
   }
@@ -277,13 +279,10 @@
     } });
   }
 
-  // ---- les doigts, façon Clash of Clans : un doigt fait glisser (avec élan), deux doigts zooment, toucher s'approche
+  // ---- les doigts sur la carte simple (dans la ville, ce sont les gestes de sa page) : un doigt fait glisser (avec élan), deux doigts zooment, toucher s'approche
   // La vue est verrouillée sur le livreur ; un doigt la libère, « Centrer » (ou l'étape suivante) la reverrouille.
   const doigts = new Map(), toile = $('dessus'), LOIN = [40, 4500];
   let bouge = 0, touche = 0;
-  // la même caméra que la page de la ville (dessin/hennebont/source/vivante/page.js) : inclinaison selon la hauteur, trois fois plus près à chaque toucher
-  const lisse = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-  const pente = d => 0.63 + 0.17 * lisse(3.6, 5.6, Math.log(d)) - 0.3 * lisse(6.1, 7, Math.log(d));
   const milieu = () => { const P = [...doigts.values()], n = P.length; return [P.reduce((s, q) => s + q[0], 0) / n, P.reduce((s, q) => s + q[1], 0) / n, n > 1 ? Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) : 0]; };
   function liberer() {
     vol = null;
@@ -334,11 +333,11 @@
       if (!p) return;
       liberer();
       const haut = V.loin > 85, loin = haut ? Math.max(58, V.loin / 3) : V.loin;
-      aller({ x: p[0], y: p[1], cap: V.cap - (haut && Carte.enVille ? 0.244 : 0), sy: V.sy, loin, pente: Carte.enVille ? pente(loin) : V.pente }, 900, true);
+      aller({ x: p[0], y: p[1], cap: V.cap, sy: V.sy, loin, pente: V.pente }, 900, true);
     } else if (toile.v && e.timeStamp - toile.t < 80 && !calme) elan = toile.v;
     toile.v = null;
   };
-  const zoomer = k => { V.loin = Math.max(LOIN[0], Math.min(LOIN[1], V.loin * k)); if (Carte.enVille) V.pente += (pente(V.loin) - V.pente) * 0.2; sale = true; };
+  const zoomer = k => { V.loin = Math.max(LOIN[0], Math.min(LOIN[1], V.loin * k)); sale = true; };
   toile.onwheel = e => { e.preventDefault(); liberer(); zoomer(Math.exp(e.deltaY / 500)); };
   $('centrer').onclick = () => {
     verrouiller();
@@ -393,8 +392,12 @@
     const simple = /[?&]simple\b/.test(location.search), tard = setTimeout(() => { Carte.attendre(false); sale = true; }, 12000);
     Carte.attendre(!simple);
     if (!simple) Ville.charger({
-      prete: () => { clearTimeout(tard); Carte.attendre(false); if (etat !== 'corriger') Carte.basculer(true); if (etat === 'accueil') tout(1); sale = true; },
-      image: K => { if (Carte.enVille) Carte.ecrire(K); },
+      prete: () => { clearTimeout(tard); Carte.attendre(false); if (etat !== 'corriger') Carte.basculer(true); if (etat === 'accueil') tout(1); else if (suivi) raccord = 0; sale = true; },
+      image: m => {
+        if (!Carte.enVille) return;
+        Carte.vueVille(m);
+        if (m.libre === verrou) { verrou = !m.libre; $('centrer').hidden = verrou; }
+      },
       lente: t => { Carte.attendre(false); Carte.basculer(false); sale = true; dire(t); }
     }).catch(() => { Ville.fermer(); Carte.attendre(false); sale = true; });
     requestAnimationFrame(t => { dernier = t; image(t); });

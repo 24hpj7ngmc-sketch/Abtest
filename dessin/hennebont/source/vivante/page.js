@@ -296,7 +296,7 @@ const IMAGES = new THREE.InstancedMesh(B.croix(), matI, LEGER ? 9000 : 42000); I
 const posA = new THREE.Vector3(1e9, 0, 0);
 function planter() { // refait quand la caméra a bougé
   const suit = suivi && vue.d < 130 && !vol; // un arbre devant ce qu'on suit s'efface
-  if (posA.distanceTo(cam.position) < (suit ? 0.8 : 12) && suit === planter.suit && !arbresNeufs) return;
+  if (posA.distanceTo(cam.position) < (suit ? (LEGER ? 4 : 0.8) : 12) && suit === planter.suit && !arbresNeufs) return;
   arbresNeufs = false;
   planter.suit = suit;
   const sx = cam.position.x - vue.x, sz = cam.position.z - vue.z, sy = cam.position.y - vue.y, s2 = sx * sx + sz * sz || 1;
@@ -491,8 +491,8 @@ const onde = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 40).rotateX(-Math.PI
 onde.renderOrder = 9; onde.visible = false; S.add(onde);
 let ondeT = 9;
 const pr = new THREE.Vector3();
-const NOMS = { citadine: 'une voiture', suv: 'une voiture', utilitaire: 'une camionnette', bus: 'le bus', habitant: 'un habitant', chien: 'un chien', chat: 'un chat', goeland: 'un goéland', pigeon: 'un pigeon', cygne: 'un cygne', canard: 'un canard', train: 'le train', vedette: 'un bateau', kayak: 'un kayak' };
-const DIST = { citadine: 26, suv: 26, utilitaire: 26, bus: 38, habitant: 11, chien: 9, chat: 9, goeland: 22, pigeon: 12, cygne: 12, canard: 9, train: 95, vedette: 30, kayak: 18 };
+const NOMS = { citadine: 'une voiture', suv: 'une voiture', utilitaire: 'une camionnette', bus: 'le bus', habitant: 'un habitant', chien: 'un chien', chat: 'un chat', goeland: 'un goéland', pigeon: 'un pigeon', cygne: 'un cygne', canard: 'un canard', train: 'le train', vedette: 'un bateau', kayak: 'un kayak', scooter: 'le livreur' };
+const DIST = { citadine: 26, suv: 26, utilitaire: 26, bus: 38, habitant: 11, chien: 9, chat: 9, goeland: 22, pigeon: 12, cygne: 12, canard: 9, train: 95, vedette: 30, kayak: 18, scooter: 62 };
 const tous = () => [...V.voitures, ...V.habitants, ...V.animaux, ...V.oiseaux, ...V.train.slice(0, 1), ...V.bateaux].filter(o => o.vu);
 function toucher(x, y) {
   let m = null, md = 30;
@@ -527,7 +527,7 @@ function hausse() {
   for (let el = vue.el; el < 1.4; el += 0.07) { const c = Math.cos(el), t = Math.tan(el), a = Math.sin(vue.az), b = Math.cos(vue.az), D = vue.d * c; let libre = true; for (let s = 1.5; s < D + 1.5 && libre; s += 1.2) if (toit(vue.x + a * s, vue.z + b * s) > vue.y + s * t - 0.4) libre = false; if (libre) return el - vue.el; }
   return 1.4 - vue.el;
 }
-const ELAN = ['citadine', 'suv', 'utilitaire', 'bus', 'train', 'vedette', 'kayak'];
+const ELAN = ['citadine', 'suv', 'utilitaire', 'bus', 'train', 'vedette', 'kayak', 'scooter'];
 function poserCam() {
   const el = vue.el + monte, ce = Math.cos(el), x = vue.x + Math.sin(vue.az) * ce * vue.d, z = vue.z + Math.cos(vue.az) * ce * vue.d;
   let y = vue.y + Math.sin(el) * vue.d;
@@ -563,7 +563,7 @@ function camera(dt) {
     vue.d += (cible.d - vue.d) * k;
     if (!vue.fixe) vue.el += (but - vue.el) * k;
     // derrière ce qui roule, la caméra se place toute seule ; sans rien toucher, elle tourne doucement
-    if (suivi && !doux && !vue.fixe && ELAN.includes(suivi.genre) && suivi.genre !== 'train') { const e = suivi.ry + Math.PI + 0.45 - vue.az; vue.az += Math.atan2(Math.sin(e), Math.cos(e)) * (1 - Math.exp(-dt * 0.7)); }
+    if (suivi && !doux && !vue.fixe && ELAN.includes(suivi.genre) && suivi.genre !== 'train') { const e = suivi.ry + Math.PI + (suivi.genre === 'scooter' ? 0 : 0.45) - vue.az; vue.az += Math.atan2(Math.sin(e), Math.cos(e)) * (1 - Math.exp(-dt * (suivi.genre === 'scooter' ? 2.2 : 0.7))); }
     else if (!suivi && !doux && !vue.fixe && !P.size && repos > 10) vue.az += dt * 0.025 * Math.min(1, (repos - 10) / 4);
   }
   monte += ((suivi ? Math.max(0, hausse()) : 0) - monte) * (1 - Math.exp(-dt * 3));
@@ -580,7 +580,7 @@ taille();
 cible.d = vue.d = loinVille();
 
 // ---------------------------------------------------------------- l'heure
-const finale = faireImage(R), hote = window.LIVRAISON ? faireHote({ S, cam, PAYS, vue, ciel, etoiles }) : null;
+const finale = faireImage(R), hote = window.LIVRAISON ? faireHote({ S, cam, PAYS, vue, ciel, mene: { voler, suivre, suivi: () => suivi } }) : null;
 let heure = 10, defile = true;
 const cur = $('#heure'), lire = $('#lire'), joue = $('#joue');
 const montreHeure = () => { const m = Math.floor(heure * 60) % 1440, t = Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); lire.textContent = t; cur.value = heure; cur.setAttribute('aria-valuetext', t); };
@@ -592,7 +592,7 @@ function monde(dt) {
   if (defile) heure = (heure + dt / 10) % 24; // une journée en 4 minutes
   temps.value += dt;
 }
-function image(dt) { if (hote) { heure = hote.heure; defile = false; } monde(dt); heureDuJour(heure); hote ? hote.camera() : camera(dt); PAYS.suivre(); planter(); placer(); eclairer(); finale.dessiner(S, cam, { net: vue.d, maquette: hote ? 0 : suivi ? 0.35 : 0.75 * lisse(4.2, 5.4, Math.log(vue.d)) * (1 - lisse(6.3, 6.9, Math.log(vue.d))), nuit: nuit.value, astre: uCiel.astre.value, coul: soleil.color }); }
+function image(dt) { if (hote) { heure = hote.heure; defile = false; } monde(dt); heureDuJour(heure); if (hote) hote.avant(); camera(dt); if (hote) hote.apres(); PAYS.suivre(); planter(); placer(); eclairer(); finale.dessiner(S, cam, { net: vue.d, maquette: hote ? 0 : suivi ? 0.35 : 0.75 * lisse(4.2, 5.4, Math.log(vue.d)) * (1 - lisse(6.3, 6.9, Math.log(vue.d))), nuit: nuit.value, astre: uCiel.astre.value, coul: soleil.color }); }
 let der = 0, finesse = 1, lent = 0;
 function boucle(t) {
   requestAnimationFrame(boucle);

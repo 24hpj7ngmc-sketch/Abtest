@@ -1,10 +1,10 @@
 // La ville comme carte GPS de l'appli de livraison (livraison/js/ville.js) : la page est dans un cadre, sans ses boutons.
-// L'appli envoie la caméra, l'itinéraire et le scooter ; la ville les dessine et répond à chaque image, pour que les repères de l'appli restent collés au sol.
+// L'appli envoie l'itinéraire, le scooter et où regarder ; la caméra et les gestes sont ceux de la page, et chaque image renvoie sa vue, pour que les repères de l'appli restent collés au sol.
 // Repère de l'appli : mètres depuis le magasin, x vers l'est, y vers le nord.
 import * as THREE from 'three';
 const X0 = 21.6, Z0 = -37.5, PAS = 20; // le magasin dans la ville ; le pas de la grille des hauteurs
 
-export function hote({ S, cam, PAYS, vue, ciel, etoiles }) {
+export function hote({ S, cam, PAYS, vue, ciel, mene }) {
   const { haut, bords } = PAYS; // la hauteur du sol, en ville comme dans tout le pays
 
   // l'itinéraire : un ruban posé sur le relief, un bord blanc dessous, et en transparence à travers les maisons
@@ -50,10 +50,17 @@ export function hote({ S, cam, PAYS, vue, ciel, etoiles }) {
   pointe.renderOrder = 23; scooter.add(pointe);
   scooter.rotation.order = 'YXZ'; scooter.visible = false; S.add(scooter);
 
-  let etat = null, rendu = 0, images = 0, depuis = 0;
+  const livreur = { genre: 'scooter', vu: false, x: 0, y: 0, z: 0, ry: 0 }, dir = new THREE.Vector3();
+  // un doigt a pris la vue (glisser ou toucher), jusqu'au prochain ordre de l'appli
+  let pris = false, appui = null;
+  addEventListener('pointerdown', e => { appui = [e.clientX, e.clientY]; });
+  addEventListener('pointermove', e => { if (appui && Math.hypot(e.clientX - appui[0], e.clientY - appui[1]) > 9) pris = true; });
+  addEventListener('pointerup', () => { if (appui) pris = true; appui = null; });
+  let etat = null, ordre = null, cadrage = '', images = 0, depuis = 0;
   addEventListener('message', e => {
     if (e.source !== parent || !e.data || !e.data.livraison) return;
-    if (e.data.K) etat = e.data;
+    if (e.data.milieu) etat = e.data;
+    if (e.data.ordre) ordre = e.data.ordre;
     if (e.data.route) { listes = e.data.route; large = 0; }
   });
   const dire = (m, t) => parent.postMessage({ ville: 1, ...m }, '*', t);
@@ -67,33 +74,46 @@ export function hote({ S, cam, PAYS, vue, ciel, etoiles }) {
       for (let j = 0; j < c; j++) for (let i = 0; i < c; i++) g[j * c + i] = haut(x0 + i * PAS, z0 + j * PAS);
       dire({ pret: 1, hauteurs: g, cote: c, pas: PAS, x0: x0 - X0, y0: Z0 - z0 }, [g.buffer]);
     },
-    // K : position de l'œil (x, y, z), cap (s, c), inclinaison (sp, cp), focale en points d'écran ; milieu : l'axe de la carte visible
-    camera() {
+    // la caméra est celle de la page (camera, voler, suivre) ; ici, seulement le cadrage entre les panneaux et le scooter à suivre
+    avant() {
       if (!etat) return;
-      const { K, but, milieu, moi } = etat, L = innerWidth;
-      cam.fov = (360 / Math.PI) * Math.atan(innerHeight / 2 / K.f);
-      cam.position.set(K.x + X0, K.z, Z0 - K.y);
-      cam.near = Math.min(8, Math.max(0.4, but.loin * 0.03));
-      cam.up.set(K.s * K.sp, K.cp, -K.c * K.sp);
-      cam.lookAt(cam.position.x + K.s * K.cp, cam.position.y - K.sp, cam.position.z - K.c * K.cp);
-      cam.setViewOffset(L, innerHeight, L / 2 - milieu, 0, L, innerHeight);
-      Object.assign(vue, { x: but.x + X0, y: but.z, z: Z0 - but.y, d: but.loin, az: -Math.atan2(K.s, K.c), el: Math.atan2(K.sp, K.cp) });
-      ciel.position.copy(cam.position); etoiles.position.set(cam.position.x, 0, cam.position.z);
-      // la largeur suit le zoom, par paliers
-      const w = 2.1 * 1.25 ** Math.round(Math.log(Math.max(1, but.loin / 260)) / Math.log(1.25));
-      if (w !== large) { large = w; ruban(bleu, w); ruban(blanc, w * 1.45); }
-      scooter.visible = !!moi;
+      const { milieu, sy, moi } = etat, L = innerWidth, H = innerHeight, cle = [milieu, sy, L, H].join();
+      if (cle !== cadrage) { cadrage = cle; cam.setViewOffset(L, H, L / 2 - milieu, (0.5 - sy) * H, L, H); }
+      livreur.vu = scooter.visible = !!moi;
       if (moi) {
         const x = moi.x + X0, z = Z0 - moi.y, a = Math.sin(moi.cap), b = -Math.cos(moi.cap);
-        scooter.position.set(x, haut(x, z) + 0.1, z);
+        Object.assign(livreur, { x, z, y: haut(x, z), ry: Math.PI - moi.cap });
+        scooter.position.set(x, livreur.y + 0.1, z);
         scooter.rotation.set(Math.atan2(haut(x + a * 2, z + b * 2) - haut(x - a * 2, z - b * 2), 4), -moi.cap, 0);
-        scooter.scale.setScalar(2.8 * Math.max(1, but.loin / 170));
+        scooter.scale.setScalar(Math.max(1.4, vue.d / 45));
       }
+      const o = ordre; ordre = null;
+      if (o) pris = false;
+      if (o && o.suivre && moi) mene.suivre(livreur);
+      else if (o && o.voler) {
+        const { x, y, loin, cap, ms } = o.voler;
+        mene.suivre(null);
+        // la focale de la page n'est pas celle de la carte simple : même largeur à l'écran
+        mene.voler({ x: x + X0, z: Z0 - y, d: (loin * H) / (2 * 575 * Math.tan((cam.fov * Math.PI) / 360)), az: cap === undefined ? vue.az : -cap + Math.round((vue.az + cap) / (2 * Math.PI)) * 2 * Math.PI }, ms / 1000);
+      }
+    },
+    // la vue de cette image, pour les noms et les repères de l'appli
+    apres() {
+      ciel.position.copy(cam.position);
+      // la largeur du trajet suit le zoom, par paliers
+      const w = 2.1 * 1.25 ** Math.round(Math.log(Math.max(1, vue.d / 260)) / Math.log(1.25));
+      if (w !== large) { large = w; ruban(bleu, w); ruban(blanc, w * 1.45); }
+      if (!etat) return;
+      cam.getWorldDirection(dir);
+      const cp = Math.hypot(dir.x, dir.z) || 1e-6;
+      dire({
+        K: { x: cam.position.x - X0, y: Z0 - cam.position.z, z: cam.position.y, s: dir.x / cp, c: -dir.z / cp, sp: -dir.y, cp, f: innerHeight / 2 / Math.tan((cam.fov * Math.PI) / 360), cy: etat.sy * innerHeight },
+        but: { x: vue.x - X0, y: Z0 - vue.z, loin: vue.d }, libre: pris && mene.suivi() !== livreur
+      });
     },
     perdue() { dire({ perdue: 1 }); },
     // après chaque image : l'appli sait laquelle est à l'écran, et si le téléphone peine
     fin(t) {
-      if (etat && etat.n !== rendu) { rendu = etat.n; dire({ n: rendu }); }
       if (!depuis) depuis = t;
       images++;
       if (t - depuis > 4000) { dire({ cadence: (images * 1000) / (t - depuis) }); depuis = t; images = 0; }
