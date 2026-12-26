@@ -156,6 +156,14 @@ async function essai(nav, url, appareil) {
   await attend('une question simple s’ouvre aussi en grand', () => ((d = document.querySelector('#demande')) => d && d.querySelector('h2').textContent === 'Je publie ?' && d.querySelector('img'))());
   await p.locator('#demande .demtete button').last().tap();
   await attend('« Voir le code » ouvre le chantier', () => !document.querySelector('#demande') && document.querySelector('#dinom').textContent === 'Chantier b');
+  // validé : la coche et l'heure, sur le panneau et en grand ; elle s'éteint quand le chantier reprend
+  await p.locator('#dictout').tap();
+  dit('un chantier en ligne est « Validé », avec l’heure et la coche', await p.evaluate(() => ((e = document.querySelector('.diccarte[data-etat=enligne]')) => /Validé (à \d+ h \d\d|le )/.test(e.textContent) && getComputedStyle(e, '::after').backgroundImage.includes('svg') && document.querySelectorAll('.diccarte[data-etat=enligne]').length === 1)()));
+  await p.locator('.diccarte', { hasText: 'Chantier c' }).locator('.diccouvrir').tap();
+  await attend('en grand aussi', () => document.querySelector('#direct').hasAttribute('data-valide') && /Validé/.test(document.querySelector('#diphrase').textContent) && getComputedStyle(document.querySelector('#dietat')).backgroundImage.includes('svg'));
+  Object.assign(F[2], { etat: 'encours', heure: ici() });
+  await attend('la coche s’éteint quand il reprend', () => !document.querySelector('#direct').hasAttribute('data-valide'));
+  Object.assign(F[2], { etat: 'enligne', heure: ici() });
   // le tri : une nouvelle conversation du même travail reprend son panneau ; un chantier rangé quitte l'écran, son prochain envoi le ramène
   await p.locator('#dictout').tap();
   F.push({ session: 'e', titre: 'chantier C ', qui: 'Claude', etat: 'encours', pense: '', n: 0, heure: ici() });

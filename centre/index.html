@@ -276,6 +276,17 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct .diccetat{white-space:nowrap}
 #direct #diattente{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;background:var(--a-s1);color:var(--a-tx2);font-size:15px}
 
+
+/* validé (fini, vérifié, en ligne) : panneau vert, grande coche, l'heure ; en grand, la coche en tête et un cadre vert */
+#direct .dicentre .diccarte[data-etat=enligne]{background:#0c3a22;box-shadow:inset 0 0 0 2px #34e07f}
+#direct .diccarte[data-etat=enligne] .dicck{display:none}
+#direct .diccarte[data-etat=enligne] .diccetat{color:#6ee7a8;font-weight:700}
+#direct .diccarte[data-etat=enligne]::after{content:"";position:absolute;left:50%;top:66%;width:60px;height:60px;margin:-30px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23052e16' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.6l4 4 8-9'/%3E%3C/svg%3E") center/78% no-repeat #34e07f;box-shadow:0 0 0 6px rgba(3,20,11,.55),0 0 26px rgba(52,224,127,.55);pointer-events:none}
+#direct[data-valide] .dietat{width:34px!important;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23052e16' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.6l4 4 8-9'/%3E%3C/svg%3E") center/78% no-repeat #34e07f}
+#direct[data-valide] .dietat>*{display:none}
+#direct[data-valide] .diphrase{color:#6ee7a8;font-weight:700}
+#direct[data-valide]:not(.centre)::after{content:"";position:absolute;inset:0;z-index:9;border-radius:inherit;box-shadow:inset 0 0 0 3px #34e07f;pointer-events:none}
+@media (orientation:landscape){#direct .diccarte[data-etat=enligne]:not(.sans)::after{left:20%;top:50%}#direct .diccarte.sans[data-etat=enligne]::after{left:auto;right:44px}}
 </style>
 </head>
 <body>
@@ -1810,13 +1821,15 @@ function majChantier() {
     vieux = ficheVieille(f),
     et = hors ? 'horsligne' : (FINIS.includes(f.etat) || vieux) && !(k < N && CH.mode === 'direct') ? 'fini' : 'encours';
   p.dataset.etat = et;
+  const valide = et === 'fini' && f.etat === 'enligne';
+  p.toggleAttribute('data-valide', valide);
   p.classList.toggle('sansmodele', !k);
-  $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? (f.etat === 'enligne' ? 'En ligne' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
+  $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? (valide ? 'Validé' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
   $('#dinom').textContent = f.titre || 'Direct';
   // tout ce qui est fait est montré, et la suite s'écrit : on dit que ça réfléchit, à quoi, et depuis quand
   const pense = f.etat === 'pense' && et === 'encours' && k === N && CH.mode === 'direct' && !(CH.cours && performance.now() < CH.cours.fin);
   p.classList.toggle('pense', pense);
-  $('#diphrase').textContent = f.etat === 'attend' && k === N ? f.pense : pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
+  $('#diphrase').textContent = valide ? valideLe(f) : f.etat === 'attend' && k === N ? f.pense : pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
   const l = [];
   if (pense) l.push(ilYaDirect(f.heure).replace('il y a', 'depuis'));
   else if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));
@@ -2412,7 +2425,12 @@ function majMur(L) {
   $('#dicmur .diccht>span').textContent = nb(L.length) + (L.length > 1 ? ' chantiers' : ' chantier') + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
   for (const s of L) dansChantier(s, () => majTuile(s));
 }
-const ETATS_CC = { attend: 'T’attend', enligne: 'En ligne', fini: 'Terminé', pause: 'En pause', encours: 'En cours' };
+const ETATS_CC = { attend: 'T’attend', enligne: 'Validé', fini: 'Terminé', pause: 'En pause', encours: 'En cours' };
+// un chantier fini, vérifié et en ligne (`--en-ligne`) : « Validé », et quand (l'heure, ou le jour si c'est plus vieux)
+function valideLe(f) {
+  const d = new Date(f.heure);
+  return 'Validé ' + (d.toDateString() === new Date().toDateString() ? 'à ' + d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0') : 'le ' + d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }));
+}
 function majTuile(s) {
   const e = CC.tous.get(s),
     t = tuileChantier(s),
@@ -2426,7 +2444,7 @@ function majTuile(s) {
     img = CH.P.length ? (g && g.img && performance.now() - CH.tImg < 6000 ? g.img : '') : vus.reduce((x, y) => y.img || x, ''),
     mettre = (n, x) => n.textContent !== x && (n.textContent = x);
   t.el.dataset.etat = CH.reseau === 'horsligne' ? 'pause' : et;
-  mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : et === 'encours' ? rythmeChantier(s) : ETATS_CC[et]);
+  mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : et === 'encours' ? rythmeChantier(s) : et === 'enligne' ? valideLe(f) : ETATS_CC[et]);
   mettre(t.n.children[1], f.titre || 'Chantier');
   mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (CH.G.length || FINIS.includes(et) ? '' : 'Le travail commence…'));
   t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);
@@ -3039,7 +3057,7 @@ garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
-const VERSION = 'a514becd86fb';
+const VERSION = '01cab36fd256';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || DEM.s) return;
   try {

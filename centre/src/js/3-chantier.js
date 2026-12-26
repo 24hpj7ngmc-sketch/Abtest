@@ -901,13 +901,15 @@ function majChantier() {
     vieux = ficheVieille(f),
     et = hors ? 'horsligne' : (FINIS.includes(f.etat) || vieux) && !(k < N && CH.mode === 'direct') ? 'fini' : 'encours';
   p.dataset.etat = et;
+  const valide = et === 'fini' && f.etat === 'enligne';
+  p.toggleAttribute('data-valide', valide);
   p.classList.toggle('sansmodele', !k);
-  $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? (f.etat === 'enligne' ? 'En ligne' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
+  $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? (valide ? 'Validé' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
   $('#dinom').textContent = f.titre || 'Direct';
   // tout ce qui est fait est montré, et la suite s'écrit : on dit que ça réfléchit, à quoi, et depuis quand
   const pense = f.etat === 'pense' && et === 'encours' && k === N && CH.mode === 'direct' && !(CH.cours && performance.now() < CH.cours.fin);
   p.classList.toggle('pense', pense);
-  $('#diphrase').textContent = f.etat === 'attend' && k === N ? f.pense : pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
+  $('#diphrase').textContent = valide ? valideLe(f) : f.etat === 'attend' && k === N ? f.pense : pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
   const l = [];
   if (pense) l.push(ilYaDirect(f.heure).replace('il y a', 'depuis'));
   else if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));

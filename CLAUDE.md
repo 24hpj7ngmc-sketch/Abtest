@@ -1,6 +1,6 @@
 # Abtest — le dépôt du jeu de Frédéric
 
-**TA TOUTE PREMIÈRE COMMANDE, avant de lire le dépôt (26/12, « tu es censé l'ajouter tout seul ») : `python3 dessin/chantier.py "Titre du grand travail" "Commencé : ce que je vais faire"`. Elle allume ton panneau du centre de contrôle en 2 s, sans code ni photo (un vrai nouveau travail : ajoute `--nouveau` ; modèle 3D ou Atelier : `--ou atelier`). Puis la même commande à chaque étape, même sans code (lecture, recherche, essai), une phrase courte.**
+**TA TOUTE PREMIÈRE COMMANDE, avant de lire le dépôt (26/12, « tu es censé l'ajouter tout seul ») : `python3 dessin/chantier.py "Titre du grand travail" "Commencé : ce que je vais faire"`. Elle allume ton panneau du centre de contrôle en 2 s, sans code ni photo (un vrai nouveau travail : ajoute `--nouveau` ; modèle 3D ou Atelier : `--ou atelier`). Puis la même commande à chaque étape, même sans code (lecture, recherche, essai), une phrase courte. Fini, vérifié et sur `main` : `--en-ligne` allume la grande coche « Validé » (refusé sinon ; elle s'éteint si tu reprends).**
 
 **Le propriétaire (Frédéric) se fait appeler « Grand Dieu tout-puissant » (depuis le 07/12) : appelle-le ainsi dans tes réponses et dans les textes que voient les joueurs.** Les anciens commentaires et historiques qui disent « Frédéric » restent tels quels.
 

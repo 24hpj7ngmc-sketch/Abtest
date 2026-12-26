@@ -549,7 +549,7 @@ if __name__ == '__main__':
     a.add_argument('--montrer', metavar='FICHIER', help='un croquis ou une vidéo, en grand dans le centre de contrôle (avec --attend : sous la question)')
     a.add_argument('--choix', action='append', default=[], metavar='"A · Titre : explication"', help='avec --attend : un choix possible (à répéter)')
     a.add_argument('--conseil', type=int, default=0, help='avec --choix : le numéro du choix conseillé (1, 2…)')
-    a.add_argument('--en-ligne', action='store_true', help='le chantier est fini et publié')
+    a.add_argument('--en-ligne', action='store_true', help='le chantier est fini, vérifié et publié : grande coche « Validé » au centre de contrôle')
     a.add_argument('--fin', action='store_true', help='le travail est terminé')
     a.add_argument('--facteur', help=argparse.SUPPRESS)
     a = a.parse_args()
@@ -597,6 +597,11 @@ if __name__ == '__main__':
     sac = blend and blend + '.direct'
     if not a.titre and not (sac and os.path.exists(os.path.join(sac, 'chantier.json'))):
         sys.exit('Direct : --titre manque (le premier lancement d’un chantier).')
+    if a.en_ligne and not a.dossier:
+        # « Validé » au centre de contrôle : jamais pour un travail qui n'est pas publié
+        g = lambda *o: subprocess.run(['git', *o], capture_output=True, text=True)
+        if g('fetch', '-q', 'origin', 'main').returncode == 0 and (g('merge-base', '--is-ancestor', 'HEAD', 'FETCH_HEAD').returncode or g('status', '--porcelain', '-uno').stdout.strip()):
+            sys.exit('Direct : pas validé, ce travail n’est pas encore sur main (commit, puis push). La coche « Validé » attend ; --fin si le travail s’arrête sans être publié.')
     a.fin = a.fin or a.en_ligne
     guet = bool(a.modele or a.niveau)
     if not (a.script or a.pense or a.note or a.fin or a.image or guet or a.suivre or a.attend or a.montrer):
