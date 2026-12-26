@@ -274,6 +274,8 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 }
 @media (prefers-reduced-motion:reduce){#demande{animation:none}}
 #direct .diccetat{white-space:nowrap}
+#direct #diattente{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;background:var(--a-s1);color:var(--a-tx2);font-size:15px}
+@media (orientation:landscape){#direct.plein.chantier #diattente{right:50%}}
 </style>
 </head>
 <body>
@@ -1604,7 +1606,10 @@ function construireChantier() {
   im.id = 'dichimg';
   im.alt = 'Image de l’étape';
   im.hidden = true;
-  $('#dicv').after(im);
+  // rien à montrer encore : on le dit, au lieu d'un fond vide
+  const at = cree('p', '', 'La première image arrive…');
+  at.id = 'diattente';
+  $('#dicv').after(im, at);
   construireCentre();
   const touche = () => {
     CH.auto = false;
@@ -1850,6 +1855,8 @@ function majChantier() {
   // un film prend la suite de sa première image
   if (s && im._s !== s) im.src = im._s = s;
   // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
+  $('#diattente').hidden = !seule || !!s;
+  $('#dicv').hidden = seule;
   im.hidden = !s || (!seule && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }
 window.CHANTIER = { CH, DI, bouger: bougerParts, verifier: verifierChantier, ranger: () => CH.ranger && CH.ranger() };
@@ -2314,6 +2321,8 @@ function disposerCentre() {
     clearInterval(CH.plume);
     if (s) {
       entrerChantier(s);
+      // toucher un chantier mène toujours à l'instant présent, même s'il était resté sur « Revoir »
+      CH.mode = 'direct';
       CH.codeVu = CH.noteVu = undefined;
       CH.libre = null;
       tournerDirect(DI.tourne);
@@ -2414,7 +2423,7 @@ function majTuile(s) {
   t.el.dataset.etat = CH.reseau === 'horsligne' ? 'pause' : et;
   mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : et === 'encours' ? rythmeChantier(s) : ETATS_CC[et]);
   mettre(t.n.children[1], f.titre || 'Chantier');
-  mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (k ? '' : 'Le travail commence…'));
+  mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (CH.G.length || FINIS.includes(et) ? '' : 'Le travail commence…'));
   t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);
   if (img && t.im._s !== img) t.im.src = t.im._s = img;
   t.im.hidden = !img;
@@ -3010,7 +3019,7 @@ garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
-const VERSION = '2f6f7ab4fa0e';
+const VERSION = '99b11b9934ac';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || DEM.s) return;
   try {

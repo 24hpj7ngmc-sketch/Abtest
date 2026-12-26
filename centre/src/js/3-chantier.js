@@ -697,7 +697,10 @@ function construireChantier() {
   im.id = 'dichimg';
   im.alt = 'Image de l’étape';
   im.hidden = true;
-  $('#dicv').after(im);
+  // rien à montrer encore : on le dit, au lieu d'un fond vide
+  const at = cree('p', '', 'La première image arrive…');
+  at.id = 'diattente';
+  $('#dicv').after(im, at);
   construireCentre();
   const touche = () => {
     CH.auto = false;
@@ -943,6 +946,8 @@ function majChantier() {
   // un film prend la suite de sa première image
   if (s && im._s !== s) im.src = im._s = s;
   // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
+  $('#diattente').hidden = !seule || !!s;
+  $('#dicv').hidden = seule;
   im.hidden = !s || (!seule && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }
 window.CHANTIER = { CH, DI, bouger: bougerParts, verifier: verifierChantier, ranger: () => CH.ranger && CH.ranger() };

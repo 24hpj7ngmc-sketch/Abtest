@@ -149,6 +149,8 @@ function disposerCentre() {
     clearInterval(CH.plume);
     if (s) {
       entrerChantier(s);
+      // toucher un chantier mène toujours à l'instant présent, même s'il était resté sur « Revoir »
+      CH.mode = 'direct';
       CH.codeVu = CH.noteVu = undefined;
       CH.libre = null;
       tournerDirect(DI.tourne);
@@ -249,7 +251,7 @@ function majTuile(s) {
   t.el.dataset.etat = CH.reseau === 'horsligne' ? 'pause' : et;
   mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : et === 'encours' ? rythmeChantier(s) : ETATS_CC[et]);
   mettre(t.n.children[1], f.titre || 'Chantier');
-  mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (k ? '' : 'Le travail commence…'));
+  mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (CH.G.length || FINIS.includes(et) ? '' : 'Le travail commence…'));
   t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);
   if (img && t.im._s !== img) t.im.src = t.im._s = img;
   t.im.hidden = !img;

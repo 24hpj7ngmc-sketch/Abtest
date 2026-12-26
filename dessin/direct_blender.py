@@ -525,13 +525,23 @@ if __name__ == '__main__':
             a.suivre = a.suivre or [depot]
     if a.ecran:
         # toucher chaque bouton, dès qu'il est là (4 s au plus)
-        a.avant = '' if a.ecran == ['premier'] else '(async () => { for (const s of %s) { for (let i = 0; i < 40 && !document.querySelector(s); i++) await new Promise(r => setTimeout(r, 100)); document.querySelector(s).click(); await new Promise(r => setTimeout(r, 600)); } })()' % json.dumps(a.ecran)
+        a.avant = '' if a.ecran == ['premier'] else '(async () => { for (const s of %s) { for (let i = 0; i < 40 && !document.querySelector(s); i++) await new Promise(r => setTimeout(r, 100)); const b = document.querySelector(s); if (!b) throw new Error("ECRAN " + s); b.click(); await new Promise(r => setTimeout(r, 600)); } })()' % json.dumps(a.ecran)
         s = lire_json((a.blend or '') + '.direct/suivi.json', {})
         if not a.page and s.get('page'):
             # le même chantier, un autre écran
             a.page, a.suivre, a.couche = s['page'], a.suivre or s['chemins'], a.couche or s.get('couche')
     if a.page and a.avant is None and '#' not in a.page:
         sys.exit('Direct : quel écran montrer ? Ajoute --ecran "#bouton" (ce qu’il faut toucher pour y arriver), ou --ecran premier si c’est le premier écran de la page.')
+    premiere = ''
+    if a.page and not a.facteur:
+        # une photo d'essai, tout de suite : le mauvais écran ne part jamais
+        env = dict(os.environ, NODE_PATH=subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip())
+        env.pop('DIRECT_CODE', None)
+        q = subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_photo.js'), a.page, a.avant or ''] + (['couche'] if a.couche else []), input='\n', capture_output=True, text=True, env=env)
+        premiere = q.stdout.strip()
+        if not premiere:
+            r = re.search(r'ECRAN (.+)', q.stderr)
+            sys.exit('Direct : ' + ('le bouton « %s » n’existe pas sur cette page, corrige --ecran.' % r.group(1) if r else 'la page ne s’ouvre pas : ' + q.stderr.strip()[:200]) + ' Rien n’est branché.')
     if a.facteur:
         facteur(a.facteur, Dossier(a.dossier) if a.dossier else Firestore())
         sys.exit()
@@ -562,6 +572,9 @@ if __name__ == '__main__':
     if a.suivre:
         ch.fiche('encours')
         ch.garder()
+        if premiere and len(premiere) < LIMITE:
+            # l'écran travaillé se voit dès l'ouverture, avant la première ligne de code
+            ch.groupe([{'o': 'img', 'src': 'data:image/jpeg;base64,' + premiere}])
         ch.suivre_fichiers(a.suivre, a.page, a.avant, a.couche)
         ch.facteur()
     if a.note:

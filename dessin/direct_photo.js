@@ -52,7 +52,8 @@ const [, , page, avant, couche] = process.argv,
     p = await c.newPage();
     await p.goto(url, { waitUntil: 'load', timeout: 15000 });
     await p.waitForTimeout(700);
-    if (avant) await p.evaluate(avant).catch(() => {});
+    // un écran introuvable (le bouton de --ecran n'est pas là) : pas de photo, plutôt que celle d'un autre écran
+    if (avant) await p.evaluate(avant);
     await p.waitForTimeout(avant ? 1500 : 500);
     return (await p.screenshot({ type: 'jpeg', quality: 68, timeout: 15000 })).toString('base64');
   };

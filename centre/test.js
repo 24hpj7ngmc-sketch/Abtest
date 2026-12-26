@@ -93,6 +93,21 @@ async function essai(nav, url, appareil) {
   await p.locator('#dictout').tap();
   await attend('« Tout voir » revient', () => document.querySelector('#direct').classList.contains('centre'));
   await p.waitForTimeout(500);
+  // resté sur « Revoir », puis rouvert : toujours l'instant présent
+  await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('.diccouvrir').tap();
+  await p.waitForTimeout(400);
+  await p.evaluate(() => ((r = document.querySelector('#dichk')) => ((r.value = 1), r.dispatchEvent(new Event('input'))))());
+  dit('« Revoir » recule', await p.evaluate(() => !document.querySelector('#dichdir').classList.contains('on')));
+  await p.locator('#dictout').tap();
+  await p.waitForTimeout(600);
+  await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('.diccouvrir').tap();
+  await attend('rouvert : le direct, à la dernière étape, avec son image', () => document.querySelector('#dichdir').classList.contains('on') && +document.querySelector('#dichk').value === 4 && !document.querySelector('#dichimg').hidden && document.querySelector('#diattente').hidden);
+  await p.locator('#dictout').tap();
+  await p.waitForTimeout(600);
+  await p.locator('.diccarte', { hasText: 'Chantier c' }).locator('.diccouvrir').tap();
+  await attend('sans image encore : elle le dit, pas de fond vide', () => document.querySelector('#diattente').offsetHeight > 0 && document.querySelector('#dicv').hidden);
+  await p.locator('#dictout').tap();
+  await p.waitForTimeout(600);
   // glisser un panneau de l'autre côté
   const noms = () => p.evaluate(() => [...document.querySelectorAll('.diccarte')].map(e => e.querySelector('.diccn b').textContent + e.dataset.cote).join()),
     n0 = await noms(),
