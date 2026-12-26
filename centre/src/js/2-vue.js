@@ -66,6 +66,10 @@ function construireDirect() {
   msg.id = 'dimsg';
   msg.hidden = true;
   const outils = cree('div', 'dioutils');
+  const ouvre = btnAcc('', () => ouvrirPage(CH.fiche), cree('span', '', 'Ouvrir'));
+  ouvre.id = 'diouvrir';
+  ouvre.hidden = true;
+  outils.append(ouvre);
   const rc = btnAcc('', () => recentrerDirect(true), ico('cible'));
   rc.id = 'dicentre';
   rc.setAttribute('aria-label', 'Recentrer');

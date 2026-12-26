@@ -119,7 +119,7 @@ async function ouvrirLot(d) {
   return JSON.parse(await new Response(f).text());
 }
 async function verifierChantier() {
-  if (!DI.on || CH.occupe || document.visibilityState !== 'visible') return;
+  if (!DI.on || OUV.el || CH.occupe || document.visibilityState !== 'visible') return;
   if (!CH.src) CH.src = sourceChantier();
   if (!CH.src) return proposerRelier();
   CH.occupe = true;
@@ -903,6 +903,7 @@ function majChantier() {
   p.dataset.etat = et;
   const valide = et === 'fini' && f.etat === 'enligne';
   p.toggleAttribute('data-valide', valide);
+  $('#diouvrir').hidden = !valide || !pageDe(f);
   p.classList.toggle('sansmodele', !k);
   $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? (valide ? 'Validé' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
   $('#dinom').textContent = f.titre || 'Direct';

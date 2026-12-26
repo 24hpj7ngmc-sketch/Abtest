@@ -161,6 +161,19 @@ async function essai(nav, url, appareil) {
   dit('un chantier en ligne est « Validé », avec l’heure et la coche', await p.evaluate(() => ((e = document.querySelector('.diccarte[data-etat=enligne]')) => /Validé (à \d+ h \d\d|le )/.test(e.textContent) && getComputedStyle(e, '::after').backgroundImage.includes('svg') && document.querySelectorAll('.diccarte[data-etat=enligne]').length === 1)()));
   await p.locator('.diccarte', { hasText: 'Chantier c' }).locator('.diccouvrir').tap();
   await attend('en grand aussi', () => document.querySelector('#direct').hasAttribute('data-valide') && /Validé/.test(document.querySelector('#diphrase').textContent) && getComputedStyle(document.querySelector('#dietat')).backgroundImage.includes('svg'));
+  dit('sans page connue, pas de bouton « Ouvrir »', !(await p.locator('#diouvrir').isVisible()));
+  Object.assign(F[2], { page: 'livraison/index.html', heure: ici() });
+  await attend('« Ouvrir » apparaît', () => !document.querySelector('#diouvrir').hidden);
+  await p.locator('#diouvrir').tap();
+  await attend('la vraie page s’ouvre, le retour reste visible', () => ((e = document.querySelector('#ouverte')) => e && e.querySelector('iframe').src.endsWith('/livraison/') && e.querySelector('button').getBoundingClientRect().height >= 44)());
+  await p.locator('#ouverte button').tap();
+  dit('le retour ramène au chantier', await p.evaluate(() => !document.querySelector('#ouverte') && document.querySelector('#dinom').textContent === 'Chantier c'));
+  for (const u of ['https://x.fr/', '../x', 'centre/index.html']) {
+    Object.assign(F[2], { page: u, heure: ici() });
+    await attend('pas de bouton pour ' + u, () => document.querySelector('#diouvrir').hidden);
+    Object.assign(F[2], { page: 'livraison/index.html', heure: ici() });
+    await attend('il revient', () => !document.querySelector('#diouvrir').hidden);
+  }
   Object.assign(F[2], { etat: 'encours', heure: ici() });
   await attend('la coche s’éteint quand il reprend', () => !document.querySelector('#direct').hasAttribute('data-valide'));
   Object.assign(F[2], { etat: 'enligne', heure: ici() });
