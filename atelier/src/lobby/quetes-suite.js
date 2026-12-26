@@ -357,6 +357,7 @@ function qsExpe(x, dits) {
     const m = QS_T.ch4.morceaux[Math.min(2, C.n || 0)];
     C.n = (C.n || 0) + 1;
     qtChapAide(2);
+    if (typeof l7Plus === 'function') l7Plus(C);
     dits.push('un morceau de Cœur-de-Braise : ' + m);
     qtAnnonce('Chapitre 4 · ' + l4CompNom(x.e) + ' rapporte ' + m + ' de Cœur-de-Braise · ' + C.n + ' / 3', 'rec');
     if (C.n >= E.n) qtAvance(C);

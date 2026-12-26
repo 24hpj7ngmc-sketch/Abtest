@@ -108,7 +108,7 @@ function packsVoulu() {
   if (window.__nopacks) return false;
   if (location.protocol === 'file:' && !window.__packsURL) return false; // une page ouverte du disque (les tests) ne peut pas lire packs/
   const E = window.ESSAI && window.ESSAI.essai();
-  if (!E || !(E.sorte === 'pote' || (E.sorte === 'mien' && E.depart === 'max'))) return false;
+  if (!E || !(E.sorte === 'pote' ? ILG && VISIT.on : E.sorte === 'mien' && E.depart === 'max')) return false; // (V26.2) chez un pote : comme chez le chef (sa grande île les a, son île neuve non)
   try {
     return localStorage.getItem(PKS_CLE) !== '0';
   } catch (_) {

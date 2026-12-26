@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V26.1</title>
+<title>Abtest. V26.2</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -55579,7 +55579,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V26.1', secret: devSecret }
+version: { texte: 'V26.2', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -72858,7 +72858,10 @@ else if (E.t === 'offrir') ok = t === 'offrir' && a === H.a;
 if (!ok) continue;
 H.n = (H.n || 0) + 1;
 vu = true;
-if (H.ch) qtChapAide(1);
+if (H.ch) {
+qtChapAide(1);
+if (typeof l7Plus === 'function') l7Plus(H);
+}
 if (H.n >= qtCombien(E)) qtAvance(H);
 else if (qtCombien(E) > 1) qtAnnonce(qtTitre(H) + ' · ' + H.n + ' / ' + qtCombien(E));
 }
@@ -72887,6 +72890,7 @@ QQ.dit = performance.now();
 QQ.der = t;
 }
 function qtAvance(H) {
+if (typeof l7Mene === 'function' && !l7Mene(H)) return;
 const L = qtEtapes(H.D),
 E0 = L[H.e];
 H.e++;
@@ -72977,13 +72981,16 @@ q[2] = 1;
 H.n = (H.n || 0) + 1;
 SND.play('coin');
 if (typeof cbBurst === 'function') cbBurst(q[0], hAt(q[0], q[1]) + 0.8, q[1], E.el || 'elec', 8, 0.7);
-if (H.ch) qtChapAide(1);
+if (H.ch) {
+qtChapAide(1);
+if (typeof l7Plus === 'function') l7Plus(H, i);
+}
 if (H.n < E.n) qtAnnonce((E.un || 'Trouvé') + ' · ' + H.n + ' / ' + E.n);
 persist();
 qtSync();
 }
 }
-return (H.n || 0) >= E.n;
+return (H.n || 0) >= E.n && !(typeof l7Mene === 'function' && !l7Mene(H));
 }
 }
 if (typeof qsEtapeVue === 'function') return qsEtapeVue(H, E, pas);
@@ -73841,6 +73848,7 @@ const H = qtChapPorteur(),
 E = H && qtEtape(H);
 if (H && E && E.t === 'acteur' && E.qui === qui) {
 qtChapAide(1);
+if (typeof l7Geste === 'function' && l7Geste('parle')) return true;
 qtAvance(H);
 return true;
 }
@@ -74744,6 +74752,7 @@ if (C && C.ch === 4 && E && E.t === 'expedition') {
 const m = QS_T.ch4.morceaux[Math.min(2, C.n || 0)];
 C.n = (C.n || 0) + 1;
 qtChapAide(2);
+if (typeof l7Plus === 'function') l7Plus(C);
 dits.push('un morceau de Cœur-de-Braise : ' + m);
 qtAnnonce('Chapitre 4 · ' + l4CompNom(x.e) + ' rapporte ' + m + ' de Cœur-de-Braise · ' + C.n + ' / 3', 'rec');
 if (C.n >= E.n) qtAvance(C);
@@ -86472,7 +86481,7 @@ return true;
 const L7_T = {
 vote: { heures: 12 },
 gard: { frais: 8 },
-gestes: 8
+gestes: 24
 };
 const L7 = {
 v: {},
@@ -86636,14 +86645,22 @@ if (C) Object.assign(g, { k: C.ch, e: C.e });
 const A = l7Lignes('geste', true)[l7Uid()],
 L = (A && Array.isArray(A.L) ? A.L : []).concat([g]).slice(-L7_T.gestes);
 l7Ecrire('geste', { L, nom: l7Nom() });
-if (!bat)
+if (!bat && quoi !== 'plus')
 qtAnnonce(
 'Envoyé au chef de l’île : ' +
-({ verse: 'ton versement', agir: 'c’est fait', expe: 'la grande expédition', boss: 'le gardien est vaincu' }[
-quoi
-] || quoi)
+({
+verse: 'ton versement',
+parle: 'tu lui as parlé',
+agir: 'c’est fait',
+expe: 'la grande expédition',
+boss: 'le gardien est vaincu'
+}[quoi] || quoi)
 );
 return true;
+}
+const l7Mene = H => !(H && H.ch && l7On() && l7Pote());
+function l7Plus(H, i) {
+if (!l7Mene(H)) l7Geste('plus', i === undefined ? {} : { i });
 }
 function l7Batir(k, l) {
 return l7Geste('batir', { b: k, l });
@@ -86671,7 +86688,17 @@ for (const m of ['or', 'az', 'mb']) c[m] = (c[m] || 0) + Math.max(0, +(g.o && g.
 const b = qtPrixEtape(E);
 qtAnnonce((g.nom || 'Un pote') + ' a versé pour ' + E.titre);
 if (['or', 'az', 'mb'].every(m => (c[m] || 0) >= b[m])) qtAvance(C);
+} else if (g.quoi === 'plus' && (E.t === 'trouver' || E.t === 'dragons' || E.t === 'expedition')) {
+if (E.t === 'trouver') {
+const q = qtChapPts(C, E)[+(g.o && g.o.i)];
+if (!q || q[2]) continue;
+q[2] = 1;
+}
+C.n = (C.n || 0) + 1;
+qtAnnonce((g.nom || 'Un pote') + ' · ' + E.titre + ' · ' + C.n + ' / ' + E.n);
+if (C.n >= E.n) qtAvance(C);
 } else if (
+(g.quoi === 'parle' && E.t === 'acteur') ||
 (g.quoi === 'agir' && E.t === 'agir') ||
 (g.quoi === 'expe' && E.t === 'expedition') ||
 (g.quoi === 'boss' && E.t === 'boss')
@@ -87208,7 +87235,7 @@ function packsVoulu() {
 if (window.__nopacks) return false;
 if (location.protocol === 'file:' && !window.__packsURL) return false;
 const E = window.ESSAI && window.ESSAI.essai();
-if (!E || !(E.sorte === 'pote' || (E.sorte === 'mien' && E.depart === 'max'))) return false;
+if (!E || !(E.sorte === 'pote' ? ILG && VISIT.on : E.sorte === 'mien' && E.depart === 'max')) return false;
 try {
 return localStorage.getItem(PKS_CLE) !== '0';
 } catch (_) {

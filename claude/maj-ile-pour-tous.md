@@ -13,3 +13,11 @@
 - Tests lancés : `runilevue` (nouveau), `rungrandit`, `runcrew`, `runeau` : 0 raté ; `runmulti` coupé à 1 min (17 contrôles bons, la fin non passée).
 - Tests sautés : les séries complètes.
 - Pas vérifié : deux vrais téléphones et le vrai serveur (le nœud passe tel quel d'un joueur simulé à l'autre).
+
+# V26.2 (26/12), une île d'essai neuve se joue à deux
+
+- Détails : `atelier/NOTES.md` V26.2.
+- **Garde-fou : OK.**
+- Tests lancés : `rundeux` (nouveau), `runilevue`, `runquetes` (SEUL=neuve), `runfinal` (SEUL=D).
+- Tests sautés : les séries complètes.
+- Pas vérifié : deux vrais téléphones ; les chapitres 2 à 5 joués à deux.

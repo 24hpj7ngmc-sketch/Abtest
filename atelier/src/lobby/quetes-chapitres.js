@@ -192,6 +192,7 @@ function qtChapParler(qui) {
     E = H && qtEtape(H);
   if (H && E && E.t === 'acteur' && E.qui === qui) {
     qtChapAide(1);
+    if (typeof l7Geste === 'function' && l7Geste('parle')) return true; // (V26.2) chez un pote : le chef avance l'étape
     qtAvance(H);
     return true;
   }

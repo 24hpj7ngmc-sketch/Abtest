@@ -182,14 +182,24 @@ function l7Geste(quoi, o) {
   const A = l7Lignes('geste', true)[l7Uid()],
     L = (A && Array.isArray(A.L) ? A.L : []).concat([g]).slice(-L7_T.gestes);
   l7Ecrire('geste', { L, nom: l7Nom() });
-  if (!bat)
+  if (!bat && quoi !== 'plus')
     qtAnnonce(
       'Envoyé au chef de l’île : ' +
-        ({ verse: 'ton versement', agir: 'c’est fait', expe: 'la grande expédition', boss: 'le gardien est vaincu' }[
-          quoi
-        ] || quoi)
+        ({
+          verse: 'ton versement',
+          parle: 'tu lui as parlé',
+          agir: 'c’est fait',
+          expe: 'la grande expédition',
+          boss: 'le gardien est vaincu'
+        }[quoi] || quoi)
     );
   return true;
+}
+// (V26.2) chez le pote, l'histoire n'avance jamais toute seule : elle est au chef. Sinon il prenait de l'avance, et ce qu'il versait à l'étape d'après était perdu
+const l7Mene = H => !(H && H.ch && l7On() && l7Pote());
+// chez le pote : un de plus au compteur de l'étape (une braise trouvée : i, son numéro ; un dragon ; une expédition) part au chef
+function l7Plus(H, i) {
+  if (!l7Mene(H)) l7Geste('plus', i === undefined ? {} : { i });
 }
 // chez le pote (lobby/bientot.js : l3Batir) : bâtir ou améliorer chez le chef ; il a payé, le chantier part au chef
 function l7Batir(k, l) {
@@ -219,7 +229,17 @@ function l7GestesApplique() {
         const b = qtPrixEtape(E);
         qtAnnonce((g.nom || 'Un pote') + ' a versé pour ' + E.titre);
         if (['or', 'az', 'mb'].every(m => (c[m] || 0) >= b[m])) qtAvance(C);
+      } else if (g.quoi === 'plus' && (E.t === 'trouver' || E.t === 'dragons' || E.t === 'expedition')) {
+        if (E.t === 'trouver') {
+          const q = qtChapPts(C, E)[+(g.o && g.o.i)];
+          if (!q || q[2]) continue; // déjà ramassé
+          q[2] = 1;
+        }
+        C.n = (C.n || 0) + 1;
+        qtAnnonce((g.nom || 'Un pote') + ' · ' + E.titre + ' · ' + C.n + ' / ' + E.n);
+        if (C.n >= E.n) qtAvance(C);
       } else if (
+        (g.quoi === 'parle' && E.t === 'acteur') ||
         (g.quoi === 'agir' && E.t === 'agir') ||
         (g.quoi === 'expe' && E.t === 'expedition') ||
         (g.quoi === 'boss' && E.t === 'boss')

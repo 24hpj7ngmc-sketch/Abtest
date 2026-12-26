@@ -167,7 +167,10 @@ function qtFait(t, a, b) {
     if (!ok) continue;
     H.n = (H.n || 0) + 1;
     vu = true;
-    if (H.ch) qtChapAide(1);
+    if (H.ch) {
+      qtChapAide(1);
+      if (typeof l7Plus === 'function') l7Plus(H);
+    }
     if (H.n >= qtCombien(E)) qtAvance(H);
     else if (qtCombien(E) > 1) qtAnnonce(qtTitre(H) + ' · ' + H.n + ' / ' + qtCombien(E));
   }
@@ -199,6 +202,7 @@ function qtAnnonce(t, marque) {
 }
 // l'étape est faite : la suivante, ou la fin
 function qtAvance(H) {
+  if (typeof l7Mene === 'function' && !l7Mene(H)) return; // (V26.2) chez un pote : c'est le chef qui avance l'histoire
   const L = qtEtapes(H.D),
     E0 = L[H.e];
   H.e++;
@@ -293,13 +297,16 @@ function qtEtapeVue(H, E, pas) {
           H.n = (H.n || 0) + 1;
           SND.play('coin');
           if (typeof cbBurst === 'function') cbBurst(q[0], hAt(q[0], q[1]) + 0.8, q[1], E.el || 'elec', 8, 0.7);
-          if (H.ch) qtChapAide(1);
+          if (H.ch) {
+            qtChapAide(1);
+            if (typeof l7Plus === 'function') l7Plus(H, i);
+          }
           if (H.n < E.n) qtAnnonce((E.un || 'Trouvé') + ' · ' + H.n + ' / ' + E.n);
           persist();
           qtSync();
         }
       }
-      return (H.n || 0) >= E.n;
+      return (H.n || 0) >= E.n && !(typeof l7Mene === 'function' && !l7Mene(H));
     }
   }
   if (typeof qsEtapeVue === 'function') return qsEtapeVue(H, E, pas); // (lot A) les étapes des compagnons
