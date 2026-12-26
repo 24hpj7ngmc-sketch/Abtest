@@ -15,7 +15,9 @@ export function pays({ S, V, PL, LOIN, vue, mats, matiereSol, ENDS, ARDS, K, cha
   };
 
   // ---- le relief, un dessin par morceau (le téléphone ne dessine que ce qu'il voit)
-  const toile = src => { const t = new THREE.Texture(), im = new Image(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; im.onload = () => { t.image = im; t.needsUpdate = true; }; im.src = src; return t; };
+  const LEGER = !!window.LIVRAISON; // peu de morceaux à la fois, petites toiles : la mémoire d'un iPhone est comptée
+  const moitie = im => { const c = document.createElement('canvas'); c.width = im.width >> 1; c.height = im.height >> 1; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); im.src = ''; return c; };
+  const toile = src => { const t = new THREE.Texture(), im = new Image(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; im.onload = () => { t.image = LEGER && im.width > 1000 ? moitie(im) : im; t.needsUpdate = true; }; im.src = src; return t; };
   const mGros = matiereSol(toile(LOIN.vue)), sols = new Map();
   {
     const N = new Float32Array(nx * nz * 3), I = new Map(), n = new THREE.Vector3(), id = (x, z) => Math.min(ni - 1, Math.floor((x - x0) / C)) + '_' + Math.min(nj - 1, Math.floor((z - z0) / C));
@@ -134,10 +136,10 @@ export function pays({ S, V, PL, LOIN, vue, mats, matiereSol, ENDS, ARDS, K, cha
   let n = 0;
   function suivre() { // un seul morceau construit à la fois, pour ne pas figer l'image
     if (++n % 6) return;
-    const loin = Math.min(2300, 900 + vue.d), pres = vue.d > 900 ? 0 : 420, L = [...Q.values()].map(q => [dist(q), q]).sort((a, b) => a[0] - b[0]), t = performance.now();
+    const loin = LEGER ? Math.min(1200, 450 + vue.d) : Math.min(2300, 900 + vue.d), pres = vue.d > (LEGER ? 500 : 900) ? 0 : LEGER ? 260 : 420, garde = LEGER ? 250 : 700, L = [...Q.values()].map(q => [dist(q), q]).sort((a, b) => a[0] - b[0]), t = performance.now();
     for (const [d, q] of L) {
-      if (d > loin + 700) { if (q.etat > 1) rendre(q); continue; }
-      if (q.riche && d > pres + 350) { q.riche = oter(q.riche); for (const m of q.simple) m.visible = true; }
+      if (d > loin + garde) { if (q.etat > 1) rendre(q); continue; }
+      if (q.riche && d > pres + garde / 2) { q.riche = oter(q.riche); for (const m of q.simple) m.visible = true; }
       if (d > loin) continue;
       if (q.etat === 0 && cours < 3 && !(q.apres > t)) charger(q);
       else if (q.etat === 2) { poser(q); return; }
