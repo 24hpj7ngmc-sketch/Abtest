@@ -6,8 +6,7 @@ function majDirect() {
 }
 function boucle(now) {
   requestAnimationFrame(boucle);
-  // une page ouverte par-dessus : le centre se repose, toute la puissance est pour elle
-  if (document.visibilityState !== 'visible' || OUV.el) return;
+  if (document.visibilityState !== 'visible') return;
   if (CC.on) boucleSphere(now);
   if (!CH.on) return;
   vivreChantiers(now);
@@ -31,7 +30,7 @@ requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
 const VERSION = '@VERSION@';
 async function passerALaNouvelle() {
-  if (document.visibilityState !== 'visible' || OUV.el || CC.prise || SPH.voix || DEM.s) return;
+  if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || DEM.s) return;
   try {
     const v = (await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json()).v;
     if (!v || v === VERSION || sessionStorage.getItem('centre.version') === v) return;

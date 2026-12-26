@@ -629,6 +629,9 @@ if __name__ == '__main__':
             # l'écran travaillé se voit dès l'ouverture, avant la première ligne de code
             ch.groupe([{'o': 'img', 'src': 'data:image/jpeg;base64,' + premiere}])
         ch.suivre_fichiers(a.suivre, a.page, a.avant, a.couche)
+        if a.page:
+            # la page est connue maintenant : la fiche la dit (« Ouvrir », et l'historique court du centre)
+            ch.fiche('encours')
         ch.facteur()
     if a.note:
         ch.note(a.note)

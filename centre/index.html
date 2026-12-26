@@ -169,7 +169,6 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct.chantier.plein .dictout{top:calc(4px + var(--sat))!important}
 #direct.chantier.plusieurs .dil1{padding-right:112px}
 #direct.chantier.plusieurs .dietat{width:24px;padding:0;justify-content:center;gap:0;font-size:0}
-::view-transition-group(dichoisi){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 @media (orientation:landscape){
   #direct .dicc{flex-direction:row;overflow:auto hidden;touch-action:pan-x;scroll-snap-type:x proximity}
   #direct .diccouvrir{touch-action:pan-x}
@@ -288,15 +287,9 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct[data-valide]:not(.centre)::after{content:"";position:absolute;inset:0;z-index:9;border-radius:inherit;box-shadow:inset 0 0 0 3px #34e07f;pointer-events:none}
 @media (orientation:landscape){#direct .diccarte[data-etat=enligne]:not(.sans)::after{left:20%;top:50%}#direct .diccarte.sans[data-etat=enligne]::after{left:auto;right:44px}}
 
-/* « Ouvrir » : la vraie page par-dessus le centre, une barre fine pour revenir */
+/* « Ouvrir » : le bouton d'un chantier validé */
 #direct .dioutils #diouvrir{width:auto;padding:0 22px;background:#34e07f;color:#052e16;font-size:16px;font-weight:700}
 #direct .dioutils #diouvrir[hidden]{display:none}
-#ouverte{font-family:-apple-system,system-ui,Inter,sans-serif;position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#030a07;color:#eafff2}
-#ouverte .ouvtete{flex:none;display:flex;align-items:center;gap:12px;height:44px;padding:0 12px 0 4px}
-#ouverte .ouvtete button{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;border:0;background:none;color:#34e07f;font:650 15px/1 inherit;font-family:inherit}
-#ouverte .ouvtete svg{width:20px;height:20px}
-#ouverte .ouvtete b{flex:1;min-width:0;text-align:right;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#ouverte iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}
 </style>
 </head>
 <body>
@@ -1053,7 +1046,7 @@ async function ouvrirLot(d) {
   return JSON.parse(await new Response(f).text());
 }
 async function verifierChantier() {
-  if (!DI.on || OUV.el || CH.occupe || document.visibilityState !== 'visible') return;
+  if (!DI.on || CH.occupe || document.visibilityState !== 'visible') return;
   if (!CH.src) CH.src = sourceChantier();
   if (!CH.src) return proposerRelier();
   CH.occupe = true;
@@ -1166,6 +1159,7 @@ function ajouterGroupe(g) {
   // sa part du temps de montage : une grosse pièce monte plus longtemps, sans écraser les petites
   g.u = g.P.length + g.ote.length ? 1 + Math.min(4, Math.sqrt(g.P.reduce((a, p) => a + p.n, 0) / 3000)) : 0.05;
   CH.G.push(g);
+  if (g.img) allegerPhotos();
 }
 // une pièce : v = les sommets (16 bits, dans la boîte b), i = les triangles, m = la couleur de chaque triangle (dans c), l = lisse
 function lirePiece(o) {
@@ -1513,8 +1507,8 @@ function boucleChantier(now) {
     fondDirect(false);
   }
   if (DI.tourne) v.az += dt * (CH.suit || carteDirect() ? 3 : 9);
-  // une carte sans 3D n'a rien à dessiner
-  if (CC.on && !CH.boite) return;
+  // sans 3D, rien à dessiner (ni sur une carte, ni en grand : la carte graphique se repose)
+  if (!CH.boite) return;
   const c = toileChantier(),
     w = c.clientWidth,
     h = c.clientHeight;
@@ -2222,7 +2216,8 @@ const CLES_CH = ['fiche', 'lu', 'G', 'P', 'vivant', 'blocs', 'anim', 'k', 'kVu',
 const FINIS = ['fini', 'enligne'];
 function chantierNeuf(f) {
   return {
-    fiche: f, lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null,
+    // sans 3D (il montre une page), seuls les derniers envois comptent : relire tout l'historique figeait le téléphone
+    fiche: f, lu: f.page ? Math.max(0, f.n - 12) : 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null,
     // un chantier qui commence pendant qu'on regarde se construit depuis le début
     neuf: !CH.lue,
     cours: null, gVu: undefined, tImg: -1e9, parts: new Map(), scenes: new Map(), scene: null, joue: null, ecrit: null, racine: new THREE.Group(), tris: 0, cadre: false, suit: false, ox: 0, oy: 0, libre: null, tPrec: 0,
@@ -2377,18 +2372,11 @@ function allerChantier(s) {
     faire = () => {
       CC.seul = s;
       disposerCentre();
-      if (c) c.style.viewTransitionName = s ? '' : 'dichoisi';
-      $('#direct .divue').style.viewTransitionName = s ? 'dichoisi' : '';
       if (c && !s) c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       DI.dirty = true;
       CC.on ? boucleCentre(performance.now()) : boucleChantier(performance.now());
     };
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return faire();
-  if (c && s) c.style.viewTransitionName = 'dichoisi';
-  document.startViewTransition(faire).finished.finally(() => {
-    if (c) c.style.viewTransitionName = '';
-    $('#direct .divue').style.viewTransitionName = '';
-  });
+  faire();
 }
 function construireCentre() {
   const m = cree('div', 'dicentre'),
@@ -2577,37 +2565,17 @@ function placerPanneaux() {
   });
 }
 
-// « Ouvrir » (26/12) : un chantier validé se lance pour de vrai, par-dessus le centre, avec un retour toujours visible.
-// Dans un cadre, pas dans un autre onglet : depuis l'icône de l'écran d'accueil, l'iPhone n'a pas de bouton « retour ».
-const OUV = { el: null };
-// la page du chantier : celle qu'il a montrée en travaillant (`--page`), seulement une page de ce site, jamais le centre lui-même
+// « Ouvrir » (26/12) : un chantier validé se lance pour de vrai. On QUITTE le centre pour `ouvrir.html`, une page presque vide (une barre
+// de retour et la page du chantier) : toute la mémoire du téléphone est pour elle. Posée par-dessus le centre, elle figeait l'iPhone.
+// Une barre à nous, car depuis l'icône de l'écran d'accueil l'iPhone n'a pas de bouton « retour ».
+// La page est celle que le chantier a montrée (`--page`) : seulement une page de ce site, jamais le centre lui-même.
 function pageDe(f) {
   const p = String((f && f.page) || '').replace(/index\.html$/, '');
-  return /^[\w-][\w\-./?=&#]*$/.test(p) && !p.includes('..') && !p.startsWith('centre/') ? '../' + p : '';
+  return /^[\w-][\w\-./?=&#]*$/.test(p) && !p.includes('..') && !p.startsWith('centre/') ? p : '';
 }
 function ouvrirPage(f) {
-  const u = pageDe(f);
-  if (!u || OUV.el) return;
-  const el = (OUV.el = cree('section')),
-    tete = cree('div', 'ouvtete'),
-    vue = cree('iframe');
-  el.id = 'ouverte';
-  el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-label', f.titre);
-  vue.title = f.titre;
-  vue.allow = 'fullscreen; geolocation; camera; microphone; autoplay; accelerometer; gyroscope';
-  vue.src = u;
-  tete.append(
-    btnAcc('', fermerPage, ico('gauche'), cree('span', '', 'Centre de contrôle')),
-    cree('b', '', f.titre)
-  );
-  el.append(tete, vue);
-  document.body.append(el);
-}
-function fermerPage() {
-  if (!OUV.el) return;
-  OUV.el.remove();
-  OUV.el = null;
+  const p = pageDe(f);
+  if (p) location.replace('ouvrir.html?p=' + encodeURIComponent(p) + '&t=' + encodeURIComponent(f.titre || ''));
 }
 
 // Ce qui vit dans un chantier (26/12, sa demande) : le code tapé lettre par lettre, sans s'arrêter tant qu'il en reste, et le petit film de la page.
@@ -2668,20 +2636,32 @@ function taperDans(pre, y, avecOte) {
   }
   pre.classList.toggle('tape', n < g.tx.length);
 }
-// le film d'une étape : ses images à la suite, aller puis retour ; seul le dernier film d'un chantier reste en mémoire
+// le film d'une étape : ses images à la suite, aller puis retour. Il n'est ouvert que dans le chantier qu'on regarde, et refermé en le quittant :
+// des films gardés pour tous les chantiers remplissaient la mémoire de l'iPhone, qui figeait puis fermait l'appli (26/12)
 function garderFilm(g, L, pas) {
-  for (const x of CH.G) if (x.film) {
-    x.film.forEach(u => URL.revokeObjectURL(u));
-    x.film = null;
-  }
+  CH.G.forEach(fermerFilm);
+  for (const x of CH.G) x.brut = null;
+  g.brut = L;
+  g.pas = Math.max(40, +pas || 120);
+}
+function fermerFilm(g) {
+  if (g.film) g.film.forEach(u => URL.revokeObjectURL(u));
+  if (g.vues) for (const v of g.vues) v.src = '';
+  g.film = g.vues = null;
+}
+function ouvrirFilm(g) {
   // une image illisible : pas de film, la photo reste
   try {
-    g.film = L.filter(u => String(u).startsWith('data:image/')).map(u => URL.createObjectURL(new Blob([octetsB64(u.split(',')[1])], { type: 'image/jpeg' })));
-    g.pas = Math.max(40, +pas || 120);
+    g.film = g.brut.filter(u => String(u).startsWith('data:image/')).map(u => URL.createObjectURL(new Blob([octetsB64(u.split(',')[1])], { type: 'image/jpeg' })));
     g.vues = g.film.map(u => Object.assign(new Image(), { src: u }));
   } catch (_) {
-    g.film = null;
+    g.film = g.brut = null;
   }
+}
+// les vieilles photos s'en vont (les deux dernières restent, et celles d'une question)
+function allegerPhotos() {
+  const I = CH.G.filter(g => g.img && !g.dem);
+  for (const g of I.slice(0, -2)) g.img = '';
 }
 function imageFilm(g, now) {
   const N = g.film.length,
@@ -2691,6 +2671,7 @@ function imageFilm(g, now) {
 function filmerDans(im, s, now) {
   if (im.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const g = champChantier(s, 'G').slice(0, champChantier(s, 'kVu')).filter(x => x.img).pop();
+  if (g && g.brut && !g.film) ouvrirFilm(g);
   if (!g || !g.film || g.film.length < 2 || !g.vues.every(v => v.complete)) return;
   const u = imageFilm(g, now);
   if (im.src !== u) im.src = u;
@@ -2707,7 +2688,14 @@ function rangerImage() {
     Object.assign(e.style, cle ? { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto' } : { left: '', top: '', width: '', height: '', right: '', bottom: '' });
   }
 }
+let filmDe = null;
 function vivreChantiers(now) {
+  // on a changé de chantier, ou on est revenu à l'accueil : les films des autres se ferment
+  const vu = CC.on ? null : CC.ici;
+  if (vu !== filmDe) {
+    filmDe = vu;
+    for (const s of CC.tous.keys()) if (s !== vu) champChantier(s, 'G').forEach(fermerFilm);
+  }
   if (!CC.on) {
     if (!CC.ici) return;
     if (CH.mode === 'direct') {
@@ -2734,7 +2722,6 @@ function vivreChantiers(now) {
       if (t.c.firstChild.textContent !== y.g.a.s) t.c.firstChild.textContent = y.g.a.s;
       taperDans(t.c.lastChild, y, false);
     }
-    filmerDans(t.im, s, now);
   }
 }
 
@@ -2853,7 +2840,8 @@ const mesureToile = (c, dpr) => {
 };
 function boucleSphere(now) {
   const dt = Math.min(0.05, (now - SPH.tPrec) / 1000);
-  if (now - SPH.tPrec < 15) return;
+  // 30 images par seconde suffisent, et le téléphone chauffe deux fois moins
+  if (now - SPH.tPrec < 30) return;
   SPH.tPrec = now;
   if (!SPH.signes) planchesSignes();
   if (now - SPH.tNouvelles > 400) {
@@ -2862,7 +2850,7 @@ function boucleSphere(now) {
   }
   pluieSphere(now);
   const c = $('#sphere canvas'),
-    dpr = Math.min(2, devicePixelRatio || 1);
+    dpr = Math.min(1.5, devicePixelRatio || 1);
   mesureToile(c, dpr);
   const w = c.width,
     h = c.height,
@@ -3085,8 +3073,7 @@ function majDirect() {
 }
 function boucle(now) {
   requestAnimationFrame(boucle);
-  // une page ouverte par-dessus : le centre se repose, toute la puissance est pour elle
-  if (document.visibilityState !== 'visible' || OUV.el) return;
+  if (document.visibilityState !== 'visible') return;
   if (CC.on) boucleSphere(now);
   if (!CH.on) return;
   vivreChantiers(now);
@@ -3108,9 +3095,9 @@ garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
-const VERSION = '63aeb0090deb';
+const VERSION = '2ae98329e1b7';
 async function passerALaNouvelle() {
-  if (document.visibilityState !== 'visible' || OUV.el || CC.prise || SPH.voix || DEM.s) return;
+  if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || DEM.s) return;
   try {
     const v = (await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json()).v;
     if (!v || v === VERSION || sessionStorage.getItem('centre.version') === v) return;
