@@ -297,7 +297,7 @@ function remplirHautAcc() {
   $('#areglages').classList.toggle('actif', accOuvert() && ACC.page === 'reglages');
 }
 
-// l'onglet Bibliothèque (25/12, à sa demande) : la page 3D et la page 2D, le volet de la page 3D ([ Catégories | Projets ], ses pages qui
+// l'onglet Bibliothèque (25/12, à sa demande) : la page 3D et la page 2D, le volet de la page 3D ([ Projets | Catégories ], ses pages qui
 // glissent : 12-volet.js, le même, déplacé ici), puis ce qui était sur l'accueil : collections, Cahier de l'île
 // (la liste des projets, en double du volet, n'est plus là)
 function remplirBiblio() {

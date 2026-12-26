@@ -691,7 +691,7 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #v3outils button:disabled{opacity:.45}
 /* ---------------------------------------------------------------- le volet (étape 4 : 12-volet.js) : deux pages côte à côte qu'on fait
    glisser de côté (défilement natif, aimanté), d'un bord de l'écran à l'autre ; au-dessus, le titre, « Modifier », les deux points */
-/* étape 6 : la ligne du volet, en trois colonnes : les points à gauche, l'interrupteur [ Catégories | Projets ] au milieu de la ligne,
+/* étape 6 : la ligne du volet, en trois colonnes : les points à gauche, l'interrupteur [ Projets | Catégories ] au milieu de la ligne,
    « Modifier » à droite */
 #p3vtete{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;min-height:44px;margin:-6px 0 4px}
 :is(#p3,#p3volet) .p3bascule{grid-column:2;grid-row:1;position:relative;display:flex;height:44px;padding:0 3px}
@@ -7324,7 +7324,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=205;
+const NUMERO_ATELIER=206;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -9315,7 +9315,7 @@ const jumeau = r => (PAS_PAREILS.includes(r) ? r : r.slice(r.indexOf('|') + 1));
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = '02b242c20a2cd245';
+const EMPREINTE_PAGE = '97fe014231aec60f';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -14681,7 +14681,7 @@ return b;
 //   placer3). Dessus : ◀ ▶ au milieu des bords, « Ouvrir » en haut à droite. Le modèle y tourne lentement tout seul (arrêté par le doigt,
 //   reprend après quelques secondes ; jamais si le téléphone demande moins d'animations, ni si les réglages de l'accueil l'ont coupé :
 //   localStorage « atelier.vitrine » = « fixe »). Le doigt tourne et le pincement zoome, pour regarder seulement ;
-// - le volet (12-volet.js) : l'interrupteur [ Catégories | Projets ] au milieu, ses pages de 2 rangées de 4 tuiles ; puis la bande de la
+// - le volet (12-volet.js) : l'interrupteur [ Projets | Catégories ] au milieu, ses pages de 2 rangées de 4 tuiles ; puis la bande de la
 //   catégorie (nom, nombre, loupe, liste ou vignettes), collée sous la vitrine quand le volet est sorti ; puis les modèles de la catégorie
 //   (les lignes de 13-accueil-liste.js).
 // En paysage : la vitrine à gauche (40 % de la largeur), le volet et la liste à droite.
@@ -15403,6 +15403,7 @@ VOLET.page = Math.max(0, +o.v | 0);
 o = null;
 // étape 5 : on arrive sur « Tout » (sauf en venant d'une autre île par son volet)
 P3.ctx = volet1 ? '' : TOUT;
+if (volet1) VOLET.vol = 'c';
 }
 if (LOT.voulu) chargerLot(LOT.voulu.page).then(ok => ok && montrerVoulu());
 const C = categories3();
@@ -22219,7 +22220,7 @@ c.modif = Date.now();
 return true;
 }
 // Le volet de la page 3D (sous la vitrine). Son histoire (étapes 4 à 6 de l'Atelier pro, 03/12) est dans JOURNAL.md ; aujourd'hui :
-// - deux volets séparés, Catégories et Projets ; on passe de l'un à l'autre par l'interrupteur [ Catégories | Projets ], au milieu de la
+// - deux volets séparés, Projets (en premier depuis le 26/12) et Catégories ; on passe de l'un à l'autre par l'interrupteur [ Projets | Catégories ], au milieu de la
 //   ligne du volet ; les points des pages à gauche (celles du volet ouvert, aucun s'il n'en a qu'une), « Modifier » à droite ;
 // - chaque volet en pages de 2 rangées de 4 tuiles, toutes de la même hauteur (des cases invisibles remplissent une page à moitié vide) ;
 //   le glissé de côté (défilement natif aimanté, scroll-snap) change de page dans le volet ouvert ; rien ne bouge dessous ;
@@ -22240,7 +22241,7 @@ const RECENT = '@recent';
 // VOLET.vol : le volet ouvert, 'c' (catégories) ou 'p' (projets) ; VOLET.page : sa page montrée (dans VOLET.pages : { t: 'c' ou 'p', i : son
 // rang }) ; VOLET.modif : le mode « Modifier » (sur les catégories, modifT 'c', ou les projets, 'p' : une seule page, la liste de
 // rangement) ; VOLET.cible : la page vers laquelle il glisse tout seul
-const VOLET = { vol: 'c', page: 0, modif: false, modifT: 'c', retour: '', cible: null, pages: [{ t: 'c', i: 0 }] };
+const VOLET = { vol: 'p', page: 0, modif: false, modifT: 'c', retour: '', cible: null, pages: [{ t: 'p', i: 0 }] };
 const PAR_PAGE = 8;
 // le volet montré est celui des projets (ou sa liste de rangement)
 const voletPrj3 = () => (VOLET.modif ? VOLET.modifT : VOLET.vol) === 'p';
@@ -22384,7 +22385,7 @@ else remplirTuiles3(C);
 remplirTeteVolet3();
 placerVolet3();
 }
-// la ligne du volet (étape 6) : les points des pages à gauche, l'interrupteur [ Catégories | Projets ] au milieu, « Modifier » (ou
+// la ligne du volet (étape 6) : les points des pages à gauche, l'interrupteur [ Projets | Catégories ] au milieu, « Modifier » (ou
 // « Terminé ») à droite
 function remplirTeteVolet3() {
 const h = $('#p3vtete');
@@ -22396,8 +22397,8 @@ bs.id = 'p3bascule';
 bs.setAttribute('role', 'group');
 bs.setAttribute('aria-label', 'Volet');
 for (const [t, nom] of [
-['c', 'Catégories'],
-['p', 'Projets']
+['p', 'Projets'],
+['c', 'Catégories']
 ]) {
 const on = (prj ? 'p' : 'c') === t,
 b = btnAcc('p3seg' + (on ? ' actif' : ''), () => basculerVolet3(t));
@@ -24255,7 +24256,7 @@ h.appendChild(n);
 $('#areglages').classList.toggle('actif', accOuvert() && ACC.page === 'reglages');
 }
 
-// l'onglet Bibliothèque (25/12, à sa demande) : la page 3D et la page 2D, le volet de la page 3D ([ Catégories | Projets ], ses pages qui
+// l'onglet Bibliothèque (25/12, à sa demande) : la page 3D et la page 2D, le volet de la page 3D ([ Projets | Catégories ], ses pages qui
 // glissent : 12-volet.js, le même, déplacé ici), puis ce qui était sur l'accueil : collections, Cahier de l'île
 // (la liste des projets, en double du volet, n'est plus là)
 function remplirBiblio() {

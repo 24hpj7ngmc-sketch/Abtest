@@ -13,7 +13,7 @@
 //   (au-delà : la page suivante ; un point par page) ; la liste ne bouge pas d'un pixel pendant le glissé ; « ＋ Nouveau modèle » : le nom
 //   obligatoire, un monde vierge (Retoucher, un cube, gardé au rechargement), une photo et un dessin de Planche (des fiches en attente),
 //   une fiche remplacée par le modèle qui porte son code (« fiche ») ;
-// - étape 6 : l'interrupteur [ Catégories | Projets ] au milieu de la ligne du volet (à la place du titre), les points à gauche,
+// - étape 6 : l'interrupteur [ Projets | Catégories ] au milieu de la ligne du volet (à la place du titre), les points à gauche,
 //   « Modifier » à droite ; deux volets séparés : le glissé ne change que la page du volet ouvert ; le bouton change de volet, sans que
 //   rien ne bouge dessous (0 px) ; toucher un projet ramène sur Catégories ; « Modifier » agit sur le volet ouvert ; le volet ouvert et sa
 //   page reviennent au rechargement ;
@@ -145,6 +145,9 @@ module.exports = async function testVolet(chromium, args, note) {
     // ---------------------------------------------------------------- étape 5 : « Tout », les modèles des trois îles
     await p.waitForFunction(() => ['toit.html', 'ile.html'].every(q => window.VIS.tout.LOT.etat[q] === 'pret'), null, { timeout: 30000 }).catch(() => null);
     await p.waitForTimeout(400);
+    // 26/12 : l'Atelier ouvre le volet sur Projets, écrit en premier
+    verifie('le volet s’ouvre sur Projets', (await page()).vol === 'p', '');
+    await versCats();
     const tout = await ev(() => {
       const V = window.VIS.page3,
         C = V.categories(),
@@ -244,13 +247,13 @@ module.exports = async function testVolet(chromium, args, note) {
       return { milieu: r.left + r.width / 2 - (t.left + t.width / 2), segs, titre: !!document.querySelector('#p3vtitre'), modif: m.right - t.right };
     });
     verifie(
-      'étape 6 : [ Catégories | Projets ] à la place du titre, au milieu de la ligne ; segments de 32 px (44 touchables), le choix allumé au fond clair ; « Modifier » à droite',
+      'étape 6 : [ Projets | Catégories ] à la place du titre, au milieu de la ligne ; segments de 32 px (44 touchables), le choix allumé au fond clair ; « Modifier » à droite',
       !bascule.titre &&
         Math.abs(bascule.milieu) <= 1 &&
-        bascule.segs.map(x => x.nom).join() === 'Catégories,Projets' &&
+        bascule.segs.map(x => x.nom).join() === 'Projets,Catégories' &&
         bascule.segs.every(x => x.h >= 44 && x.w >= 44 && Math.abs(x.vis - 32) <= 0.5) &&
-        bascule.segs[1].on &&
-        !bascule.segs[0].on &&
+        bascule.segs[0].on &&
+        !bascule.segs[1].on &&
         bascule.segs[1].fond !== bascule.segs[0].fond &&
         Math.abs(bascule.modif) <= 1,
       JSON.stringify(bascule)

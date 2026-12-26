@@ -65,6 +65,8 @@ let rates = 0;
   o = await ou();
   O("Bibliothèque gauche: rebond", o.acc && o.seg === "abiblio", o);
   // le volet glisse d'une page à l'autre, sans changer d'onglet
+  await p.tap("#p3vcats");
+  await w(500);
   const yv = await ev(() => document.querySelector("#p3pages").getBoundingClientRect().top + 60);
   await gl(330, yv, 60, yv + 2);
   o = await ou();
