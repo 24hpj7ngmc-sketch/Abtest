@@ -208,17 +208,18 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
       const q = ecran(r.x, r.y, 0, K);
       if (!q || q[0] < -20 || q[0] > L + 20) continue;
       const y = q[1] - 35;
-      x.fillStyle = r.bleu ? '#006491' : r.fait ? '#7d8d96' : '#e31837';
+      x.fillStyle = r.barre ? '#ffb21c' : r.bleu ? '#006491' : r.fait ? '#7d8d96' : '#e31837';
       x.beginPath(); x.moveTo(q[0], q[1]); x.lineTo(q[0] - 13, y + 11); x.lineTo(q[0] + 13, y + 11); x.fill();
       x.beginPath(); x.arc(q[0], y, 19, 0, 7); x.fill();
-      x.fillStyle = '#fff';
+      x.fillStyle = r.barre ? '#0b2f42' : '#fff';
       x.textAlign = 'center';
       x.font = '700 22px "Barlow Semi Condensed",sans-serif';
       x.fillText(r.fait ? '✓' : r.t, q[0], y + 1);
       x.font = '700 20px "Barlow Semi Condensed",sans-serif';
       const l = x.measureText(r.nom).width, vers = q[0] + 26 + l > L - 6;
       x.textAlign = vers ? 'right' : 'left';
-      texte(r.nom, q[0] + (vers ? -26 : 26), y, '#0b2f42');
+      const nb = vers ? [q[0] - 28 - l, y - 13, q[0] - 22, y + 13] : [q[0] + 22, y - 13, q[0] + 28 + l, y + 13];
+      if (!pris.some(c => nb[0] < c[2] && nb[2] > c[0] && nb[1] < c[3] && nb[3] > c[1])) texte(r.nom, q[0] + (vers ? -26 : 26), y, '#0b2f42');
       pris.push([q[0] - 21, y - 21, q[0] + 21, q[1]], vers ? [q[0] - 28 - l, y - 13, q[0], y + 13] : [q[0], y - 13, q[0] + 28 + l, y + 13]);
     }
     if (moi && enVille) {
@@ -284,7 +285,7 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
   function cadrer(pts, haut, bas) {
     const X = pts.map(p => p[0]), Y = pts.map(p => p[1]), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), d = Math.max(...Y);
     const l = L - gauche - 130, h = Math.max(110, H - haut - bas - 125), f = F * 760;
-    return { x: (a + b) / 2, y: (c + d) / 2, cap: 0, pente: Math.PI / 2, loin: Math.min(6000, Math.max(260, f * Math.max((b - a) / l, (d - c) / h))), sy: (haut + 70 + (H - haut - bas - 125) / 2) / H };
+    return { x: (a + b) / 2, y: (c + d) / 2, cap: 0, pente: Math.PI / 2, loin: Math.min(27000, Math.max(260, f * Math.max((b - a) / l, (d - c) / h))), sy: (haut + 70 + (H - haut - bas - 125) / 2) / H };
   }
 
   return {

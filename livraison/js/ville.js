@@ -1,7 +1,7 @@
 'use strict';
 // La ville réaliste (dessin/hennebont/), dans un cadre sous les repères : on lui envoie l'itinéraire, le scooter et où regarder ; la caméra et les gestes sont les siens, et elle renvoie sa vue à chaque image.
 // Tant qu'elle n'est pas prête, ou si le téléphone peine, l'appli garde la carte simple (carte.js).
-const VERSION = '1.5'; // le numéro affiché en bas de la carte : celui du code vraiment chargé (LISEZMOI.md pour le monter)
+const VERSION = '1.6'; // le numéro affiché en bas de la carte : celui du code vraiment chargé (LISEZMOI.md pour le monter)
 const Ville = (() => {
   let cadre = null, prete = false, H, lent = 0, retour = {};
   const dire = m => cadre.contentWindow.postMessage({ livraison: 1, ...m }, '*');
