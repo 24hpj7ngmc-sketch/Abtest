@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hennebont vivante</title>
-<meta name="claude:search" content="La ville de Hennebont (Morbihan) en 3D, d'après le vrai plan : rues, maisons, remparts, basilique, viaduc et Blavet. On regarde vivre les voitures, le train, les habitants et les animaux, de jour comme de nuit. On tourne, on zoome, on choisit l'heure et on suit un passant. Maquette de ville, simulation, city builder à regarder.">
+<meta name="claude:search" content="La ville de Hennebont (Morbihan) en 3D, d'après le vrai plan : rues, maisons, remparts, basilique, viaduc et Blavet. On regarde vivre les voitures, le train, les habitants et les animaux, de jour comme de nuit. On glisse la carte, on touche pour s’approcher, on choisit l'heure et on suit un passant. Maquette de ville, simulation, city builder à regarder.">
 <style>
 :root { color-scheme: dark; --encre: #f4f1e8; --fond: rgba(20, 27, 38, .74); --ardoise: #3a4658; --lampe: #ffc67a; }
 * { box-sizing: border-box; }
@@ -27,6 +27,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--lampe); out
 #suivre { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
 #suivre button { padding: 0 2px; font-size: 14px; }
 #suivre button[aria-pressed=true] { background: var(--lampe); color: #2a1c08; }
+#mains { position: fixed; right: calc(12px + env(safe-area-inset-right)); bottom: calc(172px + env(safe-area-inset-bottom)); display: grid; gap: 8px; visibility: hidden; }
+.pret #mains { visibility: visible; }
+#mains button { width: 48px; height: 48px; border-radius: 50%; background: var(--fond); display: grid; place-items: center; }
+#mains button:active { background: var(--lampe); color: #2a1c08; }
+#mains svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #source { position: fixed; right: calc(10px + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); font-size: 10px; opacity: .75; text-shadow: 0 1px 2px #000; }
 #cams { position: fixed; left: calc(12px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); padding: 0 14px; background: var(--fond); }
 #liste { position: fixed; left: calc(12px + env(safe-area-inset-left)); top: calc(64px + env(safe-area-inset-top)); width: min(320px, calc(100% - 24px)); padding: 8px 14px 12px; border-radius: 16px; background: rgba(20, 27, 38, .92); }
@@ -37,7 +42,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--lampe); out
 </style>
 </head>
 <body>
-<canvas id="vue" aria-label="La ville de Hennebont en 3D. Un doigt tourne, deux doigts zooment et déplacent, toucher un passant ou une voiture le suit."></canvas>
+<canvas id="vue" aria-label="La ville de Hennebont en 3D. Un doigt déplace la carte, toucher un endroit s’en approche, toucher un passant ou une voiture le suit."></canvas>
 <div id="charge" role="status">Hennebont se réveille…</div>
 <div id="suivi" role="status"></div>
 <div id="source">© contributeurs OpenStreetMap</div>
@@ -49,6 +54,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--lampe); out
   <a href="https://www.lorient-agglo.bzh/actualites/webcams/" target="_blank" rel="noopener">Les 8 caméras de l’agglomération</a>
   <p>Aucune caméra publique trouvée dans le centre d’Hennebont.</p>
 </div>
+<div id="mains"><button id="tour" aria-label="Tourner la vue"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg></button><button id="plus" aria-label="S’approcher"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="moins" aria-label="S’éloigner"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
 <div id="bas">
   <div id="temps"><button id="joue" aria-pressed="true" aria-label="Arrêter l’heure"><i></i></button><input id="heure" type="range" min="0" max="23.99" step="0.01" aria-label="L’heure"><span id="lire"></span></div>
   <div id="suivre" role="group" aria-label="Que regarder"><button data-g="" aria-pressed="true">Ville</button><button data-g="citadine suv utilitaire bus" aria-pressed="false">Voiture</button><button data-g="habitant" aria-pressed="false">Habitant</button><button data-g="chien chat goeland pigeon cygne canard" aria-pressed="false">Animal</button><button data-g="train" aria-pressed="false">Train</button></div>
