@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr" data-ville="../dessin/hennebont/index.html">
+<head>
+<meta charset="utf-8">
+<title>Livraison Hennebont</title>
+<meta name="claude:search" content="Simulation d'une appli de livraison de pizzas à Hennebont, sur téléphone. On prend un ticket inventé en photo, on appuie sur Départ, une carte en relief guide le scooter de client en client, avec un SMS prêt à l'arrêt et le montant à encaisser. Bleu, rouge et blanc, façon GPS.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#006491">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="fond"></canvas>
+<canvas id="dessus" aria-label="Carte de Hennebont"></canvas>
+<div id="photo" hidden></div>
+<header id="haut" hidden></header>
+<button id="vitesse" hidden></button>
+<div id="toast" role="status"></div>
+<main id="bas"><p>Je charge la carte de Hennebont…</p></main>
+<div id="credit">© contributeurs OpenStreetMap, Overture Maps</div>
+<script src="js/trajet.js"></script>
+<script src="js/ville.js"></script>
+<script src="js/carte.js"></script>
+<script src="js/appli.js"></script>
+</body>
+</html>

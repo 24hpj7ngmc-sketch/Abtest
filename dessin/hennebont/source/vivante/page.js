@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import * as MA from './matieres.js';
 import * as B from './beaux.js';
 import { image as faireImage } from './image.js';
+import { hote as faireHote } from './hote.js'; // la ville dans l'appli de livraison
 // la brume : au loin, et dans les creux de la vallée (d'autant plus que fogNear est petit : 260 = pas de brume, 60 = matin)
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth, vFogH;\n#endif';
 THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n vFogDepth = - mvPosition.z; vFogH = cameraPosition.y + dot(viewMatrix[1].xyz, mvPosition.xyz);\n#endif';
@@ -567,7 +568,7 @@ taille();
 cible.d = vue.d = loinVille();
 
 // ---------------------------------------------------------------- l'heure
-const finale = faireImage(R);
+const finale = faireImage(R), hote = window.LIVRAISON ? faireHote({ S, cam, V, PL, LOIN, vue, ciel, etoiles }) : null;
 let heure = 10, defile = true;
 const cur = $('#heure'), lire = $('#lire'), joue = $('#joue');
 const montreHeure = () => { const m = Math.floor(heure * 60) % 1440, t = Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); lire.textContent = t; cur.value = heure; cur.setAttribute('aria-valuetext', t); };
@@ -579,7 +580,7 @@ function monde(dt) {
   if (defile) heure = (heure + dt / 10) % 24; // une journée en 4 minutes
   temps.value += dt;
 }
-function image(dt) { monde(dt); heureDuJour(heure); camera(dt); planter(); placer(); eclairer(); finale.dessiner(S, cam, { net: vue.d, maquette: suivi ? 0.35 : 0.75 * lisse(4.2, 5.4, Math.log(vue.d)) * (1 - lisse(6.3, 6.9, Math.log(vue.d))), nuit: nuit.value, astre: uCiel.astre.value, coul: soleil.color }); }
+function image(dt) { if (hote) { heure = hote.heure; defile = false; } monde(dt); heureDuJour(heure); hote ? hote.camera() : camera(dt); planter(); placer(); eclairer(); finale.dessiner(S, cam, { net: vue.d, maquette: hote ? 0 : suivi ? 0.35 : 0.75 * lisse(4.2, 5.4, Math.log(vue.d)) * (1 - lisse(6.3, 6.9, Math.log(vue.d))), nuit: nuit.value, astre: uCiel.astre.value, coul: soleil.color }); }
 let der = 0, finesse = 1, lent = 0;
 function boucle(t) {
   requestAnimationFrame(boucle);
@@ -591,10 +592,12 @@ function boucle(t) {
   else if (lent > 40 && finesse > 0.55) { finesse *= 0.8; lent = 0; R.setPixelRatio(Math.min(devicePixelRatio, 2) * finesse); R.setSize(innerWidth, innerHeight, false); }
   if ((image.n = (image.n || 0) + 1) % 10 === 0) montreHeure();
   image(dt);
+  if (hote) hote.fin(t);
 }
 montreHeure();
 $('#charge').remove();
 { const b = $('#cams'), l = $('#liste'); b.addEventListener('click', () => { l.hidden = !l.hidden; b.setAttribute('aria-expanded', String(!l.hidden)); }); }
 document.body.classList.add('pret');
 if (essai) window.ESSAI = { formes, V, vue, cible, suivre, R, finale, image, S, infos: () => R.info.render, regle(o) { if (o.h !== undefined) heure = o.h; Object.assign(cible, o); Object.assign(vue, o); vol = null; if (o.el !== undefined) vue.fixe = true; }, touchePoint, sousDoigt, get heure() { return heure; }, tous };
+else if (hote) { finale.niveau = 1; finesse = 0.75; R.setPixelRatio(Math.min(devicePixelRatio, 2) * finesse); R.setSize(innerWidth, innerHeight, false); hote.pret(); requestAnimationFrame(boucle); }
 else { if (!doux) { Object.assign(vue, { d: 900, el: 0.34, az: -0.35, x: 60, z: 120 }); voler({ x: 150, z: -120, d: loinVille(), az: 0.5 }, 3.6); } requestAnimationFrame(boucle); } // l'arrivée : on survole le Blavet, puis on plonge sur la ville
