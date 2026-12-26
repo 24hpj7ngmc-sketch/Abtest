@@ -1166,7 +1166,7 @@ const F3 = (() => {
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = '20b4264b20d21ec6';
+const EMPREINTE_PAGE = 'a7df9694656d4c2f';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -4058,7 +4058,7 @@ function dessinsCharges2() {
   if (P2.suivre) suivre2();
 }
 // le numéro de version de l'Atelier (le même que dans l'Atelier : fabriquer.py numero()), à côté de « Abtest »
-const NUMERO_ATELIER=196;
+const NUMERO_ATELIER=197;
 function remplirHaut2() {
   const h = $('#ahaut'),
     l1 = cree('div', 'al1'),

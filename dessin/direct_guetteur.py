@@ -100,5 +100,68 @@ def guetter(sac, dossier):
             lancer_facteur(sac, {'dossier': dossier})
 
 
+TEXTE, IMAGE = ('.js', '.mjs', '.css', '.html', '.py', '.glsl', '.md'), ('.jpg', '.jpeg', '.png', '.webp')
+
+
+def fichiers(chemins):
+    # les fichiers écrits à la main et les images (pas ce qui est fabriqué ou installé, ni un très gros fichier), avec leur date
+    V = {}
+    for c in chemins:
+        L = [c] if os.path.isfile(c) else [os.path.join(d, f) for d, S, F in os.walk(c) if not S.sort() and not S.__setitem__(slice(None), [x for x in S if x[0] != '.' and x != 'node_modules']) for f in F]
+        for f in L:
+            try:
+                q = os.stat(f)
+            except OSError:
+                continue
+            if f.lower().endswith(TEXTE) and q.st_size < 400000 or f.lower().endswith(IMAGE) and q.st_size < 520000:
+                V[f] = q.st_mtime_ns
+    return V
+
+
+def suivre(sac, dossier):
+    # une appli, une page, un script (26/12) : tout ce qui s'enregistre sous ces chemins part, le code puis l'image, sans y penser
+    import base64
+    etat, fin = os.path.join(sac, 'suivi.json'), time.time() + 3 * 3600
+    with open(os.path.join(sac, 'suivi.verrou'), 'w') as v:
+        try:
+            fcntl.flock(v, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return
+        lire = lambda f: open(f, encoding='utf-8', errors='replace').read()
+        T, vus, C = {}, None, None
+        while time.time() < fin:
+            m = lire_json(etat, {})
+            if m.get('fini'):
+                return
+            la = fichiers(m['chemins'])
+            if C != m['chemins']:
+                # ce qui est déjà là ne part pas : seulement ce qui change ensuite
+                C, vus = m['chemins'], dict(la, **(vus or {}))
+                T.update({f: lire(f) for f in la if f not in T and f.lower().endswith(TEXTE)})
+            G = []
+            for f in sorted(la, key=lambda f: (f.lower().endswith(IMAGE), la[f])):
+                if vus.get(f) == la[f]:
+                    continue
+                vus[f] = la[f]
+                if f.lower().endswith(IMAGE):
+                    with open(f, 'rb') as x:
+                        G.append({'t': maintenant(), 'o': [{'o': 'img', 'src': 'data:image/%s;base64,%s' % (f.lower().rsplit('.', 1)[1].replace('jpg', 'jpeg'), base64.b64encode(x.read()).decode())}]})
+                    continue
+                neuf = lire(f)
+                c = lignes_changees(T.get(f, ''), neuf)
+                T[f] = neuf
+                if c:
+                    G.append({'t': maintenant(), 'a': dict(c, s=os.path.basename(f)), 'o': []})
+            if G:
+                fin = time.time() + 3 * 3600
+                for g in G:
+                    ajouter_ligne(sac, 'G', g)
+                lancer_facteur(sac, {'dossier': dossier})
+            time.sleep(0.4)
+
+
 if __name__ == '__main__':
+    if len(sys.argv) > 3:
+        suivre(sys.argv[1], sys.argv[2] or None)
+        sys.exit()
     guetter(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

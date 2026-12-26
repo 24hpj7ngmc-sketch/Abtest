@@ -7,6 +7,8 @@
 #   direct_blender.py --blend /tmp/hall.blend --fin                                      (le travail est terminé)
 # Un modèle du jeu : « --blend … --titre … --modele atelier/gfx/models/cel-hall.js --cle cel.hall --niveau 1 », une fois au début. La 3D et les
 # lignes changées suivent alors chaque enregistrement du fichier, sans Blender et sans rien demander ; « --blend … --niveau 2 » change de niveau.
+# Une appli, une page, un script : « --blend /tmp/appli.blend --titre … --suivre livraison/ /tmp/captures/ », une fois au début (le .blend n'existe
+# pas, il nomme le chantier). Chaque enregistrement se voit alors tout seul : les lignes changées, et toute image (500 Ko au plus) posée là.
 # Avec --blend, un morceau ne vide pas la scène (pas de read_factory_settings) ; s'il plante, la scène d'avant est gardée.
 # Le script Blender n'a rien à changer : chaque objet qu'il crée part dès que le suivant commence. Il peut en plus dire où il en est, une
 # ligne de commentaire « #: Je pose le toit », et montrer une image, « #:image /tmp/croquis.webp ».
@@ -206,9 +208,16 @@ class Chantier:
             subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_guetteur.py'), self.sac] + ([self.dossier] if self.dossier else []),
                              stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
 
+    def suivre_fichiers(self, chemins):
+        ecrire_json(os.path.join(self.sac, 'suivi.json'), {'chemins': [os.path.abspath(c) for c in chemins]})
+        with open(os.path.join(self.sac, 'journal'), 'a') as j:
+            subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_guetteur.py'), self.sac, self.dossier or '', 'suivre'],
+                             stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
+
     def guet_fini(self):
-        q = os.path.join(self.sac, 'modele.json')
-        if os.path.exists(q):
+        for q in (os.path.join(self.sac, x) for x in ('modele.json', 'suivi.json')):
+            if not os.path.exists(q):
+                continue
             time.sleep(1.5)  # le dernier enregistrement part encore
             ecrire_json(q, dict(lire_json(q, {}), fini=1))
 
@@ -417,6 +426,7 @@ if __name__ == '__main__':
     a.add_argument('--cle', help='sa clé dans MODELS (cel.hall)')
     a.add_argument('--niveau', type=int, help='le niveau montré (1 à 6)')
     a.add_argument('--image', help='montrer une photo ou un croquis (500 Ko au plus)')
+    a.add_argument('--suivre', nargs='+', help='sans 3D (une appli, une page) : les fichiers ou dossiers dont chaque enregistrement se voit, code et images')
     a.add_argument('--fin', action='store_true', help='le travail est terminé')
     a.add_argument('--facteur', help=argparse.SUPPRESS)
     a = a.parse_args()
@@ -428,10 +438,10 @@ if __name__ == '__main__':
     if not a.titre and not (sac and os.path.exists(os.path.join(sac, 'chantier.json'))):
         sys.exit('Direct : --titre manque (le premier lancement d’un chantier).')
     guet = bool(a.modele or a.niveau)
-    if not (a.script or a.pense or a.note or a.fin or a.image or guet):
+    if not (a.script or a.pense or a.note or a.fin or a.image or guet or a.suivre):
         sys.exit('Direct : donne un script, --modele, --image, --pense, --note ou --fin.')
-    if (a.pense or a.fin or guet) and not blend:
-        sys.exit('Direct : --modele, --niveau, --pense et --fin vont avec --blend.')
+    if (a.pense or a.fin or guet or a.suivre) and not blend:
+        sys.exit('Direct : --modele, --suivre, --niveau, --pense et --fin vont avec --blend.')
     if bool(a.modele) != bool(a.cle):
         sys.exit('Direct : --modele et --cle vont ensemble.')
     if a.niveau and not a.modele and not os.path.exists(os.path.join(sac, 'modele.json')):
@@ -441,6 +451,11 @@ if __name__ == '__main__':
         ch.fiche('encours')
         ch.garder()
         ch.guetter(a.modele, a.cle, a.niveau)
+        ch.facteur()
+    if a.suivre:
+        ch.fiche('encours')
+        ch.garder()
+        ch.suivre_fichiers(a.suivre)
         ch.facteur()
     if a.note:
         ch.note(a.note)
