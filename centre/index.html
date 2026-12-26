@@ -275,7 +275,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 @media (prefers-reduced-motion:reduce){#demande{animation:none}}
 #direct .diccetat{white-space:nowrap}
 #direct #diattente{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;background:var(--a-s1);color:var(--a-tx2);font-size:15px}
-@media (orientation:landscape){#direct.plein.chantier #diattente{right:50%}}
+
 </style>
 </head>
 <body>
@@ -2622,6 +2622,18 @@ function filmerDans(im, s, now) {
   const u = imageFilm(g, now);
   if (im.src !== u) im.src = u;
 }
+// la page photographiée se met dans l'espace que le code et le texte laissent libre : rien ne la cache
+function rangerImage() {
+  const z = CH.P.length ? null : placeLibre(),
+    cle = z ? [z.x - z.w / 2 + 6, z.y - z.h / 2 + 4, z.w - 12, z.h - 8].map(Math.round).join() : '';
+  for (const s of ['#dichimg', '#diattente']) {
+    const e = $(s);
+    if (e._place === cle) continue;
+    e._place = cle;
+    const [x, y, w, h] = cle.split(',');
+    Object.assign(e.style, cle ? { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto' } : { left: '', top: '', width: '', height: '', right: '', bottom: '' });
+  }
+}
 function vivreChantiers(now) {
   if (!CC.on) {
     if (!CC.ici) return;
@@ -2634,7 +2646,10 @@ function vivreChantiers(now) {
         if (e.firstChild.textContent !== y.g.a.s) e.firstChild.textContent = y.g.a.s;
       }
     }
-    if ($('#dichimg')) filmerDans($('#dichimg'), CC.ici, now);
+    if ($('#dichimg')) {
+      filmerDans($('#dichimg'), CC.ici, now);
+      rangerImage();
+    }
     return;
   }
   for (const s of listeVue()) {
@@ -3019,7 +3034,7 @@ garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
-const VERSION = '99b11b9934ac';
+const VERSION = 'aadb9864962f';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || DEM.s) return;
   try {

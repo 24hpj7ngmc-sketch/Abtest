@@ -259,4 +259,4 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 @media (prefers-reduced-motion:reduce){#demande{animation:none}}
 #direct .diccetat{white-space:nowrap}
 #direct #diattente{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;background:var(--a-s1);color:var(--a-tx2);font-size:15px}
-@media (orientation:landscape){#direct.plein.chantier #diattente{right:50%}}
+

@@ -102,6 +102,11 @@ async function essai(nav, url, appareil) {
   await p.waitForTimeout(600);
   await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('.diccouvrir').tap();
   await attend('rouvert : le direct, à la dernière étape, avec son image', () => document.querySelector('#dichdir').classList.contains('on') && +document.querySelector('#dichk').value === 4 && !document.querySelector('#dichimg').hidden && document.querySelector('#diattente').hidden);
+  dit('le code et le texte ne cachent pas l’image', await p.evaluate(() => {
+    const R = s => document.querySelector(s).getBoundingClientRect(),
+      i = R('#dichimg');
+    return i.width > 100 && i.height > 100 && ['#dicode', '#dinote', '#dictout'].every(s => ((r = R(s)) => !r.width || i.right <= r.left || r.right <= i.left || i.bottom <= r.top || r.bottom <= i.top)());
+  }));
   await p.locator('#dictout').tap();
   await p.waitForTimeout(600);
   await p.locator('.diccarte', { hasText: 'Chantier c' }).locator('.diccouvrir').tap();

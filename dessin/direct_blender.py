@@ -20,7 +20,7 @@
 # (l'écran sur lequel tu travailles, pas l'accueil ; « --ecran premier » si c'est le premier).
 # Le centre de contrôle montre tous les chantiers ; l'onglet Direct de l'Atelier, ceux de l'Atelier (--ou atelier ou centre ; sinon deviné).
 # Tout ce qui change dans le dépôt se voit alors tout seul. Ensuite, la même commande avec --note, --attend ou --en-ligne.
-import argparse, base64, datetime, fcntl, gzip, hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid
+import argparse, base64, datetime, fcntl, gzip, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid
 
 LIMITE = 700000  # un document Firestore fait 1 Mo au plus
 
@@ -237,8 +237,13 @@ class Chantier:
 
     def suivre_fichiers(self, chemins, page, avant, couche=False):
         ecrire_json(os.path.join(self.sac, 'suivi.json'), {'chemins': [os.path.abspath(c) for c in chemins], 'page': page, 'avant': avant, 'couche': couche})
+        # les outils recopiés dans le sac : si on les modifie pendant le chantier, le direct ne s'arrête pas
+        ici, outils = os.path.dirname(os.path.abspath(__file__)), os.path.join(self.sac, 'outils')
+        os.makedirs(outils, exist_ok=True)
+        for f in ('direct_blender.py', 'direct_guetteur.py', 'direct_photo.js'):
+            shutil.copy(os.path.join(ici, f), os.path.join(outils, f))
         with open(os.path.join(self.sac, 'journal'), 'a') as j:
-            subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_guetteur.py'), self.sac, self.dossier or '', 'suivre'],
+            subprocess.Popen([sys.executable, os.path.join(outils, 'direct_guetteur.py'), self.sac, self.dossier or '', 'suivre'],
                              stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
 
     def guet_fini(self):

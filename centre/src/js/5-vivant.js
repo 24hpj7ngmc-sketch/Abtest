@@ -83,6 +83,18 @@ function filmerDans(im, s, now) {
   const u = imageFilm(g, now);
   if (im.src !== u) im.src = u;
 }
+// la page photographiée se met dans l'espace que le code et le texte laissent libre : rien ne la cache
+function rangerImage() {
+  const z = CH.P.length ? null : placeLibre(),
+    cle = z ? [z.x - z.w / 2 + 6, z.y - z.h / 2 + 4, z.w - 12, z.h - 8].map(Math.round).join() : '';
+  for (const s of ['#dichimg', '#diattente']) {
+    const e = $(s);
+    if (e._place === cle) continue;
+    e._place = cle;
+    const [x, y, w, h] = cle.split(',');
+    Object.assign(e.style, cle ? { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto' } : { left: '', top: '', width: '', height: '', right: '', bottom: '' });
+  }
+}
 function vivreChantiers(now) {
   if (!CC.on) {
     if (!CC.ici) return;
@@ -95,7 +107,10 @@ function vivreChantiers(now) {
         if (e.firstChild.textContent !== y.g.a.s) e.firstChild.textContent = y.g.a.s;
       }
     }
-    if ($('#dichimg')) filmerDans($('#dichimg'), CC.ici, now);
+    if ($('#dichimg')) {
+      filmerDans($('#dichimg'), CC.ici, now);
+      rangerImage();
+    }
     return;
   }
   for (const s of listeVue()) {
