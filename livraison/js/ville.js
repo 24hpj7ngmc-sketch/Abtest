@@ -5,8 +5,17 @@ const Ville = (() => {
   let cadre = null, prete = false, H, numero = 0, attente = 0, envoyees = new Map(), lent = 0, retour = {};
   const dire = m => cadre.contentWindow.postMessage({ livraison: 1, ...m }, '*');
 
+  // une page tuée par le téléphone n'efface pas cette marque : à l'ouverture suivante, carte simple pendant un jour
+  const CLE = 'livraison.ville', noter = v => { try { v ? localStorage.setItem(CLE, v) : localStorage.removeItem(CLE); } catch (e) { /* rien */ } };
+  const plantee = () => { try { return Date.now() - localStorage.getItem(CLE) < 864e5; } catch (e) { return false; } };
+  const marquer = () => noter(cadre && !document.hidden ? Date.now() : 0);
+
   async function charger(suites) {
     retour = suites;
+    if (plantee() && !Ville.forcee) return retour.lente('La ville a fait planter : carte simple');
+    noter(Date.now());
+    document.addEventListener('visibilitychange', marquer);
+    addEventListener('pagehide', arret);
     const r = await fetch(document.documentElement.dataset.ville);
     if (!r.ok) throw new Error(r.status);
     const page = await r.text();
@@ -26,10 +35,14 @@ const Ville = (() => {
     if (m.pret) { H = m; prete = true; retour.prete(); }
     if (m.n) { attente = 0; const K = envoyees.get(m.n); for (const n of envoyees.keys()) if (n <= m.n) envoyees.delete(n); if (K) retour.image(K); }
     // moins de 12 images par seconde pendant 12 secondes de suite : trop lent pour guider
-    if (m.cadence) { lent = m.cadence < 12 && !document.hidden ? lent + 1 : 0; Ville.cadence = m.cadence; if (lent > 2 && !Ville.forcee) { fermer(); retour.lente(); } }
+    if (m.cadence) { lent = m.cadence < 12 && !document.hidden ? lent + 1 : 0; Ville.cadence = m.cadence; if (lent > 2 && !Ville.forcee) { fermer(); retour.lente('Téléphone trop lent : carte simple'); } }
+    if (m.perdue) { fermer(); noter(Date.now()); retour.lente('La ville a fait planter : carte simple'); }
   }
 
+  const arret = () => noter(0);
   function fermer() {
+    document.removeEventListener('visibilitychange', marquer);
+    noter(0);
     removeEventListener('message', ecouter);
     if (cadre) cadre.remove();
     cadre = null;

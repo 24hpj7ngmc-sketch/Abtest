@@ -22,6 +22,7 @@
   const DROIT = '<svg viewBox="0 0 74 74" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"><path d="M37 66V14M19 32l18-18 18 18"/></svg>';
 
   let carte, magasin, clients = [], tour, etat = '', dernier = 0, sale = true, vol = null, suivi = null, marge = 0, vitesse = 5, choix = null;
+  let verrou = true, centre = null, raccord = 1, elan = null, bords = [-2600, 2400, -2050, 2600];
 
   // ---- l'écran
   function montrer(html, actions = {}) {
@@ -37,6 +38,7 @@
     $('credit').hidden = !photo.hidden;
     $('vitesse').style.top = h + 12 + 'px';
     $('credit').style.bottom = b + 4 + 'px';
+    $('centrer').style.bottom = b + 14 + 'px';
     sale = true;
     marge = b;
     return [h, b];
@@ -51,8 +53,10 @@
   const appeler = c => () => dire(`Simulation : appel de ${c.nom}, ${c.tel}`);
 
   // ---- la caméra : un vol doux vers une vue
-  function aller(vue, ms = 900) {
-    suivi = null;
+  function verrouiller() { verrou = true; elan = null; $('centrer').hidden = true; }
+  // « libre » : un vol demandé au doigt, le livreur continue sans la caméra
+  function aller(vue, ms = 900, libre) {
+    if (!libre) { suivi = null; centre = vue; verrouiller(); }
     const de = { ...V }, d = vue.cap - de.cap;
     vol = { de, vers: { ...vue, cap: de.cap + Math.atan2(Math.sin(d), Math.cos(d)) }, t: 0, ms: calme ? 1 : ms };
     sale = true;
@@ -148,6 +152,8 @@
     $('vitesse').textContent = 'Simulation ×' + vitesse;
     montrer(c ? `<div class="tete"><div><h2>${esc(c.nom)}</h2><p id="reste"></p></div>${appel}</div>` : '<h2>Retour au magasin</h2><p id="reste"></p>', c ? { appel: appeler(c) } : {});
     vol = null;
+    raccord = 0; // la caméra se pose en douceur derrière le scooter
+    verrouiller();
     suivi = { R, s: 0, cap: Trajet.capVers(R, 0, Math.min(25, R.metres)) };
     guider(0);
     cadre();
@@ -159,12 +165,15 @@
     const vers = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
     suivi.cap = vers(suivi.cap, cap, 1 - Math.exp(-dt * (2 + vitesse / 2)));
     Carte.moi({ x: o.p[0], y: o.p[1], cap: suivi.cap });
+    if (!verrou) sale = true; else {
     // la caméra rattrape doucement le scooter
-    const k = calme || !dt ? 1 : 1 - Math.exp(-dt * 3.5), H = innerHeight, but = { loin: Carte.enVille ? 125 : 150, pente: Carte.enVille ? 0.72 : 0.62, sy: Math.min(0.7, (H - marge - 90) / H) };
-    V.x += (o.p[0] - V.x) * Math.max(k, Math.min(1, k * vitesse));
-    V.y += (o.p[1] - V.y) * Math.max(k, Math.min(1, k * vitesse));
+    raccord = calme ? 1 : Math.min(1, raccord + dt / 1.1);
+    const k = calme ? 1 : (1 - Math.exp(-dt * 3.5)) * raccord * raccord, H = innerHeight, but = { loin: Carte.enVille ? 125 : 150, pente: Carte.enVille ? 0.72 : 0.62, sy: Math.min(0.7, (H - marge - 90) / H) };
+    V.x += (o.p[0] - V.x) * Math.min(1, k * vitesse);
+    V.y += (o.p[1] - V.y) * Math.min(1, k * vitesse);
     V.cap = vers(V.cap, suivi.cap, k);
     for (const q in but) V[q] += (but[q] - V[q]) * k;
+    }
     const w = R.virages.find(w => w.m > o.m + 1), d = (w ? w.m : R.metres) - o.m, c = clients[tour.n];
     const titre = d < 15 ? (w ? 'Maintenant' : 'Tu arrives') : Math.round(d / 10) * 10 + ' m';
     const nom = w ? carte.noms[carte.rues[w.i][1]] || 'Rue sans nom' : c ? c.nom : 'Magasin', cle = titre + nom;
@@ -200,7 +209,9 @@
       $('es').setAttribute('aria-pressed', p === 'especes');
     };
     const [, b] = cadre(), l = lieu(c);
-    aller({ x: l.x, y: l.y, cap: V.cap, pente: 0.75, loin: 130, sy: (innerHeight - b) * 0.62 / innerHeight }, 700);
+    const vue = { x: l.x, y: l.y, cap: suivi.cap, pente: 0.75, loin: 130, sy: (innerHeight - b) * 0.62 / innerHeight };
+    // il cherchait une maison : on ne lui reprend pas la vue
+    if (verrou) aller(vue, 700); else { suivi = null; centre = vue; }
   }
   function bilan() {
     etat = 'bilan';
@@ -232,6 +243,8 @@
     choix = null;
     Carte.choisir(null);
     montrer('<h1>Corriger une rue</h1><p>Touche la rue sur la carte.</p><button class="lien" id="fin">Terminé</button>', { fin: () => accueil() });
+    verrouiller();
+    centre = null;
     if (V.loin > 500) aller({ ...V, x: 0, y: 0, loin: 420, pente: Math.PI / 2, cap: 0 });
   }
   function toucher(px, py) {
@@ -264,33 +277,74 @@
     } });
   }
 
-  // ---- les doigts : un doigt fait glisser, deux doigts zooment
-  const doigts = new Map(), toile = $('dessus');
-  let bouge = 0;
-  const libre = () => etat === 'accueil' || etat === 'corriger';
-  toile.onpointerdown = e => { toile.setPointerCapture(e.pointerId); if (!doigts.size) bouge = 0; doigts.set(e.pointerId, [e.clientX, e.clientY]); if (document.activeElement) document.activeElement.blur(); };
-  toile.onpointermove = e => {
-    const a = doigts.get(e.pointerId);
-    if (!a || !libre()) return;
-    const b = [e.clientX, e.clientY], P = [...doigts.values()], l = () => { const [u, v] = [...doigts.values()]; return Math.hypot(u[0] - v[0], u[1] - v[1]); };
-    bouge += Math.hypot(b[0] - a[0], b[1] - a[1]);
+  // ---- les doigts, façon Clash of Clans : un doigt fait glisser (avec élan), deux doigts zooment, toucher s'approche
+  // La vue est verrouillée sur le livreur ; un doigt la libère, « Centrer » (ou l'étape suivante) la reverrouille.
+  const doigts = new Map(), toile = $('dessus'), LOIN = [40, 4500];
+  let bouge = 0, touche = 0;
+  // la même caméra que la page de la ville (dessin/hennebont/source/vivante/page.js) : inclinaison selon la hauteur, trois fois plus près à chaque toucher
+  const lisse = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const pente = d => 0.63 + 0.17 * lisse(3.6, 5.6, Math.log(d)) - 0.3 * lisse(6.1, 7, Math.log(d));
+  const milieu = () => { const P = [...doigts.values()], n = P.length; return [P.reduce((s, q) => s + q[0], 0) / n, P.reduce((s, q) => s + q[1], 0) / n, n > 1 ? Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) : 0]; };
+  function liberer() {
     vol = null;
-    const m = V.loin / (0.757 * 760), avant = P.length === 2 ? l() : 0;
-    V.x -= (b[0] - a[0]) * m / P.length;
-    V.y += (b[1] - a[1]) * m / P.length;
-    doigts.set(e.pointerId, b);
-    if (avant) zoomer(avant / (l() || 1));
-    V.x = Math.max(-2600, Math.min(2400, V.x));
-    V.y = Math.max(-2050, Math.min(2600, V.y));
+    if (!verrou || etat === 'corriger') return;
+    verrou = false;
+    $('centrer').hidden = false;
+  }
+  function borner() {
+    V.x = Math.max(bords[0], Math.min(bords[1], V.x));
+    V.y = Math.max(bords[2], Math.min(bords[3], V.y));
     sale = true;
+  }
+  toile.onpointerdown = e => {
+    toile.setPointerCapture(e.pointerId);
+    if (e.isPrimary) doigts.clear(); // un doigt dont l'iPhone a oublié la fin ne compte plus
+    if (!doigts.size) { bouge = 0; touche = e.timeStamp; }
+    doigts.set(e.pointerId, [e.clientX, e.clientY]);
+    elan = null;
+    if (document.activeElement) document.activeElement.blur();
+  };
+  toile.onpointermove = e => {
+    const p = doigts.get(e.pointerId);
+    if (!p) return;
+    const avant = milieu();
+    bouge += Math.hypot(e.clientX - p[0], e.clientY - p[1]);
+    doigts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (bouge < 9) return;
+    liberer();
+    const m = milieu();
+    if (avant[2] && m[2]) zoomer(avant[2] / m[2]);
+    const a = Carte.sol(avant[0], avant[1]), b = Carte.sol(m[0], m[1]);
+    if (!a || !b) return;
+    // près de l'horizon, un petit geste irait trop loin
+    const dx = a[0] - b[0], dy = a[1] - b[1], k = Math.min(1, V.loin * 0.3 / (Math.hypot(dx, dy) || 1));
+    V.x += dx * k;
+    V.y += dy * k;
+    const dt = Math.max(0.008, (e.timeStamp - (toile.t || 0)) / 1000), r = dt > 0.1 ? 0 : 0.6;
+    toile.v = [(toile.v ? toile.v[0] : 0) * r + dx * k / dt * (1 - r), (toile.v ? toile.v[1] : 0) * r + dy * k / dt * (1 - r)];
+    toile.t = e.timeStamp;
+    borner();
   };
   toile.onpointerup = toile.onpointercancel = e => {
-    const seul = doigts.size === 1;
-    doigts.delete(e.pointerId);
-    if (e.type === 'pointerup' && seul && bouge < 9 && etat === 'corriger') toucher(e.clientX, e.clientY);
+    if (!doigts.delete(e.pointerId) || doigts.size) { toile.v = null; return; }
+    if (bouge < 9) {
+      if (e.type !== 'pointerup' || e.timeStamp - touche > 500) return;
+      if (etat === 'corriger') return toucher(e.clientX, e.clientY);
+      const p = Carte.sol(e.clientX, e.clientY);
+      if (!p) return;
+      liberer();
+      const haut = V.loin > 85, loin = haut ? Math.max(58, V.loin / 3) : V.loin;
+      aller({ x: p[0], y: p[1], cap: V.cap - (haut && Carte.enVille ? 0.244 : 0), sy: V.sy, loin, pente: Carte.enVille ? pente(loin) : V.pente }, 900, true);
+    } else if (toile.v && e.timeStamp - toile.t < 80 && !calme) elan = toile.v;
+    toile.v = null;
   };
-  const zoomer = k => { V.loin = Math.max(120, Math.min(4500, V.loin * k)); sale = true; };
-  toile.onwheel = e => { e.preventDefault(); if (libre()) { vol = null; zoomer(Math.exp(e.deltaY / 500)); } };
+  const zoomer = k => { V.loin = Math.max(LOIN[0], Math.min(LOIN[1], V.loin * k)); if (Carte.enVille) V.pente += (pente(V.loin) - V.pente) * 0.2; sale = true; };
+  toile.onwheel = e => { e.preventDefault(); liberer(); zoomer(Math.exp(e.deltaY / 500)); };
+  $('centrer').onclick = () => {
+    verrouiller();
+    if (suivi) raccord = 0; else if (centre) aller(centre, 700);
+    sale = true;
+  };
   $('vitesse').onclick = () => { vitesse = { 1: 5, 5: 15, 15: 1 }[vitesse]; $('vitesse').textContent = 'Simulation ×' + vitesse; };
 
   // ---- une image, seulement quand quelque chose bouge
@@ -303,6 +357,13 @@
       for (const q in vol.de) V[q] = q === 'loin' ? vol.de.loin * (vol.vers.loin / vol.de.loin) ** k : vol.de[q] + (vol.vers[q] - vol.de[q]) * k;
       if (vol.t === 1) vol = null;
       sale = true;
+    }
+    if (elan) {
+      const f = Math.exp(-dt * 3.1);
+      V.x += elan[0] * dt; V.y += elan[1] * dt;
+      elan = elan.map(v => v * f);
+      if (Math.hypot(...elan) < V.loin * 0.01) elan = null;
+      borner();
     }
     if (suivi) { guider(dt); sale = true; }
     if (sale && photo.hidden) sale = !Carte.dessiner();
@@ -322,17 +383,20 @@
       return;
     }
     magasin = Trajet.carrefour(0, 0);
+    bords = [0, 1].flatMap(a => { let u = 1e9, v = -1e9; for (let i = a; i < carte.points.length; i += 2) { u = Math.min(u, carte.points[i] / 10); v = Math.max(v, carte.points[i] / 10); } return [u, v]; });
     addEventListener('resize', () => { Carte.taille(); cadre(); if (etat === 'accueil') tout(1); });
     document.fonts.ready.then(() => { cadre(); });
     accueil(1);
     const heure = () => { const d = new Date(); Carte.heure = d.getHours() + d.getMinutes() / 60; };
     heure();
     setInterval(heure, 60000);
-    if (/[?&]ville\b/.test(location.search)) Ville.charger({
-      prete: () => { if (etat !== 'corriger') Carte.basculer(true); if (etat === 'accueil') tout(1); sale = true; },
+    const simple = /[?&]simple\b/.test(location.search), tard = setTimeout(() => { Carte.attendre(false); sale = true; }, 12000);
+    Carte.attendre(!simple);
+    if (!simple) Ville.charger({
+      prete: () => { clearTimeout(tard); Carte.attendre(false); if (etat !== 'corriger') Carte.basculer(true); if (etat === 'accueil') tout(1); sale = true; },
       image: K => { if (Carte.enVille) Carte.ecrire(K); },
-      lente: () => { Carte.basculer(false); sale = true; dire('Téléphone trop lent : carte simple'); }
-    }).catch(() => { /* la carte simple reste */ });
+      lente: t => { Carte.attendre(false); Carte.basculer(false); sale = true; dire(t); }
+    }).catch(() => { Ville.fermer(); Carte.attendre(false); sale = true; });
     requestAnimationFrame(t => { dernier = t; image(t); });
   }
   demarrer();

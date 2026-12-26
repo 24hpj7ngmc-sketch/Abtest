@@ -90,6 +90,7 @@ export function hote({ S, cam, PAYS, vue, ciel, etoiles }) {
         scooter.scale.setScalar(2.8 * Math.max(1, but.loin / 170));
       }
     },
+    perdue() { dire({ perdue: 1 }); },
     // après chaque image : l'appli sait laquelle est à l'écran, et si le téléphone peine
     fin(t) {
       if (etat && etat.n !== rendu) { rendu = etat.n; dire({ n: rendu }); }

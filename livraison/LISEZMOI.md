@@ -11,6 +11,8 @@ Simulation d'une appli de livraison sur téléphone (demande de Grand Dieu tout-
 ## La carte : la ville réaliste, et la carte simple en secours
 - `js/ville.js` charge la page fabriquée `dessin/hennebont/index.html` (adresse dans `data-ville` de `index.html`) dans un cadre, avec `window.LIVRAISON=1`. Son côté à elle : `dessin/hennebont/source/vivante/hote.js` (caméra, trajet posé sur le relief, scooter). Après un changement là-bas : `NPM=… sh fabriquer.sh`.
 - L'appli envoie une image à la fois et pose noms et repères quand la ville répond. La ville suit l'heure du téléphone (nuit comprise).
-- Carte simple (`js/carte.js`) : pendant le chargement, pour corriger une rue, et si la ville reste sous 12 images par seconde pendant 12 s. Essais : `?simple`, `?ville` (jamais de repli).
+- **Mémoire comptée (26/12 : la ville entière fermait l'appli sur son iPhone)** : dans l'appli, la ville passe en mode léger (`LEGER` dans `page.js` et `pays.js` : ombres et toiles plus petites, peu de morceaux et d'arbres, sans effets), et une seule des deux cartes est en mémoire. Mesuré : 135 Mo pour la carte graphique au lieu de 330. Ne pas remonter ces réglages sans mesurer.
+- Carte simple (`js/carte.js`) : si la ville n'est pas là après 12 s, pour corriger une rue, si elle reste sous 12 images par seconde pendant 12 s, et pendant un jour si la page a été tuée avec la ville ouverte (marque `livraison.ville`). Essais : `?simple`, `?ville` (jamais de repli).
+- La vue : verrouillée sur le livreur ; un doigt la libère (glisser, pincer, toucher pour s'approcher, comme la page de la ville), « Centrer » ou l'étape suivante la reverrouille.
 - Vraies rues et maisons sur toute la zone de livraison et sa marge, chargées par morceaux de 800 m (`dessin/hennebont/morceaux/`) ; le centre reste le plus détaillé et le seul animé. Une partie des hauteurs et les enseignes sont inventées.
 - Non vérifié : la fluidité sur un vrai iPhone.

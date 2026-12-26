@@ -12,6 +12,8 @@ THREE.ShaderChunk.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; v
 THREE.ShaderChunk.fog_fragment = '#ifdef USE_FOG\n { float loinB = smoothstep(260., fogFar, vFogDepth), creux = clamp((260. - fogNear) / 200., 0., 1.) * exp(-max(vFogH - 1., 0.) / 9.) * smoothstep(60., 900., vFogDepth); gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, clamp(loinB + creux * .75, 0., 1.)); }\n#endif';
 const $ = s => document.querySelector(s), TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lisse = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const Q = new URLSearchParams(location.search), essai = Q.has('essai');
+// dans l'appli de livraison, sur un téléphone : la mémoire d'abord (un iPhone ferme une page trop lourde)
+const LEGER = !!window.LIVRAISON;
 let R;
 try { R = new THREE.WebGLRenderer({ canvas: $('#vue'), antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: essai }); }
 catch (e) { $('#charge').textContent = 'La 3D ne démarre pas sur cet appareil.'; throw e; }
@@ -290,7 +292,7 @@ const ARB = [];
 const vent = m => { m.onBeforeCompile = s => { s.uniforms.temps = temps; s.vertexShader = 'uniform float temps;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n { vec4 o = instanceMatrix[3]; float w = sin(temps * 1.3 + o.x * .11 + o.z * .07) + .5 * sin(temps * 3.1 + position.x * 9. + o.x); transformed.x += w * .012 * position.y; transformed.z += w * .008 * position.y; }'); }; return m; };
 const matF = vent(new THREE.MeshLambertMaterial({ map: MA.bouquet(), vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide })), matI = new THREE.MeshLambertMaterial({ map: MA.silhouette(), alphaTest: 0.4, side: THREE.DoubleSide }), matB = new THREE.MeshLambertMaterial({ vertexColors: true });
 const ARBRES = [1, 2, 3].map(g => { const a = B.arbre(g), f = new THREE.InstancedMesh(a.feuilles, matF, 900), b = new THREE.InstancedMesh(a.bois, matB, 900); for (const m of [f, b]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; S.add(m); } return { f, b }; });
-const IMAGES = new THREE.InstancedMesh(B.croix(), matI, 42000); IMAGES.frustumCulled = false; IMAGES.castShadow = true; S.add(IMAGES);
+const IMAGES = new THREE.InstancedMesh(B.croix(), matI, LEGER ? 9000 : 42000); IMAGES.frustumCulled = false; IMAGES.castShadow = true; S.add(IMAGES);
 const posA = new THREE.Vector3(1e9, 0, 0);
 function planter() { // refait quand la caméra a bougé
   const suit = suivi && vue.d < 130 && !vol; // un arbre devant ce qu'on suit s'efface
@@ -299,10 +301,12 @@ function planter() { // refait quand la caméra a bougé
   planter.suit = suit;
   const sx = cam.position.x - vue.x, sz = cam.position.z - vue.z, sy = cam.position.y - vue.y, s2 = sx * sx + sz * sz || 1;
   posA.copy(cam.position);
+  const MAXA = LEGER ? 8990 : 41990, portee = LEGER ? (400 + vue.d * 2.2) ** 2 : Infinity;
   const n = [0, 0, 0]; let m = 0;
   for (const LA of [ARB, ...PAYS.arbres()]) for (const [x, y, z, h, a, t, k] of LA) {
-    if (m > 41990) break;
+    if (m > MAXA) break;
     const d2 = (x - posA.x) ** 2 + (y - posA.y) ** 2 + (z - posA.z) ** 2, pres = d2 < 150 * 150 && n[k] < 900;
+    if (d2 > portee) continue;
     if (suit && pres) { const q = clamp(((x - vue.x) * sx + (z - vue.z) * sz) / s2, 0, 1.04); if (Math.hypot(x - vue.x - sx * q, z - vue.z - sz * q) < h * 0.4 + 0.6 && vue.y + sy * q < y + h && q > 0.06) continue; }
     T.position.set(x, y, z); T.rotation.set(0, a, 0, 'XYZ'); T.scale.set(h * (pres ? 1 : 0.86), h, h * (pres ? 1 : 0.86)); T.updateMatrix(); co.setRGB(t * (0.94 + (h % 1) * 0.16), t, t * 0.92);
     if (pres) { const q = ARBRES[k]; q.f.setMatrixAt(n[k], T.matrix); q.f.setColorAt(n[k], co); q.b.setMatrixAt(n[k]++, T.matrix); } else { IMAGES.setMatrixAt(m, T.matrix); IMAGES.setColorAt(m++, co); }
@@ -344,7 +348,7 @@ const spots = [[214, 34, -178, 0xffc27a, 90], [246, 40, -108, 0xffb868, 80], [16
 // ---------------------------------------------------------------- le ciel et ses nuages, le soleil, la lune ; tout se reflète dans les vitres et l'eau
 const hemi = new THREE.HemisphereLight(0xdfeeff, 0x6f6a58, 0.4), soleil = new THREE.DirectionalLight(0xfff1d6, 2);
 soleil.castShadow = true;
-{ const c = soleil.shadow, n = Math.min(3072, R.capabilities.maxTextureSize); c.mapSize.set(n, n); c.camera.near = 200; c.camera.far = 2600; }
+{ const c = soleil.shadow, n = Math.min(LEGER ? 1536 : 3072, R.capabilities.maxTextureSize); c.mapSize.set(n, n); c.camera.near = 200; c.camera.far = 2600; }
 S.add(hemi, soleil, soleil.target);
 const uCiel = { haut: { value: new THREE.Color() }, bas: { value: new THREE.Color() }, sol: { value: new THREE.Color(0x4a4a3c) }, astre: { value: new THREE.Vector3(0, 1, 0) }, coul: { value: new THREE.Color() }, nuit, temps, gb: GB, disque: { value: 1 } };
 const matCiel = new THREE.ShaderMaterial({ uniforms: uCiel, side: THREE.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }', fragmentShader: `varying vec3 d; uniform vec3 haut, bas, sol, astre, coul; uniform float nuit, temps, disque; uniform sampler2D gb;
@@ -393,7 +397,7 @@ function heureDuJour(h) {
   // l'ombre : fine quand on est près, large quand on voit la ville ; elle suit ce qu'on regarde
   const r = clamp(vue.d * 1.25, 60, 900), cran = Math.round(h * 20), loin = Math.hypot(vue.x - om.x, vue.z - om.z);
   om.n++;
-  if (cran !== om.h || loin > r * 0.12 || Math.abs(r - om.r) > r * 0.12 || (r < 260 && om.n % 3 === 0)) {
+  if (cran !== om.h || loin > r * 0.12 || Math.abs(r - om.r) > r * 0.12 || (r < 260 && om.n % (LEGER ? 6 : 3) === 0)) {
     const c = soleil.shadow.camera;
     if (loin > r * 0.12 || Math.abs(r - om.r) > r * 0.12) Object.assign(om, { x: vue.x, z: vue.z, r });
     om.h = cran;
@@ -607,5 +611,11 @@ $('#charge').remove();
 { const b = $('#cams'), l = $('#liste'); b.addEventListener('click', () => { l.hidden = !l.hidden; b.setAttribute('aria-expanded', String(!l.hidden)); }); }
 document.body.classList.add('pret');
 if (essai) window.ESSAI = { PAYS, formes, V, vue, cible, suivre, R, finale, image, S, infos: () => R.info.render, regle(o) { if (o.h !== undefined) heure = o.h; Object.assign(cible, o); Object.assign(vue, o); vol = null; if (o.el !== undefined) vue.fixe = true; }, touchePoint, sousDoigt, get heure() { return heure; }, tous };
-else if (hote) { finale.niveau = 1; finesse = 0.75; R.setPixelRatio(Math.min(devicePixelRatio, 2) * finesse); R.setSize(innerWidth, innerHeight, false); hote.pret(); requestAnimationFrame(boucle); }
+else if (hote) {
+  finale.niveau = 0; finesse = 0.75; R.setPixelRatio(Math.min(devicePixelRatio, 2) * finesse); R.setSize(innerWidth, innerHeight, false);
+  // toutes les matières prêtes avant la première image : sinon le téléphone se fige au départ
+  const essais = Object.values(HORS).map(m => { const q = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(9, 3)), m); S.add(q); return q; });
+  R.compileAsync(S, cam).catch(() => {}).then(() => { for (const q of essais) { S.remove(q); q.geometry.dispose(); } hote.pret(); requestAnimationFrame(boucle); });
+  c0.addEventListener('webglcontextlost', () => hote.perdue());
+}
 else { if (!doux && !navigator.webdriver) { Object.assign(vue, { d: 900, el: 0.34, az: -0.35, x: 60, z: 120 }); voler({ x: 150, z: -120, d: loinVille(), az: 0.5 }, 3.6); } requestAnimationFrame(boucle); } // (photographiée par le Direct : pas d’arrivée, son film de 3 s la rejouait en boucle) l’arrivée : on survole le Blavet, puis on plonge sur la ville

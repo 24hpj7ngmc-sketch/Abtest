@@ -9,28 +9,32 @@ const Carte = (() => {
 void main(){vec2 q=p.xy+n*bord.x+(length(n)>0.?normalize(n)*bord.y:vec2(0.));vec2 d=q-cam.xy;float f=d.x*rot.x+d.y*rot.y,r=d.x*rot.y-d.y*rot.x,z=p.z-cam.z;
 float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y*u,w*1.0001-2.,w);coul=teinte.a>0.?teinte:vec4(c,1.);brume=smoothstep(.55,1.,w/pro.z);}`;
   const FRAG = `precision mediump float;varying vec4 coul;varying float brume;void main(){gl_FragColor=vec4(mix(coul.rgb,vec3(.914,.937,.949),brume)*coul.a,coul.a);}`;
-  let C, gl, x2, L, H, dpr, prog, U, tampons = {}, route = null, reperes = [], moi = null, choisie = null, enVille = false, base = null, lignes = [], noms = [], poses = [], posesA = 0, dedans = [0, 0], gauche = 0;
+  let C, gl, x2, L, H, dpr, prog, U, tampons = {}, route = null, reperes = [], moi = null, choisie = null, enVille = false, base = null, attente = false, lignes = [], noms = [], poses = [], posesA = 0, dedans = [0, 0], gauche = 0;
 
   const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 
   // un tampon : position (3 nombres), largeur de part et d'autre (2), couleur (3 octets)
   function Paquet() {
-    const f = [], c = [];
+    let f = new Float32Array(5000), c = new Uint8Array(4000), n = 0;
     return {
-      point(x, y, z, a, b, k) { f.push(x, y, z, a, b); c.push(...k, 0); },
+      point(x, y, z, a, b, k) {
+        if (n * 5 === f.length) { const F = new Float32Array(2 * f.length), G = new Uint8Array(2 * c.length); F.set(f); G.set(c); f = F; c = G; }
+        f[5 * n] = x; f[5 * n + 1] = y; f[5 * n + 2] = z; f[5 * n + 3] = a; f[5 * n + 4] = b;
+        c[4 * n] = k[0]; c[4 * n + 1] = k[1]; c[4 * n + 2] = k[2]; n++;
+      },
       envoyer(vieux) {
         const t = vieux || { f: gl.createBuffer(), c: gl.createBuffer() };
-        t.n = c.length / 4;
+        t.n = n;
         gl.bindBuffer(gl.ARRAY_BUFFER, t.f);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(f), gl.STATIC_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, f.subarray(0, 5 * n), gl.STATIC_DRAW);
         gl.bindBuffer(gl.ARRAY_BUFFER, t.c);
-        gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(c), gl.STATIC_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, c.subarray(0, 4 * n), gl.STATIC_DRAW);
         return t;
       }
     };
   }
 
-  // un ruban de rue : un rectangle par morceau, un rond à chaque point
+  // un ruban de rue : un rectangle par morceau, un hexagone à chaque point
   function ruban(P, pts, large, k) {
     const w = large / 2;
     pts.forEach((a, i) => {
@@ -39,12 +43,7 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
         const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * w, ny = (b[0] - a[0]) / l * w;
         for (const [q, s] of [[a, 1], [b, 1], [b, -1], [a, 1], [b, -1], [a, -1]]) P.point(q[0], q[1], 0, nx * s, ny * s, k);
       }
-      for (let t = 0; t < 8; t++) {
-        const u = t * Math.PI / 4, v = u + Math.PI / 4;
-        P.point(a[0], a[1], 0, 0, 0, k);
-        P.point(a[0], a[1], 0, Math.cos(u) * w, Math.sin(u) * w, k);
-        P.point(a[0], a[1], 0, Math.cos(v) * w, Math.sin(v) * w, k);
-      }
+      for (let t = 1; t < 5; t++) for (const u of [0, t, t + 1]) P.point(a[0], a[1], 0, Math.cos(u * Math.PI / 3) * w, Math.sin(u * Math.PI / 3) * w, k);
     });
   }
 
@@ -68,6 +67,14 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
     U = Object.fromEntries(['cam', 'rot', 'pro', 'bord', 'teinte'].map(u => [u, gl.getUniformLocation(prog, u)]));
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
+    lireNoms();
+    taille();
+    return true;
+  }
+
+  // les triangles de la carte simple, seulement quand elle sert (environ 40 Mo)
+  function batir() {
+    if (tampons.sol) return;
     const sol = Paquet(), chemins = Paquet(), rues = Paquet(), bat = Paquet();
     for (const [T, k] of [[C.vert, hex('#cfe6d5')], [C.eau, hex('#a6d2e8')]]) for (let i = 0; i < T.length; i += 2) sol.point(T[i] / 10, T[i + 1] / 10, 0, 0, 0, k);
     for (const r of C.rues) ruban(r[0] > 8 ? chemins : rues, trace(r), LARGE[r[0]], hex(r[0] > 8 ? '#d6dfe4' : '#ffffff'));
@@ -80,9 +87,10 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
       for (let i = 2 + 2 * n; i < b.length; i++) bat.point(px(b[i]), py(b[i]), h, 0, 0, [224, 231, 235]);
     }
     tampons = { sol: sol.envoyer(), chemins: chemins.envoyer(), rues: rues.envoyer(), bat: bat.envoyer() };
-    lireNoms();
-    taille();
-    return true;
+  }
+  function vider() {
+    for (const t of Object.values(tampons)) { gl.deleteBuffer(t.f); gl.deleteBuffer(t.c); }
+    tampons = {};
   }
 
   // une étiquette possible au milieu de chaque tronçon qui a un nom
@@ -124,7 +132,7 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
   function sol(px, py) {
     const K = camera(), r = (px - milieu()) / K.f, u = (H / 2 - py) / K.f, bas = K.sp - u * K.cp;
     if (bas < 0.02) return null;
-    const w = K.z / bas, f = w * (K.cp + u * K.sp), d = w * r;
+    const w = (K.z - (enVille ? base || 0 : 0)) / bas, f = w * (K.cp + u * K.sp), d = w * r;
     return [K.x + f * K.s + d * K.c, K.y + f * K.c - d * K.s];
   }
 
@@ -154,6 +162,7 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
     enVille = oui;
     base = null;
     poses = [];
+    if (oui) vider();
     gl.canvas.style.visibility = oui ? 'hidden' : '';
     document.body.classList.toggle('ville', oui);
     if (oui) Ville.itineraire(lignes);
@@ -162,6 +171,7 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
   // rend vrai quand l'image demandée est à jour
   function dessiner() {
     if (enVille) return dessinerVille();
+    if (!attente) batir();
     const K = camera(), plat = Math.max(0, (VUE.pente - 0.7) / 0.87), gros = 1 + Math.max(0, VUE.loin - 300) / 1500, px = VUE.loin / K.f;
     gl.clearColor(0.914, 0.937, 0.949, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -282,6 +292,8 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
   return {
     VUE, charger, taille, dessiner, itineraire, choisir, cadrer, ecran, sol, lireNoms, ecrire, basculer, heure: 12,
     get enVille() { return enVille; },
+    // pendant que la ville arrive : le fond seul, pour ne pas porter les deux cartes à la fois
+    attendre: a => { attente = a; },
     reperes: r => { reperes = r; }, moi: m => { moi = m; }, marges: (h, b, g) => { dedans = [h, b]; gauche = g; }
   };
 })();
