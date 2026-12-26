@@ -6,7 +6,7 @@
 // L'île grandit de 225 m (1) à 450 m (6) (ilR, lobby/terrain.js) ; la montagne : une colline au 1 et au 2, des rochers au 3 et au 4, la neige à partir du 5.
 // Branché dans : ilR (lobby/terrain.js), TERRA (lobby/portails.js : montagne, lac), terrDraw (la neige), payRivers (lobby/paysage-chemins.js), pksCollines et packsDans
 // (lobby/packs.js : collines, forêt), envSet (lobby/taverne.js : le ciel), paySky (l'astre).
-// Outil DEV « Palier 1 à 6 » (sur son île d'essai) : un aperçu ; pendant l'aperçu rien n'est sauvegardé ni envoyé (window.__palApercu, persist) ; « Revenir à mon île » recharge.
+// Menu DEV « Niveau 1 à 6 » (V26.3, ses îles d'essai) : palMettre change vraiment l'île. palVoir, l'aperçu d'avant (rien n'est sauvegardé : window.__palApercu, persist), ne sert plus qu'aux tests et aux captures.
 var PALI = { n: 0, ilots: null };
 // le palier du paysage de l'île affichée : 0 = le paysage d'avant (vraies îles)
 function palN() {
@@ -129,30 +129,111 @@ function palVoir(n, anime) {
   else toast('Aperçu : palier ' + n + ' (rien n’est sauvegardé)');
   return true;
 }
+// ---- (V26.3, « Niveau 1 à 5, c'est bloqué ») les boutons « Niveau 1 à 6 » du menu DEV : l'île d'essai passe VRAIMENT à ce niveau (sauvegardé, vu par un pote).
+// Monter : le Hall au niveau n, puis ilCheck comme « Évolution +1 » (le village s'écarte, l'île grandit). Descendre : le village se resserre, un bâtiment garde au plus le niveau de l'île,
+// les décors hors de l'île rentrent dans l'inventaire, les collines de base sont refaites. Avant de descendre, une copie de l'île (PAL_CLE) : « Mon île d'avant » la rend.
+const PAL_CLE = 'ile5-retour-niveau';
+function palCopieLire() {
+  try {
+    const C = JSON.parse(localStorage.getItem(PAL_CLE) || 'null'),
+      e = ESSAI.essai();
+    return C && e && C.id === e.id && typeof C.s === 'string' ? C : null;
+  } catch (_) {
+    return null;
+  }
+}
+// la copie de l'île la plus haute est gardée tant qu'on n'est pas remonté jusqu'à elle : descendre deux fois de suite ne la perd pas
+function palCopier() {
+  const e = Math.max(1, Math.min(6, save.evo || 1)),
+    C = palCopieLire();
+  if (C && C.e > e) return true;
+  persist();
+  try {
+    const s = localStorage.getItem('ile5-save');
+    if (!s) return false;
+    localStorage.setItem(PAL_CLE, JSON.stringify({ id: ESSAI.essai().id, e, t: Date.now(), s }));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+function palMettre(n) {
+  if (!consOn() || window.__bascule) return (toast('Seulement chez toi, sur une île d’essai'), false);
+  n = Math.max(1, Math.min(6, n | 0));
+  const e0 = Math.max(1, Math.min(6, save.evo || 1)),
+    H = save.vil.find(B => B.t === 'hall' && !B.o);
+  if (n === e0 && (!H || lvOf(H) === n)) return (toast('Ton île est déjà au niveau ' + n), false);
+  if (n < e0 && !palCopier()) return (toast('Pas de place pour garder une copie de ton île : rien n’a changé'), false);
+  if (CONS.B) consLacher();
+  if (PALM.on) palMonteeFin();
+  if (H) {
+    H.l = n;
+    delete H.ch;
+  }
+  if (n >= e0) {
+    if (H) vilRe(H);
+    else save.evo = n;
+    ilCheck();
+    toast('Ton île est au niveau ' + n);
+    return true;
+  }
+  // le lac part avec sa montagne ; l'eau versée ailleurs reste
+  if (n < 4 && save.eauLac) {
+    for (let q = 0; q < NV; q++) if (MH0[q] < -0.5) EAU.W[q] = 0;
+    delete save.eauLac;
+  }
+  save.evo = n;
+  for (const B of save.vil)
+    if (CAT[B.t].up && !B.o && lvOf(B) > n) {
+      B.l = n;
+      delete B.ch;
+    }
+  MHc = mountH();
+  terrSetR(ilR(n));
+  citInit(); // la Citadelle au niveau de l'île, sa place ramenée sur l'île s'il le faut
+  if (typeof citVue === 'function') citVue();
+  for (const B of save.vil.slice())
+    if (!CAT[B.t].up && !CAT[B.t].place && !B.o && Math.hypot(B.x, B.z) > RI - 6) {
+      invAjoute(B.t);
+      vilDel(B);
+    }
+  vilEcarte(e0, n);
+  for (const B of save.vil) if (CAT[B.t].up) vilRe(B);
+  if (!solPlat()) packsRelief('base');
+  mountSet(MHc);
+  ilezSuite(); // le relief, la nature, l'eau, le joueur et la sauvegarde suivent (lobby/ile-zero.js)
+  LB.envP = '';
+  envSet(1);
+  terrSave();
+  lobSpawn();
+  persist();
+  lobSync();
+  toast('Ton île est au niveau ' + n + ' · « Mon île d’avant » la rend comme elle était');
+  toastT = 5;
+  return true;
+}
+// l'île d'avant la descente revient (la page se recharge) ; celle qu'on quitte devient le point de retour du menu DEV, pour changer d'avis
+function palRendre() {
+  const C = palCopieLire();
+  if (!C || !consOn() || window.__bascule) return (toast('Pas d’île d’avant à rendre'), false);
+  if (!ldvRetourPrendre(true)) return false;
+  ldvRemettre(C.s);
+  if (!window.__sansRecharger) location.reload();
+  return true;
+}
 // les boutons du menu DEV (lobby/dev.js)
 function palDevHtml(B) {
-  if (!palOk() && !PALI.n) return '';
-  let h = '';
-  for (let n = 1; n <= 6; n++) h += B('pal' + n, 'Palier ' + n, PALI.n === n);
-  if (PALI.n && PALI.n < 6) h += B('palG', 'Voir l’île grandir (' + PALI.n + ' → ' + (PALI.n + 1) + ')');
-  if (PALI.n) h += B('palR', 'Revenir à mon île');
-  return h;
+  if (!consOn()) return '';
+  const C = palCopieLire();
+  return C ? B('palR', 'Mon île d’avant (niveau ' + C.e + ')') : '';
 }
 function palDev(a) {
   if (a === 'palR') {
-    window.__palApercu = 0;
-    location.reload();
-    return true;
-  }
-  if (a === 'palG') {
-    if (PALI.n && PALI.n < 6) {
-      $('lDevP').hidden = true;
-      palVoir(PALI.n + 1, true);
-    }
+    palRendre();
     return true;
   }
   if (!/^pal[1-6]$/.test(a)) return false;
-  palVoir(+a[3]);
+  palMettre(+a[3]);
   return true;
 }
 // ---- les îlots qui flottent autour de l'île (palier 6) : un dessus d'herbe, un dessous de roche en pointe, quelques sapins ; ils montent et descendent doucement

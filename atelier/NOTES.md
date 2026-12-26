@@ -4,7 +4,7 @@ Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans 
 
 ## État d'aujourd'hui
 
-- **Versions** : île V26.2 (fichier `VERSION`), L'Île des Cinq V3.27, Dernier Toit V8.5. Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
+- **Versions** : île V26.3 (fichier `VERSION`), L'Île des Cinq V3.27, Dernier Toit V8.5. Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
 - **Deux sortes d'îles, deux codes qui vivent ensemble** : l'île d'essai de Grand Dieu tout-puissant (`ESSAI`, `PKS.on` au maximum) a les nouveautés (paliers 1 à 6 `lobby/paliers.js`, plan G `lobby/planG*.js` et ses coins à découvrir, la roue `commun/roue.js`, la charte du pivert `commun/charte.js`, Marteau et Pelle libres). Les vraies îles (les siennes et celles de ses potes) gardent l'ancien : barre en haut à droite, sélecteur d'armes, menus bleu nuit, plan `PLAN`/`planPlace`, chemins `roadPlan`. **Ce n'est pas du code mort.**
 - **Les géants** : les bâtiments montent jusqu'à 83 m (Hall des héros au niveau 6) ; le dragon (`lobby/dragon.js`) passe au-dessus de chaque toit (`drgToits`, `drgBas`).
 - **Multi** : potes sur des versions différentes : ne jamais changer les champs réseau (crew, salon), la sauvegarde ni les messages île ↔ jeux.
@@ -12,9 +12,14 @@ Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans 
 
 ## Les dernières versions (les plus anciennes : `docs/HISTORIQUE.md`)
 
+V26.3 (26/12, « Niveau 1 à 5, c'est bloqué » et « active ces packs ») : **menu DEV › Construire › « Niveau 1 à 6 » change vraiment l'île**, sur toutes ses îles d'essai (avant : un aperçu, sur l'île au maximum seulement).
+- `palMettre(n)` (`lobby/paliers.js`). Monter : le Hall à n, puis comme « Évolution +1 » ; les autres bâtiments gardent leur niveau. Descendre : le village se resserre, les niveaux sont bornés à n, les décors hors de l'île vont dans l'inventaire, les collines de base sont refaites (ce qui était sculpté à la Pelle est perdu, d'où la copie).
+- Avant une descente, la plus haute île est copiée (`ile5-retour-niveau`) : bouton rouge « Mon île d'avant » (`palRendre`), qui remet toute la sauvegarde de ce jour-là. L'aperçu `palVoir` ne sert plus qu'aux tests ; « Voir grandir » est retiré.
+- **Les packs de nature sur toutes les îles d'essai** (`packsVoulu`), neuves et copiées comprises, et chez un pote en visite (remplace la règle V26.2). Mesuré sur une île neuve, dehors : ≈ +35 % de triangles, +30 % d'appels de dessin. « Essai des packs » les coupe, chacun sur son téléphone.
+- Test : `tests/runniveau.js` (≈ 12 s).
+
 V26.2 (26/12, « tester le jeu avec mon pote, une nouvelle île, faire les quêtes ») : **l'histoire à deux, sur une île d'essai**.
 - Chez un pote, l'histoire n'avance plus jamais toute seule (`l7Mene`, gardé en tête de `qtAvance`) : parler, une braise ou une planche trouvée, un dragon, une expédition partent au chef (`l7Geste('parle')`, `l7Plus`), qui les compte. Avant, le pote prenait de l'avance et **ce qu'il versait à l'étape d'après était perdu**. Le chef doit avoir son île ouverte pour que ça avance.
-- Les packs de nature ne s'allument chez un pote que si l'île du chef est une grande île (`packsVoulu`) : une île neuve a le même décor chez les deux.
 - Test : `tests/rundeux.js` (chapitre 1 joué à deux, du début au Hall prêt à grandir, ≈ 10 s).
 
 V26.1 (26/12, « quand mon pote est sur mon île, il me voit dans des montagnes alors qu'il n'y en a pas ») : **un pote en visite voit l'île d'essai du chef à l'identique** (`lobby/ile-vue.js`). Les vraies îles ne changent pas.

@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V26.2</title>
+<title>Abtest. V26.3</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -49732,29 +49732,104 @@ if (avant) palGrandir(avant, n);
 else toast('Aperçu : palier ' + n + ' (rien n’est sauvegardé)');
 return true;
 }
+const PAL_CLE = 'ile5-retour-niveau';
+function palCopieLire() {
+try {
+const C = JSON.parse(localStorage.getItem(PAL_CLE) || 'null'),
+e = ESSAI.essai();
+return C && e && C.id === e.id && typeof C.s === 'string' ? C : null;
+} catch (_) {
+return null;
+}
+}
+function palCopier() {
+const e = Math.max(1, Math.min(6, save.evo || 1)),
+C = palCopieLire();
+if (C && C.e > e) return true;
+persist();
+try {
+const s = localStorage.getItem('ile5-save');
+if (!s) return false;
+localStorage.setItem(PAL_CLE, JSON.stringify({ id: ESSAI.essai().id, e, t: Date.now(), s }));
+return true;
+} catch (_) {
+return false;
+}
+}
+function palMettre(n) {
+if (!consOn() || window.__bascule) return (toast('Seulement chez toi, sur une île d’essai'), false);
+n = Math.max(1, Math.min(6, n | 0));
+const e0 = Math.max(1, Math.min(6, save.evo || 1)),
+H = save.vil.find(B => B.t === 'hall' && !B.o);
+if (n === e0 && (!H || lvOf(H) === n)) return (toast('Ton île est déjà au niveau ' + n), false);
+if (n < e0 && !palCopier()) return (toast('Pas de place pour garder une copie de ton île : rien n’a changé'), false);
+if (CONS.B) consLacher();
+if (PALM.on) palMonteeFin();
+if (H) {
+H.l = n;
+delete H.ch;
+}
+if (n >= e0) {
+if (H) vilRe(H);
+else save.evo = n;
+ilCheck();
+toast('Ton île est au niveau ' + n);
+return true;
+}
+if (n < 4 && save.eauLac) {
+for (let q = 0; q < NV; q++) if (MH0[q] < -0.5) EAU.W[q] = 0;
+delete save.eauLac;
+}
+save.evo = n;
+for (const B of save.vil)
+if (CAT[B.t].up && !B.o && lvOf(B) > n) {
+B.l = n;
+delete B.ch;
+}
+MHc = mountH();
+terrSetR(ilR(n));
+citInit();
+if (typeof citVue === 'function') citVue();
+for (const B of save.vil.slice())
+if (!CAT[B.t].up && !CAT[B.t].place && !B.o && Math.hypot(B.x, B.z) > RI - 6) {
+invAjoute(B.t);
+vilDel(B);
+}
+vilEcarte(e0, n);
+for (const B of save.vil) if (CAT[B.t].up) vilRe(B);
+if (!solPlat()) packsRelief('base');
+mountSet(MHc);
+ilezSuite();
+LB.envP = '';
+envSet(1);
+terrSave();
+lobSpawn();
+persist();
+lobSync();
+toast('Ton île est au niveau ' + n + ' · « Mon île d’avant » la rend comme elle était');
+toastT = 5;
+return true;
+}
+function palRendre() {
+const C = palCopieLire();
+if (!C || !consOn() || window.__bascule) return (toast('Pas d’île d’avant à rendre'), false);
+if (!ldvRetourPrendre(true)) return false;
+ldvRemettre(C.s);
+if (!window.__sansRecharger) location.reload();
+return true;
+}
 function palDevHtml(B) {
-if (!palOk() && !PALI.n) return '';
-let h = '';
-for (let n = 1; n <= 6; n++) h += B('pal' + n, 'Palier ' + n, PALI.n === n);
-if (PALI.n && PALI.n < 6) h += B('palG', 'Voir l’île grandir (' + PALI.n + ' → ' + (PALI.n + 1) + ')');
-if (PALI.n) h += B('palR', 'Revenir à mon île');
-return h;
+if (!consOn()) return '';
+const C = palCopieLire();
+return C ? B('palR', 'Mon île d’avant (niveau ' + C.e + ')') : '';
 }
 function palDev(a) {
 if (a === 'palR') {
-window.__palApercu = 0;
-location.reload();
-return true;
-}
-if (a === 'palG') {
-if (PALI.n && PALI.n < 6) {
-$('lDevP').hidden = true;
-palVoir(PALI.n + 1, true);
-}
+palRendre();
 return true;
 }
 if (!/^pal[1-6]$/.test(a)) return false;
-palVoir(+a[3]);
+palMettre(+a[3]);
 return true;
 }
 function palIlots() {
@@ -53937,7 +54012,8 @@ String(t)
 .replace(/^[·\s]+/, '')
 .replace(/^(Visiteur|Histoire|Compagnons|Combat|Semaine)\s:\s/, '');
 const ldvRouge = a =>
-/:raz$|^il:(sans|plat|zero|eau)$/.test(a) || ['clear', 'flat', 'zero', 'raz', 'jou:devx', 'loot:vide'].includes(a);
+/:raz$|^il:(sans|plat|zero|eau)$/.test(a) ||
+['clear', 'flat', 'zero', 'raz', 'palR', 'jou:devx', 'loot:vide'].includes(a);
 const ldvButinPlein = () => LOOT.every(L => save.loot[L[0]] > 0) && HEROS.every(e => save.loot['etoile_' + e]);
 const ldvAilleurs = a => VISIT.on && !LN.devPrete && (LDEV_ILE.includes(a) || /^(etat:|retour|il:)/.test(a));
 const dvChef = () => !VISIT.on && (!CREW.on || CREW.role === 'chef' || !CREW.role);
@@ -53982,8 +54058,7 @@ C = {
 'Mon perso +1 niveau' +
 ((txt.match(/niveau (\d+)\)/) || [])[1] ? ' (là : ' + txt.match(/niveau (\d+)\)/)[1] + ')' : ''),
 'l5:eclair': 'Sorties éclair (' + (n || '?') + ' s)',
-'la:sem': '+10 à la semaine' + ((txt.match(/(\(.*\))/) || [])[1] ? ' ' + txt.match(/(\(.*\))/)[1] : ''),
-palG: ldvLab(txt).replace(/^Voir l’île grandir \((\d) → (\d)\)$/, 'Voir grandir $1 → $2')
+'la:sem': '+10 à la semaine' + ((txt.match(/(\(.*\))/) || [])[1] ? ' ' + txt.match(/(\(.*\))/)[1] : '')
 };
 return C[id] || ldvLab(txt);
 }
@@ -54062,13 +54137,15 @@ off: () => (save.loot && Object.keys(save.loot).length ? '' : 'rien à vider')
 });
 K('av', 'Zone rouge', 'zero', 'Arbres des héros à zéro');
 for (let n = 1; n <= 6; n++)
-lot('co', 'Niveau de l’île', 'pal' + n, 'Niveau ' + n, {
-on: () => PALI.n === n,
-sans: 'île d’essai au max, packs allumés',
+K('co', 'Niveau de l’île', 'pal' + n, 'Niveau ' + n, {
+on: () => (save.evo || 1) === n,
+off: () => (consOn() ? '' : 'sur ton île d’essai seulement'),
 mots: 'palier apercu evolution'
 });
-lot('co', 'Niveau de l’île', 'palG', null, { sans: 'pendant un aperçu (niveau 1 à 5)', mots: 'grandir palier' });
-lot('co', 'Niveau de l’île', 'palR', 'Revenir à mon île', { sans: 'pendant un aperçu', mots: 'palier' });
+lot('co', 'Niveau de l’île', 'palR', 'Mon île d’avant', {
+sans: 'quand tu es descendu de niveau',
+mots: 'palier retour'
+});
 K('co', 'Bâtiments', 'bmax', 'Tout construire au max', { ic: '🏗️', mots: 'niveau batiments chantiers finis' });
 K('co', 'Bâtiments', 'btout', 'Tous +1 niveau', { mots: 'batiments' });
 K('co', 'Bâtiments', 'chfin', 'Finir les chantiers', {
@@ -54213,8 +54290,7 @@ const LDEV_DEF = {
 'la:sem': '+10 à la semaine',
 'l5:eclair': 'Sorties éclair',
 'vie:fete': 'Lancer la fête',
-'vie:hp': 'Humeur +15',
-palG: 'Voir grandir'
+'vie:hp': 'Humeur +15'
 };
 const ldvCatId = id => ldevCat().find(e => e.id === id) || null;
 const ldvE = () => (save.devEcran && typeof save.devEcran === 'object' ? save.devEcran : {});
@@ -54619,19 +54695,32 @@ LDEV.pris = true;
 ldvBarreMaj();
 return true;
 }
-function ldvRetour() {
-const R = ldvRetourLire();
-if (!R || !ldvRetourIci() || window.__bascule) return toast('Pas de point de retour');
+function ldvCopieLue(t) {
 let s;
 try {
-s = JSON.parse(R.s);
+s = JSON.parse(t);
 } catch (_) {
-return toast('Le point de retour est abîmé');
+return null;
 }
 for (const k of ['dev', 'devOk', 'devOpt', 'devFav', 'devRec', 'devOng', 'devEcran'])
 if (save[k] !== undefined) s[k] = save[k];
 else delete s[k];
 if (ESSAI.essai().code) s.monSync = 'retour';
+return s;
+}
+function ldvRemettre(t) {
+const s = ldvCopieLue(t);
+if (!s) return;
+window.__bascule = true;
+try {
+localStorage.setItem('ile5-save', JSON.stringify(s));
+} catch (_) {}
+}
+function ldvRetour() {
+const R = ldvRetourLire();
+if (!R || !ldvRetourIci() || window.__bascule) return toast('Pas de point de retour');
+const s = ldvCopieLue(R.s);
+if (!s) return toast('Le point de retour est abîmé');
 window.__bascule = true;
 R.go = 1;
 R.s2 = JSON.stringify(s);
@@ -55579,7 +55668,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V26.2', secret: devSecret }
+version: { texte: 'V26.3', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -87235,7 +87324,7 @@ function packsVoulu() {
 if (window.__nopacks) return false;
 if (location.protocol === 'file:' && !window.__packsURL) return false;
 const E = window.ESSAI && window.ESSAI.essai();
-if (!E || !(E.sorte === 'pote' ? ILG && VISIT.on : E.sorte === 'mien' && E.depart === 'max')) return false;
+if (!E) return false;
 try {
 return localStorage.getItem(PKS_CLE) !== '0';
 } catch (_) {

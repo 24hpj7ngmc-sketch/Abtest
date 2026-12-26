@@ -103,12 +103,12 @@ const pksSst = (a, b, v) => {
   const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-// l'essai doit-il être allumé ici ? Une île d'essai « au maximum » à soi, ou chez un pote venu sur une île d'essai ; jamais sur une vraie île
+// l'essai doit-il être allumé ici ? Une île d'essai à soi, ou chez un pote venu sur une île d'essai ; jamais sur une vraie île
 function packsVoulu() {
   if (window.__nopacks) return false;
   if (location.protocol === 'file:' && !window.__packsURL) return false; // une page ouverte du disque (les tests) ne peut pas lire packs/
   const E = window.ESSAI && window.ESSAI.essai();
-  if (!E || !(E.sorte === 'pote' ? ILG && VISIT.on : E.sorte === 'mien' && E.depart === 'max')) return false; // (V26.2) chez un pote : comme chez le chef (sa grande île les a, son île neuve non)
+  if (!E) return false; // (V26.3) toutes les îles d'essai, neuves et copiées comprises, chez soi et chez un pote ; avant, seulement « au maximum »
   try {
     return localStorage.getItem(PKS_CLE) !== '0';
   } catch (_) {

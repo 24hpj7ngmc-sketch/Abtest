@@ -26,7 +26,7 @@ const LDEV_ILE = [
 // (crew céleste) les cinq faux membres de « Simuler 5 membres dans mon crew » (CREW.simMembres, lus par palaisEtages et par les tests du palais)
 const LDEV_SIM = ['Maxou', 'Léa', 'Tom', 'Inès', 'Sacha'];
 // les états du jeu, en un appui (Favoris) : des recettes qui enchaînent des boutons du menu ; « +id » = l'allumer s'il est éteint. Le point de retour est pris d'abord.
-// (les niveaux d'île sont des aperçus des paliers : rien n'y est sauvegardé ; « Revenir à mon île » recharge)
+// (V26.3 : les niveaux d'île changent vraiment l'île ; « Mon île d'avant », dans Construire, la rend)
 const LDEV_ETATS = [
   ['neuve', '🌱', 'Île neuve niveau 1', ['pal1']],
   ['niv3', '🏘️', 'Niveau 3 en cours', ['pal3']],
@@ -100,7 +100,8 @@ const ldvLab = t =>
     .replace(/^(Visiteur|Histoire|Compagnons|Combat|Semaine)\s:\s/, '');
 // ce qui efface : en rouge, en bas, second appui
 const ldvRouge = a =>
-  /:raz$|^il:(sans|plat|zero|eau)$/.test(a) || ['clear', 'flat', 'zero', 'raz', 'jou:devx', 'loot:vide'].includes(a);
+  /:raz$|^il:(sans|plat|zero|eau)$/.test(a) ||
+  ['clear', 'flat', 'zero', 'raz', 'palR', 'jou:devx', 'loot:vide'].includes(a);
 const ldvButinPlein = () => LOOT.every(L => save.loot[L[0]] > 0) && HEROS.every(e => save.loot['etoile_' + e]);
 // sur l'île d'un autre : désactivé (sauf DEV prêté par le chef : tout, son île comprise)
 const ldvAilleurs = a => VISIT.on && !LN.devPrete && (LDEV_ILE.includes(a) || /^(etat:|retour|il:)/.test(a));
@@ -153,8 +154,7 @@ function ldvCourt(id, txt) {
         'Mon perso +1 niveau' +
         ((txt.match(/niveau (\d+)\)/) || [])[1] ? ' (là : ' + txt.match(/niveau (\d+)\)/)[1] + ')' : ''),
       'l5:eclair': 'Sorties éclair (' + (n || '?') + ' s)',
-      'la:sem': '+10 à la semaine' + ((txt.match(/(\(.*\))/) || [])[1] ? ' ' + txt.match(/(\(.*\))/)[1] : ''),
-      palG: ldvLab(txt).replace(/^Voir l’île grandir \((\d) → (\d)\)$/, 'Voir grandir $1 → $2')
+      'la:sem': '+10 à la semaine' + ((txt.match(/(\(.*\))/) || [])[1] ? ' ' + txt.match(/(\(.*\))/)[1] : '')
     };
   return C[id] || ldvLab(txt);
 }
@@ -240,13 +240,15 @@ function ldevCat() {
   K('av', 'Zone rouge', 'zero', 'Arbres des héros à zéro');
   // Construire
   for (let n = 1; n <= 6; n++)
-    lot('co', 'Niveau de l’île', 'pal' + n, 'Niveau ' + n, {
-      on: () => PALI.n === n,
-      sans: 'île d’essai au max, packs allumés',
+    K('co', 'Niveau de l’île', 'pal' + n, 'Niveau ' + n, {
+      on: () => (save.evo || 1) === n,
+      off: () => (consOn() ? '' : 'sur ton île d’essai seulement'),
       mots: 'palier apercu evolution'
     });
-  lot('co', 'Niveau de l’île', 'palG', null, { sans: 'pendant un aperçu (niveau 1 à 5)', mots: 'grandir palier' });
-  lot('co', 'Niveau de l’île', 'palR', 'Revenir à mon île', { sans: 'pendant un aperçu', mots: 'palier' });
+  lot('co', 'Niveau de l’île', 'palR', 'Mon île d’avant', {
+    sans: 'quand tu es descendu de niveau',
+    mots: 'palier retour'
+  });
   K('co', 'Bâtiments', 'bmax', 'Tout construire au max', { ic: '🏗️', mots: 'niveau batiments chantiers finis' });
   K('co', 'Bâtiments', 'btout', 'Tous +1 niveau', { mots: 'batiments' });
   K('co', 'Bâtiments', 'chfin', 'Finir les chantiers', {
@@ -396,8 +398,7 @@ const LDEV_DEF = {
   'la:sem': '+10 à la semaine',
   'l5:eclair': 'Sorties éclair',
   'vie:fete': 'Lancer la fête',
-  'vie:hp': 'Humeur +15',
-  palG: 'Voir grandir'
+  'vie:hp': 'Humeur +15'
 };
 const ldvCatId = id => ldevCat().find(e => e.id === id) || null;
 const ldvE = () => (save.devEcran && typeof save.devEcran === 'object' ? save.devEcran : {});
@@ -820,21 +821,36 @@ function ldvRetourPrendre(force) {
   ldvBarreMaj();
   return true;
 }
-// « Retour » : la copie redevient la sauvegarde, puis la page se recharge (comme ESSAI.aller). Coupé au milieu : interface/bascule.js finit au chargement (R.go).
-// Le mode DEV d'aujourd'hui reste (dev, favoris, réglages de l'écran) ; une île publiée : la sauvegarde remise part au serveur comme un changement à soi (monSync).
-function ldvRetour() {
-  const R = ldvRetourLire();
-  if (!R || !ldvRetourIci() || window.__bascule) return toast('Pas de point de retour');
+// une copie de la sauvegarde, prête à revenir : le mode DEV d'aujourd'hui reste, et une île publiée repart au serveur ; null si elle est abîmée
+function ldvCopieLue(t) {
   let s;
   try {
-    s = JSON.parse(R.s);
+    s = JSON.parse(t);
   } catch (_) {
-    return toast('Le point de retour est abîmé');
+    return null;
   }
   for (const k of ['dev', 'devOk', 'devOpt', 'devFav', 'devRec', 'devOng', 'devEcran'])
     if (save[k] !== undefined) s[k] = save[k];
     else delete s[k];
   if (ESSAI.essai().code) s.monSync = 'retour';
+  return s;
+}
+// (lobby/paliers.js : palRendre) la copie t devient la sauvegarde ; la page est à recharger
+function ldvRemettre(t) {
+  const s = ldvCopieLue(t);
+  if (!s) return;
+  window.__bascule = true;
+  try {
+    localStorage.setItem('ile5-save', JSON.stringify(s));
+  } catch (_) {}
+}
+// « Retour » : la copie redevient la sauvegarde, puis la page se recharge (comme ESSAI.aller). Coupé au milieu : interface/bascule.js finit au chargement (R.go).
+// Le mode DEV d'aujourd'hui reste (dev, favoris, réglages de l'écran) ; une île publiée : la sauvegarde remise part au serveur comme un changement à soi (monSync).
+function ldvRetour() {
+  const R = ldvRetourLire();
+  if (!R || !ldvRetourIci() || window.__bascule) return toast('Pas de point de retour');
+  const s = ldvCopieLue(R.s);
+  if (!s) return toast('Le point de retour est abîmé');
   window.__bascule = true; // plus rien n'écrit la sauvegarde d'ici au rechargement
   R.go = 1;
   R.s2 = JSON.stringify(s);

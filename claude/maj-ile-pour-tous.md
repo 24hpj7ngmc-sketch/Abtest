@@ -21,3 +21,11 @@
 - Tests lancés : `rundeux` (nouveau), `runilevue`, `runquetes` (SEUL=neuve), `runfinal` (SEUL=D).
 - Tests sautés : les séries complètes.
 - Pas vérifié : deux vrais téléphones ; les chapitres 2 à 5 joués à deux.
+
+# V26.3 (26/12), « Niveau 1 à 6 » pour de vrai, packs sur toutes les îles d'essai
+
+- Détails : `atelier/NOTES.md` V26.3. Rien ne change sur les vraies îles.
+- **Garde-fou : OK.**
+- Tests lancés : `runniveau` (nouveau), `rundevmenu`, `rundeux`, `runilevue` ; trois captures en 3D regardées (île neuve avec et sans packs, île au maximum descendue au niveau 3).
+- Tests sautés : les séries complètes, `runpaliers`.
+- Pas vérifié : un vrai téléphone, dont le Samsung du collègue avec les packs ; une descente de niveau pendant qu'un pote est en visite.
