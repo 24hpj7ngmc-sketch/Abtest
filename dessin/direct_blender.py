@@ -159,8 +159,21 @@ def facteur(sac, sortie):
             return
 
 
+PAUSE = 600
+
+
+def temps_de_travail(dates):
+    # le compteur (26/12) : le temps entre deux envois ; un silence de plus de 10 min est une pause, il ne compte pas
+    T = sorted(datetime.datetime.fromisoformat(d.replace('Z', '+00:00')).timestamp() for d in dates if d)
+    return int(sum(b - a for a, b in zip(T, T[1:]) if b - a <= PAUSE))
+
+
 def vider_sac(lignes, poste, sortie):
     e = lire_json(poste, {'n': 0, 'de': 0})
+    if 'sec' not in e:
+        # un sac d'avant le compteur : son temps se relit dans ses propres envois
+        with open(lignes, 'rb') as f:
+            e['sec'] = temps_de_travail([json.loads(l[1:]).get('t') for l in f.read(e['de']).splitlines() if l[:1] == b'G'])
     e.pop('refus', None)
     fiche, vide, attente = e.get('fiche') or {}, 0, 1
 
@@ -202,7 +215,11 @@ def vider_sac(lignes, poste, sortie):
                 time.sleep(0.15)
                 continue
             # le lot est décidé avant de partir : s'il faut le renvoyer, ce sera exactement le même
-            e.update(lot=[a, n], fiche=fiche)
+            # le compteur avance, sauf après une question ou une fin, ou un silence trop long
+            t = time.time()
+            if e.get('vu') and t - e['vu'] <= PAUSE and (e.get('fiche') or {}).get('etat') in ('encours', 'pense'):
+                e['sec'] += t - e['vu']
+            e.update(lot=[a, n], fiche=fiche, vu=t)
             ecrire_json(poste, e)
         vide = 0
         a, n = e['lot']
@@ -213,7 +230,7 @@ def vider_sac(lignes, poste, sortie):
                 L = [l[1:].decode().rstrip() for l in f.read(a - e['de']).splitlines() if l[:1] == b'G']
             d = base64.b64encode(gzip.compress(('[' + ','.join(L) + ']').encode(), 6)).decode()
             lot = {'n': e['n'] + 1, 'd': d}
-        if not envoyer(sortie.envoi, dict(fiche, n=e['n'] + (1 if n else 0), heure=maintenant() if n else fiche['heure']), lot):
+        if not envoyer(sortie.envoi, dict(fiche, sec=int(e['sec']), n=e['n'] + (1 if n else 0), heure=maintenant() if n else fiche['heure']), lot):
             return
         e['n'] += 1 if n else 0
         e['de'] = a

@@ -289,6 +289,12 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 /* « Ouvrir » : le bouton d'un chantier validé */
 #direct .dioutils #diouvrir{width:auto;padding:0 22px;background:#34e07f;color:#052e16;font-size:16px;font-weight:700}
 #direct .dioutils #diouvrir[hidden]{display:none}
+
+/* le temps de travail (26/12) : sous le titre debout, au bas de l'image couché ; plein pour celui qui a le plus tourné */
+#direct .diccduree{display:table;margin-top:4px;padding:2px 8px;border-radius:9px;background:rgba(3,20,11,.82);color:#a7f3c0;font-size:12px;font-weight:700;line-height:16px;white-space:nowrap}
+#direct .diccduree:empty{display:none}
+#direct .diccduree.plus{background:#a7f3c0;color:#052e16}
+@media (orientation:landscape){#direct .diccarte:not(.sans) .diccn{bottom:0}#direct .diccarte:not(.sans) .diccduree{position:absolute;left:calc(-66.67% + 7px);bottom:6px;margin:0}#direct .diccarte[data-n="3"][data-etat=enligne]:not(.sans)::after{top:40%}}
 </style>
 </head>
 <body>
@@ -1828,6 +1834,8 @@ function majChantier() {
   p.classList.toggle('pense', pense);
   $('#diphrase').textContent = valide ? valideLe(f) : f.etat === 'attend' && k === N ? f.pense : pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
   const l = [];
+  const tr = dureeTravail(travailDe(f));
+  if (tr) l.push('Travail : ' + tr);
   if (pense) l.push(ilYaDirect(f.heure).replace('il y a', 'depuis'));
   else if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));
   if (CH.tris) l.push(nb(CH.tris) + ' triangles');
@@ -2396,7 +2404,7 @@ function tuileChantier(s) {
     t = (e.tuile = { el, toile, im, n, c, ouvrir, vue: true, peint: 0 });
   im.alt = '';
   im.hidden = c.hidden = true;
-  n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''));
+  n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''), cree('span', 'diccduree', ''));
   c.append(cree('b', '', ''), cree('pre', '', ''));
   el.append(toile, im, n, c, ouvrir);
   glisserCarteChantier(ouvrir, el);
@@ -2422,6 +2430,21 @@ function valideLe(f) {
   const d = new Date(f.heure);
   return 'Validé ' + (d.toDateString() === new Date().toDateString() ? 'à ' + d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0') : 'le ' + d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }));
 }
+// le temps de travail d'un chantier : la somme de toutes ses conversations (même titre, rangées comprises), et ce qui court depuis le dernier envoi
+function travailDe(f) {
+  let t = 0;
+  for (const s of CC.tous.keys()) {
+    const g = champChantier(s, 'fiche'),
+      d = (Date.now() - Date.parse(g.heure)) / 1000;
+    if (memeTitre(g) !== memeTitre(f) || !(g.sec >= 0)) continue;
+    t += g.sec + (!g.range && (g.etat === 'encours' || g.etat === 'pense') && d > 0 && d <= 600 ? d : 0);
+  }
+  return t;
+}
+function dureeTravail(t) {
+  const m = Math.round(t / 60);
+  return !t ? '' : m < 1 ? '1 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
+}
 function majTuile(s) {
   const e = CC.tous.get(s),
     t = tuileChantier(s),
@@ -2438,6 +2461,10 @@ function majTuile(s) {
   mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : et === 'encours' ? rythmeChantier(s) : et === 'enligne' ? valideLe(f) : ETATS_CC[et]);
   mettre(t.n.children[1], f.titre || 'Chantier');
   mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (CH.G.length || FINIS.includes(et) ? '' : 'Le travail commence…'));
+  const tr = travailDe(f);
+  mettre(t.n.children[3], dureeTravail(tr));
+  // celui qui a le plus travaillé ressort
+  t.n.children[3].classList.toggle('plus', tr > 0 && listeChantiers().every(x => x === s || travailDe(champChantier(x, 'fiche')) < tr));
   t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);
   if (img && t.im._s !== img) t.im.src = t.im._s = img;
   t.im.hidden = !img;
@@ -3081,7 +3108,7 @@ garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
-const VERSION = '7c15fe14e705';
+const VERSION = '5f0db7eacf11';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || DEM.s) return;
   try {

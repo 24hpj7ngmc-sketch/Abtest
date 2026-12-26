@@ -914,6 +914,8 @@ function majChantier() {
   p.classList.toggle('pense', pense);
   $('#diphrase').textContent = valide ? valideLe(f) : f.etat === 'attend' && k === N ? f.pense : pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
   const l = [];
+  const tr = dureeTravail(travailDe(f));
+  if (tr) l.push('Travail : ' + tr);
   if (pense) l.push(ilYaDirect(f.heure).replace('il y a', 'depuis'));
   else if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));
   if (CH.tris) l.push(nb(CH.tris) + ' triangles');

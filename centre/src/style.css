@@ -273,3 +273,9 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 /* « Ouvrir » : le bouton d'un chantier validé */
 #direct .dioutils #diouvrir{width:auto;padding:0 22px;background:#34e07f;color:#052e16;font-size:16px;font-weight:700}
 #direct .dioutils #diouvrir[hidden]{display:none}
+
+/* le temps de travail (26/12) : sous le titre debout, au bas de l'image couché ; plein pour celui qui a le plus tourné */
+#direct .diccduree{display:table;margin-top:4px;padding:2px 8px;border-radius:9px;background:rgba(3,20,11,.82);color:#a7f3c0;font-size:12px;font-weight:700;line-height:16px;white-space:nowrap}
+#direct .diccduree:empty{display:none}
+#direct .diccduree.plus{background:#a7f3c0;color:#052e16}
+@media (orientation:landscape){#direct .diccarte:not(.sans) .diccn{bottom:0}#direct .diccarte:not(.sans) .diccduree{position:absolute;left:calc(-66.67% + 7px);bottom:6px;margin:0}#direct .diccarte[data-n="3"][data-etat=enligne]:not(.sans)::after{top:40%}}

@@ -214,7 +214,7 @@ function tuileChantier(s) {
     t = (e.tuile = { el, toile, im, n, c, ouvrir, vue: true, peint: 0 });
   im.alt = '';
   im.hidden = c.hidden = true;
-  n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''));
+  n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''), cree('span', 'diccduree', ''));
   c.append(cree('b', '', ''), cree('pre', '', ''));
   el.append(toile, im, n, c, ouvrir);
   glisserCarteChantier(ouvrir, el);
@@ -240,6 +240,21 @@ function valideLe(f) {
   const d = new Date(f.heure);
   return 'Validé ' + (d.toDateString() === new Date().toDateString() ? 'à ' + d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0') : 'le ' + d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }));
 }
+// le temps de travail d'un chantier : la somme de toutes ses conversations (même titre, rangées comprises), et ce qui court depuis le dernier envoi
+function travailDe(f) {
+  let t = 0;
+  for (const s of CC.tous.keys()) {
+    const g = champChantier(s, 'fiche'),
+      d = (Date.now() - Date.parse(g.heure)) / 1000;
+    if (memeTitre(g) !== memeTitre(f) || !(g.sec >= 0)) continue;
+    t += g.sec + (!g.range && (g.etat === 'encours' || g.etat === 'pense') && d > 0 && d <= 600 ? d : 0);
+  }
+  return t;
+}
+function dureeTravail(t) {
+  const m = Math.round(t / 60);
+  return !t ? '' : m < 1 ? '1 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
+}
 function majTuile(s) {
   const e = CC.tous.get(s),
     t = tuileChantier(s),
@@ -256,6 +271,10 @@ function majTuile(s) {
   mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : et === 'encours' ? rythmeChantier(s) : et === 'enligne' ? valideLe(f) : ETATS_CC[et]);
   mettre(t.n.children[1], f.titre || 'Chantier');
   mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (CH.G.length || FINIS.includes(et) ? '' : 'Le travail commence…'));
+  const tr = travailDe(f);
+  mettre(t.n.children[3], dureeTravail(tr));
+  // celui qui a le plus travaillé ressort
+  t.n.children[3].classList.toggle('plus', tr > 0 && listeChantiers().every(x => x === s || travailDe(champChantier(x, 'fiche')) < tr));
   t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);
   if (img && t.im._s !== img) t.im.src = t.im._s = img;
   t.im.hidden = !img;

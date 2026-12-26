@@ -160,6 +160,12 @@ async function essai(nav, url, appareil) {
   await attend('une question simple s’ouvre aussi en grand', () => ((d = document.querySelector('#demande')) => d && d.querySelector('h2').textContent === 'Je publie ?' && d.querySelector('img'))());
   await p.locator('#demande .demtete button').last().tap();
   await attend('« Voir le code » ouvre le chantier', () => !document.querySelector('#demande') && document.querySelector('#dinom').textContent === 'Chantier b');
+  // le compteur : la somme des conversations du même travail, celle qui est rangée comprise ; jamais inventé
+  await p.locator('#dictout').tap();
+  F.push({ session: 'z', titre: 'Chantier c', qui: 'Claude', etat: 'enligne', pense: '', n: 0, sec: 3600, range: 1, heure: new Date(Date.now() - 864e5).toISOString() });
+  Object.assign(F[2], { sec: 720, heure: ici() });
+  await attend('le temps de travail s’additionne, le plus long ressort', () => ((T = [...document.querySelectorAll('.diccarte')]) => T.some(e => /Chantier c/.test(e.textContent) && (e.querySelector('.plus') || e).textContent === '1 h 12') && T.some(e => /Chantier b/.test(e.textContent) && !e.querySelector('.diccduree').textContent))());
+  await p.locator('.diccarte', { hasText: 'Chantier c' }).locator('.diccouvrir').tap();
   // validé : la coche et l'heure, sur le panneau et en grand ; elle s'éteint quand le chantier reprend
   await p.locator('#dictout').tap();
   dit('un chantier en ligne est « Validé », avec l’heure et la coche', await p.evaluate(() => ((e = document.querySelector('.diccarte[data-etat=enligne]')) => /Validé (à \d+ h \d\d|le )/.test(e.textContent) && getComputedStyle(e, '::after').backgroundImage.includes('svg') && document.querySelectorAll('.diccarte[data-etat=enligne]').length === 1)()));
@@ -192,7 +198,7 @@ async function essai(nav, url, appareil) {
   await attend('le même travail garde un seul panneau', () => ((T = [...document.querySelectorAll('.diccarte')].map(e => e.textContent)) => T.length === 4 && T.some(t => /chantier C/.test(t)) && !T.some(t => /Chantier c/.test(t)))());
   Object.assign(F[3], { range: 1, heure: ici() });
   await p.waitForTimeout(1100);
-  F[4].heure = ici();
+  F.find(f => f.session === 'e').heure = ici();
   await attend('un chantier rangé quitte l’écran', () => document.querySelectorAll('.diccarte').length === 3 && !/Tout nouveau/.test(document.querySelector('#dicc').textContent));
   delete F[3].range;
   F[3].heure = ici();
