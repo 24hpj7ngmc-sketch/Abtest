@@ -103,6 +103,17 @@ async function essai(nav, url, appareil) {
   dit('glisser change un panneau de côté', n0 !== n1, [n0, n1]);
   await p.waitForTimeout(1300);
   dit('il y reste, et rien ne s’est ouvert', (await noms()) === n1 && (await p.evaluate(() => document.querySelector('#direct').classList.contains('centre'))));
+  // une nouvelle version : elle se recharge seule, une fois, et retrouve ses chantiers
+  await c.route('**/version.json*', r => r.fulfill({ json: { v: 'neuve' } }));
+  const charges = [];
+  p.on('load', () => charges.push(1));
+  const retour = () => p.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')));
+  await retour();
+  await attend('nouvelle version : elle se recharge', () => sessionStorage.getItem('centre.version') === 'neuve' && document.querySelectorAll('.diccarte').length === 3);
+  await p.waitForTimeout(500);
+  await retour();
+  await p.waitForTimeout(700);
+  dit('une seule fois', charges.length === 1, charges.length);
   // un nouveau projet apparaît tout seul
   F.push({ session: 'd', titre: 'Tout nouveau', qui: 'Claude', etat: 'encours', pense: '', n: 0, heure: ici() });
   L.d = [];
@@ -130,7 +141,7 @@ async function essai(nav, url, appareil) {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, '..', q.url.split(/[?#]/)[0].replace(/\/$/, '/index.html'));
     if (!f.startsWith(__dirname + path.sep) || !fs.existsSync(f)) return r.writeHead(404).end();
-    r.writeHead(200, { 'content-type': f.endsWith('.png') ? 'image/png' : 'text/html' });
+    r.writeHead(200, { 'content-type': f.endsWith('.png') ? 'image/png' : f.endsWith('.json') ? 'application/json' : 'text/html' });
     fs.createReadStream(f).pipe(r);
   });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
