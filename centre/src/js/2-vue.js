@@ -70,13 +70,6 @@ function construireDirect() {
   ouvre.id = 'diouvrir';
   ouvre.hidden = true;
   outils.append(ouvre);
-  const rc = btnAcc('', () => recentrerDirect(true), ico('cible'));
-  rc.id = 'dicentre';
-  rc.setAttribute('aria-label', 'Recentrer');
-  const tr = btnAcc('on', () => tournerDirect(!DI.tourne), ico('tourne'));
-  tr.id = 'ditourne';
-  tr.setAttribute('aria-label', 'Tourner tout seul');
-  outils.append(rc, tr);
   const neuf = cree('div', 'dineuf', 'Nouvelle étape');
   neuf.id = 'dineuf';
   v.append(c, vide, msg, outils, neuf);
@@ -175,11 +168,6 @@ function poserDirect(r, f) {
 }
 function tournerDirect(oui) {
   DI.tourne = !!oui;
-  const b = $('#ditourne');
-  if (b) {
-    b.classList.toggle('on', DI.tourne);
-    b.setAttribute('aria-pressed', DI.tourne ? 'true' : 'false');
-  }
 }
 function camDirect(aspect) {
   const v = DI.vue,

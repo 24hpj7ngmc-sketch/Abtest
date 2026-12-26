@@ -44,7 +44,6 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct.plein .dihisto{display:none}
 #direct.plein .dioutils{right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:3}
 #direct.plein.sansmodele .dioutils{display:flex}
-#direct.plein.sansmodele .dioutils #dicentre,#direct.plein.sansmodele .dioutils #ditourne{display:none}
 #direct.plein .dimsg,#direct.plein .diancien{top:auto;bottom:calc(118px + env(safe-area-inset-bottom))}
 #direct.plein .dineuf{top:auto;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3}
 #direct .dineuf{position:absolute;left:50%;top:12px;padding:7px 13px;border-radius:999px;background:var(--a-ac);color:#fff;font-size:13px;font-weight:600;opacity:0;transform:translate(-50%,8px);pointer-events:none}

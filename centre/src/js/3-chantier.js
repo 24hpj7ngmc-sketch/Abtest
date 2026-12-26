@@ -709,7 +709,6 @@ function construireChantier() {
   };
   $('#dicv').addEventListener('pointerdown', touche);
   $('#dicv').addEventListener('wheel', touche, { passive: true });
-  $('#dicentre').addEventListener('click', () => (CH.auto = true));
 }
 // le code et le texte, deux bulles en plein écran (25/12, sa demande) : on les déplace au doigt (le code par son titre), leur coin
 // change leur taille ; places et tailles gardées à part debout (d) et couché (c). Hors du plein écran, le code reprend sa place dans l'onglet

@@ -60,7 +60,6 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct.plein .dihisto{display:none}
 #direct.plein .dioutils{right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:3}
 #direct.plein.sansmodele .dioutils{display:flex}
-#direct.plein.sansmodele .dioutils #dicentre,#direct.plein.sansmodele .dioutils #ditourne{display:none}
 #direct.plein .dimsg,#direct.plein .diancien{top:auto;bottom:calc(118px + env(safe-area-inset-bottom))}
 #direct.plein .dineuf{top:auto;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3}
 #direct .dineuf{position:absolute;left:50%;top:12px;padding:7px 13px;border-radius:999px;background:var(--a-ac);color:#fff;font-size:13px;font-weight:600;opacity:0;transform:translate(-50%,8px);pointer-events:none}
@@ -688,13 +687,6 @@ function construireDirect() {
   ouvre.id = 'diouvrir';
   ouvre.hidden = true;
   outils.append(ouvre);
-  const rc = btnAcc('', () => recentrerDirect(true), ico('cible'));
-  rc.id = 'dicentre';
-  rc.setAttribute('aria-label', 'Recentrer');
-  const tr = btnAcc('on', () => tournerDirect(!DI.tourne), ico('tourne'));
-  tr.id = 'ditourne';
-  tr.setAttribute('aria-label', 'Tourner tout seul');
-  outils.append(rc, tr);
   const neuf = cree('div', 'dineuf', 'Nouvelle étape');
   neuf.id = 'dineuf';
   v.append(c, vide, msg, outils, neuf);
@@ -793,11 +785,6 @@ function poserDirect(r, f) {
 }
 function tournerDirect(oui) {
   DI.tourne = !!oui;
-  const b = $('#ditourne');
-  if (b) {
-    b.classList.toggle('on', DI.tourne);
-    b.setAttribute('aria-pressed', DI.tourne ? 'true' : 'false');
-  }
 }
 function camDirect(aspect) {
   const v = DI.vue,
@@ -1636,7 +1623,6 @@ function construireChantier() {
   };
   $('#dicv').addEventListener('pointerdown', touche);
   $('#dicv').addEventListener('wheel', touche, { passive: true });
-  $('#dicentre').addEventListener('click', () => (CH.auto = true));
 }
 // le code et le texte, deux bulles en plein écran (25/12, sa demande) : on les déplace au doigt (le code par son titre), leur coin
 // change leur taille ; places et tailles gardées à part debout (d) et couché (c). Hors du plein écran, le code reprend sa place dans l'onglet
@@ -3095,7 +3081,7 @@ garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
-const VERSION = '2ae98329e1b7';
+const VERSION = '7c15fe14e705';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || DEM.s) return;
   try {

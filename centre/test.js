@@ -174,6 +174,7 @@ async function essai(nav, url, appareil) {
     Object.assign(F[2], { page: 'livraison/index.html', heure: ici() });
     await attend('il revient', () => !document.querySelector('#diouvrir').hidden);
   }
+  dit('en bas à droite, seulement « Ouvrir »', await p.evaluate(() => document.querySelectorAll('.dioutils button').length === 1));
   await p.locator('#diouvrir').tap();
   await p.waitForURL(/ouvrir\.html/);
   await attend('la vraie page s’ouvre, le centre est quitté, le retour reste visible', () => ((f = document.querySelector('iframe')) => f && f.src.endsWith('/livraison/') && !document.querySelector('canvas') && document.querySelector('a').getBoundingClientRect().height >= 44)());
