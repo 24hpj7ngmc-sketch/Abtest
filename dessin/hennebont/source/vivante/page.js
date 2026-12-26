@@ -37,8 +37,13 @@ const lin = new THREE.Color(), GB = { value: MA.grandBruit() }, OMBRE = { value:
   for (let i = 0; i < n * n; i++) A[i] = d[i * 4 + 1] / 255;
   for (const r of [2, 3]) for (const [sx, sy] of [[1, n], [n, 1]]) { for (let l = 0; l < n; l++) { let t = 0; const o = l * sy; for (let i = -r; i < n; i++) { if (i + r < n) t += A[o + (i + r) * sx]; if (i - r - 1 >= 0) t -= A[o + (i - r - 1) * sx]; if (i >= 0) B[o + i * sx] = t / (2 * r + 1); } } [A, B] = [B, A]; }
   TOITS.h = Uint8Array.from({ length: n * n }, (_, i) => (d[i * 4 + 1] > 128 ? d[i * 4] : 0));
-  const u = new Uint8Array(n * n); for (let i = 0; i < u.length; i++) u[i] = Math.min(255, A[i] * 255);
-  const t = new THREE.DataTexture(u, n, n, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; OMBRE.value = t;
+  // les rues, floutées aussi : ce qui en est loin, au milieu des maisons, devient jardin
+  x.fillStyle = '#000'; x.fillRect(0, 0, n, n); x.strokeStyle = '#fff'; x.lineCap = x.lineJoin = 'round';
+  for (const [, , larg, , q] of PL.ar) { x.lineWidth = ((larg / 10 + 5) / lx) * n; x.beginPath(); for (let i = 0; i < q.length; i += 2) x.lineTo(((q[i] / 10 - PL.x0) / lx) * n, ((q[i + 1] / 10 - PL.z0) / lz) * n); x.stroke(); }
+  const dr = x.getImageData(0, 0, n, n).data, u = new Uint8Array(n * n * 2);
+  for (let i = 0; i < n * n; i++) { u[i * 2] = Math.min(255, A[i] * 255); u[i * 2 + 1] = dr[i * 4]; }
+  TOITS.pris = u;
+  const t = new THREE.DataTexture(u, n, n, THREE.RGFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; OMBRE.value = t;
 }
 const cadreZone = new THREE.Vector4(PL.x0, PL.z0, 1 / (PL.x1 - PL.x0), 1 / (PL.z1 - PL.z0));
 const nuages = { value: 1 }, NUAGE = 'uniform sampler2D gb; uniform float temps, nuages; float nuage(vec2 p){ vec2 q = p / 1500. + vec2(temps * .0035, temps * .0012); float n = texture2D(gb, q).r * .7 + texture2D(gb, q * 2.9 + .4).g * .3; return 1. - nuages * .55 * smoothstep(.5, .62, n); }\n';
@@ -46,18 +51,20 @@ const nuages = { value: 1 }, NUAGE = 'uniform sampler2D gb; uniform float temps,
 function habit(nom, o = {}) {
   const T = o.toile === undefined ? MA.MATIERES[nom]() : o.toile || {}, m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: o.rug || 0.92, metalness: 0, ...T });
   if (T.normalMap) m.normalScale.set(o.relief || 1, o.relief || 1);
+  m.customProgramCacheKey = () => nom + JSON.stringify([o.sol, o.cour, o.vert, o.taches]); // sinon three réutilise le programme d'une autre matière (l'herbe des cours ne se voyait pas)
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { gb: GB, omb: OMBRE, cz: { value: cadreZone }, temps, nuages });
     s.vertexShader = 'attribute float aH; varying vec3 vMonde; varying float vH;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMonde = position; vH = aH;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (o.sol ? ' if (objectNormal.y > .5) objectNormal = normalize(objectNormal * vec3(2.4, 1., 2.4));' : ''));
-    s.fragmentShader = NUAGE + 'uniform sampler2D omb; uniform vec4 cz; varying vec3 vMonde; varying float vH;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= ' + (T.map ? '1.55' : '1.0') + ';' + (o.sol && T.map ? ' diffuseColor.rgb *= mix(vec3(1.), texture2D(map, vMapUv.yx * .29 + .37).rgb / .62, .55);' : '') + ' { vec4 g = texture2D(gb, ' + (o.sol ? 'vMonde.xz / 210.' : 'vec2(vMonde.x + vMonde.z, vMonde.y * 1.6) / 34.') + '); float k = ' + (o.sol ? '(g.r - .5) * ' + (o.taches || '.7') : '(g.r - .5) * .26 + (g.g - .5) * .12') + '; diffuseColor.rgb *= 1. + k; ' + (o.vert ? 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.08, .55), clamp((g.g - .46) * 2.6, 0., .75));' : '') + (o.sol ? 'float a = texture2D(omb, (vMonde.xz - cz.xy) * cz.zw).r; diffuseColor.rgb *= 1. - .62 * smoothstep(.02, .75, a);' : 'diffuseColor.rgb *= mix(.7, 1., smoothstep(-.4, 2.6, vH)); diffuseColor.rgb = mix(diffuseColor.rgb * vec3(.72, .8, .66), diffuseColor.rgb, smoothstep(-.2, 1.1 + g.g * 1.3, vH));') + ' }').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directDiffuse *= nuage(vMonde.xz);');
+    if (o.cour) s.uniforms.herbe = { value: MA.MATIERES.herbe().map };
+    s.fragmentShader = NUAGE + 'uniform sampler2D omb, herbe; uniform vec4 cz; varying vec3 vMonde; varying float vH;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= ' + (T.map ? '1.55' : '1.0') + ';' + (o.sol && T.map ? ' diffuseColor.rgb *= mix(vec3(1.), texture2D(map, vMapUv.yx * .29 + .37).rgb / .62, .55);' : '') + ' { vec4 g = texture2D(gb, ' + (o.sol ? 'vMonde.xz / 210.' : 'vec2(vMonde.x + vMonde.z, vMonde.y * 1.6) / 34.') + '); float k = ' + (o.sol ? '(g.r - .5) * ' + (o.taches || '.7') : '(g.r - .5) * .26 + (g.g - .5) * .12') + '; diffuseColor.rgb *= 1. + k; ' + (o.cour ? '{ vec2 o2 = texture2D(omb, (vMonde.xz - cz.xy) * cz.zw).rg; vec4 v = texture2D(gb, vMonde.xz / 95.); float jar = smoothstep(.5, .25, o2.g) * smoothstep(.36, .44, v.r); vec3 h = texture2D(herbe, vMonde.xz / 5.5).rgb * vec3(.235, .3, .085) * 1.5 * (.7 + v.g * .7); vec3 gra = diffuseColor.rgb * vec3(.92, .84, .7); diffuseColor.rgb = mix(mix(diffuseColor.rgb, gra, smoothstep(.5, .25, o2.g)), h, jar); }' : '') + (o.vert ? 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.08, .55), clamp((g.g - .46) * 2.6, 0., .75));' : '') + (o.sol ? 'float a = texture2D(omb, (vMonde.xz - cz.xy) * cz.zw).r; diffuseColor.rgb *= 1. - .62 * smoothstep(.02, .75, a);' : 'diffuseColor.rgb *= mix(.7, 1., smoothstep(-.4, 2.6, vH)); diffuseColor.rgb = mix(diffuseColor.rgb * vec3(.72, .8, .66), diffuseColor.rgb, smoothstep(-.2, 1.1 + g.g * 1.3, vH));') + ' }').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directDiffuse *= nuage(vMonde.xz);');
   };
   return m;
 }
 const HAB = {
-  s_route: [habit('bitume', { sol: 1, rug: 0.88, taches: '.55' }), 7], s_trottoir: [habit('dalles', { sol: 1, rug: 0.9 }), 5], s_paves: [habit('paves', { sol: 1, rug: 0.86, taches: '.6' }), 2.6], s_herbe: [habit('herbe', { sol: 1, vert: 1, rug: 1 }), 5.5], s_gravier: [habit('gravier', { sol: 1, rug: 1 }), 4],
+  s_route: [habit('bitume', { sol: 1, rug: 0.88, taches: '.55' }), 7], s_trottoir: [habit('dalles', { sol: 1, rug: 0.9 }), 5], s_cour: [habit('dalles', { sol: 1, rug: 0.92, cour: 1 }), 5], s_paves: [habit('paves', { sol: 1, rug: 0.86, taches: '.6' }), 2.6], s_herbe: [habit('herbe', { sol: 1, vert: 1, rug: 1 }), 5.5], s_gravier: [habit('gravier', { sol: 1, rug: 1 }), 4],
   enduit: [habit('enduit', { rug: 0.95, relief: 0.5 }), 5.5], granit: [habit('granit', { rug: 0.93 }), 3.6], ardoise: [habit('ardoise', { rug: 0.58, relief: 0.9 }), 3.6], m: [habit('', { toile: null, rug: 0.8 }), 1]
 };
-const SOLS = { [0x5b5f66]: ['s_route', 0x6c6b68], [0xd9c39a]: ['s_paves', 0xb3a78f], [0xcdb68c]: ['s_gravier', 0xb09e7e], [0xb9b6ae]: ['s_trottoir', 0xa3a099], [0x857a6e]: ['s_gravier', 0x7d746a], [0x7b7f86]: ['s_route', 0x7d7d7c], [0x4f8a45]: ['s_herbe', 0x4c5a30], [0x86bd58]: ['s_herbe', 0x6c8440], [0xb5b3a4]: ['s_gravier', 0xa8a494], [0xc4bba6]: ['s_trottoir', 0xb3ada0], [0x93b86a]: ['s_herbe', 0x718446], [0x8a6a4a]: ['m', 0x5a4632] };
+const SOLS = { [0x5b5f66]: ['s_route', 0x6c6b68], [0xd9c39a]: ['s_paves', 0xb3a78f], [0xcdb68c]: ['s_gravier', 0xb09e7e], [0xb9b6ae]: ['s_trottoir', 0xa3a099], [0x857a6e]: ['s_gravier', 0x7d746a], [0x7b7f86]: ['s_route', 0x7d7d7c], [0x4f8a45]: ['s_herbe', 0x4c5a30], [0x86bd58]: ['s_herbe', 0x6c8440], [0xb5b3a4]: ['s_gravier', 0xa8a494], [0xc4bba6]: ['s_cour', 0xb3ada0], [0x93b86a]: ['s_herbe', 0x718446], [0x8a6a4a]: ['m', 0x5a4632] };
 const ARDS = [0x4a5260, 0x545c6a, 0x414955, 0x5b6270], ENDS = [0xf2ece0, 0xeae0cc, 0xe6e3dc, 0xf6f1e6, 0xddd0b8, 0xe9d9c4, 0xd8d6cf], PORTES = [0x4f6f8f, 0x7a3b34, 0x4d6b52, 0xe8e4da];
 const paquets = new Map(), TUILE = 170;
 {
@@ -80,6 +87,11 @@ const paquets = new Map(), TUILE = 170;
     (W[ch] = W[ch] || K.make(4)).items.push(x);
   });
   for (const ch in W) paquets.set(ch, W[ch].bake({}).ch[ch]);
+  // où sont les cours et jardins (pour y planter)
+  const n = 1024, k = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), q = paquets.get('s_cour').p; k.canvas.width = k.canvas.height = n; k.fillStyle = '#fff';
+  const X = v => ((v - PL.x0) / (PL.x1 - PL.x0)) * n, Z = v => ((v - PL.z0) / (PL.z1 - PL.z0)) * n;
+  for (let i = 0; i < q.length; i += 9) { k.beginPath(); k.moveTo(X(q[i]), Z(q[i + 2])); k.lineTo(X(q[i + 3]), Z(q[i + 5])); k.lineTo(X(q[i + 6]), Z(q[i + 8])); k.fill(); }
+  const dc = k.getImageData(0, 0, n, n).data; TOITS.cour = (x, z) => { const i = Math.floor(Z(z)) * n + Math.floor(X(x)); return dc[i * 4] > 128 && !TOITS.pris[i * 2 + 1] && TOITS.pris[i * 2] < 20; };
 }
 // les triangles d'une matière, rangés par carrés de ville (le téléphone ne dessine que ce qu'il voit), avec leurs mesures de toile
 function poserMatiere(c, mat, ech, o = {}) {
@@ -230,7 +242,7 @@ function espece(nom, g, L, mat, o = {}) {
 }
 const peau = matVif(false, { rug: 0.85, env: 0.7 }), carros = matVif(false, { rug: 0.2, metal: 0.15, env: 1.25 }), poil = matVif(false, { rug: 0.95, hanche: '.4', quatre: 1, env: 0.7 }), petit = matVif(false, { rug: 0.95, hanche: '.22', env: 0.7 }), plume = matVif(true, { rug: 0.8 });
 V.plan.gar.forEach(([x, z, a], i) => { const q = a / 100, r = K.hash3(i, 3, 1, 4); (V.garees = V.garees || []).push({ genre: 'citadine', x: x / 10 + Math.sin(q) * 1.3, z: z / 10 + Math.cos(q) * 1.3, y: V.sol(x / 10, z / 10) + 0.02, ry: q, vu: 1, teinte: Math.abs(r), g2: ['citadine', 'suv', 'utilitaire'][r > 0.85 ? 2 : r > 0.2 ? 1 : 0] }); });
-for (const g of ['citadine', 'suv', 'utilitaire']) for (const [q, L, l] of [['', V.voitures.filter(c => c.genre === g), 520], ['gar_', V.garees.filter(c => c.g2 === g), 300]]) { espece(q + g, B.voiture(g), L, carros, { t1: CARR, loin: 55 }); espece(q + g + '_loin', B.voiture(g, false), L, carros, { t1: CARR, des: 55, loin: l }); }
+for (const g of ['citadine', 'suv', 'utilitaire']) for (const [q, L, l] of [['', V.voitures.filter(c => c.genre === g), 520], ['gar_', V.garees.filter(c => c.g2 === g), 300]]) { espece(q + g, B.voiture(g), L, carros, { t1: CARR, loin: 55 }); espece(q + g + '_loin', B.voiture(g, false), L, carros, { t1: CARR, des: 55, loin: 120 }); espece(q + g + '_point', B.voiture(g, 0), L, carros, { t1: CARR, des: 120, loin: l }); }
 espece('bus', duKit(ETRES.voiture('bus')), V.voitures.filter(c => c.genre === 'bus'), carros);
 espece('hommes', B.habitant(false), V.habitants.filter((h, i) => i % 2), peau, { t1: HAUTS, loin: 190 });
 espece('femmes', B.habitant(true), V.habitants.filter((h, i) => !(i % 2)), peau, { t1: HAUTS, loin: 190 });
@@ -276,6 +288,7 @@ const ARB = [];
 {
   const r = K.rng(91);
   for (const [X, Z, k] of PL.arb) { const x = X / 10, z = Z / 10, h = (k === 1 ? 10.5 : k ? 5 : 7.5) * (0.72 + r() * 0.62); ARB.push([x, V.sol(x, z) - 0.1, z, h, r() * TAU, 0.8 + r() * 0.34, Math.floor(r() * 3)]); }
+  for (let x = PL.x0 + 5; x < PL.x1 - 5; x += 7.5) for (let z = PL.z0 + 5; z < PL.z1 - 5; z += 7.5) { const X = x + r() * 6 - 3, Z = z + r() * 6 - 3, p = r(); if (p < 0.62 && TOITS.cour(X, Z)) ARB.push([X, V.sol(X, Z) - 0.1, Z, p < 0.34 ? 2 + r() * 1.6 : 3.8 + r() * 3.4, r() * TAU, 0.78 + r() * 0.36, Math.floor(r() * 3)]); }
   const near = ARB.length;
   for (let i = 0; i < LOIN.arb.length; i += 2) ARB.push([LOIN.arb[i], 0, LOIN.arb[i + 1], 8 + r() * 6, r() * TAU, 0.78 + r() * 0.3, 0]);
   // la hauteur du terrain lointain
@@ -386,7 +399,7 @@ function heureDuJour(h) {
   // l'ombre : fine quand on est près, large quand on voit la ville ; elle suit ce qu'on regarde
   const r = clamp(vue.d * 1.25, 60, 900), cran = Math.round(h * 20), loin = Math.hypot(vue.x - om.x, vue.z - om.z);
   om.n++;
-  if (cran !== om.h || loin > r * 0.12 || Math.abs(r - om.r) > r * 0.12 || (r < 260 && om.n % 2 === 0)) {
+  if (cran !== om.h || loin > r * 0.12 || Math.abs(r - om.r) > r * 0.12 || (r < 260 && om.n % 3 === 0)) {
     const c = soleil.shadow.camera;
     if (loin > r * 0.12 || Math.abs(r - om.r) > r * 0.12) Object.assign(om, { x: vue.x, z: vue.z, r });
     om.h = cran;
@@ -600,4 +613,4 @@ $('#charge').remove();
 document.body.classList.add('pret');
 if (essai) window.ESSAI = { formes, V, vue, cible, suivre, R, finale, image, S, infos: () => R.info.render, regle(o) { if (o.h !== undefined) heure = o.h; Object.assign(cible, o); Object.assign(vue, o); vol = null; if (o.el !== undefined) vue.fixe = true; }, touchePoint, sousDoigt, get heure() { return heure; }, tous };
 else if (hote) { finale.niveau = 1; finesse = 0.75; R.setPixelRatio(Math.min(devicePixelRatio, 2) * finesse); R.setSize(innerWidth, innerHeight, false); hote.pret(); requestAnimationFrame(boucle); }
-else { if (!doux) { Object.assign(vue, { d: 900, el: 0.34, az: -0.35, x: 60, z: 120 }); voler({ x: 150, z: -120, d: loinVille(), az: 0.5 }, 3.6); } requestAnimationFrame(boucle); } // l'arrivée : on survole le Blavet, puis on plonge sur la ville
+else { if (!doux && !navigator.webdriver) { Object.assign(vue, { d: 900, el: 0.34, az: -0.35, x: 60, z: 120 }); voler({ x: 150, z: -120, d: loinVille(), az: 0.5 }, 3.6); } requestAnimationFrame(boucle); } // (photographiée par le Direct : pas d’arrivée, son film de 3 s la rejouait en boucle) l’arrivée : on survole le Blavet, puis on plonge sur la ville

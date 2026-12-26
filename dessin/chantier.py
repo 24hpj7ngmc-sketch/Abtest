@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+# Allumer son panneau, puis dire chaque étape (26/12, « tu es censé l'ajouter tout seul ») : la toute première commande d'une conversation.
+#   python3 dessin/chantier.py "Ville de Hennebont" "Commencé : j'allège la ville, puis je l'agrandis."
+#   python3 dessin/chantier.py "Ville de Hennebont" "Je lis comment les maisons sont dessinées."
+# Le panneau et la phrase partent tout de suite, sans photo ni code. Si ce travail a déjà montré un écran, il revient seul juste après.
+# Le reste se passe à direct_blender.py : --nouveau, --ou atelier, --en-ligne… ; changer d'écran : direct_blender.py --chantier … --page … --ecran …
+import os, subprocess, sys
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
+from direct_blender import Firestore, lire_json, meme, sac_du_chantier
+
+
+def ecran_retenu(titre, suivi):
+    if suivi.get('page'):
+        return suivi
+    try:
+        L = [f for f in Firestore().panneaux() if meme(f.get('titre', '')) == meme(titre) and f.get('page')]
+    except (OSError, ValueError):
+        return {}
+    return max(L, key=lambda f: f['heure'], default={})
+
+
+if __name__ == '__main__':
+    if len(sys.argv) < 3 or sys.argv[1].startswith('--'):
+        sys.exit('Direct : python3 dessin/chantier.py "Titre du grand travail" "ce que je fais, en une phrase simple"')
+    titre, phrase, reste = sys.argv[1], sys.argv[2], sys.argv[3:]
+    depot, blend = sac_du_chantier(titre)
+    os.chdir(depot)
+    suivi = lire_json(blend + '.direct/suivi.json', {})
+    eteint = (not suivi or suivi.get('fini')) and not {'--en-ligne', '--fin', '--page', '--dossier'} & set(reste)
+    ecran = ecran_retenu(titre, suivi) if eteint else {}
+    lance = lambda *o: subprocess.run([sys.executable, os.path.join(ICI, 'direct_blender.py'), '--chantier', titre, *o]).returncode
+    if lance('--note', phrase, *reste):
+        sys.exit(1)
+    print('Direct : le panneau « %s » est allumé.' % titre if eteint else 'Direct : étape affichée.', flush=True)
+    if ecran and lance('--page', ecran['page'], '--avant', ecran.get('avant') or '', *(['--couche'] if ecran.get('couche') else [])):
+        print('Direct : l’écran d’avant n’a pas pu être photographié, donne le tien (--page … --ecran …).')
+    elif eteint and not ecran:
+        print('Direct : dès que tu sais quel écran tu travailles : direct_blender.py --chantier "%s" --page … --ecran "#bouton".' % titre)

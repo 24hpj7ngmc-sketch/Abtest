@@ -78,12 +78,17 @@ function ordreGarde() {
     return [];
   }
 }
-// les chantiers montrés : ceux des dernières 24 heures (et toujours le dernier), le plus récent d'abord, sauf ceux qu'on a rangés à la main
+// un même travail (le même titre) = un seul panneau, celui de sa dernière conversation
+const memeTitre = f => String(f.titre || f.session).trim().toLowerCase();
+// les chantiers montrés : tous sauf les rangés (`--ranger`), le plus récent d'abord, sauf ceux qu'on a déplacés à la main
 function listeChantiers() {
   const F = [...CC.tous.keys()].map(s => champChantier(s, 'fiche')).sort((a, b) => (a.heure < b.heure ? 1 : -1)),
     tourne = f => !FINIS.includes(f.etat) && !ficheVieille(f),
     // s'il y en a trop, ceux qui tournent passent d'abord
-    L = F.filter((f, i) => !i || Date.now() - Date.parse(f.heure) < 864e5).sort((a, b) => tourne(b) - tourne(a)).slice(0, CC.max).map(f => f.session),
+    L = F.filter(f => !f.range)
+      .sort((a, b) => tourne(b) - tourne(a))
+      .filter((f, i, T) => T.findIndex(g => memeTitre(g) === memeTitre(f)) === i)
+      .slice(0, CC.max).map(f => f.session),
     O = ordreGarde(),
     r = s => (O.includes(s) ? O.indexOf(s) : -1);
   return L.sort((a, b) => r(a) - r(b) || (a < b ? 1 : -1));
@@ -235,7 +240,12 @@ function majMur(L) {
   $('#dicmur .diccht>span').textContent = nb(L.length) + (L.length > 1 ? ' chantiers' : ' chantier') + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
   for (const s of L) dansChantier(s, () => majTuile(s));
 }
-const ETATS_CC = { attend: 'T’attend', enligne: 'En ligne', fini: 'Terminé', pause: 'En pause', encours: 'En cours' };
+const ETATS_CC = { attend: 'T’attend', enligne: 'Validé', fini: 'Terminé', pause: 'En pause', encours: 'En cours' };
+// un chantier fini, vérifié et en ligne (`--en-ligne`) : « Validé », et quand (l'heure, ou le jour si c'est plus vieux)
+function valideLe(f) {
+  const d = new Date(f.heure);
+  return 'Validé ' + (d.toDateString() === new Date().toDateString() ? 'à ' + d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0') : 'le ' + d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }));
+}
 function majTuile(s) {
   const e = CC.tous.get(s),
     t = tuileChantier(s),
@@ -249,7 +259,7 @@ function majTuile(s) {
     img = CH.P.length ? (g && g.img && performance.now() - CH.tImg < 6000 ? g.img : '') : vus.reduce((x, y) => y.img || x, ''),
     mettre = (n, x) => n.textContent !== x && (n.textContent = x);
   t.el.dataset.etat = CH.reseau === 'horsligne' ? 'pause' : et;
-  mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : et === 'encours' ? rythmeChantier(s) : ETATS_CC[et]);
+  mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : et === 'encours' ? rythmeChantier(s) : et === 'enligne' ? valideLe(f) : ETATS_CC[et]);
   mettre(t.n.children[1], f.titre || 'Chantier');
   mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (CH.G.length || FINIS.includes(et) ? '' : 'Le travail commence…'));
   t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);

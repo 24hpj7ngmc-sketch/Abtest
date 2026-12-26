@@ -156,6 +156,26 @@ async function essai(nav, url, appareil) {
   await attend('une question simple s’ouvre aussi en grand', () => ((d = document.querySelector('#demande')) => d && d.querySelector('h2').textContent === 'Je publie ?' && d.querySelector('img'))());
   await p.locator('#demande .demtete button').last().tap();
   await attend('« Voir le code » ouvre le chantier', () => !document.querySelector('#demande') && document.querySelector('#dinom').textContent === 'Chantier b');
+  // validé : la coche et l'heure, sur le panneau et en grand ; elle s'éteint quand le chantier reprend
+  await p.locator('#dictout').tap();
+  dit('un chantier en ligne est « Validé », avec l’heure et la coche', await p.evaluate(() => ((e = document.querySelector('.diccarte[data-etat=enligne]')) => /Validé (à \d+ h \d\d|le )/.test(e.textContent) && getComputedStyle(e, '::after').backgroundImage.includes('svg') && document.querySelectorAll('.diccarte[data-etat=enligne]').length === 1)()));
+  await p.locator('.diccarte', { hasText: 'Chantier c' }).locator('.diccouvrir').tap();
+  await attend('en grand aussi', () => document.querySelector('#direct').hasAttribute('data-valide') && /Validé/.test(document.querySelector('#diphrase').textContent) && getComputedStyle(document.querySelector('#dietat')).backgroundImage.includes('svg'));
+  Object.assign(F[2], { etat: 'encours', heure: ici() });
+  await attend('la coche s’éteint quand il reprend', () => !document.querySelector('#direct').hasAttribute('data-valide'));
+  Object.assign(F[2], { etat: 'enligne', heure: ici() });
+  // le tri : une nouvelle conversation du même travail reprend son panneau ; un chantier rangé quitte l'écran, son prochain envoi le ramène
+  await p.locator('#dictout').tap();
+  F.push({ session: 'e', titre: 'chantier C ', qui: 'Claude', etat: 'encours', pense: '', n: 0, heure: ici() });
+  L.e = [];
+  await attend('le même travail garde un seul panneau', () => ((T = [...document.querySelectorAll('.diccarte')].map(e => e.textContent)) => T.length === 4 && T.some(t => /chantier C/.test(t)) && !T.some(t => /Chantier c/.test(t)))());
+  Object.assign(F[3], { range: 1, heure: ici() });
+  await p.waitForTimeout(1100);
+  F[4].heure = ici();
+  await attend('un chantier rangé quitte l’écran', () => document.querySelectorAll('.diccarte').length === 3 && !/Tout nouveau/.test(document.querySelector('#dicc').textContent));
+  delete F[3].range;
+  F[3].heure = ici();
+  await attend('il revient quand on y retravaille', () => /Tout nouveau/.test(document.querySelector('#dicc').textContent));
   dit('aucune erreur', !erreurs.length, erreurs);
   await c.close();
 }
