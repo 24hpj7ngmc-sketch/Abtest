@@ -411,10 +411,11 @@ function heureDuJour(h) {
 
 // ---------------------------------------------------------------- la caméra, à la « Clash » : on attrape la carte d'un doigt, on touche pour s'approcher
 const doux = matchMedia('(prefers-reduced-motion: reduce)').matches, portrait = () => innerWidth < innerHeight;
-const MIN = 26, MAX = 1900, BORD = [LOIN.x0 + 900, LOIN.x0 + LOIN.ni * LOIN.c - 900, LOIN.z0 + 900, LOIN.z0 + LOIN.nj * LOIN.c - 900];
+const MIN = 26, MAX = LEGER ? 40000 : 1900, // l'appli montre toute sa zone d'un coup
+   BORD = [LOIN.x0 + 900, LOIN.x0 + LOIN.ni * LOIN.c - 900, LOIN.z0 + 900, LOIN.z0 + LOIN.nj * LOIN.c - 900];
 const loinVille = () => (portrait() ? 560 : 430);
 const vue = { az: 0.5, el: 0.8, d: 430, x: 150, y: 18, z: -120 }, cible = { d: 430, x: 150, y: 18, z: -120 };
-const pente = d => 0.63 + 0.17 * lisse(3.6, 5.6, Math.log(d)) - 0.3 * lisse(6.1, 7, Math.log(d)); // 36° dans la rue, 46° au-dessus de la ville, 29° tout au loin pour voir la vallée
+const pente = d => 0.63 + 0.17 * lisse(3.6, 5.6, Math.log(d)) - 0.3 * lisse(6.1, 7, Math.log(d)) + 0.6 * lisse(7.6, 8.6, Math.log(d)); // 36° dans la rue, 46° au-dessus de la ville, 29° tout au loin pour voir la vallée
 let suivi = null, touche = 0, vol = null, geste = null, vx = 0, vz = 0, repos = 0, fov = 42, pos0 = null;
 const P = new Map(), c0 = R.domElement, rayon = new THREE.Raycaster(), ecran = new THREE.Vector2();
 const mes = () => { const p = [...P.values()], n = p.length; return n ? { n, x: p.reduce((a, q) => a + q.x, 0) / n, y: p.reduce((a, q) => a + q.y, 0) / n, e: n > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0, a: n > 1 ? Math.atan2(p[0].y - p[1].y, p[0].x - p[1].x) : 0 } : null; };
@@ -536,7 +537,9 @@ function poserCam() {
   let y = vue.y + Math.sin(el) * vue.d;
   y = Math.max(y, PAYS.haut(x, z) + 2);
   cam.position.set(x, y, z);
-  cam.near = clamp(vue.d * 0.03, 0.4, 8);
+  const grand = Math.max(1, vue.d / 1900); // de très haut : le ciel et la brume reculent
+  cam.near = clamp(vue.d * 0.03, 0.4, 8 * grand);
+  if (LEGER) { cam.far = 9000 * grand; ciel.scale.setScalar(grand); S.fog.far = 4200 * grand ** 1.3; }
   cam.lookAt(vue.x, vue.y, vue.z);
   cam.updateProjectionMatrix();
 }
