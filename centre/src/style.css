@@ -279,3 +279,5 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct .diccduree:empty{display:none}
 #direct .diccduree.plus{background:#a7f3c0;color:#052e16}
 @media (orientation:landscape){#direct .diccarte:not(.sans) .diccn{bottom:0}#direct .diccarte:not(.sans) .diccduree{position:absolute;left:calc(-66.67% + 7px);bottom:6px;margin:0}#direct .diccarte[data-n="3"][data-etat=enligne]:not(.sans)::after{top:40%}}
+@media (orientation:portrait){#direct .diccarte[data-n="3"][data-etat=enligne]::after{top:calc(100% - 34px);width:50px;height:50px;margin:-25px}}
+@media (orientation:landscape){#direct .diccarte.sans .diccduree{position:absolute;right:8px;top:8px;margin:0}#direct .diccarte.sans[data-etat=enligne]::after{top:64%}}
