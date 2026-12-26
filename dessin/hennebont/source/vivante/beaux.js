@@ -44,6 +44,7 @@ export function voiture(genre, fin = true) { // fin = false : la même, allégé
   L.push(L[L.length - 1].map(p => [0, p[1], p[2] - 0.01]));
   f.nappe(L, (i, j) => { const q = i - 1, cote = j === 2 || j === 7, haut = j > 2 && j < 7; if (van) { if (cote && (q === 3 || q === 4)) return [VERRE, 0]; if (haut && q === 3) return [VERRE, 0]; } else { if (cote && q >= pb && q <= ar + 0) return [VERRE, 0]; if (haut && (q === pb || q === ar)) return [VERRE, 0]; } if (j === 0 || j === 9) return [q >= 0 && q < n - 1 ? 0xffffff : NOIR, q >= 0 && q < n - 1 ? 1 : 4]; return [0xffffff, 1]; });
   f.boite(1.62, 0.12, 4.1, 0, 0.23, -1.3, NOIR, 4);
+  if (fin === 0) { f.boite(1.86, 0.4, 0.62, 0, 0.3, 0, NOIR, 4); f.boite(1.86, 0.4, 0.62, 0, 0.3, -2.62, NOIR, 4); return f.geo(); } // au loin, la silhouette suffit
   for (const s of [1, -1]) for (const z of [0, -2.62]) { // passage de roue, pneu, jante
     const P = (x, r0, bas) => Array.from({ length: rr + 1 }, (_, i) => { const t = (i / rr) * Math.PI * 2; return [s * x, Math.max(bas || 0, 0.325 + Math.sin(t) * r0), z + Math.cos(t) * r0]; }), o = { envers: s < 0 };
     f.nappe([P(0.8, 0.4, 0.2), P(0.918, 0.4, 0.2), P(0.92, 0.385, 0.2), P(0.92, 0.001, 0.2)], (i) => [i ? 0x08090a : 0x101113, 4], o);
