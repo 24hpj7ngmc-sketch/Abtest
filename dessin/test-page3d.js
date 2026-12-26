@@ -138,6 +138,8 @@ module.exports = async function testPage3d(chromium, args, note) {
     });
     await tape('#abiblio');
     await tape('#abib3d', 400);
+    // (le volet s'ouvre sur Projets depuis le 26/12 : ce test suit les catégories)
+    await tape('#p3vcats', 600);
     const entete3 = await ev(() => {
       const h = document.querySelector('#ahaut');
       return {

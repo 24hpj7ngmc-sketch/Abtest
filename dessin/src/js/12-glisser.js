@@ -10,13 +10,6 @@
 // GESTE.qui : le geste en cours (« glisser », ou « tirer » : tirer pour actualiser, 12-rafraichir.js), l'un empêche l'autre ;
 // GESTE.clic : quand le dernier des deux a été lâché (pas de clic juste après, sur le bouton où le doigt s'était posé).
 const GESTE = { qui: '', clic: 0 };
-// le sens d'un geste qui commence : 'h' (de côté), 'b' (vers le bas), 'v' (vers le haut), '' (pas encore décidé)
-function sensGeste(dx, dy) {
-  const ax = Math.abs(dx),
-    ay = Math.abs(dy);
-  if (ax > ay) return ax >= 8 ? 'h' : '';
-  return ay >= 6 ? (dy > 0 ? 'b' : 'v') : '';
-}
 const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
 (() => {
   // g : le geste en cours ; fin : le dernier glissé lâché (sa page finit de glisser)

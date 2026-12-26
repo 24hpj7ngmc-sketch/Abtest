@@ -25,7 +25,6 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 .btn.primary:hover{background:var(--acc2)}
 .btn.danger{color:var(--bad)}
 .btn.sm{height:36px;padding:0 12px;font-size:13.5px}
-.btn.ghost{background:transparent;border-color:transparent}
 .btn:disabled{opacity:.5;cursor:default}
 .ib{width:44px;height:44px;border:0;border-radius:11px;background:transparent;display:inline-grid;place-items:center;flex:none}
 .ib:hover{background:var(--sf2)}
@@ -181,7 +180,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .mbody p{margin:10px 0;color:var(--mu)}
 .mfoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 18px;flex-wrap:wrap}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-.prev-img{display:block;max-width:100%;max-height:52vh;margin:10px auto;border-radius:10px;border:1px solid var(--ln)}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;font-size:14px;margin:8px 0 12px}
 .pop{position:fixed;z-index:60;background:var(--sf);border:1px solid var(--ln);border-radius:13px;box-shadow:var(--shadow);padding:5px;min-width:220px;display:grid}
 .pop button{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border:0;background:transparent;border-radius:9px;font-weight:600;text-align:left;white-space:nowrap}

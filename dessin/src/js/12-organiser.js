@@ -17,38 +17,6 @@ function sauverOrdre() {
     localStorage.setItem('atelier.ordre', JSON.stringify(ORDRE));
   } catch (_) {}
 }
-// ranger une liste d'objets selon l'ordre gardé (les nouveaux à la fin, dans leur ordre de départ) ; id(x) : la clé de chacun
-function selonOrdre(L, ordre, id) {
-  const rang = x => {
-    const i = (ordre || []).indexOf(id(x));
-    return i < 0 ? 1e6 : i;
-  };
-  return L.map((x, i) => [x, i]).sort((a, b) => rang(a[0]) - rang(b[0]) || a[1] - b[1]).map(a => a[0]);
-}
-// la ligne d'une section en mode rangement : sa tuile, son nom, (pour une collection) l'œil, puis la poignée ; o.extra : d'autres boutons
-// avant l'œil (les tuiles de la page 3D : renommer, supprimer) ; o.fixe : une ligne qui ne se déplace pas (« Récemment »)
-function ligneOrg(o) {
-  const l = cree('div', 'arow aorg' + (o.cache ? ' cachee' : '') + (o.fixe ? ' fixe' : ''));
-  if (!o.fixe) l.dataset.o = o.id;
-  l.appendChild(o.tuile);
-  const tx = cree('span', 'atx');
-  tx.appendChild(cree('b', '', o.titre));
-  l.appendChild(tx);
-  for (const b of o.extra || []) l.appendChild(b);
-  if (o.oeil) {
-    const e = btnAcc('aoeil', o.oeil, ico(o.cache ? 'oeilbarre' : 'oeil'));
-    e.setAttribute('aria-label', (o.cache ? 'Montrer ' : 'Cacher ') + o.titre);
-    e.setAttribute('aria-pressed', o.cache ? 'false' : 'true');
-    l.appendChild(e);
-  }
-  if (o.fixe) return l;
-  const p = cree('span', 'apoignee');
-  p.appendChild(ico('poignee'));
-  p.setAttribute('role', 'button');
-  p.setAttribute('aria-label', 'Glisser pour déplacer ' + o.titre);
-  l.appendChild(p);
-  return l;
-}
 // glisser les lignes d'une boîte par leur poignée ; fini(ids) reçoit le nouvel ordre
 function rangeable(box, fini) {
   box.addEventListener('pointerdown', e => {

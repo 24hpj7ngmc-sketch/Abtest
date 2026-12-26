@@ -104,6 +104,11 @@ def meme(titre):
     return titre.strip().lower()
 
 
+def sac_du_chantier(titre):
+    depot = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip() or os.getcwd()
+    return depot, '/tmp/direct-%s.blend' % hashlib.sha1((depot + titre).encode()).hexdigest()[:10]
+
+
 def lire_json(p, defaut):
     try:
         with open(p, encoding='utf-8') as f:
@@ -237,7 +242,12 @@ class Chantier:
         ajouter_ligne(self.sac, genre, data)
 
     def fiche(self, etat, pense=''):
-        self.ligne('F', {'session': self.session, 'titre': self.titre, 'qui': self.qui, 'ou': self.ou, 'etat': etat, 'pense': pense, 'heure': maintenant()})
+        f = {'session': self.session, 'titre': self.titre, 'qui': self.qui, 'ou': self.ou, 'etat': etat, 'pense': pense, 'heure': maintenant()}
+        # l'écran travaillé, retenu avec le panneau : la prochaine conversation du même travail le remontre seule (chantier.py)
+        s = lire_json(os.path.join(self.sac, 'suivi.json'), {})
+        if s.get('page') and not os.path.isabs(s['page']):
+            f.update(page=s['page'], avant=s.get('avant') or '', couche=int(bool(s.get('couche'))))
+        self.ligne('F', f)
 
     def facteur(self):
         lancer_facteur(self.sac, {'dossier': self.dossier})
@@ -539,7 +549,7 @@ if __name__ == '__main__':
     a.add_argument('--montrer', metavar='FICHIER', help='un croquis ou une vidéo, en grand dans le centre de contrôle (avec --attend : sous la question)')
     a.add_argument('--choix', action='append', default=[], metavar='"A · Titre : explication"', help='avec --attend : un choix possible (à répéter)')
     a.add_argument('--conseil', type=int, default=0, help='avec --choix : le numéro du choix conseillé (1, 2…)')
-    a.add_argument('--en-ligne', action='store_true', help='le chantier est fini et publié')
+    a.add_argument('--en-ligne', action='store_true', help='le chantier est fini, vérifié et publié : grande coche « Validé » au centre de contrôle')
     a.add_argument('--fin', action='store_true', help='le travail est terminé')
     a.add_argument('--facteur', help=argparse.SUPPRESS)
     a = a.parse_args()
@@ -547,8 +557,8 @@ if __name__ == '__main__':
     if a.ranger:
         sys.exit(print('Direct : %d chantier(s) rangé(s).' % Firestore().ranger(a.ranger)))
     if a.chantier:
-        depot = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip() or os.getcwd()
-        a.titre, a.blend = a.chantier, a.blend or '/tmp/direct-%s.blend' % hashlib.sha1((depot + a.chantier).encode()).hexdigest()[:10]
+        depot, b = sac_du_chantier(a.chantier)
+        a.titre, a.blend = a.chantier, a.blend or b
         if not a.nouveau and not a.dossier and not os.path.exists(a.blend + '.direct/chantier.json'):
             # un même travail garde son panneau : un titre inconnu est refusé, sauf --nouveau
             try:
@@ -558,7 +568,8 @@ if __name__ == '__main__':
             if T and meme(a.chantier) not in map(meme, T):
                 sys.exit('Direct : aucun panneau ne s’appelle « %s ». Un même travail garde son panneau : reprends un de ces titres (%s), ou ajoute --nouveau si c’est vraiment un nouveau travail. Rien n’est branché.' % (a.chantier, ' ; '.join('« %s »' % t for t in T)))
         # la suite d'un chantier déjà branché (une note, la fin) ne le rebranche pas
-        if not os.path.exists(a.blend + '.direct/suivi.json') or a.page or a.suivre:
+        s = lire_json(a.blend + '.direct/suivi.json', {})
+        if not s or a.page or a.suivre or (s.get('fini') and not (a.fin or a.en_ligne)):
             a.suivre = a.suivre or [depot]
     if a.ecran:
         # toucher chaque bouton, dès qu'il est là (4 s au plus)
@@ -586,6 +597,11 @@ if __name__ == '__main__':
     sac = blend and blend + '.direct'
     if not a.titre and not (sac and os.path.exists(os.path.join(sac, 'chantier.json'))):
         sys.exit('Direct : --titre manque (le premier lancement d’un chantier).')
+    if a.en_ligne and not a.dossier:
+        # « Validé » au centre de contrôle : jamais pour un travail qui n'est pas publié
+        g = lambda *o: subprocess.run(['git', *o], capture_output=True, text=True)
+        if g('fetch', '-q', 'origin', 'main').returncode == 0 and (g('merge-base', '--is-ancestor', 'HEAD', 'FETCH_HEAD').returncode or g('status', '--porcelain', '-uno').stdout.strip()):
+            sys.exit('Direct : pas validé, ce travail n’est pas encore sur main (commit, puis push). La coche « Validé » attend ; --fin si le travail s’arrête sans être publié.')
     a.fin = a.fin or a.en_ligne
     guet = bool(a.modele or a.niveau)
     if not (a.script or a.pense or a.note or a.fin or a.image or guet or a.suivre or a.attend or a.montrer):

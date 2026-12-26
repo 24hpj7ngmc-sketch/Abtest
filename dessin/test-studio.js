@@ -161,7 +161,7 @@ module.exports = async function testStudio(chromium, args, note) {
     await tape('#stouvrir', 300);
     verifie('« Ouvrir » : l’écran de l’étape, par-dessus l’en-tête', (await vu('#stetape')) && (await ev(() => document.querySelector('#stetape .sttitre b').textContent === 'Tourelle de feu' && document.querySelector('#stetape').dataset.e === 'concept')));
     const pas = await ev(() => [...document.querySelectorAll('#stpas button')].map(x => x.className.trim() + ':' + x.textContent));
-    verifie('la barre : Commande faite, Concept en cours, trois à venir', pas.length === 5 && /^fait:Commande/.test(pas[0]) && /ici on:22D\/Concept/.test(pas[1]) && pas[4] === ':5Final', pas.join(' / '));
+    verifie('la barre : Commande faite, Concept en cours, trois à venir', pas.length === 5 && /^fait:Commande/.test(pas[0]) && /ici on:22D\/Concept/.test(pas[1]) && pas[4] === ':5Simulation', pas.join(' / '));
     verifie('l’étape Concept montre ses trois feuilles guides', (await p.locator('#stconcept .stfeuillec').count()) === 3);
     m = await mesures('#stetape');
     verifie('écran d’étape : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));

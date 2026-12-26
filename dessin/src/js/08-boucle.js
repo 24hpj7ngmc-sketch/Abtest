@@ -4,7 +4,8 @@ let tPrec=0;
 function boucle(now){
   requestAnimationFrame(boucle);
   const dt=Math.min(.1,(now-tPrec)/1000||0);tPrec=now;
-  if(S.anim){S.t+=dt;for(const o of courant)K.pose(o,S.t,0,1);dirty=true;}
+  // (l'Accueil et la Bibliothèque couvrent la vue : l'animation attend, seul un vrai changement est dessiné)
+  if(S.anim&&!accOuvert()){S.t+=dt;for(const o of courant)K.pose(o,S.t,0,1);dirty=true;}
   animerVue(dt);
   // le Direct (12-direct.js) dessine sa scène à lui
   if(DI.on){boucleDirect(now);return;}

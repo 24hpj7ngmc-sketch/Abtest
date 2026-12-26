@@ -240,7 +240,12 @@ function majMur(L) {
   $('#dicmur .diccht>span').textContent = nb(L.length) + (L.length > 1 ? ' chantiers' : ' chantier') + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
   for (const s of L) dansChantier(s, () => majTuile(s));
 }
-const ETATS_CC = { attend: 'T’attend', enligne: 'En ligne', fini: 'Terminé', pause: 'En pause', encours: 'En cours' };
+const ETATS_CC = { attend: 'T’attend', enligne: 'Validé', fini: 'Terminé', pause: 'En pause', encours: 'En cours' };
+// un chantier fini, vérifié et en ligne (`--en-ligne`) : « Validé », et quand (l'heure, ou le jour si c'est plus vieux)
+function valideLe(f) {
+  const d = new Date(f.heure);
+  return 'Validé ' + (d.toDateString() === new Date().toDateString() ? 'à ' + d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0') : 'le ' + d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }));
+}
 function majTuile(s) {
   const e = CC.tous.get(s),
     t = tuileChantier(s),
@@ -254,7 +259,7 @@ function majTuile(s) {
     img = CH.P.length ? (g && g.img && performance.now() - CH.tImg < 6000 ? g.img : '') : vus.reduce((x, y) => y.img || x, ''),
     mettre = (n, x) => n.textContent !== x && (n.textContent = x);
   t.el.dataset.etat = CH.reseau === 'horsligne' ? 'pause' : et;
-  mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : et === 'encours' ? rythmeChantier(s) : ETATS_CC[et]);
+  mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : et === 'encours' ? rythmeChantier(s) : et === 'enligne' ? valideLe(f) : ETATS_CC[et]);
   mettre(t.n.children[1], f.titre || 'Chantier');
   mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (CH.G.length || FINIS.includes(et) ? '' : 'Le travail commence…'));
   t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);
