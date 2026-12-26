@@ -686,7 +686,8 @@ function crewHomeApply(v, rawI) {
   // un adjoint a changé mon île : je l'applique à la mienne, pour de vrai, et je la sauve (sans me téléporter)
   CR.applying = true;
   try {
-    const P = islParse(crewIleMaisons(v), true);
+    const P = islParse(crewIleMaisons(v), true),
+      avant = LB.on ? palAvant() : null;
     islApply(P.v, P.terr, P.evo, P.place, P.inv, P.grand);
     terrSave();
     ilCheck();
@@ -694,6 +695,7 @@ function crewHomeApply(v, rawI) {
     else LB.y = Math.max(LB.y, walkAt(LB.x, LB.z, 1e9));
     toast('Ton crew a changé ton île');
     toastT = 3;
+    if (avant && P.evo > avant.e) palGrandir(avant, P.evo); // (V26.0) un adjoint a amélioré le Hall
   } catch (e) {
     console.error(e);
   }

@@ -212,6 +212,8 @@ function islVisit(peer, isl, who) {
     VISIT.mine = { vil: save.vil, evo: save.evo, place: save.place };
     VISIT.on = true;
   }
+  if (first && PALM.on) palMonteeFin(); // je change d'île pendant « l'île grandit » : on arrête là
+  const avant = !first && LB.on ? palAvant() : null; // (V26.0) l'île où je suis monte de niveau : je la vois grandir
   VISIT.peer = peer;
   VISIT.nom = who || ''; // (crew céleste) le nom de l'hôte : son étage du palais (palaisEtages)
   if (LB.tool !== 'main' && LB.tool !== 'arme' && !crewBatit()) {
@@ -241,9 +243,11 @@ function islVisit(peer, isl, who) {
     SND.play('pure');
   } else if (Math.hypot(LB.x, LB.z) > RI - 2) lobSpawn();
   else LB.y = Math.max(LB.y, walkAt(LB.x, LB.z, 1e9));
+  if (avant && P.evo > avant.e) palGrandir(avant, P.evo);
 }
 function islHome(why) {
   if (!VISIT.on) return;
+  if (PALM.on) palMonteeFin();
   const m = VISIT.mine;
   VISIT.on = false;
   VISIT.mine = null;

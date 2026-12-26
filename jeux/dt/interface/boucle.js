@@ -22,6 +22,7 @@ let saveT = 10,
 const sprJ = { f: 0, r: 0, full: 0 };
 function frame(now) {
   requestAnimationFrame(frame);
+  if (CADENCE.trop(now)) return; // 60 images par seconde au plus (cadence.js, module commun)
   const dtReel = (now - last) / 1000;
   let dt = Math.min(0.05, dtReel);
   last = now;

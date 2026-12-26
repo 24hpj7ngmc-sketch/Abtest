@@ -1,5 +1,7 @@
 # Dernier Toit — fiche de reprise (V6.7, 01/12/2026)
 
+**V8.5** (26/12, publiée avec le lobby V26.0) : 60 images par seconde au plus (module commun `cadence.js`, en tête de `frame`) : un écran à 120 Hz faisait chauffer le téléphone.
+
 **V8.4 (ménage du master qualité)** (09/12, publiée avec le lobby V22.3) : code mort retiré (`guideNear`, `GUIDER`, `fxPoseTout`, `btnUlt`, `GLASS`) ; module commun `ath.js` recopié (les pings par-dessus les autres joueurs) ; tests remis à jour (`multitest`, `joueurstest` : noms à 24 caractères depuis la V19.2) ; références `images.js` (21, refaites au commit de départ : la branche n'en change aucun pixel) et `ecrans.js` (14 : seul le numéro de version change) refaites. Rien d'autre ne change pour le joueur. Bilan : `qualite/RAPPORT.md`.
 
 **V8.3 (master qualité)** (6/12, publiée avec le lobby V18.8) : le panneau DEV passe au-dessus du panneau de la vague (`#devP`, z-index : sa colonne de droite ne répondait plus) ; une liste de joueurs abîmée ne casse plus les pseudos, la mini-carte ni la liste des alliés (`multiEcran`, `multiCarte`, `hud.js`) ; tests remis à jour (lexique, écran de fin commun), références des images et des écrans refaites.

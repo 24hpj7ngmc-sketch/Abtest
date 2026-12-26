@@ -30,7 +30,7 @@ function ilCheck() {
   const L = Math.max(1, Math.min(6, Math.max(save.evo || 0, bLv('hall'))));
   if (L === save.evo && RI === ilR(L) && MHc === mountH()) return;
   const e0 = save.evo,
-    avant = e0 && L > e0 && ILG && LB.on ? palAvant() : null; // (V19.21) la grande île grandit sous tes yeux (lobby/paliers.js)
+    avant = e0 && L > e0 && LB.on ? palAvant() : null; // (V19.21 ; V26.0 : toutes les îles) l'île grandit sous tes yeux (lobby/paliers.js)
   save.evo = L;
   MHc = mountH();
   terrSetR(ilR(L));

@@ -14,6 +14,7 @@
 @ouvre
 ../ath/ath.js
 ../commun/marche.js
+../commun/cadence.js
 ../commun/carte-menu.js
 ../commun/portail-menu.js
 ../commun/charte.js

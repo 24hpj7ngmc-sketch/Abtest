@@ -14,6 +14,7 @@ function resize() {
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
+  if (CADENCE.trop(now)) return; // 60 images par seconde au plus (commun/cadence.js)
   // un jeu est ouvert dans son cadre (lobby/jeux.js : jeuOuvert) : le lobby est en pause (ni boucle, ni rendu, ni sons), le facteur du multi continue
   const jo = jeuOuvert();
   if (jo) {

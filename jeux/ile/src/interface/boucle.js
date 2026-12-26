@@ -16,6 +16,7 @@ let last = performance.now(),
   musCb = false; // (île vivante) le dernier « combat » dit au lobby pour la musique
 function frame(now) {
   requestAnimationFrame(frame);
+  if (CADENCE.trop(now)) return; // 60 images par seconde au plus (cadence.js, module commun)
   let dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
   last = now;
   if (slowT > 0) {

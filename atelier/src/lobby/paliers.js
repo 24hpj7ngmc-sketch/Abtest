@@ -236,7 +236,8 @@ function palNeige(x, z) {
 }
 
 // ================= (V19.21, étape 2) « L'ÎLE GRANDIT SOUS TES YEUX » =================
-// Quand la grande île passe au niveau suivant (ilCheck, lobby/evolution.js ; ou « Voir l'île grandir » dans le menu DEV), environ 12 s :
+// Quand une île passe au niveau suivant (ilCheck, lobby/evolution.js ; ou « Voir l'île grandir » dans le menu DEV), environ 12 s. Depuis la V26.0, sur toutes les îles, et
+// chez ceux qui sont dessus (islVisit, lobby/multi.js) ou dont un adjoint a amélioré le Hall (crewHomeApply, lobby/crew.js) ; hors grande île : même ciel, pas de nom de paysage.
 // la caméra monte et tourne autour de l'île ; le sol s'étend jusqu'au nouveau bord ; le relief (collines, montagne) et la forêt poussent ; les bâtiments surgissent
 // du centre vers le bord ; les îlots montent du vide (palier 6) ; le ciel passe à celui du nouveau palier ; une fanfare (MUSIQUE 'montee') ; « NIVEAU n » à l'écran.
 // L'île est déjà dans son nouvel état (sauvegarde, réseau) : seul le dessin est animé (le terrain affiché, l'échelle de la forêt, des bâtiments, des îlots).
@@ -257,7 +258,7 @@ function palAvant() {
   return { R: RI, e: Math.max(1, Math.min(6, save.evo || 1)), x: LB.x, z: LB.z, yaw: LB.yaw };
 }
 function palGrandir(avant, e1) {
-  if (!ILG || !LB.on || !TP) return false;
+  if (!LB.on || !TP || PALM.on) return false;
   const VX = new Float32Array(NV),
     VZ = new Float32Array(NV),
     RG = new Float32Array(NV);
@@ -280,8 +281,8 @@ function palGrandir(avant, e1) {
     D: new Float32Array(NV),
     C1: TCo.slice(), // les couleurs et l'éclairage du sol final : ils arrivent avec le relief
     N1: TNo.slice(),
-    E0: palCiel(avant.e),
-    E1: palCiel(e1),
+    E0: ILG ? palCiel(avant.e) : null, // (une île de taille normale garde son ciel)
+    E1: ILG ? palCiel(e1) : null,
     x: LB.x,
     z: LB.z,
     yaw: LB.yaw,
@@ -323,7 +324,7 @@ function palBanniere(n) {
     n +
     '</div>' +
     '<div style="font-size:19px;margin-top:4px">' +
-    PALNOM[n] +
+    (ILG ? PALNOM[n] : '') +
     '</div>';
   setTimeout(() => (d.style.opacity = '1'), 1500);
   setTimeout(() => (d.style.opacity = '0'), 8500);
@@ -418,6 +419,7 @@ function palMontee(dt) {
   // la forêt, l'herbe et les rivières poussent avec le relief
   if (PKS.foret) PKS.foret.scale.y = g;
   if (PKS.herbe && PKS.herbe.grp) PKS.herbe.grp.scale.y = g;
+  if (PAY && !PKS.on) PAY.root.scale.y = g; // (V26.0) sans les packs : les arbres, les rochers et les habitants montent avec le sol
   if (PAY) for (const R of PAY.riv) R.m.visible = fin || g > 0.97;
   if (typeof CITV !== 'undefined' && CITV && CITV.userData.palS)
     CITV.scale.setScalar(fin ? 1 : 0.55 + 0.45 * palK(t, 4, 7.5));
@@ -451,6 +453,7 @@ function palMonteeFin() {
   const M = PALM;
   M.on = false;
   PKS_LOIN.loin = M.loin;
+  if (PAY) PAY.root.scale.y = 1;
   if (PKS.foret) PKS.foret.scale.y = 1;
   if (PKS.herbe && PKS.herbe.grp) PKS.herbe.grp.scale.y = 1;
   if (typeof CITV !== 'undefined' && CITV) {

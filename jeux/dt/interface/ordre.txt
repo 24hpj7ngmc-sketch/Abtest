@@ -17,4 +17,5 @@ tutoriel.js
 lobby.js
 regles.js
 multi.js
+cadence.js
 boucle.js

@@ -2,6 +2,8 @@
 
 Fiche courte, à lire en 5 minutes. Tout l'historique (ce qui a été demandé et fait, version par version, avec les mesures et les « non vérifié ») est dans `HISTORIQUE.md`. Le contrat avec le lobby est dans `LOBBY.md`. Le détail fichier par fichier du code est dans `src/LISEZMOI.md`.
 
+**V3.27 (26/12, publiée avec le lobby V26.0) :** 60 images par seconde au plus (module commun `cadence.js`, en tête de `frame`) : un écran à 120 Hz faisait chauffer le téléphone.
+
 **V3.26 (09/12, publiée avec le lobby V22.4) :** module commun `ath.js` recopié : « Compétence » rétréci (8 px) pour rentrer dans son rond.
 
 **V3.25 (ménage du master qualité, 09/12, publiée avec le lobby V22.3) :** le Guide (`#guideV`) passe au-dessus de l'ATH (`z-index: 3`, comme `#mapV` en V3.12 : ses boutons étaient sous la mini-carte) ; module commun `ath.js` recopié (les pings par-dessus les autres joueurs sur la carte) ; `tout.sh` et `vite.sh` voient un test qui plante sans ligne « RATÉ » (code de sortie). Rien d'autre ne change pour le joueur. Bilan : `qualite/RAPPORT.md`.
