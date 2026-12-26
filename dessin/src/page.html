@@ -14,6 +14,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>/*@TITRE@*/ — Atelier du dessinateur</title>
+<!-- « Centre de contrôle » (26/12), l'appli à part : la même page ouverte avec ?centre, son nom et son icône. Pas de manifeste : l'icône garde
+     l'adresse entière, code du Direct compris -->
+<script>window.CENTRE=/[?&]centre\b/.test(location.search);if(CENTRE){document.title='Centre de contrôle';document.documentElement.classList.add('centreapp');const q=s=>document.querySelector(s);q('link[rel=manifest]').remove();q('meta[name=apple-mobile-web-app-title]').content='Contrôle';q('link[rel=apple-touch-icon]').href='centre-180.png';q('link[rel=icon]').href='centre-180.png';}</script>
 <style>
 /*@STYLE@*/</style>
 </head>

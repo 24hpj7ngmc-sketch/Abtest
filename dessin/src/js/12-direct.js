@@ -149,14 +149,14 @@ function ouvrirDirect() {
   placerDirect();
   sceneDirect();
   try {
-    history.replaceState(null, '', '#direct');
+    if (!CENTRE) history.replaceState(null, '', '#direct');
   } catch (_) {}
   DI.dirty = true;
   let plein = false;
   try {
     plein = localStorage.getItem('atelier.direct.plein') === '1';
   } catch (_) {}
-  if (plein) pleinDirect(true, true);
+  if (plein || CENTRE) pleinDirect(true, true);
   majDirect();
   verifierDirect();
   // le chantier (12-direct2-chantier.js) : sa fiche relue toutes les 2 secondes

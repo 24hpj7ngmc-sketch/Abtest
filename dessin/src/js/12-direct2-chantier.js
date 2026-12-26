@@ -48,9 +48,11 @@ const CH = {
 const CH_BLOC = 12000;
 (function () {
   const m = /^#direct=(.+)$/.exec(location.hash);
-  if (!m) return;
   try {
-    localStorage.setItem(CH.cle, decodeURIComponent(m[1]));
+    if (m) localStorage.setItem(CH.cle, decodeURIComponent(m[1]));
+    // l'appli « Centre de contrôle » garde le code dans son adresse : son icône l'emporte
+    if (CENTRE) return history.replaceState(null, '', '#direct' + (localStorage.getItem(CH.cle) ? '=' + localStorage.getItem(CH.cle) : ''));
+    if (!m) return;
     history.replaceState(null, '', '#direct');
   } catch (_) {}
 })();
@@ -181,7 +183,7 @@ function proposerRelier() {
     }
   });
   b.append(i, ok, m);
-  $('#direct .dihisto').prepend(b);
+  (CENTRE ? $('#direct') : $('#direct .dihisto')).prepend(b);
 }
 // ---------------------------------------------------------------- les pièces
 function ajouterGroupe(g) {

@@ -14,6 +14,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>L’Île des Cinq — Atelier du dessinateur</title>
+<!-- « Centre de contrôle » (26/12), l'appli à part : la même page ouverte avec ?centre, son nom et son icône. Pas de manifeste : l'icône garde
+     l'adresse entière, code du Direct compris -->
+<script>window.CENTRE=/[?&]centre\b/.test(location.search);if(CENTRE){document.title='Centre de contrôle';document.documentElement.classList.add('centreapp');const q=s=>document.querySelector(s);q('link[rel=manifest]').remove();q('meta[name=apple-mobile-web-app-title]').content='Contrôle';q('link[rel=apple-touch-icon]').href='centre-180.png';q('link[rel=icon]').href='centre-180.png';}</script>
 <style>
 /* Style de la visionneuse. Téléphone d'abord. La page ne défile jamais ; seuls les listes, les panneaux et la rangée des réglages défilent.
    Depuis le 03/12 (étape 3 de l'Atelier pro) : la page 3D (en fin de fichier) ; les modes (Retoucher, scène, Comparer) gardent leurs barres. */
@@ -1250,6 +1253,8 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct.chantier.plein .dictout{top:calc(4px + var(--sat))!important}
 #direct.chantier.plusieurs .dil1{padding-right:112px}
 #direct.chantier.plusieurs .dietat{width:24px;padding:0;justify-content:center;gap:0;font-size:0}
+.centreapp #dicplein,.centreapp #diplein{display:none!important}
+.centreapp #direct>.direlier{position:absolute;z-index:9;left:16px;right:16px;top:calc(124px + var(--sat))}
 ::view-transition-group(dichoisi){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 @media (orientation:landscape){
   #direct .dicc{flex-direction:row;overflow:auto hidden;touch-action:pan-x;scroll-snap-type:x proximity}
@@ -7366,7 +7371,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=199;
+const NUMERO_ATELIER=200;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -9357,7 +9362,7 @@ const jumeau = r => (PAS_PAREILS.includes(r) ? r : r.slice(r.indexOf('|') + 1));
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = 'ea5005af1dea16b1';
+const EMPREINTE_PAGE = '4e88a473eb6333e6';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -10647,14 +10652,14 @@ placerEntete();
 placerDirect();
 sceneDirect();
 try {
-history.replaceState(null, '', '#direct');
+if (!CENTRE) history.replaceState(null, '', '#direct');
 } catch (_) {}
 DI.dirty = true;
 let plein = false;
 try {
 plein = localStorage.getItem('atelier.direct.plein') === '1';
 } catch (_) {}
-if (plein) pleinDirect(true, true);
+if (plein || CENTRE) pleinDirect(true, true);
 majDirect();
 verifierDirect();
 // le chantier (12-direct2-chantier.js) : sa fiche relue toutes les 2 secondes
@@ -11411,9 +11416,11 @@ tPrec: 0
 const CH_BLOC = 12000;
 (function () {
 const m = /^#direct=(.+)$/.exec(location.hash);
-if (!m) return;
 try {
-localStorage.setItem(CH.cle, decodeURIComponent(m[1]));
+if (m) localStorage.setItem(CH.cle, decodeURIComponent(m[1]));
+// l'appli « Centre de contrôle » garde le code dans son adresse : son icône l'emporte
+if (CENTRE) return history.replaceState(null, '', '#direct' + (localStorage.getItem(CH.cle) ? '=' + localStorage.getItem(CH.cle) : ''));
+if (!m) return;
 history.replaceState(null, '', '#direct');
 } catch (_) {}
 })();
@@ -11544,7 +11551,7 @@ rate(/HTTP 4/.test(x.message) ? 'Ce lien n’est pas le bon.' : 'Pas de réseau 
 }
 });
 b.append(i, ok, m);
-$('#direct .dihisto').prepend(b);
+(CENTRE ? $('#direct') : $('#direct .dihisto')).prepend(b);
 }
 // ---------------------------------------------------------------- les pièces
 function ajouterGroupe(g) {
@@ -25847,7 +25854,7 @@ let accueilAuDepart=false;
 try{accueilAuDepart=EC?EC.e==='accueil':!lireHash()&&!sessionStorage.getItem('atelier.accueil');sessionStorage.setItem('atelier.accueil','vu');}catch(_){}
 if(EC&&EC.e==='accueil'){ACC.page=PAGES_ACC[EC.p]?EC.p:'accueil';ACC.filtre=String(EC.f||'tout');ACC.q=String(EC.q||'');ACC.tri=TRIS.some(t=>t[0]===EC.tri)?EC.tri:'nom';}
 // le Direct (12-direct.js) : l'adresse #direct, la 2D (« Direct » de Planche) ou un rechargement sur cet onglet ; pas d'accueil avant
-const directDepart=location.hash==='#direct'||ouvrirDepart==='direct'||!!(EC&&EC.e==='direct');
+const directDepart=CENTRE||location.hash==='#direct'||ouvrirDepart==='direct'||!!(EC&&EC.e==='direct');
 if(directDepart)accueilAuDepart=false;
 // le Studio (12-studio.js) : l'adresse #studio, la 2D (« Studio » de Planche) ou un rechargement sur cet onglet
 const studioDepart=!directDepart&&(location.hash==='#studio'||ouvrirDepart==='studio'||!!(EC&&EC.e==='studio'));
@@ -25885,7 +25892,7 @@ requestAnimationFrame(boucle);
 // la mise à jour toute seule (12-a-jour.js) : jamais pendant un geste, sous une feuille ouverte, dans l'éditeur ou un mode, dans une étape du
 // Studio, ni devant un film ou un chantier du Direct (en revenant dans l'appli : seulement pas en plein écran)
 window.VIS.ajour=AJOUR;
-suivreMiseAJour(PAGE,retour=>ECRAN.pret&&!GESTE.qui&&enVitrine3()&&!STU.ouverte&&!DI.plein&&!CIL.plein
+suivreMiseAJour(PAGE,retour=>ECRAN.pret&&!GESTE.qui&&enVitrine3()&&!STU.ouverte&&(!DI.plein||(CENTRE&&(CC.on||retour)))&&!CIL.plein
 &&!(DI.on&&CH.on&&!retour&&(CH.mode!=='direct'||CH.kVu<CH.G.length||!chantiersFinis()))
 &&['#plus','#phmenu','#mmenu','#edsheet','#rpop','#travail','#liste','#voyage'].every(s=>$(s).hidden),noterEcran);
 })();
