@@ -7,7 +7,7 @@
 //   placer3). Dessus : ◀ ▶ au milieu des bords, « Ouvrir » en haut à droite. Le modèle y tourne lentement tout seul (arrêté par le doigt,
 //   reprend après quelques secondes ; jamais si le téléphone demande moins d'animations, ni si les réglages de l'accueil l'ont coupé :
 //   localStorage « atelier.vitrine » = « fixe »). Le doigt tourne et le pincement zoome, pour regarder seulement ;
-// - le volet (12-volet.js) : l'interrupteur [ Catégories | Projets ] au milieu, ses pages de 2 rangées de 4 tuiles ; puis la bande de la
+// - le volet (12-volet.js) : l'interrupteur [ Projets | Catégories ] au milieu, ses pages de 2 rangées de 4 tuiles ; puis la bande de la
 //   catégorie (nom, nombre, loupe, liste ou vignettes), collée sous la vitrine quand le volet est sorti ; puis les modèles de la catégorie
 //   (les lignes de 13-accueil-liste.js).
 // En paysage : la vitrine à gauche (40 % de la largeur), le volet et la liste à droite.
@@ -729,6 +729,7 @@ function demarrer3(EC, volet1) {
     o = null;
     // étape 5 : on arrive sur « Tout » (sauf en venant d'une autre île par son volet)
     P3.ctx = volet1 ? '' : TOUT;
+    if (volet1) VOLET.vol = 'c';
   }
   if (LOT.voulu) chargerLot(LOT.voulu.page).then(ok => ok && montrerVoulu());
   const C = categories3();

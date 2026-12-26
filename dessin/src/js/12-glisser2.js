@@ -1,8 +1,8 @@
-// Glisser depuis le Studio, le Direct et la Bibliothèque (25/12, « une fois au studio, je suis bloqué ») : la suite de 12-glisser.js.
-// - Studio : vers la droite, l'Accueil ; vers la gauche, le Direct. Les colonnes gardent leur défilement : tant qu'elles peuvent encore
-//   défiler dans le sens du doigt, c'est lui ; arrivées au bout (ou dès le départ, vers l'Accueil), le même geste change d'onglet ;
-// - Direct : vers la droite, le Studio ; vers la gauche, la Bibliothèque ; pas depuis la vue 3D (elle tourne) ni la rangée des étapes ;
-// - Bibliothèque : vers la droite, le Direct ; vers la gauche, un petit rebond ;
+// Glisser depuis le Direct, le Studio et la Bibliothèque (25/12, « une fois au studio, je suis bloqué ») : la suite de 12-glisser.js.
+// - Studio : vers la droite, le Direct ; vers la gauche, la Bibliothèque. Les colonnes gardent leur défilement : tant qu'elles peuvent encore
+//   défiler dans le sens du doigt, c'est lui ; arrivées au bout (ou dès le départ, vers le Direct), le même geste change d'onglet ;
+// - Direct : vers la droite, l'Accueil ; vers la gauche, le Studio ; pas depuis la vue 3D (elle tourne) ni la rangée des étapes ;
+// - Bibliothèque : vers la droite, le Studio ; vers la gauche, un petit rebond ;
 // - sur la barre du haut, le geste change toujours d'onglet.
 // Rien ne part de l'écran d'une étape (dessin, vue 3D), d'une feuille ouverte, d'un champ, ni des 20 px du bord gauche (le retour de Safari).
 // Ici ce sont les événements « touch » : le navigateur garde la main sur le défilement des colonnes, et ne la laisse qu'au premier
@@ -16,13 +16,13 @@ function arriverPage(k) {
   document.body.classList.add('glisse');
   if (k === 1 || k === 2) {
     if (k === 1) {
-      construireStudio();
-      majStudio();
-    } else {
       construireDirect();
       majDirect();
+    } else {
+      construireStudio();
+      majStudio();
     }
-    const p = $(k === 1 ? '#studio' : '#direct');
+    const p = $(k === 1 ? '#direct' : '#studio');
     p.style.top = Math.round(haut.getBoundingClientRect().bottom) + 'px';
     p.hidden = false;
     return p;
@@ -40,19 +40,19 @@ function arriverPage(k) {
 }
 function partirPage(k) {
   document.body.classList.remove('glisse');
-  if (k === 1) $('#studio').hidden = !studioOuvert();
-  else if (k === 2) $('#direct').hidden = !DI.on;
+  if (k === 1) $('#direct').hidden = !DI.on;
+  else if (k === 2) $('#studio').hidden = !studioOuvert();
   else {
     PLACE_GL.remove();
     $('#accueil').classList.remove('glvu');
   }
 }
 (() => {
-  // l'onglet montré : 1 le Studio, 2 le Direct, 3 la Bibliothèque, 0 un autre (12-glisser.js s'en occupe)
-  const ici = () => (studioOuvert() ? 1 : DI.on ? (DI.plein ? 0 : 2) : accOuvert() && ongletAcc() === 'biblio' && !ACC.org ? 3 : 0);
+  // l'onglet montré : 1 le Direct, 2 le Studio, 3 la Bibliothèque, 0 un autre (12-glisser.js s'en occupe)
+  const ici = () => (studioOuvert() ? 2 : DI.on ? (DI.plein ? 0 : 1) : accOuvert() && ongletAcc() === 'biblio' && !ACC.org ? 3 : 0);
   // (la Bibliothèque : aussi sa liste, ses scènes, ses suggestions)
-  const page = de => (de === 3 ? PAGES_ACC[ACC.page] : ['', '#studio', '#direct'][de]);
-  const ONGLETS = ['#aaccueil', '#astudio', '#adirect', '#abiblio'];
+  const page = de => (de === 3 ? PAGES_ACC[ACC.page] : ['', '#direct', '#studio'][de]);
+  const ONGLETS = ['#aaccueil', '#adirect', '#astudio', '#abiblio'];
   const allumer = k => ONGLETS.forEach((s, n) => $(s).classList.toggle('actif', n === k));
   let g = null;
   function permis(e) {
@@ -60,7 +60,7 @@ function partirPage(k) {
       de = ici();
     if (!de || e.touches.length !== 1 || GESTE.qui || !t || !t.closest) return 0;
     if (e.touches[0].clientX < GL.bord || t.closest('input,textarea,select,#dicv,.dietapes,#p3volet')) return 0;
-    if ((STU.ouverte && de === 1) || ($('#stfeuille') && !$('#stfeuille').hidden)) return 0;
+    if ((STU.ouverte && de === 2) || ($('#stfeuille') && !$('#stfeuille').hidden)) return 0;
     return t.closest('#ahaut') || t.closest(page(de)) ? de : 0;
   }
   // une rangée sous le doigt peut-elle encore défiler dans ce sens ?
@@ -98,9 +98,9 @@ function partirPage(k) {
     setTimeout(() => {
       if (t.suite) partirPage(t.vers);
       if (fini) {
-        if (t.de === 1) fermerStudio();
-        else if (t.de === 2) fermerDirect();
-        [ouvrirAccueil, ouvrirStudio, ouvrirDirect, () => ouvrirAccueil('biblio')][t.vers]();
+        if (t.de === 1) fermerDirect();
+        else if (t.de === 2) fermerStudio();
+        [ouvrirAccueil, ouvrirDirect, ouvrirStudio, () => ouvrirAccueil('biblio')][t.vers]();
       }
       for (const n of L) n.style.transition = n.style.transform = '';
       GESTE.qui = '';

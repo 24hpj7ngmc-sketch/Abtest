@@ -153,7 +153,7 @@ Tout se lance depuis `atelier/`. Environnement : `export NODE_PATH=/opt/npm-tool
 
 1. Modifier le fichier du sujet dans `src/` (`grep -rn "function toitFin" src/`), puis `prettier --write "src/**/*.js" src/page/style.css` et `node --check` sur le fichier.
 2. `./mktest.sh && node tests/<test du sujet>.js` (la page se reconstruit en 1 s).
-3. Avant de publier : la série qui convient (§4), puis `./publier.sh` (fabrique `index.html` à la racine et la visionneuse `dessin/`), puis demander « Je publie ? » ; commit et push sur `main` seulement après le oui de Grand Dieu tout-puissant (25/12).
+3. Avant de publier : la série qui convient (§4), puis `./publier.sh` (fabrique `index.html` à la racine et la visionneuse `dessin/`), puis commit et push sur `main`, sans redemander (règle du 26/12).
 4. **Numéro de version** : fichier `VERSION` (une ligne) ; `build.py` le met partout.
 5. **Recoller un mini-jeu** : remplacer `ile/ile-pour-lobby.js` ou `dt/dt-pour-lobby.js` (et `dt/LOBBY.md`/`ile/LOBBY.md`) par la livraison du jeu, relancer la série complète ; si `runtables` dit qu'un chiffre a changé : relire les textes concernés, puis mettre la copie de `tables.js` à jour.
 6. **Modèles communs** (héros, armes en main) : on ne modifie que l'original ; `outils/communs.sh` recopie, `outils/communs.sh --verifie` contrôle. Les portraits des héros (`gfx/heros-photos.js`) se refont par `python3 outils/herosphotos.py`.

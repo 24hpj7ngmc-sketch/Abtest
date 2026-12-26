@@ -1,5 +1,5 @@
 // Le volet de la page 3D (sous la vitrine). Son histoire (étapes 4 à 6 de l'Atelier pro, 03/12) est dans JOURNAL.md ; aujourd'hui :
-// - deux volets séparés, Catégories et Projets ; on passe de l'un à l'autre par l'interrupteur [ Catégories | Projets ], au milieu de la
+// - deux volets séparés, Projets (en premier depuis le 26/12) et Catégories ; on passe de l'un à l'autre par l'interrupteur [ Projets | Catégories ], au milieu de la
 //   ligne du volet ; les points des pages à gauche (celles du volet ouvert, aucun s'il n'en a qu'une), « Modifier » à droite ;
 // - chaque volet en pages de 2 rangées de 4 tuiles, toutes de la même hauteur (des cases invisibles remplissent une page à moitié vide) ;
 //   le glissé de côté (défilement natif aimanté, scroll-snap) change de page dans le volet ouvert ; rien ne bouge dessous ;
@@ -20,7 +20,7 @@ const RECENT = '@recent';
 // VOLET.vol : le volet ouvert, 'c' (catégories) ou 'p' (projets) ; VOLET.page : sa page montrée (dans VOLET.pages : { t: 'c' ou 'p', i : son
 // rang }) ; VOLET.modif : le mode « Modifier » (sur les catégories, modifT 'c', ou les projets, 'p' : une seule page, la liste de
 // rangement) ; VOLET.cible : la page vers laquelle il glisse tout seul
-const VOLET = { vol: 'c', page: 0, modif: false, modifT: 'c', retour: '', cible: null, pages: [{ t: 'c', i: 0 }] };
+const VOLET = { vol: 'p', page: 0, modif: false, modifT: 'c', retour: '', cible: null, pages: [{ t: 'p', i: 0 }] };
 const PAR_PAGE = 8;
 // le volet montré est celui des projets (ou sa liste de rangement)
 const voletPrj3 = () => (VOLET.modif ? VOLET.modifT : VOLET.vol) === 'p';
@@ -164,7 +164,7 @@ function remplirVolet3(C, Ct) {
   remplirTeteVolet3();
   placerVolet3();
 }
-// la ligne du volet (étape 6) : les points des pages à gauche, l'interrupteur [ Catégories | Projets ] au milieu, « Modifier » (ou
+// la ligne du volet (étape 6) : les points des pages à gauche, l'interrupteur [ Projets | Catégories ] au milieu, « Modifier » (ou
 // « Terminé ») à droite
 function remplirTeteVolet3() {
   const h = $('#p3vtete');
@@ -176,8 +176,8 @@ function remplirTeteVolet3() {
   bs.setAttribute('role', 'group');
   bs.setAttribute('aria-label', 'Volet');
   for (const [t, nom] of [
-    ['c', 'Catégories'],
-    ['p', 'Projets']
+    ['p', 'Projets'],
+    ['c', 'Catégories']
   ]) {
     const on = (prj ? 'p' : 'c') === t,
       b = btnAcc('p3seg' + (on ? ' actif' : ''), () => basculerVolet3(t));

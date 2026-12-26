@@ -44,7 +44,7 @@ async function essai(nav, url, appareil) {
   p.on('pageerror', e => dit('aucune erreur', false, e.message));
   await p.route('**/essai-direct/**', r => {
     const u = new URL(r.request().url()).pathname,
-      j = u.endsWith('fiche.json') ? { session: 's1', titre: 'Essai', qui: 'Essai', etat: 'pense', pense: '', n: lots, heure: new Date().toISOString() } : u.endsWith('/1.json') ? { n: 1, ...avant } : { n: 2, ...apres };
+      j = u.endsWith('fiche.json') ? { session: 's9', titre: 'Ailleurs', qui: 'Essai', etat: 'encours', pense: '', n: 0, heure: new Date().toISOString() } : u.endsWith('atelier/derniere.json') ? { session: 's1', titre: 'Essai', qui: 'Essai', etat: 'pense', pense: '', n: lots, heure: new Date().toISOString() } : u.endsWith('/1.json') ? { n: 1, ...avant } : { n: 2, ...apres };
     return r.fulfill({ json: j });
   });
   // comme sur iPhone : pas de vrai plein écran du navigateur
@@ -57,6 +57,7 @@ async function essai(nav, url, appareil) {
   });
   await p.goto(url + '#direct=dossier:essai-direct', { waitUntil: 'commit' });
   await attend('ce qui est déjà fait est là', () => window.CHANTIER && CHANTIER.CH.G.length > 0 && CHANTIER.CH.tris > 100, 20000);
+  dit('un chantier d’ailleurs ne prend pas la place', await p.evaluate(() => document.querySelector('#dinom').textContent === 'Essai'));
   await clic('#diplein');
   dit('sans code encore, la fenêtre est là', await p.evaluate(() => document.querySelector('#dicode').offsetHeight > 60 && /s’écriront ici/.test(document.querySelector('#dicode pre').textContent)));
   if (process.env.PHOTO) await p.screenshot({ path: process.env.PHOTO + 'vide' + (appareil.includes('land') ? 1 : 0) + '.png' });
@@ -143,6 +144,80 @@ async function essai(nav, url, appareil) {
   await attend('tourné, les places de départ', () => (document.querySelector('#dicode').getBoundingClientRect().top < document.querySelector('#dinote').getBoundingClientRect().top) === innerHeight > innerWidth);
   await p.setViewportSize({ width: m.W, height: m.H });
   await attend('redressé, celles qu’on a choisies', x => document.querySelector('#dinote').getBoundingClientRect().left === JSON.parse(localStorage.getItem('atelier.direct.bulles'))[innerWidth > innerHeight ? 'c' : 'd'].note.x);
+  // se déplacer (26/12) : un doigt perdu par l'iPhone ne compte plus, deux doigts déplacent sans zoomer, une grande scène se parcourt au sol
+  const g = await p.evaluate(() => {
+    const c = document.querySelector('#dicv'),
+      v = CHANTIER.DI.vue,
+      garde = { ...v },
+      ev = (t, id, x, y) => c.dispatchEvent(new PointerEvent(t, { pointerId: id, isPrimary: id % 2 === 1, clientX: x, clientY: y, pointerType: 'touch' })),
+      geste = (...L) => {
+        const a = { ...v };
+        L.forEach(([x, y], n) => ev('pointerdown', 51 + n, x, y));
+        for (let i = 1; i < 6; i++) L.forEach(([x, y, dx, dy], n) => ev('pointermove', 51 + n, x + (dx * i) / 5, y + (dy * i) / 5));
+        L.forEach((_, n) => ev('pointerup', 51 + n, 0, 0));
+        return { az: v.az - a.az, d: v.d / a.d, x: Math.hypot(v.tx - a.tx, v.tz - a.tz), y: v.ty - a.ty };
+      };
+    ev('pointerdown', 40, 90, 90);
+    const o = { perdu: geste([150, 200, 60, 0]), deux: geste([150, 200, 40, 30], [220, 200, 44, 30]), pince: geste([150, 200, -40, 0], [220, 200, 40, 0]) };
+    Object.assign(v, garde);
+    return o;
+  });
+  dit('un doigt tourne, même après un doigt perdu', Math.abs(g.perdu.az) > 10 && g.perdu.d === 1, g);
+  dit('deux doigts déplacent sans zoomer, et zooment en s’écartant', g.deux.d === 1 && Math.abs(g.deux.y) + g.deux.x > 0.01 && g.pince.d < 0.6, g);
+  // une grande scène se parcourt comme une carte (12-direct3-carte.js) : glisser, toucher, pincer, les bords, « Centrer »
+  const k = await p.evaluate(() => {
+    const C = CHANTIER,
+      v = C.DI.vue,
+      c = document.querySelector('#dicv'),
+      q = c.getBoundingClientRect(),
+      X = q.left + q.width / 2,
+      Y = q.top + q.height / 2,
+      garde = [{ ...v }, C.CH.boite, C.CH.sol],
+      ev = (t, id, x, y) => c.dispatchEvent(new PointerEvent(t, { pointerId: id, isPrimary: id === 61, clientX: x, clientY: y, pointerType: 'touch' })),
+      image = n => {
+        for (let i = 0; i < n; i++) C.carte.pas(0.05);
+      },
+      o = {};
+    C.CH.boite = { min: [-500, 0, -500], max: [500, 40, 500] };
+    C.CH.auto = false;
+    C.carte.CARTE.tout = 3000;
+    Object.assign(v, { R: 700, d: 600, tx: 0, ty: 0, tz: 0, az: 30, el: 45 });
+    image(60);
+    const a = C.carte.sol(X + 10, Y + 6);
+    ev('pointerdown', 61, X, Y);
+    for (let i = 1; i < 6; i++) ev('pointermove', 61, X + i * 10, Y + i * 6);
+    const b = C.carte.sol(X + 50, Y + 30);
+    o.tient = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const t = [v.tx, v.tz];
+    o.tourne = v.az - 30;
+    ev('pointerup', 61, X + 50, Y + 30);
+    image(40);
+    o.elan = Math.hypot(v.tx - t[0], v.tz - t[1]);
+    Object.assign(v, { tx: 4000 });
+    image(60);
+    o.bord = v.tx;
+    ev('pointerdown', 61, X - 40, Y);
+    ev('pointerup', 61, X - 40, Y);
+    o.vol = C.carte.CARTE.v && [C.carte.CARTE.v.d0, C.carte.CARTE.v.d];
+    C.carte.CARTE.v.t -= 2000;
+    image(60);
+    o.pres = [v.d, v.el];
+    ev('pointerdown', 61, X - 20, Y);
+    ev('pointerdown', 62, X + 20, Y);
+    for (let i = 1; i < 6; i++) ev('pointermove', 61, X - 20 - i * 6, Y), ev('pointermove', 62, X + 20 + i * 6, Y);
+    ev('pointerup', 62, 0, 0);
+    ev('pointerup', 61, 0, 0);
+    o.pince = v.d;
+    C.carte.CARTE.v = null;
+    Object.assign(v, garde[0]);
+    C.CH.boite = garde[1];
+    C.CH.sol = garde[2];
+    return o;
+  });
+  dit('grande scène : la carte reste sous le doigt, sans tourner, et glisse sur sa lancée', k.tient < 0.5 && k.tourne === 0 && k.elan > 5, k);
+  dit('grande scène : les bords retiennent', k.bord < 500, k);
+  dit('grande scène : toucher rapproche et penche la caméra', k.vol && k.vol[1] < k.vol[0] / 2.9 && Math.abs(k.pres[0] - k.vol[1]) < 1 && k.pres[1] < 46, k);
+  dit('grande scène : pincer zoome', k.pince < k.pres[0] * 0.8, k);
   // sortir du plein écran, revenir en arrière, revenir au direct
   await clic('#diplein');
   dit('le journal revient hors du plein écran', await p.evaluate(() => getComputedStyle(document.querySelector('#dinote')).display === 'none' && document.querySelector('.dichn').offsetHeight > 0 && document.querySelector('.dihisto #dicode').offsetHeight > 0));

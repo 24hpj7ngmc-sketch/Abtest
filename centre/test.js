@@ -1,0 +1,188 @@
+// Les tests de l'appli « Centre de contrôle » : timeout 60 node centre/test.js (des chantiers d'essai, sans réseau, couché et debout ensemble).
+const http = require('http'),
+  fs = require('fs'),
+  path = require('path'),
+  zlib = require('zlib'),
+  { execSync } = require('child_process');
+module.paths.push(execSync('npm root -g').toString().trim());
+const { chromium, devices } = require('playwright');
+let ok = 0,
+  rates = 0;
+const t0 = Date.now(),
+  lot = (n, G) => ({ n, d: zlib.gzipSync(JSON.stringify(G)).toString('base64') }),
+  ici = () => new Date().toISOString(),
+  GIF = c => 'data:image/gif;base64,R0lGODlhAQABAIAA' + c + 'AAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+async function essai(nav, url, appareil) {
+  const dit = (n, v, d) => (v ? ok++ : (rates++, console.log('RATÉ ' + appareil + ' : ' + n, d === undefined ? '' : JSON.stringify(d)))),
+    c = await nav.newContext({ ...devices[appareil], deviceScaleFactor: 1 }),
+    p = await c.newPage(),
+    erreurs = [],
+    dehors = [],
+    attend = async (n, f, x, ms = 9000) => dit(n, await p.waitForFunction(f, x, { timeout: ms, polling: 60 }).then(() => true, () => false)),
+    base = Date.now() - 5000,
+    F = ['a', 'b', 'c'].map((s, i) => ({ session: s, titre: 'Chantier ' + s, qui: 'Claude', etat: ['pense', 'attend', 'enligne'][i], pense: ['', 'Je publie ?', ''][i], n: 1, heure: new Date(base - i * 1000).toISOString() })),
+    L = { a: [lot(1, [{ t: ici(), no: 'Je commence la page.', a: { m: '', x: 'const debut = 1;', n: 1, s: 'page.js' }, o: [] }])], b: [lot(1, [{ t: '2026-01-01T00:00:00Z', a: { m: '', x: 'deja ecrit', n: 1, s: 'b.js' }, o: [{ o: 'img', src: GIF('A') }] }])], c: [lot(1, [{ t: '2026-01-01T00:00:00Z', no: 'Fini.', a: { m: '', x: 'c', n: 1, s: 'c.js' }, o: [] }])] };
+  p.on('pageerror', e => erreurs.push(e.message));
+  p.on('request', r => !/\/centre\/|essai\/|^data:|^blob:/.test(r.url()) && dehors.push(r.url()));
+  await p.addInitScript(() => {
+    window.DITS = [];
+    const s = { speak: u => (DITS.push(u.text), u.onstart && u.onstart(), setTimeout(() => u.onend && u.onend(), 200)), cancel() {}, getVoices: () => [], pending: false };
+    Object.defineProperty(window, 'speechSynthesis', { value: s });
+  });
+  await c.route('**/essai/**', r => {
+    const u = r.request().url().split('?')[0].split('/essai/')[1],
+      m = /^(\w+)\/(\d+)\.json$/.exec(u),
+      j = u === 'fiche.json' ? [...F].sort((a, b) => (a.heure < b.heure ? 1 : -1))[0] : u === 'fiches.json' ? F.map(f => f.session) : /^fiches\//.test(u) ? F.find(f => u === 'fiches/' + f.session + '.json') : m && L[m[1]][m[2] - 1];
+    return j ? r.fulfill({ json: j }) : r.fulfill({ status: 404 });
+  });
+  await p.goto(url, { waitUntil: 'commit' });
+  await attend('pas reliée : elle demande le lien', () => document.querySelector('#direlier') && document.querySelector('#direlier').offsetHeight > 40);
+  await p.goto('about:blank');
+  await p.goto(url + '#direct=dossier:/essai', { waitUntil: 'commit' });
+  await attend('trois chantiers, un panneau chacun', () => document.querySelectorAll('.diccarte').length === 3);
+  await p.waitForTimeout(700);
+  const lieu = await p.evaluate(() => [...document.querySelectorAll('.diccarte')].map(e => ((r = e.getBoundingClientRect()) => [e.querySelector('.diccn b').textContent, r.left, r.right, r.top, r.bottom])()));
+  const l = appareil.includes('landscape'),
+    vw = p.viewportSize();
+  dit('à gauche et à droite, le milieu libre', lieu.every(r => r[2] < vw.width * (l ? 0.36 : 0.36) || r[1] > vw.width * 0.64) && lieu.some(r => r[1] > vw.width / 2) && lieu.some(r => r[2] < vw.width / 2), lieu);
+  dit('tous entiers à l’écran, sans se toucher', lieu.every(r => r[3] >= 0 && r[4] <= vw.height) && lieu.every((r, i) => lieu.every((s, j) => i === j || r[2] <= s[1] || s[2] <= r[1] || r[4] <= s[3] || s[4] <= r[3])), lieu);
+  dit('rien de l’Atelier n’est chargé', !dehors.length, dehors);
+  dit('elle garde le code dans son adresse', await p.evaluate(() => location.hash === '#direct=dossier:/essai' && document.title === 'Centre de contrôle' && !document.querySelector('link[rel=manifest]')));
+  await attend('celui qui attend le dit', () => /T’attend/.test(document.querySelector('[data-etat=attend]').textContent) && /1 t’attend/.test(document.querySelector('.diccht').textContent));
+  const vive = () => p.evaluate(() => ((c = document.querySelector('#sphere canvas')) => c.toDataURL().length + c.toDataURL().slice(-3000))()),
+    v1 = await vive();
+  await p.waitForTimeout(200);
+  dit('la sphère vit', v1 !== (await vive()));
+  // du code et un film arrivent : lettre par lettre, et l'image bouge
+  const suite = Array.from({ length: 30 }, (_, i) => 'ligne' + i + ' = ' + i + ';').join('\n');
+  L.a.push(lot(2, [{ t: ici(), a: { m: '', x: suite, n: 30, s: 'suite.js' }, o: [] }, { t: ici(), no: 'La page bouge.', o: [{ o: 'img', src: GIF('A'), film: [GIF('A'), GIF('B'), GIF('C'), GIF('D')], pas: 80 }] }]));
+  F[0].n = 2;
+  F[0].heure = ici();
+  const pre = p.locator('.diccarte', { hasText: 'Chantier a' }).locator('pre');
+  await attend('le nouveau code arrive', () => [...document.querySelectorAll('.dicck b')].some(b => b.textContent === 'suite.js'));
+  const n = [];
+  for (let i = 0; i < 6; i++) {
+    n.push((await pre.textContent()).length);
+    await p.waitForTimeout(120);
+  }
+  await attend('le panneau dit qu’il écrit', () => /Écrit le code/.test(document.querySelector('#dicc').textContent));
+  dit('il s’écrit peu à peu', n[5] > n[0] && n[5] < suite.length && n.every((x, i) => !i || x - n[i - 1] < 60), n);
+  await attend('le film arrive', () => [...document.querySelectorAll('.diccarte img')].some(i => /^blob:/.test(i.src)));
+  const srcs = new Set();
+  for (let i = 0; i < 12; i++) {
+    srcs.add(await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('img').getAttribute('src'));
+    await p.waitForTimeout(60);
+  }
+  dit('le film tourne', srcs.size > 2, srcs.size);
+  await attend('puis qu’il réfléchit, et depuis quand', () => /Réfléchit \d+ s/.test(document.querySelector('#dicc').textContent), null, 26000);
+  // la voix : un toucher la met, la nouvelle suivante est lue, un autre la coupe
+  const cx = vw.width / 2,
+    cy = vw.height * (l ? 0.72 : 0.6);
+  await p.touchscreen.tap(cx, cy);
+  await attend('toucher la sphère : elle fait le point', () => DITS.length === 1 && /chantier/.test(DITS[0]));
+  L.a.push(lot(3, [{ t: ici(), no: 'Je peins la porte.', o: [] }]));
+  F[0].n = 3;
+  F[0].heure = ici();
+  await attend('elle lit la nouvelle, et l’écrit', () => DITS.some(d => /Je peins la porte/.test(d)) && /Je peins/.test(document.querySelector('#dit').textContent));
+  await p.touchscreen.tap(cx, cy);
+  await attend('retoucher : silence', () => /m’entendre/.test(document.querySelector('#dit').textContent));
+  // ouvrir en grand, revenir
+  await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('.diccouvrir').tap();
+  await attend('un panneau s’ouvre en grand, avec son code', () => !document.querySelector('#direct').classList.contains('centre') && document.querySelector('#dinom').textContent === 'Chantier a' && document.querySelector('#dicode').offsetHeight > 40 && /suite\.js/.test(document.querySelector('#dicode').textContent));
+  await p.waitForTimeout(400);
+  await p.locator('#dictout').tap();
+  await attend('« Tout voir » revient', () => document.querySelector('#direct').classList.contains('centre'));
+  await p.waitForTimeout(500);
+  // resté sur « Revoir », puis rouvert : toujours l'instant présent
+  await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('.diccouvrir').tap();
+  await p.waitForTimeout(400);
+  await p.evaluate(() => ((r = document.querySelector('#dichk')) => ((r.value = 1), r.dispatchEvent(new Event('input'))))());
+  dit('« Revoir » recule', await p.evaluate(() => !document.querySelector('#dichdir').classList.contains('on')));
+  await p.locator('#dictout').tap();
+  await p.waitForTimeout(600);
+  await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('.diccouvrir').tap();
+  await attend('rouvert : le direct, à la dernière étape, avec son image', () => document.querySelector('#dichdir').classList.contains('on') && +document.querySelector('#dichk').value === 4 && !document.querySelector('#dichimg').hidden && document.querySelector('#diattente').hidden);
+  dit('le code et le texte ne cachent pas l’image', await p.evaluate(() => {
+    const R = s => document.querySelector(s).getBoundingClientRect(),
+      i = R('#dichimg');
+    return i.width > 100 && i.height > 100 && ['#dicode', '#dinote', '#dictout'].every(s => ((r = R(s)) => !r.width || i.right <= r.left || r.right <= i.left || i.bottom <= r.top || r.bottom <= i.top)());
+  }));
+  await p.locator('#dictout').tap();
+  await p.waitForTimeout(600);
+  await p.locator('.diccarte', { hasText: 'Chantier c' }).locator('.diccouvrir').tap();
+  await attend('sans image encore : elle le dit, pas de fond vide', () => document.querySelector('#diattente').offsetHeight > 0 && document.querySelector('#dicv').hidden);
+  await p.locator('#dictout').tap();
+  await p.waitForTimeout(600);
+  // glisser un panneau de l'autre côté
+  const noms = () => p.evaluate(() => [...document.querySelectorAll('.diccarte')].map(e => e.querySelector('.diccn b').textContent + e.dataset.cote).join()),
+    n0 = await noms(),
+    [q, z] = await Promise.all([0, 1].map(i => p.locator('.diccarte').nth(i).boundingBox()));
+  await p.mouse.move(q.x + 30, q.y + 30);
+  await p.mouse.down();
+  await p.mouse.move(z.x + z.width / 2, z.y + z.height / 2, { steps: 6 });
+  await p.mouse.up();
+  const n1 = await noms();
+  dit('glisser change un panneau de côté', n0 !== n1, [n0, n1]);
+  await p.waitForTimeout(1300);
+  dit('il y reste, et rien ne s’est ouvert', (await noms()) === n1 && (await p.evaluate(() => document.querySelector('#direct').classList.contains('centre'))));
+  // une nouvelle version : elle se recharge seule, une fois, et retrouve ses chantiers
+  await c.route('**/version.json*', r => r.fulfill({ json: { v: 'neuve' } }));
+  const charges = [];
+  p.on('load', () => charges.push(1));
+  const retour = () => p.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')));
+  await retour();
+  await attend('nouvelle version : elle se recharge', () => sessionStorage.getItem('centre.version') === 'neuve' && document.querySelectorAll('.diccarte').length === 3);
+  await p.waitForTimeout(500);
+  await retour();
+  await p.waitForTimeout(700);
+  dit('une seule fois', charges.length === 1, charges.length);
+  // un nouveau projet apparaît tout seul
+  F.push({ session: 'd', titre: 'Tout nouveau', qui: 'Claude', etat: 'encours', pense: '', n: 0, heure: ici() });
+  L.d = [];
+  await attend('un nouveau chantier apparaît tout seul', () => document.querySelectorAll('.diccarte').length === 4 && /Tout nouveau/.test(document.querySelector('#dicc').textContent));
+  // une question avec sa vidéo et ses choix : elle s'ouvre seule, une fois ; répondue, elle s'en va
+  L.d.push(lot(1, [0, 1].map(i => ({ t: ici(), o: [{ o: 'vm', id: 'z', i, d: 'AAAA' }] }))), lot(2, [{ t: ici(), o: [{ o: 'img', src: GIF('A') }, { o: 'dem', id: 'z', n: 2, q: 'A ou B ?', choix: [{ titre: 'A · Un', texte: 'Le premier.' }, { titre: 'B · Deux', texte: 'Le second.' }], conseil: 2 }] }]));
+  Object.assign(F[3], { etat: 'attend', pense: 'A ou B ?', n: 2, heure: ici() });
+  await attend('la question s’ouvre seule, avec sa vidéo et ses choix', () => ((d = document.querySelector('#demande')) => d && d.offsetHeight === innerHeight && /^blob:/.test(d.querySelector('video').src) && d.querySelector('video').poster && d.querySelector('h2').textContent === 'A ou B ?' && d.querySelectorAll('li').length === 2 && /Deux.*conseil.*second/.test(d.querySelectorAll('li')[1].textContent) && /voix/.test(d.textContent))());
+  await p.waitForTimeout(300);
+  await p.locator('#demande .demtete button').first().tap();
+  await p.waitForTimeout(800);
+  dit('« Tout voir » la ferme, elle ne revient pas seule', await p.evaluate(() => !document.querySelector('#demande') && document.querySelector('#direct').classList.contains('centre')));
+  await p.locator('.diccarte', { hasText: 'Tout nouveau' }).locator('.diccouvrir').tap();
+  await attend('toucher son panneau la rouvre', () => document.querySelector('#demande'));
+  Object.assign(F[3], { etat: 'pense', pense: '', heure: ici() });
+  await attend('répondue, elle s’en va', () => !document.querySelector('#demande'));
+  await p.locator('.diccarte', { hasText: 'Chantier b' }).locator('.diccouvrir').tap();
+  await attend('une question simple s’ouvre aussi en grand', () => ((d = document.querySelector('#demande')) => d && d.querySelector('h2').textContent === 'Je publie ?' && d.querySelector('img'))());
+  await p.locator('#demande .demtete button').last().tap();
+  await attend('« Voir le code » ouvre le chantier', () => !document.querySelector('#demande') && document.querySelector('#dinom').textContent === 'Chantier b');
+  // le tri : une nouvelle conversation du même travail reprend son panneau ; un chantier rangé quitte l'écran, son prochain envoi le ramène
+  await p.locator('#dictout').tap();
+  F.push({ session: 'e', titre: 'chantier C ', qui: 'Claude', etat: 'encours', pense: '', n: 0, heure: ici() });
+  L.e = [];
+  await attend('le même travail garde un seul panneau', () => ((T = [...document.querySelectorAll('.diccarte')].map(e => e.textContent)) => T.length === 4 && T.some(t => /chantier C/.test(t)) && !T.some(t => /Chantier c/.test(t)))());
+  Object.assign(F[3], { range: 1, heure: ici() });
+  await p.waitForTimeout(1100);
+  F[4].heure = ici();
+  await attend('un chantier rangé quitte l’écran', () => document.querySelectorAll('.diccarte').length === 3 && !/Tout nouveau/.test(document.querySelector('#dicc').textContent));
+  delete F[3].range;
+  F[3].heure = ici();
+  await attend('il revient quand on y retravaille', () => /Tout nouveau/.test(document.querySelector('#dicc').textContent));
+  dit('aucune erreur', !erreurs.length, erreurs);
+  await c.close();
+}
+(async () => {
+  const srv = http.createServer((q, r) => {
+    const f = path.join(__dirname, '..', q.url.split(/[?#]/)[0].replace(/\/$/, '/index.html'));
+    if (!f.startsWith(__dirname + path.sep) || !fs.existsSync(f)) return r.writeHead(404).end();
+    r.writeHead(200, { 'content-type': f.endsWith('.png') ? 'image/png' : f.endsWith('.json') ? 'application/json' : 'text/html' });
+    fs.createReadStream(f).pipe(r);
+  });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  const nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  await Promise.all(['iPhone 13 landscape', 'iPhone 13'].map(a => essai(nav, 'http://127.0.0.1:' + srv.address().port + '/centre/', a)));
+  await nav.close();
+  srv.close();
+  console.log('Centre : ' + ok + ' OK, ' + rates + ' ratés, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+  process.exit(rates ? 1 : 0);
+})();

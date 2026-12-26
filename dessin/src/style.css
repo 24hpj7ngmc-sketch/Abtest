@@ -672,7 +672,7 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #v3outils button:disabled{opacity:.45}
 /* ---------------------------------------------------------------- le volet (étape 4 : 12-volet.js) : deux pages côte à côte qu'on fait
    glisser de côté (défilement natif, aimanté), d'un bord de l'écran à l'autre ; au-dessus, le titre, « Modifier », les deux points */
-/* étape 6 : la ligne du volet, en trois colonnes : les points à gauche, l'interrupteur [ Catégories | Projets ] au milieu de la ligne,
+/* étape 6 : la ligne du volet, en trois colonnes : les points à gauche, l'interrupteur [ Projets | Catégories ] au milieu de la ligne,
    « Modifier » à droite */
 #p3vtete{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;min-height:44px;margin:-6px 0 4px}
 :is(#p3,#p3volet) .p3bascule{grid-column:2;grid-row:1;position:relative;display:flex;height:44px;padding:0 3px}

@@ -1,6 +1,6 @@
-// Glisser entre les pages (étape 8, commande de Frédéric du 04/12). Depuis le 25/12 l'en-tête n'a plus que Accueil | Studio | Direct | Bibliothèque :
-// vers la gauche depuis l'Accueil, le Studio ; vers la droite depuis la page 3D (ou la 2D, src/planche/js/16-glisser.js), la Bibliothèque ;
-// depuis le Studio, le Direct et la Bibliothèque : 12-glisser2.js. La page suit le doigt : celle
+// Glisser entre les pages (étape 8, commande de Frédéric du 04/12). Depuis le 25/12 l'en-tête n'a plus que Accueil | Direct | Studio | Bibliothèque :
+// vers la gauche depuis l'Accueil, le Direct ; vers la droite depuis la page 3D (ou la 2D, src/planche/js/16-glisser.js), la Bibliothèque ;
+// depuis le Direct, le Studio et la Bibliothèque : 12-glisser2.js. La page suit le doigt : celle
 // d'où l'on part s'en va de côté, la suivante arrive, rien que des transform (l'en-tête ne bouge pas). Au lâcher : au-delà de 35 % de la
 // largeur, ou d'un geste rapide, la page change ; sinon elle revient. Là où il n'y a pas de page de ce côté : un petit rebond.
 // Le glissé ne part pas : de la vitrine 3D (#scene : elle tourne le modèle), du volet (#p3volet : il change de page), de « Dernières
@@ -36,12 +36,12 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
   place.id = 'glplace';
   const panneau = () => $(PAGES_ACC[ACC.page]) || $('#acorps');
   const page3 = () => [...$('#app').children].filter(n => n.id !== 'ahaut' && n !== place);
-  // les pages : 0 Accueil (ou la Bibliothèque, quand on y revient de la 3D), 1 la page 3D (Bibliothèque allumé), 2 le Studio
+  // les pages : 0 Accueil (ou la Bibliothèque, quand on y revient de la 3D), 1 la page 3D (Bibliothèque allumé), 2 le Direct
   function allumer(k) {
     const bib = k === 1 || (k === 0 && ACC.page === 'biblio');
     $('#aaccueil').classList.toggle('actif', k === 0 && !bib);
     $('#abiblio').classList.toggle('actif', bib);
-    $('#astudio').classList.toggle('actif', k === 2);
+    $('#adirect').classList.toggle('actif', k === 2);
   }
   function permis(e) {
     if (e.pointerType !== 'touch' || !e.isPrimary || GESTE.qui) return false;
@@ -72,7 +72,7 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
     if (vers >= 0) document.body.classList.add('glisse');
     if (vers < 0) g.mob = de === 0 ? [[panneau(), 0]] : page3().map(n => [n, 0]);
     else if (de === 0) {
-      // Accueil → Studio : la vraie page arrive (12-glisser2.js)
+      // Accueil → Direct : la vraie page arrive (12-glisser2.js)
       g.mob = [
         [panneau(), 0],
         [arriverPage(1), W]
@@ -138,7 +138,7 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
       if (fini && t.vers === 2) {
         nettoyer(t);
         fin = null;
-        ouvrirStudio();
+        ouvrirDirect();
         return;
       }
       nettoyer(t);

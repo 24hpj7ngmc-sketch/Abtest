@@ -552,6 +552,8 @@ function retirerDirect() {
 }
 // ---------------------------------------------------------------- la caméra, les gestes
 function recentrerDirect(doux, f) {
+  // la carte y revient en douceur (« Centrer » relance le cadrage automatique)
+  if (carteDirect()) return;
   const q = DI.etapes.get(DI.affiche);
   f = f || (q && q.f) || {};
   const c = $('#dicv'),
@@ -588,7 +590,8 @@ function camDirect(aspect) {
   if (cm.updateMatrixWorld) cm.updateMatrixWorld(true);
   if (cm.matrixWorldInverse && cm.matrixWorldInverse.copy) cm.matrixWorldInverse.copy(cm.matrixWorld).invert();
 }
-// un doigt tourne, deux doigts zooment et déplacent (comme la vue de l'Atelier, 07-gestes.js) ; toucher arrête « Tourner tout seul »
+// un doigt tourne, deux doigts zooment et déplacent (comme la vue de l'Atelier, 07-gestes.js) ; toucher arrête « Tourner tout seul ».
+// Une grande scène se parcourt comme une carte : 12-direct3-carte.js
 function gestesDirect(c) {
   const P = new Map();
   let der = null;
@@ -599,7 +602,8 @@ function gestesDirect(c) {
       n: p.length,
       cx: p.reduce((s, q) => s + q.x, 0) / p.length,
       cy: p.reduce((s, q) => s + q.y, 0) / p.length,
-      dist: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0
+      dist: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0,
+      angle: p.length > 1 ? (Math.atan2(p[1].y - p[0].y, p[1].x - p[0].x) * 180) / Math.PI : 0
     };
   };
   const bouger = (dx, dy) => {
@@ -613,13 +617,24 @@ function gestesDirect(c) {
     v.ty += dy * up[1] * k;
     v.tz += (-dx * dr[2] + dy * up[2]) * k;
   };
+  // le début du geste à deux doigts : on ne zoome qu'une fois les doigts vraiment écartés
+  let deb = null;
+  // un doigt dont la fin s'est perdue (l'iPhone en oublie) comptait encore : le doigt suivant ne faisait plus que zoomer
+  const oublier = (n, e) => {
+    for (const k of [...P.keys()].slice(0, Math.max(0, P.size - n))) P.delete(k);
+    der = deb = mes();
+    if (carteDirect()) poserCarte(der, e.timeStamp);
+  };
+  for (const x of ['touchstart', 'touchend', 'touchcancel']) c.addEventListener(x, e => e.touches.length < P.size && oublier(e.touches.length, e), { passive: true });
   c.addEventListener('pointerdown', e => {
     try {
       c.setPointerCapture(e.pointerId);
     } catch (_) {}
+    if (e.isPrimary) P.clear();
     P.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button });
-    der = mes();
+    der = deb = mes();
     if (DI.tourne) tournerDirect(false);
+    if (carteDirect()) poserCarte(der, e.timeStamp);
   });
   c.addEventListener('pointermove', e => {
     const p = P.get(e.pointerId);
@@ -629,25 +644,31 @@ function gestesDirect(c) {
     const m = mes(),
       v = DI.vue;
     if (!m || !der) return;
-    if (m.n === 1) {
+    if (carteDirect() && p.b !== 2) glisserCarte(m);
+    else if (m.n === 1) {
       const dx = m.cx - der.cx,
         dy = m.cy - der.cy;
-      if (p.b === 2) bouger(dx, dy);
+      if (p.b === 2 && !carteDirect()) bouger(dx, dy);
       else {
         v.az -= dx * 0.45;
         v.el = Math.max(DI.sol.visible ? -8 : -89, Math.min(DI.sol.visible ? 85 : 89, v.el + dy * 0.35));
       }
     } else if (der.n >= 2 && der.dist > 0) {
-      v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, (v.d * der.dist) / Math.max(1, m.dist)));
+      if (!deb.zoome && Math.abs(m.dist - deb.dist) > 12) deb.zoome = true;
+      if (deb.zoome) v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, (v.d * der.dist) / Math.max(1, m.dist)));
       bouger(m.cx - der.cx, m.cy - der.cy);
     }
     der = m;
     DI.dirty = true;
   });
   const fin = e => {
-    P.delete(e.pointerId);
-    der = mes();
+    if (!P.delete(e.pointerId)) return;
+    der = deb = mes();
+    if (!carteDirect()) return;
+    if (der) poserCarte(der, e.timeStamp);
+    else lacherCarte(e.type === 'pointercancel', e.timeStamp);
   };
+  c.addEventListener('lostpointercapture', fin);
   c.addEventListener('pointerup', fin);
   c.addEventListener('pointercancel', fin);
   c.addEventListener('contextmenu', e => e.preventDefault());
@@ -656,12 +677,13 @@ function gestesDirect(c) {
     e => {
       e.preventDefault();
       const v = DI.vue;
-      v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, v.d * Math.exp(e.deltaY * 0.0015)));
+      if (carteDirect()) moletteCarte(e.clientX, e.clientY, Math.exp(e.deltaY * 0.0015));
+      else v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, v.d * Math.exp(e.deltaY * 0.0015)));
       DI.dirty = true;
     },
     { passive: false }
   );
-  c.addEventListener('dblclick', () => recentrerDirect(true));
+  c.addEventListener('dblclick', () => carteDirect() || recentrerDirect(true));
   for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) c.addEventListener(ev, e => e.preventDefault());
 }
 // ---------------------------------------------------------------- le dessin (appelé par la boucle, 08-boucle.js, à la place du dessin normal)

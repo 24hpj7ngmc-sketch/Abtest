@@ -2512,7 +2512,7 @@ function remplirHaut2() {
   h.appendChild(l1);
   const n = cree('nav', 'asegs');
   n.setAttribute('aria-label', 'Aller à');
-  // Accueil, Studio, Direct, Bibliothèque (25/12) : la page 2D est dans la Bibliothèque, allumée ici
+  // Accueil, Direct, Studio, Bibliothèque (25/12) : la page 2D est dans la Bibliothèque, allumée ici
   const acc = btnAcc('', () => versAtelier('accueil'), ico('maison'), cree('span', '', 'Accueil'));
   acc.id = 'aaccueil';
   // le Direct (07/12) : un onglet de l'Atelier (dessin/src/js/12-direct.js)
@@ -2527,7 +2527,7 @@ function remplirHaut2() {
   d6.id = 'abiblio';
   d6.setAttribute('aria-label', 'Bibliothèque : tes modèles 3D et tes dessins 2D');
   d6.setAttribute('aria-current', 'page');
-  n.append(acc, d5, d4, d6);
+  n.append(acc, d4, d5, d6);
   h.appendChild(n);
 }
 $('#p3defile').addEventListener(

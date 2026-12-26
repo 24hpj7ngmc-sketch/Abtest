@@ -2,7 +2,7 @@
 // dédiée à des entreprises, quelque chose de sérieux », sur ses maquettes « Accueil-pro-1 » et « Accueil-pro-3 »). Fond sombre neutre,
 // une seule couleur d'accent (bleu), des icônes au trait (12-icones.js), pas d'émoji, 44 px au moins pour tout ce qui se touche.
 // - L'en-tête (sur toutes les pages de l'accueil) : le logo, « Atelier », l'étiquette du projet « Abtest » (il n'y a qu'un projet : pas
-//   de menu), le bouton Réglages ; puis quatre segments (25/12) : Accueil, Studio, Direct, Bibliothèque.
+//   de menu), le bouton Réglages ; puis quatre segments (25/12) : Accueil, Direct, Studio, Bibliothèque.
 //   La page 3D et la page 2D (Planche) s'ouvrent par les deux tuiles de la Bibliothèque (#apbi) ; Bibliothèque y est allumé.
 // - La page d'accueil (#acorps) : Dis ton idée, la carte de l'île, le Carnet d'idées (25/12), Dernières avancées (depuis l'étape 7 : le travail de son collègue, avant / pendant / après, 12 au
 //   plus : 12-avancees.js ; elles remplacent Reprendre), Projets (les trois îles), Collections
@@ -258,7 +258,7 @@ function remplirHautAcc() {
     rg.setAttribute('aria-label', 'Réglages');
     l1.appendChild(rg);
     h.appendChild(l1);
-    // Accueil, Studio, Direct, Bibliothèque (25/12 : la 3D et la 2D sont dans la Bibliothèque)
+    // Accueil, Direct, Studio, Bibliothèque (25/12 : la 3D et la 2D sont dans la Bibliothèque)
     const n = cree('nav', 'asegs');
     n.setAttribute('aria-label', 'Aller à');
     const acc = btnAcc(
@@ -291,13 +291,13 @@ function remplirHautAcc() {
     );
     d6.id = 'abiblio';
     d6.setAttribute('aria-label', 'Bibliothèque : tes modèles 3D et tes dessins 2D');
-    n.append(acc, d5, d4, d6);
+    n.append(acc, d4, d5, d6);
     h.appendChild(n);
   }
   $('#areglages').classList.toggle('actif', accOuvert() && ACC.page === 'reglages');
 }
 
-// l'onglet Bibliothèque (25/12, à sa demande) : la page 3D et la page 2D, le volet de la page 3D ([ Catégories | Projets ], ses pages qui
+// l'onglet Bibliothèque (25/12, à sa demande) : la page 3D et la page 2D, le volet de la page 3D ([ Projets | Catégories ], ses pages qui
 // glissent : 12-volet.js, le même, déplacé ici), puis ce qui était sur l'accueil : collections, Cahier de l'île
 // (la liste des projets, en double du volet, n'est plus là)
 function remplirBiblio() {

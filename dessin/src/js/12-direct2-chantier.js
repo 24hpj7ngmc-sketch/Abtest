@@ -29,6 +29,7 @@ const CH = {
   scene: null,
   joue: null,
   ecrit: null,
+  sol: null,
   // le plein écran : le décalage de l'image, vers la place laissée libre
   ox: 0,
   oy: 0,
@@ -70,7 +71,7 @@ function sourceChantier() {
       return x.json();
     };
     return {
-      fiche: () => lire('fiche.json'),
+      fiche: () => lire('atelier/derniere.json'),
       lots: async (s, de, a) => (await Promise.all(Array.from({ length: Math.min(20, a - de) }, (_, i) => lire(s + '/' + (de + 1 + i) + '.json')))).filter(Boolean)
     };
   }
@@ -80,8 +81,9 @@ function sourceChantier() {
     val = v => ('integerValue' in v ? +v.integerValue : v.stringValue),
     champs = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, val(v)]));
   return {
+    // le dernier chantier de l'Atelier (26/12 : les autres ne se voient que dans l'appli centre/)
     fiche: async () => {
-      const x = await fetch(doc, { cache: 'no-store' });
+      const x = await fetch(doc + '/atelier/derniere', { cache: 'no-store' });
       if (x.status === 404) return null;
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return champs(await x.json());
@@ -209,7 +211,7 @@ function viderChantier() {
   CH.parts.clear();
   CH.scenes.clear();
   CH.scene = CH.joue = null;
-  Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, boite: null, neuf: true, cours: null, gVu: undefined, tImg: -1e9 });
+  Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null, neuf: true, cours: null, gVu: undefined, tImg: -1e9 });
 }
 function ajouterGroupe(g) {
   const n = CH.G.length + 1;
@@ -566,7 +568,14 @@ function boucleChantier(now) {
       but = { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 * loin },
       // la caméra va vers la pièce qui monte, si elle monte assez longtemps ; toucher la vue l'arrête, « Centrer » la relance
       x = CH.auto && CH.anim.length && CH.cours && CH.cours.d >= 1000 ? CH.cours.g : null,
-      f = CH.cadre ? 1 - Math.exp(-dt * (x ? 1.2 : 2)) : 1;
+      carte = carteDirect(),
+      f = CH.cadre || carte ? 1 - Math.exp(-dt * (x ? 1.2 : carte ? 1.6 : 2)) : 1;
+    if (carte) {
+      CARTE.tout = but.d;
+      but.d *= 0.6;
+      // l'arrivée : de haut et de loin, la caméra descend en tournant
+      if (!CH.cadre) Object.assign(v, { tx: b.cx, ty: b.cy, tz: b.cz, d: but.d * 2.4, el: 82, az: v.az - 40 });
+    }
     if (x) {
       const L = x.P.length ? x.P : x.ote,
         q = [0, 1, 2].map(i => (Math.min(...L.map(p => p.min[i])) + Math.max(...L.map(p => p.max[i]))) / 2),
@@ -584,13 +593,14 @@ function boucleChantier(now) {
     }
     Object.assign(v, b);
     if (CH.auto) for (const x in but) v[x] += (but[x] - v[x]) * f;
+    if (carte) pasCarte(dt);
     CH.suit = !!x;
     CH.cadre = true;
   } else {
     DI.rep.visible = false;
     fondDirect(false);
   }
-  if (DI.tourne) v.az += dt * (CH.suit ? 3 : 9);
+  if (DI.tourne) v.az += dt * (CH.suit || carteDirect() ? 3 : 9);
   const c = $('#dicv'),
     w = c.clientWidth,
     h = c.clientHeight;
@@ -612,6 +622,18 @@ function boucleChantier(now) {
   renderer.render(DI.scene, DI.cam);
   c.getContext('2d').drawImage(cv, 0, 0);
   CH.images = (CH.images || 0) + 1;
+}
+// la hauteur du sol sous le regard : les points les plus bas des pièces à moins de 12 m (sinon 40 m), sans le dessous de la scène
+function solChantier(x, z) {
+  for (const r of [12, 40]) {
+    const Y = [];
+    for (const p of CH.P) {
+      if (!viePiece(p, CH.kVu) || p.min[0] > x + r || p.max[0] < x - r || p.min[2] > z + r || p.max[2] < z - r) continue;
+      for (let i = 0; i < p.pos.length; i += 3) if (Math.abs(p.pos[i] - x) < r && Math.abs(p.pos[i + 2] - z) < r && p.pos[i + 1] > CH.boite.min[1] + 1 && p.nor[i + 1] > 0.3) Y.push(p.pos[i + 1]);
+    }
+    if (Y.length > 5) return Y.sort((a, b) => a - b)[Math.floor(Y.length * 0.2)];
+  }
+  return null;
 }
 // en plein écran, la 3D se met au milieu du plus grand espace que l'en-tête, les deux bulles et les boutons laissent libre ;
 // mesuré deux fois par seconde (null : rien d'assez grand, elle reste au milieu de l'écran)
@@ -695,7 +717,10 @@ function construireChantier() {
   im.alt = 'Image de l’étape';
   im.hidden = true;
   $('#dicv').after(im);
-  const touche = () => (CH.auto = false);
+  const touche = () => {
+    CH.auto = false;
+    CH.sol = null;
+  };
   $('#dicv').addEventListener('pointerdown', touche);
   $('#dicv').addEventListener('wheel', touche, { passive: true });
   $('#dicentre').addEventListener('click', () => (CH.auto = true));
@@ -911,7 +936,7 @@ function majChantier() {
     g = CH.G[k - 1],
     hors = CH.reseau === 'horsligne',
     vieux = !(Date.now() - Date.parse(f.heure) < DI.perime),
-    et = hors ? 'horsligne' : (f.etat === 'fini' || vieux) && !(k < N && CH.mode === 'direct') ? 'fini' : 'encours';
+    et = hors ? 'horsligne' : (f.etat === 'fini' || f.etat === 'enligne' || vieux) && !(k < N && CH.mode === 'direct') ? 'fini' : 'encours';
   p.dataset.etat = et;
   p.classList.toggle('sansmodele', !k);
   $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? 'Terminé' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
@@ -954,9 +979,11 @@ function majChantier() {
   majScene();
   majCode();
   const im = $('#dichimg'),
-    s = (g && g.img) || '';
+    // un chantier sans pièce 3D (une appli, 26/12) : sa dernière image reste à l'écran, au lieu d'un fond vide
+    seule = !CH.P.length,
+    s = (g && g.img) || (seule && CH.G.slice(0, k).reduce((x, y) => y.img || x, '')) || '';
   if (s && im.src !== s) im.src = s;
   // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
-  im.hidden = !s || (CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
+  im.hidden = !s || (!seule && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }
 window.CHANTIER = { CH, DI, bouger: bougerParts, verifier: verifierChantier, ranger: () => CH.ranger && CH.ranger() };

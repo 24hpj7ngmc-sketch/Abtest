@@ -7,6 +7,8 @@
 #   direct_blender.py --blend /tmp/hall.blend --fin                                      (le travail est terminé)
 # Un modèle du jeu : « --blend … --titre … --modele atelier/gfx/models/cel-hall.js --cle cel.hall --niveau 1 », une fois au début. La 3D et les
 # lignes changées suivent alors chaque enregistrement du fichier, sans Blender et sans rien demander ; « --blend … --niveau 2 » change de niveau.
+# Une appli, une page, un script : « --blend /tmp/appli.blend --titre … --suivre livraison/ /tmp/captures/ », une fois au début (le .blend n'existe
+# pas, il nomme le chantier). Chaque enregistrement se voit alors tout seul : les lignes changées, et toute image (500 Ko au plus) posée là.
 # Avec --blend, un morceau ne vide pas la scène (pas de read_factory_settings) ; s'il plante, la scène d'avant est gardée.
 # Le script Blender n'a rien à changer : chaque objet qu'il crée part dès que le suivant commence. Il peut en plus dire où il en est, une
 # ligne de commentaire « #: Je pose le toit », et montrer une image, « #:image /tmp/croquis.webp ».
@@ -14,7 +16,11 @@
 # l'environnement, jamais dans le dépôt : il est public), ou --dossier pour un essai.
 # Le Direct ne gêne jamais la création : Blender écrit les pièces dans un fichier (le sac), et un petit programme à part, le facteur,
 # les envoie. Réseau coupé : rien n'attend, rien ne se perd, le facteur réessaie (et repart au lancement suivant).
-import argparse, base64, datetime, fcntl, gzip, hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid
+# Le plus simple, pour toute conversation qui crée quelque chose : « direct_blender.py --chantier "Mon titre" --page appli/index.html --ecran "#bouton" », dès le début
+# (l'écran sur lequel tu travailles, pas l'accueil ; « --ecran premier » si c'est le premier).
+# Le centre de contrôle montre tous les chantiers ; l'onglet Direct de l'Atelier, ceux de l'Atelier (--ou atelier ou centre ; sinon deviné).
+# Tout ce qui change dans le dépôt se voit alors tout seul. Ensuite, la même commande avec --note, --attend ou --en-ligne.
+import argparse, base64, datetime, fcntl, gzip, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid
 
 LIMITE = 700000  # un document Firestore fait 1 Mo au plus
 
@@ -37,12 +43,29 @@ class Dossier:
     def envoi(self, fiche, lot=None):
         if lot:
             self.ecrire('%s/%d' % (fiche['session'], lot['n']), lot)
+        self.ecrire('fiches/' + fiche['session'], fiche)
         self.ecrire('fiche', fiche)
+        if fiche.get('ou') == 'atelier':
+            self.ecrire('atelier/derniere', fiche)
+
+
+def code_du_projet():
+    # dans une conversation du projet, le code secret est dans ses fichiers : rien à donner (il n'est jamais dans le dépôt)
+    if os.environ.get('DIRECT_CODE'):
+        return
+    try:
+        with open('/mnt/project-files/direct/regles-firestore.txt', encoding='utf-8') as f:
+            m = re.search(r'\b[A-Za-z0-9_-]{26}(?![A-Za-z0-9_-])', f.read())
+        if m:
+            os.environ['DIRECT_CODE'] = m.group(0)
+    except OSError:
+        pass
 
 
 class Firestore:
     def __init__(self):
         e = os.environ
+        code_du_projet()
         if not e.get('DIRECT_CODE'):
             sys.exit('Direct : il manque DIRECT_CODE, rien n’est envoyé (les pièces restent dans le sac).')
         self.nom = 'projects/%s/databases/(default)/documents' % e.get('DIRECT_PROJET', 'abtest-jeu')
@@ -50,11 +73,35 @@ class Firestore:
         self.doc = self.nom + '/direct/' + e['DIRECT_CODE']
 
     def envoi(self, fiche, lot=None):
-        # le lot et la fiche en une seule fois : moitié moins d'attente, et jamais l'un sans l'autre
-        L = ([('%s/%s/%d' % (self.doc, fiche['session'], lot['n']), lot)] if lot else []) + [(self.doc, fiche)]
+        # le lot et la fiche en une seule fois : moitié moins d'attente, et jamais l'un sans l'autre. La fiche part à deux
+        # endroits : la dernière qui a bougé, et celle de ce chantier (le centre de contrôle les montre tous). Un chantier de l'Atelier part
+        # aussi dans « atelier/derniere », la seule que relit l'onglet Direct de l'Atelier (26/12)
+        L = ([('%s/%s/%d' % (self.doc, fiche['session'], lot['n']), lot)] if lot else []) + [('%s/fiches/%s' % (self.doc, fiche['session']), fiche), (self.doc, fiche)]
+        if fiche.get('ou') == 'atelier':
+            L.append((self.doc + '/atelier/derniere', fiche))
         champs = lambda d: {k: {'integerValue': str(v)} if isinstance(v, int) else {'stringValue': v} for k, v in d.items()}
         r = urllib.request.Request(self.url, json.dumps({'writes': [{'update': {'name': n, 'fields': champs(d)}} for n, d in L]}).encode(), {'Content-Type': 'application/json'})
         urllib.request.urlopen(r, timeout=60).read()
+
+    def panneaux(self):
+        # les fiches que le centre de contrôle montre (toutes, sauf les rangées)
+        u = '%s/%s/fiches?pageSize=300' % (self.url[:self.url.index('/v1/') + 3], self.doc)
+        L = json.loads(urllib.request.urlopen(u, timeout=20).read()).get('documents', [])
+        F = [{k: int(v['integerValue']) if 'integerValue' in v else v.get('stringValue', '') for k, v in d['fields'].items()} for d in L]
+        return [f for f in F if not f.get('range')]
+
+    def ranger(self, titre):
+        # hors de l'écran, rien d'effacé : son prochain envoi le fait revenir (l'heure change pour que l'appli ouverte le voie)
+        L = [f for f in self.panneaux() if meme(f.get('titre', '')) == meme(titre)]
+        champs = {'range': {'integerValue': '1'}, 'heure': {'stringValue': maintenant()}}
+        W = [{'update': {'name': '%s/fiches/%s' % (self.doc, f['session']), 'fields': champs}, 'updateMask': {'fieldPaths': list(champs)}, 'currentDocument': {'exists': True}} for f in L]
+        if W:
+            urllib.request.urlopen(urllib.request.Request(self.url, json.dumps({'writes': W}).encode(), {'Content-Type': 'application/json'}), timeout=60).read()
+        return len(W)
+
+
+def meme(titre):
+    return titre.strip().lower()
 
 
 def lire_json(p, defaut):
@@ -171,7 +218,7 @@ def vider_sac(lignes, poste, sortie):
 
 
 class Chantier:
-    def __init__(self, titre, qui='Claude', sac=None, dossier=None):
+    def __init__(self, titre, qui='Claude', sac=None, dossier=None, ou=None):
         # sac : gardé à côté du .blend, le même chantier continue d'un lancement à l'autre ; sinon un sac neuf
         self.suite, self.dossier = bool(sac), dossier
         self.sac = sac or tempfile.mkdtemp(prefix='direct.')
@@ -180,6 +227,8 @@ class Chantier:
         m = lire_json(self.etat, {})
         self.session = m.get('session') or 's' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')
         self.titre, self.qui = titre or m.get('titre'), qui or m.get('qui') or 'Claude'
+        # d'où vient le chantier : « atelier » (il se voit aussi dans l'onglet Direct de l'Atelier) ou « centre » (le centre de contrôle seulement)
+        self.ou = ou or m.get('ou') or 'centre'
         self.phrase, self.envoyes, self.ids = m.get('phrase', ''), m.get('envoyes', {}), {}
         # le modèle du jeu se montre déjà tout seul (--modele) : les pièces de Blender feraient double
         self.muet = os.path.exists(os.path.join(self.sac, 'modele.json'))
@@ -188,7 +237,7 @@ class Chantier:
         ajouter_ligne(self.sac, genre, data)
 
     def fiche(self, etat, pense=''):
-        self.ligne('F', {'session': self.session, 'titre': self.titre, 'qui': self.qui, 'etat': etat, 'pense': pense, 'heure': maintenant()})
+        self.ligne('F', {'session': self.session, 'titre': self.titre, 'qui': self.qui, 'ou': self.ou, 'etat': etat, 'pense': pense, 'heure': maintenant()})
 
     def facteur(self):
         lancer_facteur(self.sac, {'dossier': self.dossier})
@@ -206,14 +255,26 @@ class Chantier:
             subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_guetteur.py'), self.sac] + ([self.dossier] if self.dossier else []),
                              stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
 
+    def suivre_fichiers(self, chemins, page, avant, couche=False):
+        ecrire_json(os.path.join(self.sac, 'suivi.json'), {'chemins': [os.path.abspath(c) for c in chemins], 'page': page, 'avant': avant, 'couche': couche})
+        # les outils recopiés dans le sac : si on les modifie pendant le chantier, le direct ne s'arrête pas
+        ici, outils = os.path.dirname(os.path.abspath(__file__)), os.path.join(self.sac, 'outils')
+        os.makedirs(outils, exist_ok=True)
+        for f in ('direct_blender.py', 'direct_guetteur.py', 'direct_photo.js'):
+            shutil.copy(os.path.join(ici, f), os.path.join(outils, f))
+        with open(os.path.join(self.sac, 'journal'), 'a') as j:
+            subprocess.Popen([sys.executable, os.path.join(outils, 'direct_guetteur.py'), self.sac, self.dossier or '', 'suivre'],
+                             stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
+
     def guet_fini(self):
-        q = os.path.join(self.sac, 'modele.json')
-        if os.path.exists(q):
+        for q in (os.path.join(self.sac, x) for x in ('modele.json', 'suivi.json')):
+            if not os.path.exists(q):
+                continue
             time.sleep(1.5)  # le dernier enregistrement part encore
             ecrire_json(q, dict(lire_json(q, {}), fini=1))
 
     def garder(self):
-        ecrire_json(self.etat, {k: getattr(self, k) for k in ('session', 'titre', 'qui', 'phrase', 'envoyes')})
+        ecrire_json(self.etat, {k: getattr(self, k) for k in ('session', 'titre', 'qui', 'ou', 'phrase', 'envoyes')})
 
     def arrive(self, delai=20):
         # attend que tout soit parti (à la fin d'un travail seulement)
@@ -335,11 +396,59 @@ class Chantier:
             return print('Direct : image trop lourde (500 Ko au plus) : ' + chemin)
         self.groupe([{'o': 'img', 'src': 'data:image/%s;base64,%s' % (ext, base64.b64encode(b).decode())}])
 
+    def montrer(self, chemin, question='', choix=(), conseil=0):
+        # un croquis ou une vidéo en grand dans le centre de contrôle, avec la question et les choix (« A · Titre : explication »)
+        ops, morceaux, ident = [], [], uuid.uuid4().hex[:8]
+        if chemin:
+            image, video = alleger(chemin)
+            if not image:
+                return False
+            ops.append({'o': 'img', 'src': 'data:image/jpeg;base64,' + base64.b64encode(image).decode()})
+            morceaux = [video[i:i + LIMITE * 3 // 4] for i in range(0, len(video), LIMITE * 3 // 4)]
+            for i, m in enumerate(morceaux):
+                self.groupe([{'o': 'vm', 'id': ident, 'i': i, 'd': base64.b64encode(m).decode()}])
+        coupe = [re.split(r'\s*:\s+', c, maxsplit=1) + [''] for c in choix]
+        ops.append({'o': 'dem', 'id': ident, 'n': len(morceaux), 'q': question, 'choix': [{'titre': c[0], 'texte': c[1]} for c in coupe], 'conseil': conseil})
+        self.groupe(ops)
+        return True
+
     def fin(self):
         self.suivre()
         self.suivre(tout=True)
         self.fiche('pense' if self.suite else 'fini')
         self.garder()
+
+
+def alleger(chemin):
+    # (l'image en JPEG, la vidéo en mp4 lu par l'iPhone ou vide) : 500 Ko au plus pour l'image, 2 Mo pour la vidéo, muette
+    if not os.path.exists(chemin):
+        print('Direct : fichier absent : ' + chemin)
+        return None, b''
+    film = os.path.splitext(chemin)[1].lower() in ('.mp4', '.mov', '.webm', '.gif')
+    with tempfile.TemporaryDirectory() as d:
+        def ff(sortie, *options):
+            r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', chemin, *options, os.path.join(d, sortie)], capture_output=True, text=True)
+            if r.returncode:
+                raise OSError(r.stderr[-200:])
+            with open(os.path.join(d, sortie), 'rb') as f:
+                return f.read()
+
+        def assez(sortie, essais, limite):
+            for o in essais:
+                b = ff(sortie, *o)
+                if len(b) <= limite:
+                    return b
+            raise OSError('trop lourd même allégé')
+
+        taille = lambda n: "scale='min(%d,iw)':'min(%d,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2" % (n, n)
+        try:
+            image = assez('i.jpg', [('-frames:v', '1', '-vf', taille(n), '-q:v', str(q)) for n, q in ((1800, 3), (1500, 6), (1100, 10))], LIMITE * 3 // 4)
+            video = assez('v.mp4', [('-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-vf', taille(n), '-crf', str(q)) for n, q in ((1280, 27), (1080, 31), (800, 35))], 2000000) if film else b''
+            return image, video
+        except OSError as x:
+            # (ffmpeg absent compris)
+            print('Direct : « %s » ne part pas : %s' % (chemin, x))
+            return None, b''
 
 
 def couleur(m):
@@ -417,9 +526,59 @@ if __name__ == '__main__':
     a.add_argument('--cle', help='sa clé dans MODELS (cel.hall)')
     a.add_argument('--niveau', type=int, help='le niveau montré (1 à 6)')
     a.add_argument('--image', help='montrer une photo ou un croquis (500 Ko au plus)')
+    a.add_argument('--suivre', nargs='+', help='sans 3D (une appli, une page) : les fichiers ou dossiers dont chaque enregistrement se voit, code et images')
+    a.add_argument('--page', help='avec --suivre : la page (fichier ou adresse) photographiée au format téléphone après chaque changement')
+    a.add_argument('--avant', help='avec --page : du JavaScript joué avant la photo (ouvrir le bon écran)')
+    a.add_argument('--ecran', nargs='+', metavar='BOUTON', help='avec --page : les boutons à toucher pour arriver à l’écran travaillé (« "#abiblio" »), ou « premier » ; à redonner seul quand on change d’écran')
+    a.add_argument('--couche', action='store_true', help='avec --page : le téléphone est couché')
+    a.add_argument('--chantier', metavar='TITRE', help='tout en un : ce titre, et tout ce qui change dans le dépôt se voit')
+    a.add_argument('--nouveau', action='store_true', help='avec --chantier : c’est vraiment un nouveau travail, il lui faut son panneau (sinon reprendre le titre d’un panneau existant)')
+    a.add_argument('--ranger', metavar='TITRE', help='sortir ce chantier de l’écran du centre de contrôle, sans rien effacer')
+    a.add_argument('--ou', choices=['atelier', 'centre'], help='d’où vient le chantier (sinon deviné : un modèle 3D ou un fichier de dessin/ est à l’Atelier) ; le centre de contrôle montre tout')
+    a.add_argument('--attend', help='le chantier attend sa réponse : la question, en une phrase')
+    a.add_argument('--montrer', metavar='FICHIER', help='un croquis ou une vidéo, en grand dans le centre de contrôle (avec --attend : sous la question)')
+    a.add_argument('--choix', action='append', default=[], metavar='"A · Titre : explication"', help='avec --attend : un choix possible (à répéter)')
+    a.add_argument('--conseil', type=int, default=0, help='avec --choix : le numéro du choix conseillé (1, 2…)')
+    a.add_argument('--en-ligne', action='store_true', help='le chantier est fini et publié')
     a.add_argument('--fin', action='store_true', help='le travail est terminé')
     a.add_argument('--facteur', help=argparse.SUPPRESS)
     a = a.parse_args()
+    code_du_projet()
+    if a.ranger:
+        sys.exit(print('Direct : %d chantier(s) rangé(s).' % Firestore().ranger(a.ranger)))
+    if a.chantier:
+        depot = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip() or os.getcwd()
+        a.titre, a.blend = a.chantier, a.blend or '/tmp/direct-%s.blend' % hashlib.sha1((depot + a.chantier).encode()).hexdigest()[:10]
+        if not a.nouveau and not a.dossier and not os.path.exists(a.blend + '.direct/chantier.json'):
+            # un même travail garde son panneau : un titre inconnu est refusé, sauf --nouveau
+            try:
+                T = sorted({f.get('titre', '') for f in Firestore().panneaux()})
+            except (OSError, ValueError):
+                T = []
+            if T and meme(a.chantier) not in map(meme, T):
+                sys.exit('Direct : aucun panneau ne s’appelle « %s ». Un même travail garde son panneau : reprends un de ces titres (%s), ou ajoute --nouveau si c’est vraiment un nouveau travail. Rien n’est branché.' % (a.chantier, ' ; '.join('« %s »' % t for t in T)))
+        # la suite d'un chantier déjà branché (une note, la fin) ne le rebranche pas
+        if not os.path.exists(a.blend + '.direct/suivi.json') or a.page or a.suivre:
+            a.suivre = a.suivre or [depot]
+    if a.ecran:
+        # toucher chaque bouton, dès qu'il est là (4 s au plus)
+        a.avant = '' if a.ecran == ['premier'] else '(async () => { for (const s of %s) { for (let i = 0; i < 40 && !document.querySelector(s); i++) await new Promise(r => setTimeout(r, 100)); const b = document.querySelector(s); if (!b) throw new Error("ECRAN " + s); b.click(); await new Promise(r => setTimeout(r, 600)); } })()' % json.dumps(a.ecran)
+        s = lire_json((a.blend or '') + '.direct/suivi.json', {})
+        if not a.page and s.get('page'):
+            # le même chantier, un autre écran
+            a.page, a.suivre, a.couche = s['page'], a.suivre or s['chemins'], a.couche or s.get('couche')
+    if a.page and a.avant is None and '#' not in a.page:
+        sys.exit('Direct : quel écran montrer ? Ajoute --ecran "#bouton" (ce qu’il faut toucher pour y arriver), ou --ecran premier si c’est le premier écran de la page.')
+    premiere = ''
+    if a.page and not a.facteur:
+        # une photo d'essai, tout de suite : le mauvais écran ne part jamais
+        env = dict(os.environ, NODE_PATH=subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip())
+        env.pop('DIRECT_CODE', None)
+        q = subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_photo.js'), a.page, a.avant or ''] + (['couche'] if a.couche else []), input='\n', capture_output=True, text=True, env=env)
+        premiere = q.stdout.strip()
+        if not premiere:
+            r = re.search(r'ECRAN (.+)', q.stderr)
+            sys.exit('Direct : ' + ('le bouton « %s » n’existe pas sur cette page, corrige --ecran.' % r.group(1) if r else 'la page ne s’ouvre pas : ' + q.stderr.strip()[:200]) + ' Rien n’est branché.')
     if a.facteur:
         facteur(a.facteur, Dossier(a.dossier) if a.dossier else Firestore())
         sys.exit()
@@ -427,25 +586,40 @@ if __name__ == '__main__':
     sac = blend and blend + '.direct'
     if not a.titre and not (sac and os.path.exists(os.path.join(sac, 'chantier.json'))):
         sys.exit('Direct : --titre manque (le premier lancement d’un chantier).')
+    a.fin = a.fin or a.en_ligne
     guet = bool(a.modele or a.niveau)
-    if not (a.script or a.pense or a.note or a.fin or a.image or guet):
+    if not (a.script or a.pense or a.note or a.fin or a.image or guet or a.suivre or a.attend or a.montrer):
         sys.exit('Direct : donne un script, --modele, --image, --pense, --note ou --fin.')
-    if (a.pense or a.fin or guet) and not blend:
-        sys.exit('Direct : --modele, --niveau, --pense et --fin vont avec --blend.')
+    if (a.pense or a.fin or guet or a.suivre or a.attend) and not blend:
+        sys.exit('Direct : --modele, --suivre, --niveau, --pense et --fin vont avec --blend.')
     if bool(a.modele) != bool(a.cle):
         sys.exit('Direct : --modele et --cle vont ensemble.')
     if a.niveau and not a.modele and not os.path.exists(os.path.join(sac, 'modele.json')):
         sys.exit('Direct : --niveau va avec un modèle déjà suivi (--modele … --cle …).')
-    ch = Chantier(a.titre, a.qui, sac, a.dossier and os.path.abspath(a.dossier))
+    # au premier lancement seulement (ensuite, le chantier s'en souvient)
+    ou = a.ou or (lire_json(os.path.join(sac, 'chantier.json'), {}).get('ou') if sac else None)
+    if not ou and (a.modele or a.script or any(re.search(r'(^|/)dessin(/|$)', c) for c in (a.suivre or []) + [a.page or ''])):
+        ou = 'atelier'
+    ch = Chantier(a.titre, a.qui, sac, a.dossier and os.path.abspath(a.dossier), ou)
     if guet:
         ch.fiche('encours')
         ch.garder()
         ch.guetter(a.modele, a.cle, a.niveau)
         ch.facteur()
+    if a.suivre:
+        ch.fiche('encours')
+        ch.garder()
+        if premiere and len(premiere) < LIMITE:
+            # l'écran travaillé se voit dès l'ouverture, avant la première ligne de code
+            ch.groupe([{'o': 'img', 'src': 'data:image/jpeg;base64,' + premiere}])
+        ch.suivre_fichiers(a.suivre, a.page, a.avant, a.couche)
+        ch.facteur()
     if a.note:
         ch.note(a.note)
     if a.image:
         ch.image(a.image)
+    if (a.montrer or a.choix) and not ch.montrer(a.montrer, a.attend or '', a.choix, a.conseil):
+        sys.exit(1)
     if a.script:
         ch.fiche('encours')
         ch.facteur()
@@ -463,8 +637,8 @@ if __name__ == '__main__':
             ch.facteur()
     if a.fin:
         ch.guet_fini()
-    if a.pense or a.fin or ((a.note or a.image) and not a.script):
-        ch.fiche('fini' if a.fin else 'pense', a.pense or '')
+    if a.pense or a.fin or a.attend or ((a.note or a.image or a.montrer) and not a.script):
+        ch.fiche('enligne' if a.en_ligne else 'fini' if a.fin else 'attend' if a.attend else 'pense', a.attend or a.pense or '')
         ch.garder()
         ch.facteur()
     if a.fin or not blend:

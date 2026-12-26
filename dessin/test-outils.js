@@ -960,7 +960,7 @@ module.exports = async function testOutils(chromium, args, note) {
     }));
     verifie(
       'en-tête : Atelier, le numéro de version (« V9.7 ») à côté, « Abtest » en simple étiquette, Réglages ; 3 segments Accueil · 3D · 2D (Accueil allumé) ; plus d’onglets en bas',
-      haut.segs === 'aaccueil:Accueil,astudio:Studio,adirect:Direct,abiblio:Bibliothèque' &&
+      haut.segs === 'aaccueil:Accueil,adirect:Direct,astudio:Studio,abiblio:Bibliothèque' &&
         haut.actif === 'aaccueil' &&
         /^V\d+\.\d$/.test(haut.version || '') &&
         haut.projet === 'SPAN:Abtest' &&
@@ -1018,6 +1018,9 @@ module.exports = async function testOutils(chromium, args, note) {
     await tape('#abiblio');
     await p.waitForFunction(() => ['toit.html', 'ile.html'].every(x => window.LOTS && window.LOTS[x]));
     await p.waitForTimeout(400);
+    // 26/12 : Projets d'abord, à l'ouverture
+    const biP = await ev(() => document.querySelector('#apbi .p3seg.actif').textContent);
+    await tape('#apbi #p3vcats');
     const bi = await ev(() => ({
       h: [...document.querySelectorAll('#apbi .asec h2')].map(e => e.textContent).join(),
       v: [...document.querySelectorAll('#apbi #p3bascule .p3seg')].map(e => e.textContent).join(),
@@ -1025,9 +1028,10 @@ module.exports = async function testOutils(chromium, args, note) {
       t: parseInt(document.querySelector('#abib3d span').textContent, 10)
     }));
     verifie(
-      'Bibliothèque : 3D et 2D, le volet [ Catégories | Projets ] (le compte y est), Collections, Cahier de l’île',
+      'Bibliothèque : 3D et 2D, le volet [ Projets | Catégories ] (le compte y est), Collections, Cahier de l’île',
       bi.h === 'Bibliothèque,Collections,Cahier de l’île' &&
-        bi.v === 'Catégories,Projets' &&
+        bi.v === 'Projets,Catégories' &&
+        biP === 'Projets' &&
         bi.n === bi.t &&
         bi.t > 140,
       JSON.stringify(bi)

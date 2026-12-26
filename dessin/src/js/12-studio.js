@@ -1,5 +1,5 @@
 // Le « Studio » (commande de Grand Dieu tout-puissant du 07/12, maquette validée : maquettes/studio/) : l'outil de création de l'Atelier.
-// Un onglet de l'en-tête (Accueil | Studio | Direct). Chaque création est une CARTE qui avance dans cinq étapes, comme dans un
+// Un onglet de l'en-tête (Accueil | Direct | Studio | Bibliothèque). Chaque création est une CARTE qui avance dans cinq étapes, comme dans un
 // vrai studio : Commande → 2D/Concept → 3D/Modèle → Animation → Simulation. Dans chaque étape, les outils pour faire à la main, et le
 // bouton « Claude » pour demander à son Claude de peaufiner par-dessus.
 // Étape 1 du chantier (ce fichier, aujourd'hui) : l'onglet, le tableau des cartes (une colonne par étape), la fiche de commande (à quoi
