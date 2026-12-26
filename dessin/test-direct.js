@@ -250,6 +250,8 @@ async function essai(nav, url, appareil) {
   autres.push({ session: 's2', titre: 'Un troisième', etat: 'enligne', pense: '', n: 0, heure: new Date().toISOString() });
   await attend('trois chantiers : la liste défile', () => ((l = document.querySelector('#dicc')) => l.children.length === 3 && (l.scrollHeight > l.clientHeight + 40 || l.scrollWidth > l.clientWidth + 40))());
   dit('le nouveau se voit tout de suite', await p.evaluate(() => ((l = document.querySelector('#dicc')) => l.scrollTop + l.scrollLeft < 2)()), await p.evaluate(() => [document.querySelector('#dicc').scrollTop, document.querySelector('#dicc').scrollLeft]));
+  // la fin de l'ouverture en grand (0,3 s) ne prend pas le doigt
+  await p.waitForFunction(() => !document.getAnimations().some(a => a.effect && /view-transition/.test(a.effect.pseudoElement || '')));
   const q = await p.locator('.diccprise').first().boundingBox(),
     noms = () => p.evaluate(() => [...document.querySelectorAll('.diccarte b:first-of-type')].map(b => b.textContent).join()),
     n0 = await noms();

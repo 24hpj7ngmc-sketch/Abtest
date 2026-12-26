@@ -348,8 +348,9 @@ function glisserCarteChantier(b, el, s) {
     const autre = d > 0 ? el.nextElementSibling : el.previousElementSibling;
     if (autre && Math.abs(d) > Math.abs(autre[cle] - el[cle]) / 2 + 10) {
       const avant = [el[cle], autre[cle]];
-      if (d > 0) autre.after(el);
-      else autre.before(el);
+      // c'est l'autre qui change de place : déplacer la carte tenue ferait perdre le doigt
+      if (d > 0) el.before(autre);
+      else el.after(autre);
       const saut = el[cle] - avant[0];
       if (l) g.x += saut;
       else g.y += saut;
