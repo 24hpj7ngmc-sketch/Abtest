@@ -7890,7 +7890,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=203;
+const NUMERO_ATELIER=204;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -9881,7 +9881,7 @@ const jumeau = r => (PAS_PAREILS.includes(r) ? r : r.slice(r.indexOf('|') + 1));
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = 'a4b3f7aba6196395';
+const EMPREINTE_PAGE = '04a71b53193d366b';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -13370,9 +13370,9 @@ voirEn3D,
 ILES
 };
 })();
-// Glisser entre les pages (étape 8, commande de Frédéric du 04/12). Depuis le 25/12 l'en-tête n'a plus que Accueil | Studio | Direct | Bibliothèque :
-// vers la gauche depuis l'Accueil, le Studio ; vers la droite depuis la page 3D (ou la 2D, src/planche/js/16-glisser.js), la Bibliothèque ;
-// depuis le Studio, le Direct et la Bibliothèque : 12-glisser2.js. La page suit le doigt : celle
+// Glisser entre les pages (étape 8, commande de Frédéric du 04/12). Depuis le 25/12 l'en-tête n'a plus que Accueil | Direct | Studio | Bibliothèque :
+// vers la gauche depuis l'Accueil, le Direct ; vers la droite depuis la page 3D (ou la 2D, src/planche/js/16-glisser.js), la Bibliothèque ;
+// depuis le Direct, le Studio et la Bibliothèque : 12-glisser2.js. La page suit le doigt : celle
 // d'où l'on part s'en va de côté, la suivante arrive, rien que des transform (l'en-tête ne bouge pas). Au lâcher : au-delà de 35 % de la
 // largeur, ou d'un geste rapide, la page change ; sinon elle revient. Là où il n'y a pas de page de ce côté : un petit rebond.
 // Le glissé ne part pas : de la vitrine 3D (#scene : elle tourne le modèle), du volet (#p3volet : il change de page), de « Dernières
@@ -13408,12 +13408,12 @@ const place = cree('div');
 place.id = 'glplace';
 const panneau = () => $(PAGES_ACC[ACC.page]) || $('#acorps');
 const page3 = () => [...$('#app').children].filter(n => n.id !== 'ahaut' && n !== place);
-// les pages : 0 Accueil (ou la Bibliothèque, quand on y revient de la 3D), 1 la page 3D (Bibliothèque allumé), 2 le Studio
+// les pages : 0 Accueil (ou la Bibliothèque, quand on y revient de la 3D), 1 la page 3D (Bibliothèque allumé), 2 le Direct
 function allumer(k) {
 const bib = k === 1 || (k === 0 && ACC.page === 'biblio');
 $('#aaccueil').classList.toggle('actif', k === 0 && !bib);
 $('#abiblio').classList.toggle('actif', bib);
-$('#astudio').classList.toggle('actif', k === 2);
+$('#adirect').classList.toggle('actif', k === 2);
 }
 function permis(e) {
 if (e.pointerType !== 'touch' || !e.isPrimary || GESTE.qui) return false;
@@ -13444,7 +13444,7 @@ place.style.height = hh + 'px';
 if (vers >= 0) document.body.classList.add('glisse');
 if (vers < 0) g.mob = de === 0 ? [[panneau(), 0]] : page3().map(n => [n, 0]);
 else if (de === 0) {
-// Accueil → Studio : la vraie page arrive (12-glisser2.js)
+// Accueil → Direct : la vraie page arrive (12-glisser2.js)
 g.mob = [
 [panneau(), 0],
 [arriverPage(1), W]
@@ -13510,7 +13510,7 @@ setTimeout(() => {
 if (fini && t.vers === 2) {
 nettoyer(t);
 fin = null;
-ouvrirStudio();
+ouvrirDirect();
 return;
 }
 nettoyer(t);
@@ -13600,11 +13600,11 @@ allumer(accOuvert() ? 0 : 1);
 // pour dessin/test-outils.js
 window.GLISSER = { GL, GESTE, get g() { return g; } };
 })();
-// Glisser depuis le Studio, le Direct et la Bibliothèque (25/12, « une fois au studio, je suis bloqué ») : la suite de 12-glisser.js.
-// - Studio : vers la droite, l'Accueil ; vers la gauche, le Direct. Les colonnes gardent leur défilement : tant qu'elles peuvent encore
-//   défiler dans le sens du doigt, c'est lui ; arrivées au bout (ou dès le départ, vers l'Accueil), le même geste change d'onglet ;
-// - Direct : vers la droite, le Studio ; vers la gauche, la Bibliothèque ; pas depuis la vue 3D (elle tourne) ni la rangée des étapes ;
-// - Bibliothèque : vers la droite, le Direct ; vers la gauche, un petit rebond ;
+// Glisser depuis le Direct, le Studio et la Bibliothèque (25/12, « une fois au studio, je suis bloqué ») : la suite de 12-glisser.js.
+// - Studio : vers la droite, le Direct ; vers la gauche, la Bibliothèque. Les colonnes gardent leur défilement : tant qu'elles peuvent encore
+//   défiler dans le sens du doigt, c'est lui ; arrivées au bout (ou dès le départ, vers le Direct), le même geste change d'onglet ;
+// - Direct : vers la droite, l'Accueil ; vers la gauche, le Studio ; pas depuis la vue 3D (elle tourne) ni la rangée des étapes ;
+// - Bibliothèque : vers la droite, le Studio ; vers la gauche, un petit rebond ;
 // - sur la barre du haut, le geste change toujours d'onglet.
 // Rien ne part de l'écran d'une étape (dessin, vue 3D), d'une feuille ouverte, d'un champ, ni des 20 px du bord gauche (le retour de Safari).
 // Ici ce sont les événements « touch » : le navigateur garde la main sur le défilement des colonnes, et ne la laisse qu'au premier
@@ -13618,13 +13618,13 @@ const haut = $('#ahaut');
 document.body.classList.add('glisse');
 if (k === 1 || k === 2) {
 if (k === 1) {
-construireStudio();
-majStudio();
-} else {
 construireDirect();
 majDirect();
+} else {
+construireStudio();
+majStudio();
 }
-const p = $(k === 1 ? '#studio' : '#direct');
+const p = $(k === 1 ? '#direct' : '#studio');
 p.style.top = Math.round(haut.getBoundingClientRect().bottom) + 'px';
 p.hidden = false;
 return p;
@@ -13642,19 +13642,19 @@ return p;
 }
 function partirPage(k) {
 document.body.classList.remove('glisse');
-if (k === 1) $('#studio').hidden = !studioOuvert();
-else if (k === 2) $('#direct').hidden = !DI.on;
+if (k === 1) $('#direct').hidden = !DI.on;
+else if (k === 2) $('#studio').hidden = !studioOuvert();
 else {
 PLACE_GL.remove();
 $('#accueil').classList.remove('glvu');
 }
 }
 (() => {
-// l'onglet montré : 1 le Studio, 2 le Direct, 3 la Bibliothèque, 0 un autre (12-glisser.js s'en occupe)
-const ici = () => (studioOuvert() ? 1 : DI.on ? (DI.plein ? 0 : 2) : accOuvert() && ongletAcc() === 'biblio' && !ACC.org ? 3 : 0);
+// l'onglet montré : 1 le Direct, 2 le Studio, 3 la Bibliothèque, 0 un autre (12-glisser.js s'en occupe)
+const ici = () => (studioOuvert() ? 2 : DI.on ? (DI.plein ? 0 : 1) : accOuvert() && ongletAcc() === 'biblio' && !ACC.org ? 3 : 0);
 // (la Bibliothèque : aussi sa liste, ses scènes, ses suggestions)
-const page = de => (de === 3 ? PAGES_ACC[ACC.page] : ['', '#studio', '#direct'][de]);
-const ONGLETS = ['#aaccueil', '#astudio', '#adirect', '#abiblio'];
+const page = de => (de === 3 ? PAGES_ACC[ACC.page] : ['', '#direct', '#studio'][de]);
+const ONGLETS = ['#aaccueil', '#adirect', '#astudio', '#abiblio'];
 const allumer = k => ONGLETS.forEach((s, n) => $(s).classList.toggle('actif', n === k));
 let g = null;
 function permis(e) {
@@ -13662,7 +13662,7 @@ const t = e.target,
 de = ici();
 if (!de || e.touches.length !== 1 || GESTE.qui || !t || !t.closest) return 0;
 if (e.touches[0].clientX < GL.bord || t.closest('input,textarea,select,#dicv,.dietapes,#p3volet')) return 0;
-if ((STU.ouverte && de === 1) || ($('#stfeuille') && !$('#stfeuille').hidden)) return 0;
+if ((STU.ouverte && de === 2) || ($('#stfeuille') && !$('#stfeuille').hidden)) return 0;
 return t.closest('#ahaut') || t.closest(page(de)) ? de : 0;
 }
 // une rangée sous le doigt peut-elle encore défiler dans ce sens ?
@@ -13700,9 +13700,9 @@ GESTE.clic = Date.now();
 setTimeout(() => {
 if (t.suite) partirPage(t.vers);
 if (fini) {
-if (t.de === 1) fermerStudio();
-else if (t.de === 2) fermerDirect();
-[ouvrirAccueil, ouvrirStudio, ouvrirDirect, () => ouvrirAccueil('biblio')][t.vers]();
+if (t.de === 1) fermerDirect();
+else if (t.de === 2) fermerStudio();
+[ouvrirAccueil, ouvrirDirect, ouvrirStudio, () => ouvrirAccueil('biblio')][t.vers]();
 }
 for (const n of L) n.style.transition = n.style.transform = '';
 GESTE.qui = '';
@@ -17958,7 +17958,7 @@ $('#sccopie').addEventListener('click', copierItem);
 $('#screglages').addEventListener('click', reglagesItem);
 $('#scretire').addEventListener('click', retirerItem);
 // Le « Studio » (commande de Grand Dieu tout-puissant du 07/12, maquette validée : maquettes/studio/) : l'outil de création de l'Atelier.
-// Un onglet de l'en-tête (Accueil | Studio | Direct). Chaque création est une CARTE qui avance dans cinq étapes, comme dans un
+// Un onglet de l'en-tête (Accueil | Direct | Studio | Bibliothèque). Chaque création est une CARTE qui avance dans cinq étapes, comme dans un
 // vrai studio : Commande → 2D/Concept → 3D/Modèle → Animation → Simulation. Dans chaque étape, les outils pour faire à la main, et le
 // bouton « Claude » pour demander à son Claude de peaufiner par-dessus.
 // Étape 1 du chantier (ce fichier, aujourd'hui) : l'onglet, le tableau des cartes (une colonne par étape), la fiche de commande (à quoi
@@ -24525,7 +24525,7 @@ m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
 // dédiée à des entreprises, quelque chose de sérieux », sur ses maquettes « Accueil-pro-1 » et « Accueil-pro-3 »). Fond sombre neutre,
 // une seule couleur d'accent (bleu), des icônes au trait (12-icones.js), pas d'émoji, 44 px au moins pour tout ce qui se touche.
 // - L'en-tête (sur toutes les pages de l'accueil) : le logo, « Atelier », l'étiquette du projet « Abtest » (il n'y a qu'un projet : pas
-//   de menu), le bouton Réglages ; puis quatre segments (25/12) : Accueil, Studio, Direct, Bibliothèque.
+//   de menu), le bouton Réglages ; puis quatre segments (25/12) : Accueil, Direct, Studio, Bibliothèque.
 //   La page 3D et la page 2D (Planche) s'ouvrent par les deux tuiles de la Bibliothèque (#apbi) ; Bibliothèque y est allumé.
 // - La page d'accueil (#acorps) : Dis ton idée, la carte de l'île, le Carnet d'idées (25/12), Dernières avancées (depuis l'étape 7 : le travail de son collègue, avant / pendant / après, 12 au
 //   plus : 12-avancees.js ; elles remplacent Reprendre), Projets (les trois îles), Collections
@@ -24781,7 +24781,7 @@ rg.id = 'areglages';
 rg.setAttribute('aria-label', 'Réglages');
 l1.appendChild(rg);
 h.appendChild(l1);
-// Accueil, Studio, Direct, Bibliothèque (25/12 : la 3D et la 2D sont dans la Bibliothèque)
+// Accueil, Direct, Studio, Bibliothèque (25/12 : la 3D et la 2D sont dans la Bibliothèque)
 const n = cree('nav', 'asegs');
 n.setAttribute('aria-label', 'Aller à');
 const acc = btnAcc(
@@ -24814,7 +24814,7 @@ cree('span', '', 'Bibliothèque')
 );
 d6.id = 'abiblio';
 d6.setAttribute('aria-label', 'Bibliothèque : tes modèles 3D et tes dessins 2D');
-n.append(acc, d5, d4, d6);
+n.append(acc, d4, d5, d6);
 h.appendChild(n);
 }
 $('#areglages').classList.toggle('actif', accOuvert() && ACC.page === 'reglages');
