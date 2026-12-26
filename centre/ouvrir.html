@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<!-- Écrite à la main (pas fabriquée) : la page d'un chantier, ouverte depuis le centre de contrôle (src/js/5-ouvrir.js), et le retour. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#030a07">
+<title>Centre de contrôle</title>
+<style>
+body{position:fixed;inset:0;margin:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#030a07;color:#eafff2;font-family:-apple-system,system-ui,sans-serif}
+header{flex:none;display:flex;align-items:center;gap:12px;height:44px;padding:0 12px 0 4px}
+a{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;color:#34e07f;font-weight:650;font-size:15px;text-decoration:none}
+b{flex:1;min-width:0;text-align:right;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+iframe{flex:1;width:100%;min-height:0;border:0;background:#030a07}
+</style>
+<header><a href="./"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>Centre de contrôle</a><b></b></header>
+<script>
+const q = new URLSearchParams(location.search), p = q.get('p') || '';
+document.querySelector('b').textContent = q.get('t') || '';
+document.querySelector('a').onclick = e => { e.preventDefault(); const f = document.querySelector('iframe'); if (f) f.remove(); location.replace('./'); };
+// seulement une page de ce site
+if (/^[\w-][\w\-./?=&#]*$/.test(p) && !p.includes('..') && !p.startsWith('centre/')) {
+  const f = document.createElement('iframe');
+  f.title = q.get('t') || '';
+  f.allow = 'fullscreen; geolocation; camera; microphone; autoplay; accelerometer; gyroscope';
+  f.src = '../' + p;
+  document.body.append(f);
+} else location.replace('./');
+</script>
+</html>

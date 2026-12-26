@@ -119,7 +119,7 @@ async function ouvrirLot(d) {
   return JSON.parse(await new Response(f).text());
 }
 async function verifierChantier() {
-  if (!DI.on || OUV.el || CH.occupe || document.visibilityState !== 'visible') return;
+  if (!DI.on || CH.occupe || document.visibilityState !== 'visible') return;
   if (!CH.src) CH.src = sourceChantier();
   if (!CH.src) return proposerRelier();
   CH.occupe = true;
@@ -232,6 +232,7 @@ function ajouterGroupe(g) {
   // sa part du temps de montage : une grosse pièce monte plus longtemps, sans écraser les petites
   g.u = g.P.length + g.ote.length ? 1 + Math.min(4, Math.sqrt(g.P.reduce((a, p) => a + p.n, 0) / 3000)) : 0.05;
   CH.G.push(g);
+  if (g.img) allegerPhotos();
 }
 // une pièce : v = les sommets (16 bits, dans la boîte b), i = les triangles, m = la couleur de chaque triangle (dans c), l = lisse
 function lirePiece(o) {
@@ -579,8 +580,8 @@ function boucleChantier(now) {
     fondDirect(false);
   }
   if (DI.tourne) v.az += dt * (CH.suit || carteDirect() ? 3 : 9);
-  // une carte sans 3D n'a rien à dessiner
-  if (CC.on && !CH.boite) return;
+  // sans 3D, rien à dessiner (ni sur une carte, ni en grand : la carte graphique se repose)
+  if (!CH.boite) return;
   const c = toileChantier(),
     w = c.clientWidth,
     h = c.clientHeight;

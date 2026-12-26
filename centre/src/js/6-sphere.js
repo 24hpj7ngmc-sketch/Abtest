@@ -113,7 +113,8 @@ const mesureToile = (c, dpr) => {
 };
 function boucleSphere(now) {
   const dt = Math.min(0.05, (now - SPH.tPrec) / 1000);
-  if (now - SPH.tPrec < 15) return;
+  // 30 images par seconde suffisent, et le téléphone chauffe deux fois moins
+  if (now - SPH.tPrec < 30) return;
   SPH.tPrec = now;
   if (!SPH.signes) planchesSignes();
   if (now - SPH.tNouvelles > 400) {
@@ -122,7 +123,7 @@ function boucleSphere(now) {
   }
   pluieSphere(now);
   const c = $('#sphere canvas'),
-    dpr = Math.min(2, devicePixelRatio || 1);
+    dpr = Math.min(1.5, devicePixelRatio || 1);
   mesureToile(c, dpr);
   const w = c.width,
     h = c.height,

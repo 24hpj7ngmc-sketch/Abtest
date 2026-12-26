@@ -20,7 +20,8 @@ const CLES_CH = ['fiche', 'lu', 'G', 'P', 'vivant', 'blocs', 'anim', 'k', 'kVu',
 const FINIS = ['fini', 'enligne'];
 function chantierNeuf(f) {
   return {
-    fiche: f, lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null,
+    // sans 3D (il montre une page), seuls les derniers envois comptent : relire tout l'historique figeait le téléphone
+    fiche: f, lu: f.page ? Math.max(0, f.n - 12) : 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null,
     // un chantier qui commence pendant qu'on regarde se construit depuis le début
     neuf: !CH.lue,
     cours: null, gVu: undefined, tImg: -1e9, parts: new Map(), scenes: new Map(), scene: null, joue: null, ecrit: null, racine: new THREE.Group(), tris: 0, cadre: false, suit: false, ox: 0, oy: 0, libre: null, tPrec: 0,
@@ -175,18 +176,11 @@ function allerChantier(s) {
     faire = () => {
       CC.seul = s;
       disposerCentre();
-      if (c) c.style.viewTransitionName = s ? '' : 'dichoisi';
-      $('#direct .divue').style.viewTransitionName = s ? 'dichoisi' : '';
       if (c && !s) c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       DI.dirty = true;
       CC.on ? boucleCentre(performance.now()) : boucleChantier(performance.now());
     };
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return faire();
-  if (c && s) c.style.viewTransitionName = 'dichoisi';
-  document.startViewTransition(faire).finished.finally(() => {
-    if (c) c.style.viewTransitionName = '';
-    $('#direct .divue').style.viewTransitionName = '';
-  });
+  faire();
 }
 function construireCentre() {
   const m = cree('div', 'dicentre'),

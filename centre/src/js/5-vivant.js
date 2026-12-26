@@ -56,20 +56,32 @@ function taperDans(pre, y, avecOte) {
   }
   pre.classList.toggle('tape', n < g.tx.length);
 }
-// le film d'une étape : ses images à la suite, aller puis retour ; seul le dernier film d'un chantier reste en mémoire
+// le film d'une étape : ses images à la suite, aller puis retour. Il n'est ouvert que dans le chantier qu'on regarde, et refermé en le quittant :
+// des films gardés pour tous les chantiers remplissaient la mémoire de l'iPhone, qui figeait puis fermait l'appli (26/12)
 function garderFilm(g, L, pas) {
-  for (const x of CH.G) if (x.film) {
-    x.film.forEach(u => URL.revokeObjectURL(u));
-    x.film = null;
-  }
+  CH.G.forEach(fermerFilm);
+  for (const x of CH.G) x.brut = null;
+  g.brut = L;
+  g.pas = Math.max(40, +pas || 120);
+}
+function fermerFilm(g) {
+  if (g.film) g.film.forEach(u => URL.revokeObjectURL(u));
+  if (g.vues) for (const v of g.vues) v.src = '';
+  g.film = g.vues = null;
+}
+function ouvrirFilm(g) {
   // une image illisible : pas de film, la photo reste
   try {
-    g.film = L.filter(u => String(u).startsWith('data:image/')).map(u => URL.createObjectURL(new Blob([octetsB64(u.split(',')[1])], { type: 'image/jpeg' })));
-    g.pas = Math.max(40, +pas || 120);
+    g.film = g.brut.filter(u => String(u).startsWith('data:image/')).map(u => URL.createObjectURL(new Blob([octetsB64(u.split(',')[1])], { type: 'image/jpeg' })));
     g.vues = g.film.map(u => Object.assign(new Image(), { src: u }));
   } catch (_) {
-    g.film = null;
+    g.film = g.brut = null;
   }
+}
+// les vieilles photos s'en vont (les deux dernières restent, et celles d'une question)
+function allegerPhotos() {
+  const I = CH.G.filter(g => g.img && !g.dem);
+  for (const g of I.slice(0, -2)) g.img = '';
 }
 function imageFilm(g, now) {
   const N = g.film.length,
@@ -79,6 +91,7 @@ function imageFilm(g, now) {
 function filmerDans(im, s, now) {
   if (im.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const g = champChantier(s, 'G').slice(0, champChantier(s, 'kVu')).filter(x => x.img).pop();
+  if (g && g.brut && !g.film) ouvrirFilm(g);
   if (!g || !g.film || g.film.length < 2 || !g.vues.every(v => v.complete)) return;
   const u = imageFilm(g, now);
   if (im.src !== u) im.src = u;
@@ -95,7 +108,14 @@ function rangerImage() {
     Object.assign(e.style, cle ? { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto' } : { left: '', top: '', width: '', height: '', right: '', bottom: '' });
   }
 }
+let filmDe = null;
 function vivreChantiers(now) {
+  // on a changé de chantier, ou on est revenu à l'accueil : les films des autres se ferment
+  const vu = CC.on ? null : CC.ici;
+  if (vu !== filmDe) {
+    filmDe = vu;
+    for (const s of CC.tous.keys()) if (s !== vu) champChantier(s, 'G').forEach(fermerFilm);
+  }
   if (!CC.on) {
     if (!CC.ici) return;
     if (CH.mode === 'direct') {
@@ -122,6 +142,5 @@ function vivreChantiers(now) {
       if (t.c.firstChild.textContent !== y.g.a.s) t.c.firstChild.textContent = y.g.a.s;
       taperDans(t.c.lastChild, y, false);
     }
-    filmerDans(t.im, s, now);
   }
 }

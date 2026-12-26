@@ -67,13 +67,17 @@ async function essai(nav, url, appareil) {
   }
   await attend('le panneau dit qu’il écrit', () => /Écrit le code/.test(document.querySelector('#dicc').textContent));
   dit('il s’écrit peu à peu', n[5] > n[0] && n[5] < suite.length && n.every((x, i) => !i || x - n[i - 1] < 60), n);
-  await attend('le film arrive', () => [...document.querySelectorAll('.diccarte img')].some(i => /^blob:/.test(i.src)));
+  dit('à l’accueil, aucun film en mémoire', await p.evaluate(() => ![...document.querySelectorAll('.diccarte img')].some(i => /^blob:/.test(i.src))));
+  await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('.diccouvrir').tap();
+  await attend('en grand, le film arrive', () => /^blob:/.test(document.querySelector('#dichimg').src));
   const srcs = new Set();
   for (let i = 0; i < 12; i++) {
-    srcs.add(await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('img').getAttribute('src'));
+    srcs.add(await p.locator('#dichimg').getAttribute('src'));
     await p.waitForTimeout(60);
   }
   dit('le film tourne', srcs.size > 2, srcs.size);
+  await p.locator('#dictout').tap();
+  await p.waitForTimeout(400);
   await attend('puis qu’il réfléchit, et depuis quand', () => /Réfléchit \d+ s/.test(document.querySelector('#dicc').textContent), null, 26000);
   // la voix : un toucher la met, la nouvelle suivante est lue, un autre la coupe
   const cx = vw.width / 2,
@@ -164,16 +168,19 @@ async function essai(nav, url, appareil) {
   dit('sans page connue, pas de bouton « Ouvrir »', !(await p.locator('#diouvrir').isVisible()));
   Object.assign(F[2], { page: 'livraison/index.html', heure: ici() });
   await attend('« Ouvrir » apparaît', () => !document.querySelector('#diouvrir').hidden);
-  await p.locator('#diouvrir').tap();
-  await attend('la vraie page s’ouvre, le retour reste visible', () => ((e = document.querySelector('#ouverte')) => e && e.querySelector('iframe').src.endsWith('/livraison/') && e.querySelector('button').getBoundingClientRect().height >= 44)());
-  await p.locator('#ouverte button').tap();
-  dit('le retour ramène au chantier', await p.evaluate(() => !document.querySelector('#ouverte') && document.querySelector('#dinom').textContent === 'Chantier c'));
   for (const u of ['https://x.fr/', '../x', 'centre/index.html']) {
     Object.assign(F[2], { page: u, heure: ici() });
     await attend('pas de bouton pour ' + u, () => document.querySelector('#diouvrir').hidden);
     Object.assign(F[2], { page: 'livraison/index.html', heure: ici() });
     await attend('il revient', () => !document.querySelector('#diouvrir').hidden);
   }
+  await p.locator('#diouvrir').tap();
+  await p.waitForURL(/ouvrir\.html/);
+  await attend('la vraie page s’ouvre, le centre est quitté, le retour reste visible', () => ((f = document.querySelector('iframe')) => f && f.src.endsWith('/livraison/') && !document.querySelector('canvas') && document.querySelector('a').getBoundingClientRect().height >= 44)());
+  await p.locator('a').tap();
+  await attend('le retour ramène au centre', () => document.querySelectorAll('.diccarte').length >= 3);
+  await p.waitForTimeout(700);
+  await p.locator('.diccarte', { hasText: 'Chantier c' }).locator('.diccouvrir').tap();
   Object.assign(F[2], { etat: 'encours', heure: ici() });
   await attend('la coche s’éteint quand il reprend', () => !document.querySelector('#direct').hasAttribute('data-valide'));
   Object.assign(F[2], { etat: 'enligne', heure: ici() });

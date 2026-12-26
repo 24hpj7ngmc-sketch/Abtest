@@ -153,7 +153,6 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct.chantier.plein .dictout{top:calc(4px + var(--sat))!important}
 #direct.chantier.plusieurs .dil1{padding-right:112px}
 #direct.chantier.plusieurs .dietat{width:24px;padding:0;justify-content:center;gap:0;font-size:0}
-::view-transition-group(dichoisi){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 @media (orientation:landscape){
   #direct .dicc{flex-direction:row;overflow:auto hidden;touch-action:pan-x;scroll-snap-type:x proximity}
   #direct .diccouvrir{touch-action:pan-x}
@@ -272,12 +271,6 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct[data-valide]:not(.centre)::after{content:"";position:absolute;inset:0;z-index:9;border-radius:inherit;box-shadow:inset 0 0 0 3px #34e07f;pointer-events:none}
 @media (orientation:landscape){#direct .diccarte[data-etat=enligne]:not(.sans)::after{left:20%;top:50%}#direct .diccarte.sans[data-etat=enligne]::after{left:auto;right:44px}}
 
-/* « Ouvrir » : la vraie page par-dessus le centre, une barre fine pour revenir */
+/* « Ouvrir » : le bouton d'un chantier validé */
 #direct .dioutils #diouvrir{width:auto;padding:0 22px;background:#34e07f;color:#052e16;font-size:16px;font-weight:700}
 #direct .dioutils #diouvrir[hidden]{display:none}
-#ouverte{font-family:-apple-system,system-ui,Inter,sans-serif;position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#030a07;color:#eafff2}
-#ouverte .ouvtete{flex:none;display:flex;align-items:center;gap:12px;height:44px;padding:0 12px 0 4px}
-#ouverte .ouvtete button{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;border:0;background:none;color:#34e07f;font:650 15px/1 inherit;font-family:inherit}
-#ouverte .ouvtete svg{width:20px;height:20px}
-#ouverte .ouvtete b{flex:1;min-width:0;text-align:right;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#ouverte iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}
