@@ -328,7 +328,7 @@
     const heure = () => { const d = new Date(); Carte.heure = d.getHours() + d.getMinutes() / 60; };
     heure();
     setInterval(heure, 60000);
-    if (!/[?&]simple\b/.test(location.search)) Ville.charger({
+    if (/[?&]ville\b/.test(location.search)) Ville.charger({
       prete: () => { if (etat !== 'corriger') Carte.basculer(true); if (etat === 'accueil') tout(1); sale = true; },
       image: K => { if (Carte.enVille) Carte.ecrire(K); },
       lente: () => { Carte.basculer(false); sale = true; dire('Téléphone trop lent : carte simple'); }
