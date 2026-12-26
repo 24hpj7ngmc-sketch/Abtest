@@ -16,7 +16,8 @@
 # l'environnement, jamais dans le dépôt : il est public), ou --dossier pour un essai.
 # Le Direct ne gêne jamais la création : Blender écrit les pièces dans un fichier (le sac), et un petit programme à part, le facteur,
 # les envoie. Réseau coupé : rien n'attend, rien ne se perd, le facteur réessaie (et repart au lancement suivant).
-# Le plus simple, pour toute conversation qui crée quelque chose : « direct_blender.py --chantier "Mon titre" --page appli/index.html », dès le début.
+# Le plus simple, pour toute conversation qui crée quelque chose : « direct_blender.py --chantier "Mon titre" --page appli/index.html --ecran "#bouton" », dès le début
+# (l'écran sur lequel tu travailles, pas l'accueil ; « --ecran premier » si c'est le premier).
 # Le centre de contrôle montre tous les chantiers ; l'onglet Direct de l'Atelier, ceux de l'Atelier (--ou atelier ou centre ; sinon deviné).
 # Tout ce qui change dans le dépôt se voit alors tout seul. Ensuite, la même commande avec --note, --attend ou --en-ligne.
 import argparse, base64, datetime, fcntl, gzip, hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid
@@ -503,6 +504,7 @@ if __name__ == '__main__':
     a.add_argument('--suivre', nargs='+', help='sans 3D (une appli, une page) : les fichiers ou dossiers dont chaque enregistrement se voit, code et images')
     a.add_argument('--page', help='avec --suivre : la page (fichier ou adresse) photographiée au format téléphone après chaque changement')
     a.add_argument('--avant', help='avec --page : du JavaScript joué avant la photo (ouvrir le bon écran)')
+    a.add_argument('--ecran', nargs='+', metavar='BOUTON', help='avec --page : les boutons à toucher pour arriver à l’écran travaillé (« "#abiblio" »), ou « premier » ; à redonner seul quand on change d’écran')
     a.add_argument('--couche', action='store_true', help='avec --page : le téléphone est couché')
     a.add_argument('--chantier', metavar='TITRE', help='tout en un : ce titre, et tout ce qui change dans le dépôt se voit')
     a.add_argument('--ou', choices=['atelier', 'centre'], help='d’où vient le chantier (sinon deviné : un modèle 3D ou un fichier de dessin/ est à l’Atelier) ; le centre de contrôle montre tout')
@@ -521,6 +523,15 @@ if __name__ == '__main__':
         # la suite d'un chantier déjà branché (une note, la fin) ne le rebranche pas
         if not os.path.exists(a.blend + '.direct/suivi.json') or a.page or a.suivre:
             a.suivre = a.suivre or [depot]
+    if a.ecran:
+        # toucher chaque bouton, dès qu'il est là (4 s au plus)
+        a.avant = '' if a.ecran == ['premier'] else '(async () => { for (const s of %s) { for (let i = 0; i < 40 && !document.querySelector(s); i++) await new Promise(r => setTimeout(r, 100)); document.querySelector(s).click(); await new Promise(r => setTimeout(r, 600)); } })()' % json.dumps(a.ecran)
+        s = lire_json((a.blend or '') + '.direct/suivi.json', {})
+        if not a.page and s.get('page'):
+            # le même chantier, un autre écran
+            a.page, a.suivre, a.couche = s['page'], a.suivre or s['chemins'], a.couche or s.get('couche')
+    if a.page and a.avant is None and '#' not in a.page:
+        sys.exit('Direct : quel écran montrer ? Ajoute --ecran "#bouton" (ce qu’il faut toucher pour y arriver), ou --ecran premier si c’est le premier écran de la page.')
     if a.facteur:
         facteur(a.facteur, Dossier(a.dossier) if a.dossier else Firestore())
         sys.exit()

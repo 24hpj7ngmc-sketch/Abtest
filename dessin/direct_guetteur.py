@@ -180,7 +180,9 @@ def suivre(sac, dossier):
         lire = lambda f: open(f, encoding='utf-8', errors='replace').read()
         T, vus, C = {}, None, None
         m = lire_json(etat, {})
-        photo = Photographe(m['page'], m.get('avant'), m.get('couche')) if m.get('page') else None
+        vue = lambda m: [m.get('page'), m.get('avant'), m.get('couche')]
+        V = vue(m)
+        photo = Photographe(*V) if V[0] else None
         voulu = time.time() if photo else 0
         # la page elle-même, même fabriquée ou très grosse : refaite, elle se rephotographie
         page = re.sub(r'[?#].*$', '', m.get('page') or '')
@@ -196,6 +198,13 @@ def suivre(sac, dossier):
                         lancer_facteur(sac, {'dossier': dossier})
                     photo.fermer()
                 return
+            if m.get('page') and vue(m) != V:
+                # un autre écran à montrer : une photo tout de suite
+                if photo:
+                    photo.fermer()
+                V = vue(m)
+                photo, voulu, page = Photographe(*V), time.time(), re.sub(r'[?#].*$', '', m['page'])
+                faite = datee()
             la = fichiers(m['chemins'])
             if C != m['chemins']:
                 # ce qui est déjà là ne part pas : seulement ce qui change ensuite
