@@ -44,7 +44,7 @@ const BIO = {
 // (seulement sur sa propre île d'essai : en visite chez quelqu'un, ses biomes ne le suivent pas)
 function bioIle() {
   const e = window.ESSAI && window.ESSAI.essai();
-  return e && consOn() ? String(e.id) : '';
+  return solVu() ? 'v:' + solTxt(solVu().bio) : e && consOn() ? String(e.id) : ''; // (V26.1) en visite : ceux du chef (lobby/ile-vue.js)
 }
 function bioCharger() {
   const id = bioIle();
@@ -54,7 +54,7 @@ function bioCharger() {
   BIO.n++;
   if (!id) return;
   try {
-    const o = JSON.parse(localStorage.getItem(BIO_CLE) || '{}')[id];
+    const o = solVu() ? solJson(solVu().bio, []) : JSON.parse(localStorage.getItem(BIO_CLE) || '{}')[id];
     for (const q of Array.isArray(o) ? o : []) {
       const [k, t, x, z, r] = q;
       if (BIO_T[k] && BIO_TAILLES[t] && isFinite(x) && isFinite(z) && BIO.L.length < 40)
@@ -64,19 +64,14 @@ function bioCharger() {
 }
 function bioGarder() {
   const id = bioIle();
-  if (!id) return;
+  if (!id || solVu()) return;
   try {
     const o = JSON.parse(localStorage.getItem(BIO_CLE) || '{}');
-    o[id] = BIO.L.map(B => [
-      B.k,
-      B.t,
-      Math.round(B.x * 10) / 10,
-      Math.round(B.z * 10) / 10,
-      Math.round(B.r * 100) / 100
-    ]);
+    o[id] = BIO.L.map(bioLigne);
     localStorage.setItem(BIO_CLE, JSON.stringify(o));
   } catch (e) {}
 }
+const bioLigne = B => [B.k, B.t, Math.round(B.x * 10) / 10, Math.round(B.z * 10) / 10, Math.round(B.r * 100) / 100];
 const bioNeuf = (k, t, x, z, r) => ({ k, t, x, z, r, R: BIO_T[k].R * BIO_TAILLES[t][1] }),
   bioNom = (k, t) => BIO_T[k].n + ' · ' + BIO_TAILLES[t][0],
   // les biomes sont-ils dessinés ? (le nouveau rendu allumé, le bouton DEV « Biomes »)

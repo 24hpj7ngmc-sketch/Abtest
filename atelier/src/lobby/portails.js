@@ -205,8 +205,11 @@ const TERRA = [
     };
   }
 ];
-// (V25.6) son île d'essai mise à plat depuis LA ROUE (lobby/ile-zero.js : save.sol0) ; ni en visite, ni pendant un aperçu des paliers
-const solPlat = () => !!save.sol0 && !window.__palApercu && consOn();
+// (V25.6) son île d'essai mise à plat depuis LA ROUE (lobby/ile-zero.js : save.sol0) ; en visite, ce que dit le chef (lobby/ile-vue.js) ; pas pendant un aperçu des paliers
+const solPlat = () => {
+  const S = solVu();
+  return S ? !!S.plat : !!save.sol0 && !window.__palApercu && consOn();
+};
 // relief brut de l'île, pour le rayon et l'ampleur du moment. window.__flat (tests) : île plate.
 function terraBase() {
   const R = RI,

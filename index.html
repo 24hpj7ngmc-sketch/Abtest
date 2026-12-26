@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V26.0</title>
+<title>Abtest. V26.1</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -40437,7 +40437,8 @@ N.map(n => Math.round(n.x) + ',' + Math.round(n.z) + ',' + Math.round(n.R)).join
 '|' +
 RI +
 '|' +
-payRivN();
+payRivN() +
+(solPlat() ? '|plat' : '');
 let paths = PGC.cle === cle && PGC.paths;
 if (!paths) {
 paths = [];
@@ -42578,7 +42579,10 @@ return lac ? tlerp(h, -2.7, sst(1.15, 0.8, dl)) : h;
 };
 }
 ];
-const solPlat = () => !!save.sol0 && !window.__palApercu && consOn();
+const solPlat = () => {
+const S = solVu();
+return S ? !!S.plat : !!save.sol0 && !window.__palApercu && consOn();
+};
 function terraBase() {
 const R = RI,
 A = 0.7 + 0.3 * Math.min(1, MHc / 30),
@@ -48842,6 +48846,11 @@ if (N.k === 'l4') {
 l4Act(N);
 return;
 }
+if ((N.k === 'l3' || N.k === 'l5') && solInvite()) {
+toast(VISITNO);
+toastT = 3.5;
+return;
+}
 if (N.k === 'l5') {
 l5Act(N);
 return;
@@ -50070,7 +50079,7 @@ ch: false,
 sv: 0,
 vu: false
 };
-const eauOn = () => consOn() && !(typeof PALM !== 'undefined' && PALM.on);
+const eauOn = () => (consOn() || !!solVu()) && !(typeof PALM !== 'undefined' && PALM.on);
 const EAUM = {};
 {
 const g = new THREE.BufferGeometry();
@@ -50140,6 +50149,10 @@ i += n;
 }
 }
 function eauSauve() {
+if (VISIT.on) {
+EAU.ch = false;
+return;
+}
 const t = eauTexte();
 if (t) save.eau = t;
 else save.eau = '';
@@ -50155,7 +50168,7 @@ EAU.src = save.sources
 .slice(0, 8)
 .map(p => [p[0], p[1]]);
 function eauLac() {
-if (save.eauLac || !palA(4) || solPlat()) return;
+if (VISIT.on || save.eauLac || !palA(4) || solPlat()) return;
 const b = EAU.bb;
 let plein = false;
 for (let q = 0; q < NV; q++) {
@@ -50543,6 +50556,7 @@ save.cascP = [];
 TH.fill(0);
 }
 function ilezSuite() {
+if (typeof PGC === 'object') PGC.cle = '';
 mountSet(MHc);
 terrDraw();
 terrLocks();
@@ -55565,7 +55579,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V26.0', secret: devSecret }
+version: { texte: 'V26.1', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -58026,7 +58040,7 @@ L3_COULEURS = [
 ['Noir', '#23232b']
 ];
 const L3 = { plan: null, sig: '', noms: null, t: 0, jourDev: 0 };
-const l3On = () => vieIci() && vieOpts().l3 !== 0 && typeof planGOn === 'function' && planGOn();
+const l3On = () => (vieIci() || solInvite()) && vieOpts().l3 !== 0 && typeof planGOn === 'function' && planGOn();
 const l3Def = id => L3_BAT.find(D => D.id === id) || null;
 function l3S() {
 let s = save.l3;
@@ -58157,7 +58171,9 @@ faits.push(S);
 continue;
 }
 let ok = false;
-const g0 = save.sol0 && save.sol0.s === sig && solPlat() && save.sol0.p[D.id];
+const g0 = solVu()
+? solJson(solVu().pl, {})[D.id]
+: save.sol0 && save.sol0.s === sig && solPlat() && save.sol0.p[D.id];
 if (Array.isArray(g0) && Number.isFinite(g0[0]) && Number.isFinite(g0[1])) {
 S.x = g0[0];
 S.z = g0[1];
@@ -58188,13 +58204,15 @@ L3.sig = sig;
 return L3.plan;
 }
 const l3Cache = id =>
-!!(save.l3 && save.l3.cache && !window.__palApercu) && l3Etat(id) !== 'bati' && l3Etat(id) !== 'chantier';
+!!((solVu() ? solVu().ca : save.l3 && save.l3.cache) && !window.__palApercu) &&
+l3Etat(id) !== 'bati' &&
+l3Etat(id) !== 'chantier';
 const l3Site = id => (l3On() ? l3Plan().find(S => S.id === id) || null : null);
 function l3Sig() {
 if (!l3On() || !L3.plan) return '';
 return (
 'l3' +
-(save.l3 && save.l3.cache ? 'c' : '') +
+((solVu() ? solVu().ca : save.l3 && save.l3.cache) ? 'c' : '') +
 L3.plan.length +
 L3.sig.length +
 (L3.pans || []).length +
@@ -63064,6 +63082,7 @@ archCamera(dt);
 archTick(dt);
 palMontee(dt);
 palTick();
+solTick(performance.now());
 eauTick(dt);
 armeFrame(dt);
 lsky.position.copy(lcam.position);
@@ -63782,12 +63801,11 @@ save.evo = evo;
 citNiveau(evo);
 placeMettre();
 TH.fill(0);
-const sien = !VISIT.on && terr === save.terr;
 terr = terrMigre(terr);
 if (typeof terr === 'string' && terr.length === NV) {
 for (let i = 0; i < NV; i++) TH[i] = Math.max(TMIN, Math.min(TMAXL, (terr.charCodeAt(i) - 77) / 4));
-if (sien) creuxLire(save.creux);
 }
+solApplique();
 MHc = mountH();
 VILOK = false;
 for (const B of save.vil) vilAdd(B);
@@ -63869,6 +63887,7 @@ const P = islParse(isl, CREW.on),
 v = P.v;
 const first = !VISIT.on || VISIT.peer !== peer;
 if (!VISIT.on) {
+if (EAU.ch && eauOn()) eauSauve();
 if (LB.dirty) {
 terrSave();
 persist();
@@ -65477,6 +65496,7 @@ return I;
 function crewRecu(code, v) {
 if (code !== CREW.code) return;
 if (typeof l7Recu === 'function' && v && typeof v === 'object') l7Recu(v);
+if (solRecu(code, v)) CR.solN = true;
 clearTimeout(CR.to);
 const uid = crewUid();
 if (!v || typeof v !== 'object' || !v.ile) {
@@ -65544,7 +65564,7 @@ CR.rt = setTimeout(() => {
 CR.rt = 0;
 if (CR.v && CREW.on) crewRecu(CREW.code, CR.v);
 }, 2700);
-} else if (!CREW.on || rawI !== CR.rawI) crewApplique(v, rawI);
+} else if (!CREW.on || rawI !== CR.rawI || CR.solN) crewApplique(v, rawI);
 crewPalais();
 crewDraw();
 if (typeof selOuvert === 'function' && selOuvert()) selDraw();
@@ -65554,6 +65574,7 @@ const uid = crewUid(),
 I = crewIleMaisons(v),
 first = !CREW.on;
 CR.applying = true;
+CR.solN = false;
 CREW.on = true;
 try {
 islVisit('crew:' + CREW.code, I, crewChefNom());
@@ -86912,6 +86933,107 @@ C.map((x, i) => i + 1 + '. ' + lpEsc(x.nom) + ' · ' + x.g + ' gagné' + (x.g > 
 );
 return h;
 }
+var SOLV = { S: null, code: '', sig: '', eau: '', pris: false, pub: '', pubT: 0, eauT: 0 };
+function solVu() {
+return SOLV && SOLV.S && VISIT.on && CREW.on && SOLV.code === CREW.code ? SOLV.S : null;
+}
+const solInvite = () => !!solVu() && CREW.role === 'invite',
+solJson = (s, d) => {
+try {
+const v = JSON.parse(s);
+return v && typeof v === 'object' ? v : d;
+} catch (_) {
+return d;
+}
+},
+solTxt = s => (typeof s === 'string' ? s : ''),
+solSig = S =>
+S ? [S.plat ? 1 : 0, S.pl, S.ca ? 1 : 0, S.c, S.p, S.cas, S.bio, S.b].map(v => v || '').join('|') : '',
+solEauSig = S => (S ? solTxt(S.w) + '|' + solTxt(S.so) : '');
+function solPack() {
+const pl = {},
+b = {};
+if (l3On())
+for (const P of l3Plan()) {
+if (!P.cercle) pl[P.id] = [P.x, P.z];
+}
+const B = (save.l3 && save.l3.b) || {};
+for (const k of Object.keys(B)) if (B[k] && (B[k].l > 0 || B[k].fin)) b[k] = [B[k].l || 0, B[k].fin || 0];
+return {
+plat: solPlat() ? 1 : 0,
+pl: JSON.stringify(pl),
+ca: save.l3 && save.l3.cache ? 1 : 0,
+c: save.creux || '',
+p: save.peint || '',
+cas: JSON.stringify(Array.isArray(save.cascP) ? save.cascP : []),
+bio: JSON.stringify(BIO.L.map(bioLigne)),
+b: JSON.stringify(b),
+w: save.eau || '',
+so: JSON.stringify(Array.isArray(save.sources) ? save.sources : [])
+};
+}
+function solTick(now) {
+if (now - SOLV.pubT < 3000) return;
+SOLV.pubT = now;
+const nu = NU();
+if (!nu || !nu.actif || !CREW.home || VISIT.on || !save.monCrew || !consOn() || window.__palApercu || PALM.on) return;
+const P = solPack(),
+s1 = solSig(P),
+sig = save.monCrew + '|' + s1 + '|' + solEauSig(P);
+if (sig === SOLV.pub) return;
+if (SOLV.pub.startsWith(save.monCrew + '|' + s1 + '|') && now - SOLV.eauT < 15000) return;
+SOLV.pub = sig;
+SOLV.eauT = now;
+P.t = Date.now();
+nu.ecrire('iles/' + save.monCrew + '/six/sol', P).catch(() => (SOLV.pub = ''));
+}
+function solRecu(code, v) {
+const S = v && v.essai && v.six && v.six.sol && typeof v.six.sol === 'object' ? v.six.sol : null,
+sig = code + '|' + solSig(S),
+neuf = sig !== SOLV.sig;
+SOLV.S = S;
+SOLV.code = code;
+SOLV.sig = sig;
+if (neuf)
+L3.plan = null;
+else if (solVu()) solEau();
+return neuf;
+}
+function solApplique() {
+const S = solVu();
+creuxLire(S ? solTxt(S.c) : VISIT.on ? '' : save.creux);
+peintLire(S ? solTxt(S.p) : VISIT.on ? '' : save.peint);
+if (typeof IPS !== 'undefined') IPS.peintN = (IPS.peintN || 0) + 1;
+if (S && l3On()) {
+l3Plan();
+const b = solJson(S.b, {});
+for (const k of Object.keys(b)) {
+const B = l3B(k);
+if (B && Array.isArray(b[k])) {
+B.l = +b[k][0] || 0;
+B.fin = +b[k][1] || 0;
+}
+}
+}
+solEau();
+}
+function solEau() {
+const S = solVu();
+if (!S && !SOLV.pris) return;
+const s = S ? SOLV.code + '|' + solEauSig(S) : '';
+if (S && SOLV.pris && s === SOLV.eau) return;
+const so = S ? solJson(S.so, []) : save.sources;
+eauLire(S ? solTxt(S.w) : save.eau);
+EAU.src = (Array.isArray(so) ? so : Object.values(so || {}))
+.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))
+.slice(0, 8)
+.map(p => [p[0], p[1]]);
+EAU.vu = false;
+EAU.dort = false;
+EAU.ch = false;
+SOLV.pris = !!S;
+SOLV.eau = s;
+}
 function payTheme() {
 if (!PAY) return;
 const th = LB.env || 1;
@@ -92705,7 +92827,7 @@ phrase: 'Elle épouse la pente, en marches de 1,8 m, l’eau en miroir.'
 };
 function bioIle() {
 const e = window.ESSAI && window.ESSAI.essai();
-return e && consOn() ? String(e.id) : '';
+return solVu() ? 'v:' + solTxt(solVu().bio) : e && consOn() ? String(e.id) : '';
 }
 function bioCharger() {
 const id = bioIle();
@@ -92715,7 +92837,7 @@ BIO.L = [];
 BIO.n++;
 if (!id) return;
 try {
-const o = JSON.parse(localStorage.getItem(BIO_CLE) || '{}')[id];
+const o = solVu() ? solJson(solVu().bio, []) : JSON.parse(localStorage.getItem(BIO_CLE) || '{}')[id];
 for (const q of Array.isArray(o) ? o : []) {
 const [k, t, x, z, r] = q;
 if (BIO_T[k] && BIO_TAILLES[t] && isFinite(x) && isFinite(z) && BIO.L.length < 40)
@@ -92725,19 +92847,14 @@ BIO.L.push(bioNeuf(k, t, +x, +z, +r || 0));
 }
 function bioGarder() {
 const id = bioIle();
-if (!id) return;
+if (!id || solVu()) return;
 try {
 const o = JSON.parse(localStorage.getItem(BIO_CLE) || '{}');
-o[id] = BIO.L.map(B => [
-B.k,
-B.t,
-Math.round(B.x * 10) / 10,
-Math.round(B.z * 10) / 10,
-Math.round(B.r * 100) / 100
-]);
+o[id] = BIO.L.map(bioLigne);
 localStorage.setItem(BIO_CLE, JSON.stringify(o));
 } catch (e) {}
 }
+const bioLigne = B => [B.k, B.t, Math.round(B.x * 10) / 10, Math.round(B.z * 10) / 10, Math.round(B.r * 100) / 100];
 const bioNeuf = (k, t, x, z, r) => ({ k, t, x, z, r, R: BIO_T[k].R * BIO_TAILLES[t][1] }),
 bioNom = (k, t) => BIO_T[k].n + ' · ' + BIO_TAILLES[t][0],
 bioVus = () => !!(BIO.grp && BIO.grp.parent),
@@ -96242,9 +96359,12 @@ planGOn() &&
 rnIci() &&
 typeof packsVoulu === 'function' &&
 packsVoulu();
+const ipCascSrc = () => (solVu() ? solJson(solVu().cas, []) : save.cascP);
 const ipCascListe = () =>
-ipCascOk() && Array.isArray(save.cascP)
-? save.cascP.filter(c => Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1])).slice(0, IP_CASC_MAX)
+ipCascOk() && Array.isArray(ipCascSrc())
+? ipCascSrc()
+.filter(c => Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1]))
+.slice(0, IP_CASC_MAX)
 : [];
 function ipCascTrace(x, z) {
 const pente = (x, z) => [(hAt(x + 1.5, z) - hAt(x - 1.5, z)) / 3, (hAt(x, z + 1.5) - hAt(x, z - 1.5)) / 3];

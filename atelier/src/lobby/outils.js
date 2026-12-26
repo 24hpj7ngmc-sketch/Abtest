@@ -377,6 +377,12 @@ function lobAct(n) {
     l4Act(N);
     return;
   }
+  // (V26.1) un invité regarde les bâtiments des places, il n'y touche pas
+  if ((N.k === 'l3' || N.k === 'l5') && solInvite()) {
+    toast(VISITNO);
+    toastT = 3.5;
+    return;
+  }
   // (le livre, lot 5) le Port des nuages : sa page (lobby/expe-monde.js)
   if (N.k === 'l5') {
     l5Act(N);

@@ -4,13 +4,18 @@ Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans 
 
 ## État d'aujourd'hui
 
-- **Versions** : île V26.0 (fichier `VERSION`), L'Île des Cinq V3.27, Dernier Toit V8.5. Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
+- **Versions** : île V26.1 (fichier `VERSION`), L'Île des Cinq V3.27, Dernier Toit V8.5. Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
 - **Deux sortes d'îles, deux codes qui vivent ensemble** : l'île d'essai de Grand Dieu tout-puissant (`ESSAI`, `PKS.on` au maximum) a les nouveautés (paliers 1 à 6 `lobby/paliers.js`, plan G `lobby/planG*.js` et ses coins à découvrir, la roue `commun/roue.js`, la charte du pivert `commun/charte.js`, Marteau et Pelle libres). Les vraies îles (les siennes et celles de ses potes) gardent l'ancien : barre en haut à droite, sélecteur d'armes, menus bleu nuit, plan `PLAN`/`planPlace`, chemins `roadPlan`. **Ce n'est pas du code mort.**
 - **Les géants** : les bâtiments montent jusqu'à 83 m (Hall des héros au niveau 6) ; le dragon (`lobby/dragon.js`) passe au-dessus de chaque toit (`drgToits`, `drgBas`).
 - **Multi** : potes sur des versions différentes : ne jamais changer les champs réseau (crew, salon), la sauvegarde ni les messages île ↔ jeux.
 - **Avant de pousser** : `python3 qualite/garde-fou.py` → « garde-fou : OK » ; séries : `python3 qualite/tests.py rapide|complete` (§ 4). L'environnement doit avoir `esbuild` dans `/opt/npm-tools` (sinon Dernier Toit sort non minifié et le garde-fou rate « collé dans le lobby »).
 
 ## Les dernières versions (les plus anciennes : `docs/HISTORIQUE.md`)
+
+V26.1 (26/12, « quand mon pote est sur mon île, il me voit dans des montagnes alors qu'il n'y en a pas ») : **un pote en visite voit l'île d'essai du chef à l'identique** (`lobby/ile-vue.js`). Les vraies îles ne changent pas.
+- Le chef seul publie `iles/<code>/six/sol` (3 s après un changement ; l'eau, 15 s au plus) : île à plat, creusé profond, sol peint, cascades, biomes, eau, sources, places et niveaux des chantiers. `solVu()` : ce nœud quand on est en visite, `null` ailleurs ; **tout nouveau relief ou décor de l'île d'essai doit y passer** (`solPack`, `solSig`, `solApplique`). Rien n'entre dans la sauvegarde du visiteur. Le chef doit avoir ouvert son île une fois en V26.1.
+- Les chemins étaient gardés d'un ancien relief : leur clé (`PGC.cle`) compte l'île à plat, et `ilezSuite` les fait retracer. Reste connu : après un coup de Pelle, les chemins du chef ne se retracent qu'au rechargement, ceux du pote à son arrivée.
+- Test : `tests/runilevue.js` (deux joueurs simulés, ≈ 10 s).
 
 V26.0 (26/12, « son Samsung qui se plie, ça lui brûle la main » et « mon collègue ne voit pas l'animation de changement d'île ») :
 - **60 images par seconde au plus**, sur l'île et dans les deux mini-jeux : `commun/cadence.js` (`CADENCE.trop(now)`, en tête de chaque `frame`, copies par `communs.sh`). Aucune limite avant : un écran à 120 Hz dessinait deux fois plus. À 90 Hz : 60 ; à 60 Hz : rien n'est sauté. Baisse de chaleur **supposée, jamais mesurée** sur le Samsung.

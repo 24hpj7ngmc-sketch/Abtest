@@ -8,5 +8,5 @@
 - **Garde-fou : OK.**
 - Tests lancés : `runroue` (42 ok : gestes, cinq cases puis Annuler = île identique, rechargement à plat), `runcharte` (cas réparé : la planche est dans l'onglet Technique depuis la V25.5), `runpelle`, `runeau`, `runconstruire`, `runpacks`, `rundevmenu` ; `runbientot` a les mêmes ratés sur la V25.5 (plan et compte des chantiers), pas touché.
 - Tests sautés : les séries complètes ; la fluidité.
-- Pas vérifié : le geste au pouce sur iPhone ; la visite d'un pote. L'île à plat **ne se voit pas chez un pote** (sa montagne se calcule chez lui ; aucun champ réseau changé).
+- Pas vérifié : le geste au pouce sur iPhone ; la visite d'un pote. Depuis la V26.1, l'île à plat se voit aussi chez un pote.
 - Les bâtiments des places rangés ne sont pas remboursés ; Annuler les rend tant que la page n'est pas rechargée.

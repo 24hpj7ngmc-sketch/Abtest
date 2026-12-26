@@ -3,7 +3,7 @@
 // (bâtir, améliorer, produire, ramasser), la Mine d'Alzium, le Marbrufle en butin, le marchand ambulant, le siège du crew, les outils DEV. Les chiffres : L3_T (lobby/bientot-table.js).
 const L3 = { plan: null, sig: '', noms: null, t: 0, jourDev: 0 };
 // ---- où et quand : l'île d'essai à soi, chez soi (comme les lots 1 et 2), au plan du village (les places sont celles du niveau 6), avec son propre bouton DEV
-const l3On = () => vieIci() && vieOpts().l3 !== 0 && typeof planGOn === 'function' && planGOn();
+const l3On = () => (vieIci() || solInvite()) && vieOpts().l3 !== 0 && typeof planGOn === 'function' && planGOn();
 const l3Def = id => L3_BAT.find(D => D.id === id) || null;
 // ---- la sauvegarde : save.l3 (nouvelle clé ; les versions d'avant l'ignorent)
 function l3S() {
@@ -147,7 +147,10 @@ function l3Plan() {
     }
     let ok = false;
     // (V25.6) l'île à plat : les places d'avant, tant que le village n'a pas bougé (sinon un bâtiment déjà bâti changerait de place au chargement)
-    const g0 = save.sol0 && save.sol0.s === sig && solPlat() && save.sol0.p[D.id];
+    // (V26.1) en visite : les places du chef
+    const g0 = solVu()
+      ? solJson(solVu().pl, {})[D.id]
+      : save.sol0 && save.sol0.s === sig && solPlat() && save.sol0.p[D.id];
     if (Array.isArray(g0) && Number.isFinite(g0[0]) && Number.isFinite(g0[1])) {
       S.x = g0[0];
       S.z = g0[1];
@@ -181,14 +184,16 @@ function l3Plan() {
 }
 // (V25.6) l'île vidée depuis LA ROUE (lobby/ile-zero.js : save.l3.cache) : une place où rien n'est bâti ne montre plus son chantier ni son panneau
 const l3Cache = id =>
-  !!(save.l3 && save.l3.cache && !window.__palApercu) && l3Etat(id) !== 'bati' && l3Etat(id) !== 'chantier';
+  !!((solVu() ? solVu().ca : save.l3 && save.l3.cache) && !window.__palApercu) &&
+  l3Etat(id) !== 'bati' &&
+  l3Etat(id) !== 'chantier';
 const l3Site = id => (l3On() ? l3Plan().find(S => S.id === id) || null : null);
 // la signature de ce qui retire les arbres (lobby/packs.js : pksSig, pksLibre) : vide quand le lot est éteint
 function l3Sig() {
   if (!l3On() || !L3.plan) return '';
   return (
     'l3' +
-    (save.l3 && save.l3.cache ? 'c' : '') +
+    ((solVu() ? solVu().ca : save.l3 && save.l3.cache) ? 'c' : '') +
     L3.plan.length +
     L3.sig.length +
     (L3.pans || []).length +

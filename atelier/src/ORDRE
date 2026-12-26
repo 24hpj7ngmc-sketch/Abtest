@@ -148,6 +148,7 @@ lobby/gardien-modeles.js
 lobby/gardien.js
 lobby/crewsix-table.js
 lobby/crewsix.js
+lobby/ile-vue.js
 lobby/paysage-vie.js
 lobby/packs.js
 lobby/rendu.js

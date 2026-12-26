@@ -183,6 +183,7 @@ function lobbyTick(dt, now) {
   archTick(dt);
   palMontee(dt); // (V19.21) « l'île grandit sous tes yeux » : la caméra et le dessin (lobby/paliers.js)
   palTick(); // (V19.20) les îlots du palier 6 (lobby/paliers.js)
+  solTick(performance.now()); // (V26.1) l'île d'essai telle que je la vois, pour les potes en visite (lobby/ile-vue.js)
   eauTick(dt); // (V21.2) l'eau qui coule, sur son île d'essai (lobby/eau.js)
   armeFrame(dt);
   lsky.position.copy(lcam.position);

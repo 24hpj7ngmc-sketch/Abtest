@@ -64,7 +64,8 @@ function pgRoutes(N, smp) {
       '|' +
       RI +
       '|' +
-      payRivN();
+      payRivN() +
+      (solPlat() ? '|plat' : ''); // (V26.1) l'île mise à plat, ou ses montagnes remises : les chemins sont retracés (sinon le chef et son pote n'avaient pas les mêmes)
   let paths = PGC.cle === cle && PGC.paths;
   if (!paths) {
     paths = [];

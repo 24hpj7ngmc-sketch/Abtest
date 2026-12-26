@@ -17,7 +17,7 @@ var EAU = {
   sv: 0,
   vu: false
 };
-const eauOn = () => consOn() && !(typeof PALM !== 'undefined' && PALM.on);
+const eauOn = () => (consOn() || !!solVu()) && !(typeof PALM !== 'undefined' && PALM.on);
 // ---- le dessin : une nappe sur la grille, seulement les carrés mouillés (y : sol + eau ; un sommet sec reste juste sous le sol)
 const EAUM = {};
 {
@@ -91,6 +91,10 @@ function eauLire(t) {
   }
 }
 function eauSauve() {
+  if (VISIT.on) {
+    EAU.ch = false; // (V26.1) l'eau du chef, vue en visite : jamais dans ma sauvegarde
+    return;
+  }
   const t = eauTexte();
   if (t) save.eau = t;
   else save.eau = '';
@@ -107,7 +111,7 @@ if (Array.isArray(save.sources))
     .map(p => [p[0], p[1]]);
 // le lac du palier 4 : rempli une fois jusqu'au niveau de l'ancienne nappe (-0,75 m), seulement dans le creux de la montagne (MH)
 function eauLac() {
-  if (save.eauLac || !palA(4) || solPlat()) return; // (V25.6) pas de lac sur une île à plat
+  if (VISIT.on || save.eauLac || !palA(4) || solPlat()) return; // (V25.6) pas de lac sur une île à plat
   // (nouveau rendu, étape 4) le lac restait à sec : la zone de l'eau (EAU.bb) n'était pas agrandie quand l'île avait déjà été vue (EAU.vu) ; eauDessin ne dessinait rien
   const b = EAU.bb;
   let plein = false;

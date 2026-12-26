@@ -3,7 +3,7 @@
 // L'île à plat tient dans la sauvegarde : save.sol0 (clé nouvelle, facultative) = { s : la signature du village, p : la place de chaque bâtiment des places } ; solPlat()
 // (lobby/portails.js) la lit : le relief de l'île (terraBase) vaut alors zéro, sans montagne ni cascade (ipVoulu) ni lac (eauLac). « Relief de base » l'efface.
 // Les places vidées ne montrent plus leur chantier (save.l3.cache, l3Cache dans lobby/bientot.js) : on y bâtit toujours, à l'Atelier des bâtisseurs.
-// Rien de neuf sur le réseau : un pote en visite voit les bâtiments rangés, mais son relief garde la montagne (elle se calcule chez lui).
+// (V26.1) Un pote en visite voit la même île, à plat ou non : lobby/ile-vue.js.
 const ILEZ = {
     annul: [], // les photos de l'île d'avant (4 au plus, oubliées au rechargement)
     n: 0 // le compteur commun des actions à défaire (Marteau, Pelle, L'île) : Annuler défait toujours la plus récente
@@ -111,6 +111,7 @@ function ilezPlat() {
 }
 // après un changement : le relief, les bâtiments, la nature, l'eau, le joueur, la sauvegarde
 function ilezSuite() {
+  if (typeof PGC === 'object') PGC.cle = ''; // (V26.1) les chemins retracés sur le sol final, comme chez un pote en visite
   mountSet(MHc);
   terrDraw();
   terrLocks();

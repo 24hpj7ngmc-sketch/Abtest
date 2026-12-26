@@ -502,6 +502,7 @@ function crewIleMaisons(v) {
 function crewRecu(code, v) {
   if (code !== CREW.code) return;
   if (typeof l7Recu === 'function' && v && typeof v === 'object') l7Recu(v); // (lot D) iles/<code>/six
+  if (solRecu(code, v)) CR.solN = true; // (V26.1) le sol, l'eau, les biomes du chef d'une île d'essai (lobby/ile-vue.js)
   clearTimeout(CR.to);
   const uid = crewUid();
   if (!v || typeof v !== 'object' || !v.ile) {
@@ -572,7 +573,7 @@ function crewRecu(code, v) {
         CR.rt = 0;
         if (CR.v && CREW.on) crewRecu(CREW.code, CR.v);
       }, 2700);
-  } else if (!CREW.on || rawI !== CR.rawI) crewApplique(v, rawI);
+  } else if (!CREW.on || rawI !== CR.rawI || CR.solN) crewApplique(v, rawI);
   crewPalais();
   crewDraw();
   if (typeof selOuvert === 'function' && selOuvert()) selDraw();
@@ -582,6 +583,7 @@ function crewApplique(v, rawI) {
     I = crewIleMaisons(v),
     first = !CREW.on;
   CR.applying = true;
+  CR.solN = false;
   CREW.on = true;
   try {
     islVisit('crew:' + CREW.code, I, crewChefNom());

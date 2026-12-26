@@ -1569,9 +1569,12 @@ const ipCascOk = () =>
   rnIci() &&
   typeof packsVoulu === 'function' &&
   packsVoulu();
+const ipCascSrc = () => (solVu() ? solJson(solVu().cas, []) : save.cascP); // (V26.1) en visite : celles du chef
 const ipCascListe = () =>
-  ipCascOk() && Array.isArray(save.cascP)
-    ? save.cascP.filter(c => Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1])).slice(0, IP_CASC_MAX)
+  ipCascOk() && Array.isArray(ipCascSrc())
+    ? ipCascSrc()
+        .filter(c => Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1]))
+        .slice(0, IP_CASC_MAX)
     : [];
 // le chemin de l'eau depuis le point visé : elle descend la pente jusqu'à ce qu'elle redevienne douce ; null s'il n'y a pas de pente ou de falaise
 function ipCascTrace(x, z) {

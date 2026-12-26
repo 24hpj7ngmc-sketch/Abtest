@@ -1,0 +1,9 @@
+# (V26.1) l’île vue par un pote (lobby/ile-vue.js), pour tests/runilevue.js
+SOLV
+solVu
+solPack
+solRecu
+solPlat
+crewRecu
+peintTexte
+pellePeindre
