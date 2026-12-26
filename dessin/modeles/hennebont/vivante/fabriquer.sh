@@ -7,7 +7,7 @@ python3 - "$S" "$T/page.js" <<'P'
 import sys
 L=lambda f:open(f,encoding='utf-8').read()
 D='../'
-js=[L('../../../../atelier/gfx/kit.js'),'var MODELS={};',L(D+'hennebont-plan.js'),L(D+'hennebont.js'),L(D+'vie.js'),L(D+'etres.js'),L(sys.argv[2])]
+js=[L('../../../../atelier/gfx/kit.js'),'var MODELS={};',L(D+'hennebont-plan.js'),L(D+'hennebont.js'),L(D+'vie.js'),L(D+'etres.js'),L('loin.js'),L(sys.argv[2])]
 open(sys.argv[1],'w',encoding='utf-8').write(L('page.html').replace('<!--SCRIPTS-->','\n'.join('<script>'+j.replace('</script','<\\/script')+'</script>' for j in js)))
 P
 rm -r "$T"; ls -la "$S"
