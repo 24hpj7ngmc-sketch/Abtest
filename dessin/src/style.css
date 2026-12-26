@@ -41,10 +41,10 @@ button.gros{font-weight:700}
 #liste[hidden],#plus[hidden],#phmenu[hidden],#edsheet[hidden],#mmenu[hidden]{display:none}
 #lhaut{display:flex;align-items:center;gap:6px;background:var(--pan);border-bottom:1px solid var(--bord);padding:calc(4px + var(--sat)) calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left))}
 /* les trois îles en segments (liste et accueil) : l'île ouverte est allumée */
-#onglets,.mondes{flex:1;min-width:0;display:flex;gap:3px;padding:3px;border-radius:14px;background:var(--fond);border:1px solid var(--bord)}
-#onglets a,.mondes button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px;border:0;border-radius:11px;background:transparent;color:var(--dim);text-decoration:none;font-weight:600;font-size:14px;text-align:center;line-height:1.1;transition:background .2s,color .2s}
-#onglets a.on,.mondes button.on{background:var(--or);color:#1a1405;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-#onglets a:active,.mondes button:active{background:var(--pan2)}
+#onglets{flex:1;min-width:0;display:flex;gap:3px;padding:3px;border-radius:14px;background:var(--fond);border:1px solid var(--bord)}
+#onglets a{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px;border:0;border-radius:11px;background:transparent;color:var(--dim);text-decoration:none;font-weight:600;font-size:14px;text-align:center;line-height:1.1;transition:background .2s,color .2s}
+#onglets a.on{background:var(--or);color:#1a1405;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+#onglets a:active{background:var(--pan2)}
 #lferme{flex:none;padding:0;width:var(--bt);font-size:20px}
 #lcherche{padding:8px calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left))}
 #chercher{width:100%;font:inherit;font-size:16px;color:var(--txt);background:var(--pan);border:1px solid var(--bord);border-radius:10px;padding:0 12px;min-height:var(--bt);-webkit-user-select:text;user-select:text}
@@ -312,9 +312,6 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .asec button{margin:-13px -6px;padding:0 6px;color:var(--a-ac);font-size:13px;font-weight:550}
 :is(#accueil,.pro) .acol>.asec:first-child{margin-top:4px}
 /* la recherche (étape 8 : Nouveau et Importer ont quitté l'accueil) */
-:is(#accueil,.pro) .arech{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 14px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx3);font-size:15px}
-:is(#accueil,.pro) .arech span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:is(#accueil,.pro) .arech .ico{width:18px;height:18px;color:var(--a-tx2)}
 :is(#accueil,.pro) .aprim{background:var(--a-ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 :is(#accueil,.pro) .aprim:active{background:#4b6be6}
 :is(#accueil,.pro) .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
@@ -365,9 +362,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .avim{position:relative;display:block;flex:none;height:42px;border-radius:7px;overflow:hidden;background:#2c3139;border:1px solid #333a45}
 :is(#accueil,.pro) .avim>img{display:block;width:100%;height:100%;object-fit:cover}
 :is(#accueil,.pro) .avim .vigw{width:100%;height:100%;border-radius:0}
-:is(#accueil,.pro) .avapres:not(.avvide) .avim{border:1.5px solid #3ecf8e}
 :is(#accueil,.pro) .avlab{position:absolute;left:2px;top:2px;z-index:1;padding:0 4px;border-radius:4px;background:rgba(14,16,20,.84);color:#e7e9ec;font-size:9px;line-height:13px;font-weight:700;letter-spacing:.05em}
-:is(#accueil,.pro) .avapres .avlab{color:#3ecf8e}
 :is(#accueil,.pro) .avvide .avim{background:transparent;border:1px dashed #3d4553}
 :is(#accueil,.pro) .avvide .avlab{background:var(--a-s2)}
 :is(#accueil,.pro) .avvt{position:absolute;left:0;right:0;bottom:3px;padding:0 2px;text-align:center;font-size:10px;line-height:11px;letter-spacing:-.01em;color:var(--a-tx3);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}

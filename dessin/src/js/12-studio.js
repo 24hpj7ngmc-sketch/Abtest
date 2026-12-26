@@ -441,7 +441,36 @@ function majStudio() {
 // ---------------------------------------------------------------- l'image de chaque étape
 // ce qu'une étape a donné, en petit : la fiche (Commande), le croquis (Concept), les blocs gris (Maquette), le modèle (Modèle, Animation,
 // Au jeu). Les blocs et le modèle sont dessinés ici, à plat, d'après les pièces de la création : pas besoin d'avoir ouvert l'éditeur.
+// Un dessin prend un moment (un quart de seconde pour une grande map) : le tableau s'affiche d'abord, puis les dessins arrivent un par un.
+// Modèle, Animation et Simulation montrent le même : il n'est fait qu'une fois.
 const VIG_ETAPE_STUDIO = new Map();
+const DESSINS_STUDIO = { file: [], tic: 0, vus: new Map() };
+function dessinerBientotStudio(cle, m, gris) {
+  if (!DESSINS_STUDIO.file.some(q => q.cle === cle)) DESSINS_STUDIO.file.push({ cle, m, gris });
+  if (!DESSINS_STUDIO.tic) DESSINS_STUDIO.tic = setTimeout(suiteDessinsStudio, 30);
+}
+function suiteDessinsStudio() {
+  DESSINS_STUDIO.tic = 0;
+  const q = !$('#studio').hidden && DESSINS_STUDIO.file.shift();
+  // (Studio quitté : les dessins qui restent seront redemandés à la prochaine ouverture)
+  if (!q) return void (DESSINS_STUDIO.file = []);
+  // (jamais pendant un glissé entre les onglets)
+  if (GESTE.qui) DESSINS_STUDIO.file.unshift(q);
+  else {
+    let u = '';
+    try {
+      u = dessinPiecesStudio(q.m, q.gris) || '';
+    } catch (_) {}
+    garderVigStudio(q.cle, u);
+    for (const v of document.querySelectorAll('#stcols .stvg[data-cle="' + CSS.escape(q.cle) + '"]')) poserVigStudio(v, u);
+  }
+  if (DESSINS_STUDIO.file.length) DESSINS_STUDIO.tic = setTimeout(suiteDessinsStudio, 30);
+}
+function garderVigStudio(cle, u) {
+  if (VIG_ETAPE_STUDIO.size > 400) VIG_ETAPE_STUDIO.clear();
+  VIG_ETAPE_STUDIO.set(cle, u);
+  DESSINS_STUDIO.vus.set(cle.slice(0, cle.lastIndexOf('|')), u);
+}
 function dessinPiecesStudio(m, gris) {
   const k = document.createElement('canvas');
   k.width = 240;
@@ -503,50 +532,68 @@ function dessinPiecesStudio(m, gris) {
   }
   return k.toDataURL('image/jpeg', 0.8);
 }
+// l'image d'une étape : { u } si on l'a, { u, cle } si elle est encore à dessiner (u : la précédente, en attendant)
 function imageEtapeStudio(c, n) {
   const k = ETAPES_STUDIO[n].k,
-    cle = c.id + '|' + k + '|' + c.modif;
-  if (VIG_ETAPE_STUDIO.has(cle)) return VIG_ETAPE_STUDIO.get(cle);
-  let u = '';
+    pieces = o => !!(o && Array.isArray(o.pieces) && o.pieces.length),
+    dessin = (sorte, m, gris) => {
+      const cle = c.id + '|' + sorte + '|' + c.modif;
+      if (VIG_ETAPE_STUDIO.has(cle)) return { u: VIG_ETAPE_STUDIO.get(cle) };
+      dessinerBientotStudio(cle, m, gris);
+      return { u: DESSINS_STUDIO.vus.get(c.id + '|' + sorte) || '', cle };
+    };
   try {
-    const pieces = o => !!(o && Array.isArray(o.pieces) && o.pieces.length);
-    if (k === 'commande') u = (c.refs.length && c.refs[0].vig) || '';
-    else if (k === 'concept') u = typeof aCroquisStudio === 'function' && aCroquisStudio(c) ? vignetteCroquisStudio(c, 'face') : c.vigc || '';
-    else if (k === 'maquette') u = pieces(c.maquette) ? dessinPiecesStudio(c.maquette, true) || '' : c.rendu && pieces(c.modele) ? dessinPiecesStudio(c.modele, true) || '' : '';
-    // (un modèle rendu par Claude, posé d'un bloc dans la carte : sa vraie vignette ; à l'étape Maquette, ses volumes en gris)
-    else if (k !== 'maquette' && c.rendu && typeof vignetteDe === 'function' && vignetteDe(PAGE + '|' + c.rendu)) u = vignetteDe(PAGE + '|' + c.rendu);
-    else u = pieces(c.modele) ? dessinPiecesStudio(c.modele, false) || '' : c.vig || '';
-  } catch (_) {}
-  if (VIG_ETAPE_STUDIO.size > 400) VIG_ETAPE_STUDIO.clear();
-  VIG_ETAPE_STUDIO.set(cle, u);
-  return u;
+    if (k === 'commande') return { u: (c.refs.length && c.refs[0].vig) || '' };
+    if (k === 'concept') {
+      if (typeof aCroquisStudio !== 'function' || !aCroquisStudio(c)) return { u: c.vigc || '' };
+      const cle = c.id + '|concept|' + c.modif;
+      if (!VIG_ETAPE_STUDIO.has(cle)) garderVigStudio(cle, vignetteCroquisStudio(c, 'face') || '');
+      return { u: VIG_ETAPE_STUDIO.get(cle) };
+    }
+    if (k === 'maquette') return pieces(c.maquette) ? dessin('maquette', c.maquette, true) : c.rendu && pieces(c.modele) ? dessin('maquette', c.modele, true) : { u: '' };
+    // (un modèle rendu par Claude, posé d'un bloc dans la carte : sa vraie vignette)
+    const v = c.rendu && typeof vignetteDe === 'function' && vignetteDe(PAGE + '|' + c.rendu);
+    return v ? { u: v } : pieces(c.modele) ? dessin('modele', c.modele, false) : { u: c.vig || '' };
+  } catch (_) {
+    return { u: '' };
+  }
 }
 function vignetteEtapeStudio(c, n) {
   const v = cree('div', 'stvg'),
-    et = ETAPES_STUDIO[n],
     el = ELEMENTS_STUDIO.find(e => e[0] === c.element) || ELEMENTS_STUDIO[0],
-    src = imageEtapeStudio(c, n);
-  v.dataset.e = et.k;
-  if (src) {
-    const im = cree('img');
-    im.alt = '';
-    im.src = src;
-    v.appendChild(im);
-    // (Animation et Simulation montrent le même modèle : leur signe dit ce que l'étape lui a ajouté)
-    if (et.k === 'animation' || et.k === 'jeu') v.appendChild(cree('i', 'stsigne')).appendChild(ico(et.i));
-  } else {
-    v.style.background = 'linear-gradient(135deg,' + el[2] + '55,' + el[2] + '18)';
-    v.style.color = el[2];
-    v.appendChild(ico(et.i));
-  }
+    { u, cle } = imageEtapeStudio(c, n);
+  v.dataset.e = ETAPES_STUDIO[n].k;
+  v.dataset.el = el[2];
+  if (cle) v.dataset.cle = cle;
+  poserVigStudio(v, u);
   return v;
+}
+// l'image (ou, sans image, le signe de l'étape sur la couleur de l'élément) ; le reste de la vignette, comme « À valider », ne bouge pas
+function poserVigStudio(v, u) {
+  const et = ETAPES_STUDIO.find(e => e.k === v.dataset.e),
+    el = v.dataset.el;
+  v.querySelectorAll(':scope > img,:scope > .stsigne,:scope > .ico').forEach(x => x.remove());
+  v.style.background = u ? '' : 'linear-gradient(135deg,' + el + '55,' + el + '18)';
+  v.style.color = u ? '' : el;
+  if (!u) return void v.prepend(ico(et.i));
+  const im = cree('img'),
+    L = [im];
+  im.alt = '';
+  im.src = u;
+  // (Animation et Simulation montrent le même modèle : leur signe dit ce que l'étape lui a ajouté)
+  if (et.k === 'animation' || et.k === 'jeu') {
+    const s = cree('i', 'stsigne');
+    s.appendChild(ico(et.i));
+    L.push(s);
+  }
+  v.prepend(...L);
 }
 // la légende d'une étape, sous son image : ce qu'elle a donné, en trois mots
 function legendeEtapeStudio(c, n) {
   const k = ETAPES_STUDIO[n].k,
     nb = (o, mot) => { const q = o && Array.isArray(o.pieces) ? o.pieces.length : 0; return q ? q + ' ' + mot + (q > 1 ? 's' : '') : ''; };
   if (k === 'commande') return c.taille ? 'Fiche · ' + String(c.taille).replace('.', ',') + ' m' : 'La fiche';
-  if (k === 'concept') return imageEtapeStudio(c, n) ? 'Croquis' : 'Pas de croquis';
+  if (k === 'concept') return imageEtapeStudio(c, n).u ? 'Croquis' : 'Pas de croquis';
   if (k === 'maquette') return nb(c.maquette, 'bloc') || (c.rendu ? 'Volumes' : 'Pas de blocs');
   if (k === 'modele') return c.rendu && c.modele && c.modele.pieces.length === 1 ? 'Rendu par Claude' : nb(c.modele, 'pièce') || 'Pas de pièces';
   if (k === 'animation') { const q = c.modele && Array.isArray(c.modele.parties) ? c.modele.parties.length : 0; return q ? q + ' mouvement' + (q > 1 ? 's' : '') : filmPublieStudio(c) ? 'Animé' : 'Immobile'; }
@@ -1104,9 +1151,11 @@ async function envoyerClaudeStudio(c, n, demande) {
   await F3.copier(texte);
   try {
     if (navigator.canShare && navigator.share) {
-      // tout ensemble si le téléphone le permet, sinon le message et le fichier de la création, sinon le message seul
-      for (const d of [{ files: fichiers, text: texte, title: 'Studio · ' + c.nom }, { files: fichiers.slice(0, 1), text: texte, title: 'Studio · ' + c.nom }]) {
-        if (navigator.canShare(d)) {
+      // tout ensemble si le téléphone le permet, sinon les dessins avec le message (ils comptent plus que le fichier), sinon le fichier
+      const images = fichiers.filter(f => /^image\//.test(f.type));
+      for (const files of [fichiers, images, fichiers.slice(0, 1)]) {
+        const d = { files, text: texte, title: 'Studio · ' + c.nom };
+        if (files.length && navigator.canShare(d)) {
           await navigator.share(d);
           return 'partage';
         }
@@ -1115,14 +1164,18 @@ async function envoyerClaudeStudio(c, n, demande) {
   } catch (e) {
     if (e && e.name === 'AbortError') return 'annule';
   }
-  const a = document.createElement('a'),
-    u = URL.createObjectURL(fichiers[0]);
-  a.href = u;
-  a.download = fichiers[0].name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(u), 4000);
+  // pas de partage : la création et ses dessins sont enregistrés, l'un après l'autre
+  for (const [i, f] of fichiers.entries()) {
+    if (i) await new Promise(r => setTimeout(r, 150));
+    const a = document.createElement('a'),
+      u = URL.createObjectURL(f);
+    a.href = u;
+    a.download = f.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+  }
   return 'enregistre';
 }
 function feuilleClaudeStudio(c, n) {
@@ -1158,7 +1211,7 @@ function feuilleClaudeStudio(c, n) {
         x.demandes.push({ t: Date.now(), q, e: et.k });
         if (x.demandes.length > 20) x.demandes.shift();
       });
-      direStudio(r === 'partage' ? 'Envoyé. Le message est aussi copié.' : 'Fichier enregistré, message copié : envoie-les à ton Claude.');
+      direStudio(r === 'partage' ? 'Envoyé. Le message est aussi copié.' : 'Fichiers enregistrés, message copié : envoie-les à ton Claude.');
     }, ico('envoi'), cree('span', '', 'Envoyer à mon Claude'));
     ok.id = 'stenvoi';
     ok.disabled = true;

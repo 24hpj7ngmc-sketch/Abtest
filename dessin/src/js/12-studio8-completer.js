@@ -116,7 +116,7 @@ async function envoyerCompleterStudio(c, q, fn) {
     x.demandes.push({ t: Date.now(), q, e: 'concept' });
     if (x.demandes.length > 20) x.demandes.shift();
   });
-  direStudio(r === 'partage' ? 'Envoyé. La suite se voit dans le Direct.' : 'Fichier enregistré, message copié : envoie-les à ton Claude.');
+  direStudio(r === 'partage' ? 'Envoyé. La suite se voit dans le Direct.' : 'Fichiers enregistrés, message copié : envoie-les à ton Claude.');
   return true;
 }
 // la bande « À valider », en haut d'une étape

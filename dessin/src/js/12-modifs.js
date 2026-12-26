@@ -153,24 +153,6 @@ function modifications() {
   }
   return out.sort((a, b) => (b.q || 0) - (a.q || 0) || a.n.localeCompare(b.n, 'fr'));
 }
-// « il y a 2 h », « hier », « 28 nov. » (et l'année si ce n'est pas celle-ci)
-function quandModif(q) {
-  if (!q) return '';
-  const now = new Date(),
-    d = new Date(q),
-    min = Math.round((now - d) / 60000);
-  const jour = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const ecart = Math.round((jour(now) - jour(d)) / 864e5);
-  if (ecart <= 0) {
-    if (min < 1) return 'à l’instant';
-    if (min < 60) return 'il y a ' + min + ' min';
-    return 'il y a ' + Math.round(min / 60) + ' h';
-  }
-  if (ecart === 1) return 'hier';
-  const o = { day: 'numeric', month: 'short' };
-  if (d.getFullYear() !== now.getFullYear()) o.year = 'numeric';
-  return d.toLocaleDateString('fr-FR', o);
-}
 // la ligne « ce qui a été fait · quand »
 const texteModif = o => MODIF_TYPES[o.type] + (o.q ? ' · ' + quandModif(o.q) : '');
 // rouvrir la chose au bon endroit : le modèle en 3D, le dessin dans Planche, la scène, le dessin envoyé en grand

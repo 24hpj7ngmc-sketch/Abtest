@@ -500,6 +500,8 @@ def planche():
     js = '\n'.join(lire(f).rstrip('\n') for f in sorted(glob.glob(os.path.join(src, 'js', '*.js'))))
     # étape 9 : les icônes de l'Atelier (ICO, ico()), pour la page 2D ; elles ne heurtent pas celles de Planche (IC, icon())
     js = lire(os.path.join(ICI, 'src', 'js', '12-icones.js')).rstrip('\n') + '\n' + js
+    # les petits outils communs aux deux pages (src/js/00-commun.js)
+    js = lire(os.path.join(ICI, 'src', 'js', '00-commun.js')).rstrip('\n') + '\n' + js
     # la mise à jour toute seule, partagée avec l'Atelier (src/js/12-a-jour.js)
     js = lire(os.path.join(ICI, 'src', 'js', '12-a-jour.js')).rstrip('\n') + '\n' + js
     # étape 11 : les fiches « du dessin à la 3D » (F3), partagées avec l'Atelier (src/js/12-fiche3d.js)

@@ -39,12 +39,6 @@ const OPTIONS_MODELE = [
   { nom: 'Supprimer ce modèle', ic: 'corbeille', cls: 'danger', fn: it => confirmerSuppr(it) }
 ];
 
-// un bouton de feuille avec son icône au trait (12-icones.js) devant le texte (03/12, étape 3 : plus d'émoji)
-function boutonIc(ic, txt, on, fn, cls) {
-  const b = bouton('', on, fn, cls);
-  b.append(ico(ic), cree('span', 'mmtx', txt));
-  return b;
-}
 // la feuille qui monte du bas (comme « Plus »), par-dessus la liste
 function feuilleM(titre, remplir) {
   // une idée ouverte (13-carnet.js) garde son texte
@@ -63,14 +57,6 @@ function fermerM() {
   if (a && a.blur && $('#mmenu').contains(a)) a.blur();
   $('#mmenu').hidden = true;
   caleClavier();
-}
-// le clavier du téléphone cache le bas de l'écran : la feuille monte juste au-dessus (visualViewport), et rétrécit s'il le faut
-function caleClavier() {
-  const v = window.visualViewport,
-    f = $('#mmfeuille');
-  const bas = v && !$('#mmenu').hidden ? Math.max(0, Math.round(window.innerHeight - v.offsetTop - v.height)) : 0;
-  f.style.bottom = bas > 1 ? bas + 'px' : '';
-  f.style.maxHeight = bas > 1 ? Math.round(v.height * 0.9) + 'px' : '';
 }
 if (window.visualViewport) for (const n of ['resize', 'scroll']) window.visualViewport.addEventListener(n, caleClavier);
 const texteM = (c, t) => {
@@ -426,33 +412,5 @@ document.addEventListener(
   },
   true
 );
-function appuiLong(el, fn) {
-  let t = null,
-    x = 0,
-    y = 0;
-  const stop = () => {
-    clearTimeout(t);
-    t = null;
-  };
-  el.addEventListener('pointerdown', e => {
-    avaler = 0;
-    x = e.clientX;
-    y = e.clientY;
-    stop();
-    t = setTimeout(() => {
-      t = null;
-      avaler = Date.now();
-      try {
-        if (navigator.vibrate) navigator.vibrate(15);
-      } catch (_) {}
-      fn();
-    }, 500);
-  });
-  el.addEventListener('pointermove', e => {
-    if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) stop();
-  });
-  for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, stop);
-  el.addEventListener('contextmenu', e => e.preventDefault());
-}
 $('#mmferme').addEventListener('click', fermerM);
 $('#mmfond').addEventListener('click', fermerM);

@@ -1,4 +1,5 @@
 # Le catalogue de la visionneuse : les noms français, les groupes et les réglages de chaque modèle (fonctions cat_lobby, cat_toit, cat_ile).
+# Un modèle de dessin/modeles/ qui entre dans le jeu doit être ajouté ici, sinon il disparaît de la Bibliothèque et des scènes.
 # Pour ajouter un modèle à la liste : l'ajouter dans le bon groupe ci-dessous (clé du modèle dans MODELS, nom français, type), puis
 # python3 dessin/fabriquer.py && node dessin/test.js.   (Le texte qui suit explique les champs.)
 # ---------------------------------------------------------------- le catalogue : les noms français et les réglages de chaque modèle
@@ -109,10 +110,12 @@ def cat_lobby():
         I('elem.autels', 'Hall des éléments : autels', ctx={'ma': 5}),
         I('lob.butin', 'Butin (trophée du musée)', sel=[{'id': 'kind', 'nom': 'Trophée', 'vals': [[e, e.capitalize()] for e in ('feu', 'eau', 'bois', 'terre', 'elec', 'vent', 'relique', 'couronne', 'sceau')]}], ref=0),
     ]
+    # (entrés dans le jeu le 14/12 : ils ne sont plus des propositions, leur place est ici)
+    creatures = [I('requin.eau', 'Requin, type eau'), I('requin.eau.lisse', 'Requin, type eau (lissé)')]
     return {'jeu': 'lobby', 'titre': 'Île céleste', 'groupes': [
         {'nom': 'Bâtiments du village', 'items': bats}, heros(), armes({'vm.pistolet', 'vm.assaut', 'vm.sniper', 'vm.fusil', 'vm.pompe', 'vm.lance', 'vm.pelle', 'vm.marteau', 'vm.masse', 'vm.leurre', 'vm.radio', 'vm.grappin'}),
         {'nom': 'Décors et nature', 'items': deco}, habitants({'pnj.villageois', 'pnj.animal', 'pnj.guide'}),
-        {'nom': 'Expositions et accessoires', 'items': exp}]}
+        {'nom': 'Créatures', 'items': creatures}, {'nom': 'Expositions et accessoires', 'items': exp}]}
 
 
 ZT = [('a', 'Rôdeur (chemise bleu canard)'), ('b', 'Rôdeur (chemise claire tachée)'), ('c', 'Coureur (sweat rouge)'), ('d', 'Colosse (bleu de travail)'),

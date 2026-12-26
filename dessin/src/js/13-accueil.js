@@ -129,22 +129,6 @@ function rafraichirAcc() {
 }
 
 // ---------------------------------------------------------------- petits outils de construction
-// un bouton (ou un lien quand on donne href) avec ses enfants (icônes, textes)
-function btnAcc(cls, fn, ...enfants) {
-  const b = cree('button', cls);
-  b.type = 'button';
-  for (const e of enfants) if (e) b.appendChild(e);
-  if (fn) b.addEventListener('click', fn);
-  return b;
-}
-function lienAcc(cls, href, ...enfants) {
-  const a = cree('a', 'abtn ' + cls);
-  a.href = href;
-  a.target = '_blank';
-  a.rel = 'noopener';
-  for (const e of enfants) if (e) a.appendChild(e);
-  return a;
-}
 // une ligne d'un bloc : sa tuile (icône ou image), son titre et son sous-titre, son nombre, ›
 // o : { ic, img, titre, sous, n, fn, lien, id, cls, long (appui long) }
 function ligneAcc(o) {

@@ -60,10 +60,10 @@ button.gros{font-weight:700}
 #liste[hidden],#plus[hidden],#phmenu[hidden],#edsheet[hidden],#mmenu[hidden]{display:none}
 #lhaut{display:flex;align-items:center;gap:6px;background:var(--pan);border-bottom:1px solid var(--bord);padding:calc(4px + var(--sat)) calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left))}
 /* les trois îles en segments (liste et accueil) : l'île ouverte est allumée */
-#onglets,.mondes{flex:1;min-width:0;display:flex;gap:3px;padding:3px;border-radius:14px;background:var(--fond);border:1px solid var(--bord)}
-#onglets a,.mondes button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px;border:0;border-radius:11px;background:transparent;color:var(--dim);text-decoration:none;font-weight:600;font-size:14px;text-align:center;line-height:1.1;transition:background .2s,color .2s}
-#onglets a.on,.mondes button.on{background:var(--or);color:#1a1405;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-#onglets a:active,.mondes button:active{background:var(--pan2)}
+#onglets{flex:1;min-width:0;display:flex;gap:3px;padding:3px;border-radius:14px;background:var(--fond);border:1px solid var(--bord)}
+#onglets a{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px;border:0;border-radius:11px;background:transparent;color:var(--dim);text-decoration:none;font-weight:600;font-size:14px;text-align:center;line-height:1.1;transition:background .2s,color .2s}
+#onglets a.on{background:var(--or);color:#1a1405;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+#onglets a:active{background:var(--pan2)}
 #lferme{flex:none;padding:0;width:var(--bt);font-size:20px}
 #lcherche{padding:8px calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left))}
 #chercher{width:100%;font:inherit;font-size:16px;color:var(--txt);background:var(--pan);border:1px solid var(--bord);border-radius:10px;padding:0 12px;min-height:var(--bt);-webkit-user-select:text;user-select:text}
@@ -331,9 +331,6 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .asec button{margin:-13px -6px;padding:0 6px;color:var(--a-ac);font-size:13px;font-weight:550}
 :is(#accueil,.pro) .acol>.asec:first-child{margin-top:4px}
 /* la recherche (étape 8 : Nouveau et Importer ont quitté l'accueil) */
-:is(#accueil,.pro) .arech{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 14px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx3);font-size:15px}
-:is(#accueil,.pro) .arech span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:is(#accueil,.pro) .arech .ico{width:18px;height:18px;color:var(--a-tx2)}
 :is(#accueil,.pro) .aprim{background:var(--a-ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 :is(#accueil,.pro) .aprim:active{background:#4b6be6}
 :is(#accueil,.pro) .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
@@ -384,9 +381,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .avim{position:relative;display:block;flex:none;height:42px;border-radius:7px;overflow:hidden;background:#2c3139;border:1px solid #333a45}
 :is(#accueil,.pro) .avim>img{display:block;width:100%;height:100%;object-fit:cover}
 :is(#accueil,.pro) .avim .vigw{width:100%;height:100%;border-radius:0}
-:is(#accueil,.pro) .avapres:not(.avvide) .avim{border:1.5px solid #3ecf8e}
 :is(#accueil,.pro) .avlab{position:absolute;left:2px;top:2px;z-index:1;padding:0 4px;border-radius:4px;background:rgba(14,16,20,.84);color:#e7e9ec;font-size:9px;line-height:13px;font-weight:700;letter-spacing:.05em}
-:is(#accueil,.pro) .avapres .avlab{color:#3ecf8e}
 :is(#accueil,.pro) .avvide .avim{background:transparent;border:1px dashed #3d4553}
 :is(#accueil,.pro) .avvide .avlab{background:var(--a-s2)}
 :is(#accueil,.pro) .avvt{position:absolute;left:0;right:0;bottom:3px;padding:0 2px;text-align:center;font-size:10px;line-height:11px;letter-spacing:-.01em;color:var(--a-tx3);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -7873,6 +7868,122 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
 </script>
 <script>
 (()=>{
+// Ce que l'Atelier et Planche ont en commun : ces fonctions étaient écrites deux fois. fabriquer.py met ce fichier dans les deux pages.
+// un bouton (ou un lien quand on donne href) avec ses enfants (icônes, textes)
+function btnAcc(cls, fn, ...enfants) {
+const b = cree('button', cls);
+b.type = 'button';
+for (const e of enfants) if (e) b.appendChild(e);
+if (fn) b.addEventListener('click', fn);
+return b;
+}
+function lienAcc(cls, href, ...enfants) {
+const a = cree('a', 'abtn ' + cls);
+a.href = href;
+a.target = '_blank';
+a.rel = 'noopener';
+for (const e of enfants) if (e) a.appendChild(e);
+return a;
+}
+// un bouton de feuille avec son icône au trait (12-icones.js) devant le texte (03/12, étape 3 : plus d'émoji)
+function boutonIc(ic, txt, on, fn, cls) {
+const b = bouton('', on, fn, cls);
+b.append(ico(ic), cree('span', 'mmtx', txt));
+return b;
+}
+// le clavier du téléphone cache le bas de l'écran : la feuille monte juste au-dessus (visualViewport), et rétrécit s'il le faut
+function caleClavier() {
+const v = window.visualViewport,
+f = $('#mmfeuille');
+const bas = v && !$('#mmenu').hidden ? Math.max(0, Math.round(window.innerHeight - v.offsetTop - v.height)) : 0;
+f.style.bottom = bas > 1 ? bas + 'px' : '';
+f.style.maxHeight = bas > 1 ? Math.round(v.height * 0.9) + 'px' : '';
+}
+function appuiLong(el, fn) {
+let t = null,
+x = 0,
+y = 0;
+const stop = () => {
+clearTimeout(t);
+t = null;
+};
+el.addEventListener('pointerdown', e => {
+avaler = 0;
+x = e.clientX;
+y = e.clientY;
+stop();
+t = setTimeout(() => {
+t = null;
+avaler = Date.now();
+try {
+if (navigator.vibrate) navigator.vibrate(15);
+} catch (_) {}
+fn();
+}, 500);
+});
+el.addEventListener('pointermove', e => {
+if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) stop();
+});
+for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, stop);
+el.addEventListener('contextmenu', e => e.preventDefault());
+}
+// ranger une liste d'objets selon l'ordre gardé (les nouveaux à la fin, dans leur ordre de départ) ; id(x) : la clé de chacun
+function selonOrdre(L, ordre, id) {
+const rang = x => {
+const i = (ordre || []).indexOf(id(x));
+return i < 0 ? 1e6 : i;
+};
+return L.map((x, i) => [x, i]).sort((a, b) => rang(a[0]) - rang(b[0]) || a[1] - b[1]).map(a => a[0]);
+}
+// la ligne d'une section en mode rangement : sa tuile, son nom, (pour une collection) l'œil, puis la poignée ; o.extra : d'autres boutons
+// avant l'œil (les tuiles de la page 3D : renommer, supprimer) ; o.fixe : une ligne qui ne se déplace pas (« Récemment »)
+function ligneOrg(o) {
+const l = cree('div', 'arow aorg' + (o.cache ? ' cachee' : '') + (o.fixe ? ' fixe' : ''));
+if (!o.fixe) l.dataset.o = o.id;
+l.appendChild(o.tuile);
+const tx = cree('span', 'atx');
+tx.appendChild(cree('b', '', o.titre));
+l.appendChild(tx);
+for (const b of o.extra || []) l.appendChild(b);
+if (o.oeil) {
+const e = btnAcc('aoeil', o.oeil, ico(o.cache ? 'oeilbarre' : 'oeil'));
+e.setAttribute('aria-label', (o.cache ? 'Montrer ' : 'Cacher ') + o.titre);
+e.setAttribute('aria-pressed', o.cache ? 'false' : 'true');
+l.appendChild(e);
+}
+if (o.fixe) return l;
+const p = cree('span', 'apoignee');
+p.appendChild(ico('poignee'));
+p.setAttribute('role', 'button');
+p.setAttribute('aria-label', 'Glisser pour déplacer ' + o.titre);
+l.appendChild(p);
+return l;
+}
+// « il y a 2 h », « hier », « 28 nov. » (et l'année si ce n'est pas celle-ci)
+function quandModif(q) {
+if (!q) return '';
+const now = new Date(),
+d = new Date(q),
+min = Math.round((now - d) / 60000);
+const jour = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+const ecart = Math.round((jour(now) - jour(d)) / 864e5);
+if (ecart <= 0) {
+if (min < 1) return 'à l’instant';
+if (min < 60) return 'il y a ' + min + ' min';
+return 'il y a ' + Math.round(min / 60) + ' h';
+}
+if (ecart === 1) return 'hier';
+const o = { day: 'numeric', month: 'short' };
+if (d.getFullYear() !== now.getFullYear()) o.year = 'numeric';
+return d.toLocaleDateString('fr-FR', o);
+}
+// le sens d'un geste qui commence : 'h' (de côté), 'b' (vers le bas), 'v' (vers le haut), '' (pas encore décidé)
+function sensGeste(dx, dy) {
+const ax = Math.abs(dx),
+ay = Math.abs(dy);
+if (ax > ay) return ax >= 8 ? 'h' : '';
+return ay >= 6 ? (dy > 0 ? 'b' : 'v') : '';
+}
 // Constantes et petits outils (formats français, détection iPhone, liste des erreurs). CAT = le catalogue injecté par fabriquer.py.
 const CAT={"jeu":"toit","titre":"Dernier Toit","groupes":[{"nom":"Immeuble et ville","items":[{"k":"imm","id":"imm","n":"Immeuble","t":"std","az":28,"info":"26 × 26 m · 5 niveaux + toit","ref":1},{"k":"volets","id":"volets","n":"Volets des fenêtres","t":"std","sel":[{"id":"open","nom":"Volets","vals":[["0","Fermés"],["1","Ouverts"]]}],"info":"Façades de l’immeuble"},{"k":"ville","id":"ville","n":"Ville (place et avenues)","t":"std","sel":[{"id":"geante","nom":"Avenue","vals":[["0","Normale"],["1","Géante (mode fuite)"]]}],"ref":0,"info":"280 m de côté"},{"k":"tyro","id":"tyro","n":"Tyroliennes et passerelles","t":"std","ref":0}]},{"nom":"Tourelles et barricades","items":[{"k":"tour.mg","id":"tour.mg","n":"Tourelle mitrailleuse","t":"std"},{"k":"tour.la","id":"tour.la","n":"Tourelle laser","t":"std"},{"k":"tour.mo","id":"tour.mo","n":"Tourelle mortier","t":"std"},{"k":"tour.fl","id":"tour.fl","n":"Tourelle lance-flammes","t":"std"},{"k":"barricade","id":"barricade","n":"Barricade de route","t":"std","sel":[{"id":"n","nom":"Variante","vals":[["0","Variante 1"],["1","Variante 2"],["2","Variante 3"]]}]},{"k":"mur","id":"mur","n":"Mur d’avenue","t":"std","sel":[{"id":"long","nom":"Longueur","vals":[["0","15 m"],["1","32 m (mode fuite)"]]}],"ref":0},{"k":"nid","id":"nid","n":"Nid de sacs de sable","t":"std"}]},{"nom":"Zombies","items":[{"id":"zombie","n":"Zombie","t":"std","tpl":"z.{tenue}.{pose}","az":25,"sel":[{"id":"tenue","nom":"Tenue","vals":[["a","Rôdeur (chemise bleu canard)"],["b","Rôdeur (chemise claire tachée)"],["c","Coureur (sweat rouge)"],["d","Colosse (bleu de travail)"],["e","Sprinteur (veste jaune)"],["f","Casseur (casque et gilet orange)"],["g","Porteur (sac d’argent)"],["h","Hurleur (blouse d’hôpital)"]]},{"id":"pose","nom":"Pose","vals":[["w1","Debout, bras tendus"],["w0","Marche, pas 1"],["w2","Marche, pas 2"],["c0","Escalade 1"],["c1","Escalade 2"],["lie","À terre"]]}]}]},{"nom":"Objets","items":[{"k":"heli","id":"heli","n":"Hélicoptère des secours","t":"std","ref":0},{"k":"boutique","id":"boutique","n":"Boutique (station d’achat)","t":"std"},{"k":"leurre","id":"leurre","n":"Leurre","t":"std"},{"k":"missile","id":"missile","n":"Missile","t":"std"},{"k":"cloison","id":"cloison","n":"Cloison cassable","t":"std","sel":[{"id":"lv","nom":"Teinte","vals":[["0","Étage 0"],["1","Étage 1"],["2","Étage 2"],["3","Étage 3"],["4","Étage 4"]]},{"id":"bad","nom":"État","vals":[["0","Intacte"],["1","Abîmée"]]}]},{"k":"trou","id":"trou","n":"Trou dans une cloison","t":"std"},{"k":"gravats","id":"gravats","n":"Gravats","t":"std"},{"k":"planche","id":"planche","n":"Planche de barricade","t":"std","sel":[{"id":"v","nom":"Bois","vals":[["0","Clair"],["1","Grisé"]]}]}]},{"nom":"Héros","items":[{"k":"hero.braise","id":"hero.braise","n":"Braise (mage de feu)","t":"hero","el0":"feu","az":205,"info":"Regarde vers −Z · feu d’origine"},{"k":"hero.roc","id":"hero.roc","n":"Roc (tank)","t":"hero","el0":"terre","az":205,"info":"Regarde vers −Z · terre d’origine"},{"k":"hero.sylve","id":"hero.sylve","n":"Sylve","t":"hero","el0":"bois","az":205,"info":"Regarde vers −Z · bois d’origine"},{"k":"hero.volt","id":"hero.volt","n":"Volt","t":"hero","el0":"elec","az":205,"info":"Regarde vers −Z · élec d’origine"},{"k":"hero.ondine","id":"hero.ondine","n":"Ondine","t":"hero","el0":"eau","az":205,"info":"Regarde vers −Z · eau d’origine"},{"k":"hero.zephyr","id":"hero.zephyr","n":"Zéphyr","t":"hero","el0":"vent","az":205,"info":"Regarde vers −Z · vent d’origine"}]},{"nom":"Armes","items":[{"k":"vm.pistolet","id":"vm.pistolet","n":"Pistolet","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.assaut","id":"vm.assaut","n":"Fusil d’assaut","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.sniper","id":"vm.sniper","n":"Fusil de précision","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.fusil","id":"vm.fusil","n":"Fusil","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.pompe","id":"vm.pompe","n":"Fusil à pompe","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.lance","id":"vm.lance","n":"Lance-flammes","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.pelle","id":"vm.pelle","n":"Pelle","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.marteau","id":"vm.marteau","n":"Marteau","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.masse","id":"vm.masse","n":"Masse","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.leurre","id":"vm.leurre","n":"Leurre","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.radio","id":"vm.radio","n":"Radio (frappe aérienne)","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.grappin","id":"vm.grappin","n":"Grappin","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0}]},{"nom":"Habitants","items":[{"k":"pnj.villageois","id":"pnj.villageois","n":"Villageois","t":"std","sel":[{"id":"v","nom":"Variante","vals":[["0","Variante 1"],["1","Variante 2"],["2","Variante 3"]]}],"az":205},{"k":"pnj.animal","id":"pnj.animal","n":"Animal","t":"std","az":205},{"k":"pnj.guide","id":"pnj.guide","n":"Guide","t":"std","az":205}]}]};
 // les retouches envoyées par le dessinateur (dessin/retouches/*.json), injectées par fabriquer.py : voir 12-retouche.js
@@ -7884,13 +7995,13 @@ const IMAGES_DEPOT=["images/divers/braise-casque-face.jpg","images/divers/braise
 const VERSIONS_GZ="";
 // quand le Claude du dessinateur a créé ou changé ses propositions (m : « page|clé » → date) et quand chaque dessin a été envoyé (i : chemin
 // → date), tiré de git par fabriquer.py (dates()) : pour « Modifiés » et « Récemment » (12-modifs.js, 12-volet.js)
-const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:00","index.html|hero.braise.essai":"2026-12-06T12:05:53+01:00","index.html|braise.mains":"2026-12-06T06:12:56+01:00","index.html|creature.j":"2026-12-05T03:13:46+01:00","index.html|dragon.feu":"2026-12-02T21:16:44+00:00","index.html|dragon.feu.v2":"2026-12-02T21:16:44+00:00","index.html|dragon.feu.vol":"2026-12-02T21:16:44+00:00","index.html|hero.gg":"2026-12-06T02:39:24+01:00","index.html|inspi.raie":"2026-12-02T18:49:24+00:00","index.html|inspi.tortue":"2026-12-02T18:49:24+00:00","index.html|main.3d":"2026-12-06T08:54:26+01:00","index.html|cel.maison-dragon":"2026-12-25T04:32:19+00:00","index.html|map.horloge":"2026-12-25T13:09:30+00:00","index.html|requin.six":"2026-12-02T18:49:24+00:00","index.html|studio.fontaine-des-voeux":"2026-12-07T11:46:30+00:00","index.html|studio.moulin-a-vent":"2026-12-07T11:46:30+00:00","index.html|studio.rabbit-head":"2026-12-07T20:14:23+00:00","index.html|studio.tour-de-guet":"2026-12-07T11:46:30+00:00","toit.html|camion.feu":"2026-12-07T10:47:28+01:00"},"i":{"images/divers/braise-casque-face.jpg":"2026-12-06T07:03:59+01:00","images/divers/braise-casque-profil.jpg":"2026-12-06T07:03:59+01:00","images/divers/braise-face-couleurs.jpg":"2026-12-06T07:03:59+01:00","images/divers/braise-face.jpg":"2026-12-06T07:03:59+01:00","images/divers/braise-main-droite.jpg":"2026-12-06T06:12:56+01:00","images/divers/braise-main-gauche.jpg":"2026-12-06T06:12:56+01:00","images/divers/braise-pied.jpg":"2026-12-06T07:03:59+01:00","images/divers/braise-profil-couleurs.jpg":"2026-12-06T07:03:59+01:00","images/divers/braise-profil.jpg":"2026-12-06T07:03:59+01:00","images/divers/dragon-feu-croquis.png":"2026-12-02T00:03:21+00:00","images/divers/dragon-feu-tete2-ecailles.jpg":"2026-12-02T04:43:49+00:00","images/divers/dragon-feu-tete2-face.jpg":"2026-12-02T03:33:56+00:00","images/divers/dragon-feu-tete2-gueule-face.jpg":"2026-12-02T06:37:41+00:00","images/divers/dragon-feu-tete2-gueule-profil.jpg":"2026-12-02T06:37:41+00:00","images/divers/dragon-feu-tete2-machoire-sans-flammes.jpg":"2026-12-02T07:18:00+00:00","images/divers/dragon-feu-tete2-machoire.jpg":"2026-12-02T06:49:20+00:00","images/divers/dragon-feu-tete2-oeil.jpg":"2026-12-02T04:55:24+00:00","images/divers/dragon-feu-tete2-pattes.jpg":"2026-12-02T07:53:55+00:00","images/divers/dragon-feu-tete2-profil.jpg":"2026-12-02T03:33:56+00:00","images/divers/fiche-F3XXSF-gg.png":"2026-12-06T02:39:24+01:00","images/divers/fiche-F44RCS-j.png":"2026-12-05T03:13:46+01:00","images/divers/fiche-FB49CD-braise.png":"2026-12-06T03:05:01+01:00","images/divers/requin-eau-croquis.jpg":"2026-11-29T22:22:13+00:00","images/divers/studio-SQRVK3-concept-face.png":"2026-12-07T20:22:47+01:00","images/heros/braise-essai-casque.jpg":"2026-12-06T11:12:30+01:00","images/heros/braise-essai-plastron.jpg":"2026-12-06T11:12:30+01:00","images/heros/braise-essai-profil.jpg":"2026-12-06T11:12:30+01:00","images/heros/braise-essai-protege-bassin.jpg":"2026-12-06T11:12:30+01:00","images/heros/braise-essai-torse.jpg":"2026-12-06T11:12:30+01:00","images/heros/fiche-FWQQNQ-braise-essai.png":"2026-12-06T11:12:30+01:00"},"j":{"index.html|vil.hall":"2026-12-06T00:49:49+01:00","index.html|vil.armes":"2026-12-06T00:49:49+01:00","index.html|vil.musee":"2026-12-22T02:31:17+00:00","index.html|vil.maison":"2026-12-06T05:06:17+01:00","index.html|vil.taverne":"2026-12-22T02:31:17+00:00","index.html|vil.marchand":"2026-12-22T02:31:17+00:00","index.html|vil.mine":"2026-12-22T02:31:17+00:00","index.html|vil.elem":"2026-12-06T00:49:49+01:00","index.html|vil.fontaine":"2026-12-06T17:45:46+01:00","index.html|lob.astre":"2026-12-06T17:45:46+01:00","index.html|vil.dessous":"2026-12-06T17:45:46+01:00","index.html|hero.braise":"2026-11-28T10:48:59+01:00","index.html|hero.roc":"2026-11-28T10:48:59+01:00","index.html|hero.sylve":"2026-11-28T10:48:59+01:00","index.html|hero.volt":"2026-11-28T10:48:59+01:00","index.html|hero.ondine":"2026-11-28T10:48:59+01:00","index.html|hero.zephyr":"2026-11-28T10:48:59+01:00","index.html|vm.pistolet":"2026-11-28T04:50:32+01:00","index.html|vm.assaut":"2026-11-28T04:50:32+01:00","index.html|vm.sniper":"2026-11-28T04:50:32+01:00","index.html|vm.fusil":"2026-11-28T04:50:32+01:00","index.html|vm.pompe":"2026-11-28T04:50:32+01:00","index.html|vm.lance":"2026-11-28T04:50:32+01:00","index.html|vm.pelle":"2026-11-28T04:50:32+01:00","index.html|vm.marteau":"2026-11-28T04:50:32+01:00","index.html|vm.masse":"2026-11-28T04:50:32+01:00","index.html|vm.leurre":"2026-11-28T04:50:32+01:00","index.html|vm.radio":"2026-11-28T04:50:32+01:00","index.html|vm.grappin":"2026-11-28T04:50:32+01:00","index.html|nat.pin1":"2026-11-27T23:29:56+01:00","index.html|nat.pin2":"2026-11-27T23:29:56+01:00","index.html|nat.pin3":"2026-11-27T23:29:56+01:00","index.html|nat.arbre1":"2026-11-27T23:29:56+01:00","index.html|nat.arbre2":"2026-11-27T23:29:56+01:00","index.html|nat.arbre3":"2026-11-27T23:29:56+01:00","index.html|nat.palmier":"2026-11-27T23:29:56+01:00","index.html|nat.buisson1":"2026-11-27T23:29:56+01:00","index.html|nat.buisson2":"2026-11-27T23:29:56+01:00","index.html|nat.fleur1":"2026-11-27T23:29:56+01:00","index.html|nat.fleur2":"2026-11-27T23:29:56+01:00","index.html|nat.fleur3":"2026-11-27T23:29:56+01:00","index.html|nat.rocher1":"2026-11-27T23:29:56+01:00","index.html|nat.rocher2":"2026-11-27T23:29:56+01:00","index.html|nat.rocher3":"2026-11-27T23:29:56+01:00","index.html|nat.champi":"2026-11-27T23:29:56+01:00","index.html|nat.nuage1":"2026-11-27T23:29:56+01:00","index.html|nat.nuage2":"2026-11-27T23:29:56+01:00","index.html|set.portail":"2026-12-08T21:31:09+00:00","index.html|set.etal":"2026-12-08T21:31:09+00:00","index.html|set.marchand":"2026-12-08T21:31:09+00:00","index.html|set.lanterne":"2026-12-08T21:31:09+00:00","index.html|set.statue":"2026-12-08T21:31:09+00:00","index.html|set.colonne":"2026-12-08T21:31:09+00:00","index.html|set.arche":"2026-12-08T21:31:09+00:00","index.html|set.caisses":"2026-12-08T21:31:09+00:00","index.html|set.barriere":"2026-12-08T21:31:09+00:00","index.html|lob.banniere":"2026-12-06T17:45:46+01:00","index.html|lob.ilot":"2026-12-06T17:45:46+01:00","index.html|lob.sceau":"2026-12-06T17:45:46+01:00","index.html|pay.cel.arbre":"2026-11-27T23:29:56+01:00","index.html|pay.cel.roc":"2026-11-27T23:29:56+01:00","index.html|pay.cel.sol":"2026-11-27T23:29:56+01:00","index.html|pay.cel.grotte":"2026-11-27T23:29:56+01:00","index.html|pay.cel.monument":"2026-11-27T23:29:56+01:00","index.html|pay.cel.flot":"2026-11-27T23:29:56+01:00","index.html|pnj.villageois":"2026-12-05T04:43:10+01:00","index.html|pnj.animal":"2026-12-05T04:43:10+01:00","index.html|pnj.guide":"2026-12-05T04:43:10+01:00","index.html|hall.voile":"2026-11-29T02:39:11+01:00","index.html|arm.housse":"2026-11-29T02:39:11+01:00","index.html|arm.expo":"2026-11-29T02:39:11+01:00","index.html|mus.pieces":"2026-12-22T02:31:17+00:00","index.html|mar.articles":"2026-12-22T02:31:17+00:00","index.html|tav.trophees":"2026-12-06T17:45:46+01:00","index.html|mine.charge":"2026-11-28T21:57:03+01:00","index.html|elem.autels":"2026-12-06T00:49:49+01:00","index.html|lob.butin":"2026-12-06T17:45:46+01:00","toit.html|imm":"2026-12-09T09:42:35+00:00","toit.html|volets":"2026-12-09T09:42:35+00:00","toit.html|ville":"2026-12-09T09:42:35+00:00","toit.html|tyro":"2026-12-09T09:42:35+00:00","toit.html|barricade":"2026-12-09T09:42:35+00:00","toit.html|mur":"2026-12-09T09:42:35+00:00","toit.html|nid":"2026-12-09T09:42:35+00:00","toit.html|zombie":"2026-12-09T09:42:35+00:00","toit.html|heli":"2026-12-09T09:42:35+00:00","toit.html|boutique":"2026-12-09T09:42:35+00:00","toit.html|leurre":"2026-12-09T09:42:35+00:00","toit.html|missile":"2026-12-09T09:42:35+00:00","toit.html|cloison":"2026-12-09T09:42:35+00:00","toit.html|trou":"2026-12-09T09:42:35+00:00","toit.html|gravats":"2026-12-09T09:42:35+00:00","toit.html|planche":"2026-12-09T09:42:35+00:00","toit.html|hero.braise":"2026-11-28T10:48:59+01:00","toit.html|hero.roc":"2026-11-28T10:48:59+01:00","toit.html|hero.sylve":"2026-11-28T10:48:59+01:00","toit.html|hero.volt":"2026-11-28T10:48:59+01:00","toit.html|hero.ondine":"2026-11-28T10:48:59+01:00","toit.html|hero.zephyr":"2026-11-28T10:48:59+01:00","toit.html|vm.pistolet":"2026-11-28T04:50:32+01:00","toit.html|vm.assaut":"2026-11-28T04:50:32+01:00","toit.html|vm.sniper":"2026-11-28T04:50:32+01:00","toit.html|vm.fusil":"2026-11-28T04:50:32+01:00","toit.html|vm.pompe":"2026-11-28T04:50:32+01:00","toit.html|vm.lance":"2026-11-28T04:50:32+01:00","toit.html|vm.pelle":"2026-11-28T04:50:32+01:00","toit.html|vm.marteau":"2026-11-28T04:50:32+01:00","toit.html|vm.masse":"2026-11-28T04:50:32+01:00","toit.html|vm.leurre":"2026-11-28T04:50:32+01:00","toit.html|vm.radio":"2026-11-28T04:50:32+01:00","toit.html|vm.grappin":"2026-11-28T04:50:32+01:00","toit.html|pnj.villageois":"2026-11-28T00:38:20+01:00","toit.html|pnj.animal":"2026-11-28T00:38:20+01:00","toit.html|pnj.guide":"2026-11-28T00:38:20+01:00","ile.html|enemy.b":"2026-11-28T00:38:20+01:00","ile.html|enemy.tank":"2026-11-28T00:38:20+01:00","ile.html|enemy.air":"2026-11-28T00:38:20+01:00","ile.html|enemy.dig":"2026-11-28T00:38:20+01:00","ile.html|enemy.ste":"2026-11-28T00:38:20+01:00","ile.html|enemy.rng":"2026-11-28T00:38:20+01:00","ile.html|enemy.inc":"2026-11-28T00:38:20+01:00","ile.html|enemy.soi":"2026-11-28T00:38:20+01:00","ile.html|enemy.bro":"2026-11-28T00:38:20+01:00","ile.html|enemy.gol":"2026-11-28T00:38:20+01:00","ile.html|enemy.ecl":"2026-11-28T00:38:20+01:00","ile.html|enemy.sem":"2026-11-28T00:38:20+01:00","ile.html|enemy.tou":"2026-11-28T00:38:20+01:00","ile.html|enemy.gra":"2026-11-28T00:38:20+01:00","ile.html|boss.1":"2026-11-28T00:38:20+01:00","ile.html|boss.2":"2026-11-28T00:38:20+01:00","ile.html|boss.3":"2026-11-28T00:38:20+01:00","ile.html|tower.mortier":"2026-11-28T00:38:20+01:00","ile.html|tower.canon":"2026-11-28T00:38:20+01:00","ile.html|tower.archer":"2026-11-28T00:38:20+01:00","ile.html|wall":"2026-11-28T00:38:20+01:00","ile.html|shot.bomb":"2026-11-28T00:38:20+01:00","ile.html|shot.ball":"2026-11-28T00:38:20+01:00","ile.html|shot.arrow":"2026-11-28T00:38:20+01:00","ile.html|set.navire":"2026-11-28T00:38:20+01:00","ile.html|hero.braise":"2026-11-28T10:48:59+01:00","ile.html|hero.roc":"2026-11-28T10:48:59+01:00","ile.html|hero.sylve":"2026-11-28T10:48:59+01:00","ile.html|hero.volt":"2026-11-28T10:48:59+01:00","ile.html|hero.ondine":"2026-11-28T10:48:59+01:00","ile.html|hero.zephyr":"2026-11-28T10:48:59+01:00","ile.html|vm.pistolet":"2026-11-28T04:50:32+01:00","ile.html|vm.assaut":"2026-11-28T04:50:32+01:00","ile.html|vm.sniper":"2026-11-28T04:50:32+01:00","ile.html|vm.fusil":"2026-11-28T04:50:32+01:00","ile.html|vm.pompe":"2026-11-28T04:50:32+01:00","ile.html|vm.lance":"2026-11-28T04:50:32+01:00","ile.html|vm.pelle":"2026-11-28T04:50:32+01:00","ile.html|vm.marteau":"2026-11-28T04:50:32+01:00","ile.html|vm.grappin":"2026-11-28T04:50:32+01:00","ile.html|nat.pin1":"2026-11-28T00:38:20+01:00","ile.html|nat.pin2":"2026-11-28T00:38:20+01:00","ile.html|nat.pin3":"2026-11-28T00:38:20+01:00","ile.html|nat.arbre1":"2026-11-28T00:38:20+01:00","ile.html|nat.arbre2":"2026-11-28T00:38:20+01:00","ile.html|nat.arbre3":"2026-11-28T00:38:20+01:00","ile.html|nat.palmier":"2026-11-28T00:38:20+01:00","ile.html|nat.arbreMort":"2026-11-28T00:38:20+01:00","ile.html|nat.souche":"2026-11-28T00:38:20+01:00","ile.html|nat.tronc":"2026-11-28T00:38:20+01:00","ile.html|nat.buisson1":"2026-11-28T00:38:20+01:00","ile.html|nat.buisson2":"2026-11-28T00:38:20+01:00","ile.html|nat.fougere":"2026-11-28T00:38:20+01:00","ile.html|nat.herbe":"2026-11-28T00:38:20+01:00","ile.html|nat.fleur1":"2026-11-28T00:38:20+01:00","ile.html|nat.fleur2":"2026-11-28T00:38:20+01:00","ile.html|nat.fleur3":"2026-11-28T00:38:20+01:00","ile.html|nat.rocher1":"2026-11-28T00:38:20+01:00","ile.html|nat.rocher2":"2026-11-28T00:38:20+01:00","ile.html|nat.rocher3":"2026-11-28T00:38:20+01:00","ile.html|nat.caillou":"2026-11-28T00:38:20+01:00","ile.html|nat.rocherMousse":"2026-11-28T00:38:20+01:00","ile.html|nat.champi":"2026-11-28T00:38:20+01:00","ile.html|nat.roseaux":"2026-11-28T00:38:20+01:00","ile.html|nat.nuage1":"2026-11-28T00:38:20+01:00","ile.html|nat.nuage2":"2026-11-28T00:38:20+01:00","ile.html|nat.recif":"2026-11-28T00:38:20+01:00","ile.html|nat.ilot":"2026-11-28T00:38:20+01:00","ile.html|nat.mouette":"2026-11-28T00:38:20+01:00","ile.html|set.portail":"2026-11-28T00:38:20+01:00","ile.html|set.etal":"2026-11-28T00:38:20+01:00","ile.html|set.marchand":"2026-11-28T00:38:20+01:00","ile.html|set.lanterne":"2026-11-28T00:38:20+01:00","ile.html|set.statue":"2026-11-28T00:38:20+01:00","ile.html|set.colonne":"2026-11-28T00:38:20+01:00","ile.html|set.arche":"2026-11-28T00:38:20+01:00","ile.html|set.caisses":"2026-11-28T00:38:20+01:00","ile.html|set.barriere":"2026-11-28T00:38:20+01:00","ile.html|set.panneau":"2026-11-28T00:38:20+01:00","ile.html|set.ponton":"2026-11-28T00:38:20+01:00","ile.html|set.barque":"2026-11-28T00:38:20+01:00","ile.html|set.coeur":"2026-11-28T00:38:20+01:00","ile.html|obj.relique":"2026-11-28T00:38:20+01:00","ile.html|set.monolithe":"2026-11-28T00:38:20+01:00","ile.html|pnj.villageois":"2026-11-28T00:38:20+01:00","ile.html|pnj.animal":"2026-11-28T00:38:20+01:00","ile.html|pnj.guide":"2026-11-28T00:38:20+01:00"}};
+const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:00","index.html|hero.braise.essai":"2026-12-06T12:05:53+01:00","index.html|braise.mains":"2026-12-06T06:12:56+01:00","index.html|creature.j":"2026-12-05T03:13:46+01:00","index.html|dragon.feu":"2026-12-02T21:16:44+00:00","index.html|dragon.feu.v2":"2026-12-02T21:16:44+00:00","index.html|dragon.feu.vol":"2026-12-02T21:16:44+00:00","index.html|hero.gg":"2026-12-06T02:39:24+01:00","index.html|inspi.raie":"2026-12-02T18:49:24+00:00","index.html|inspi.tortue":"2026-12-02T18:49:24+00:00","index.html|main.3d":"2026-12-06T08:54:26+01:00","index.html|cel.maison-dragon":"2026-12-25T04:32:19+00:00","index.html|map.horloge":"2026-12-25T13:09:30+00:00","index.html|requin.six":"2026-12-02T18:49:24+00:00","index.html|studio.fontaine-des-voeux":"2026-12-07T11:46:30+00:00","index.html|studio.moulin-a-vent":"2026-12-07T11:46:30+00:00","index.html|studio.rabbit-head":"2026-12-07T20:14:23+00:00","index.html|studio.tour-de-guet":"2026-12-07T11:46:30+00:00","toit.html|camion.feu":"2026-12-07T10:47:28+01:00"},"i":{"images/divers/braise-casque-face.jpg":"2026-12-06T07:03:59+01:00","images/divers/braise-casque-profil.jpg":"2026-12-06T07:03:59+01:00","images/divers/braise-face-couleurs.jpg":"2026-12-06T07:03:59+01:00","images/divers/braise-face.jpg":"2026-12-06T07:03:59+01:00","images/divers/braise-main-droite.jpg":"2026-12-06T06:12:56+01:00","images/divers/braise-main-gauche.jpg":"2026-12-06T06:12:56+01:00","images/divers/braise-pied.jpg":"2026-12-06T07:03:59+01:00","images/divers/braise-profil-couleurs.jpg":"2026-12-06T07:03:59+01:00","images/divers/braise-profil.jpg":"2026-12-06T07:03:59+01:00","images/divers/dragon-feu-croquis.png":"2026-12-02T00:03:21+00:00","images/divers/dragon-feu-tete2-ecailles.jpg":"2026-12-02T04:43:49+00:00","images/divers/dragon-feu-tete2-face.jpg":"2026-12-02T03:33:56+00:00","images/divers/dragon-feu-tete2-gueule-face.jpg":"2026-12-02T06:37:41+00:00","images/divers/dragon-feu-tete2-gueule-profil.jpg":"2026-12-02T06:37:41+00:00","images/divers/dragon-feu-tete2-machoire-sans-flammes.jpg":"2026-12-02T07:18:00+00:00","images/divers/dragon-feu-tete2-machoire.jpg":"2026-12-02T06:49:20+00:00","images/divers/dragon-feu-tete2-oeil.jpg":"2026-12-02T04:55:24+00:00","images/divers/dragon-feu-tete2-pattes.jpg":"2026-12-02T07:53:55+00:00","images/divers/dragon-feu-tete2-profil.jpg":"2026-12-02T03:33:56+00:00","images/divers/fiche-F3XXSF-gg.png":"2026-12-06T02:39:24+01:00","images/divers/fiche-F44RCS-j.png":"2026-12-05T03:13:46+01:00","images/divers/fiche-FB49CD-braise.png":"2026-12-06T03:05:01+01:00","images/divers/requin-eau-croquis.jpg":"2026-11-29T22:22:13+00:00","images/divers/studio-SQRVK3-concept-face.png":"2026-12-07T20:22:47+01:00","images/heros/braise-essai-casque.jpg":"2026-12-06T11:12:30+01:00","images/heros/braise-essai-plastron.jpg":"2026-12-06T11:12:30+01:00","images/heros/braise-essai-profil.jpg":"2026-12-06T11:12:30+01:00","images/heros/braise-essai-protege-bassin.jpg":"2026-12-06T11:12:30+01:00","images/heros/braise-essai-torse.jpg":"2026-12-06T11:12:30+01:00","images/heros/fiche-FWQQNQ-braise-essai.png":"2026-12-06T11:12:30+01:00"},"j":{"index.html|vil.hall":"2026-12-06T00:49:49+01:00","index.html|vil.armes":"2026-12-06T00:49:49+01:00","index.html|vil.musee":"2026-12-22T02:31:17+00:00","index.html|vil.maison":"2026-12-06T05:06:17+01:00","index.html|vil.taverne":"2026-12-22T02:31:17+00:00","index.html|vil.marchand":"2026-12-22T02:31:17+00:00","index.html|vil.mine":"2026-12-22T02:31:17+00:00","index.html|vil.elem":"2026-12-06T00:49:49+01:00","index.html|vil.fontaine":"2026-12-06T17:45:46+01:00","index.html|lob.astre":"2026-12-06T17:45:46+01:00","index.html|vil.dessous":"2026-12-06T17:45:46+01:00","index.html|hero.braise":"2026-11-28T10:48:59+01:00","index.html|hero.roc":"2026-11-28T10:48:59+01:00","index.html|hero.sylve":"2026-11-28T10:48:59+01:00","index.html|hero.volt":"2026-11-28T10:48:59+01:00","index.html|hero.ondine":"2026-11-28T10:48:59+01:00","index.html|hero.zephyr":"2026-11-28T10:48:59+01:00","index.html|vm.pistolet":"2026-11-28T04:50:32+01:00","index.html|vm.assaut":"2026-11-28T04:50:32+01:00","index.html|vm.sniper":"2026-11-28T04:50:32+01:00","index.html|vm.fusil":"2026-11-28T04:50:32+01:00","index.html|vm.pompe":"2026-11-28T04:50:32+01:00","index.html|vm.lance":"2026-11-28T04:50:32+01:00","index.html|vm.pelle":"2026-11-28T04:50:32+01:00","index.html|vm.marteau":"2026-11-28T04:50:32+01:00","index.html|vm.masse":"2026-11-28T04:50:32+01:00","index.html|vm.leurre":"2026-11-28T04:50:32+01:00","index.html|vm.radio":"2026-11-28T04:50:32+01:00","index.html|vm.grappin":"2026-11-28T04:50:32+01:00","index.html|nat.pin1":"2026-11-27T23:29:56+01:00","index.html|nat.pin2":"2026-11-27T23:29:56+01:00","index.html|nat.pin3":"2026-11-27T23:29:56+01:00","index.html|nat.arbre1":"2026-11-27T23:29:56+01:00","index.html|nat.arbre2":"2026-11-27T23:29:56+01:00","index.html|nat.arbre3":"2026-11-27T23:29:56+01:00","index.html|nat.palmier":"2026-11-27T23:29:56+01:00","index.html|nat.buisson1":"2026-11-27T23:29:56+01:00","index.html|nat.buisson2":"2026-11-27T23:29:56+01:00","index.html|nat.fleur1":"2026-11-27T23:29:56+01:00","index.html|nat.fleur2":"2026-11-27T23:29:56+01:00","index.html|nat.fleur3":"2026-11-27T23:29:56+01:00","index.html|nat.rocher1":"2026-11-27T23:29:56+01:00","index.html|nat.rocher2":"2026-11-27T23:29:56+01:00","index.html|nat.rocher3":"2026-11-27T23:29:56+01:00","index.html|nat.champi":"2026-11-27T23:29:56+01:00","index.html|nat.nuage1":"2026-11-27T23:29:56+01:00","index.html|nat.nuage2":"2026-11-27T23:29:56+01:00","index.html|set.portail":"2026-12-08T21:31:09+00:00","index.html|set.etal":"2026-12-08T21:31:09+00:00","index.html|set.marchand":"2026-12-08T21:31:09+00:00","index.html|set.lanterne":"2026-12-08T21:31:09+00:00","index.html|set.statue":"2026-12-08T21:31:09+00:00","index.html|set.colonne":"2026-12-08T21:31:09+00:00","index.html|set.arche":"2026-12-08T21:31:09+00:00","index.html|set.caisses":"2026-12-08T21:31:09+00:00","index.html|set.barriere":"2026-12-08T21:31:09+00:00","index.html|lob.banniere":"2026-12-06T17:45:46+01:00","index.html|lob.ilot":"2026-12-06T17:45:46+01:00","index.html|lob.sceau":"2026-12-06T17:45:46+01:00","index.html|pay.cel.arbre":"2026-11-27T23:29:56+01:00","index.html|pay.cel.roc":"2026-11-27T23:29:56+01:00","index.html|pay.cel.sol":"2026-11-27T23:29:56+01:00","index.html|pay.cel.grotte":"2026-11-27T23:29:56+01:00","index.html|pay.cel.monument":"2026-11-27T23:29:56+01:00","index.html|pay.cel.flot":"2026-11-27T23:29:56+01:00","index.html|pnj.villageois":"2026-12-05T04:43:10+01:00","index.html|pnj.animal":"2026-12-05T04:43:10+01:00","index.html|pnj.guide":"2026-12-05T04:43:10+01:00","index.html|requin.eau":"2026-12-14T00:30:24+01:00","index.html|requin.eau.lisse":"2026-12-14T00:30:24+01:00","index.html|hall.voile":"2026-11-29T02:39:11+01:00","index.html|arm.housse":"2026-11-29T02:39:11+01:00","index.html|arm.expo":"2026-11-29T02:39:11+01:00","index.html|mus.pieces":"2026-12-22T02:31:17+00:00","index.html|mar.articles":"2026-12-22T02:31:17+00:00","index.html|tav.trophees":"2026-12-06T17:45:46+01:00","index.html|mine.charge":"2026-11-28T21:57:03+01:00","index.html|elem.autels":"2026-12-06T00:49:49+01:00","index.html|lob.butin":"2026-12-06T17:45:46+01:00","toit.html|imm":"2026-12-09T09:42:35+00:00","toit.html|volets":"2026-12-09T09:42:35+00:00","toit.html|ville":"2026-12-09T09:42:35+00:00","toit.html|tyro":"2026-12-09T09:42:35+00:00","toit.html|barricade":"2026-12-09T09:42:35+00:00","toit.html|mur":"2026-12-09T09:42:35+00:00","toit.html|nid":"2026-12-09T09:42:35+00:00","toit.html|zombie":"2026-12-09T09:42:35+00:00","toit.html|heli":"2026-12-09T09:42:35+00:00","toit.html|boutique":"2026-12-09T09:42:35+00:00","toit.html|leurre":"2026-12-09T09:42:35+00:00","toit.html|missile":"2026-12-09T09:42:35+00:00","toit.html|cloison":"2026-12-09T09:42:35+00:00","toit.html|trou":"2026-12-09T09:42:35+00:00","toit.html|gravats":"2026-12-09T09:42:35+00:00","toit.html|planche":"2026-12-09T09:42:35+00:00","toit.html|hero.braise":"2026-11-28T10:48:59+01:00","toit.html|hero.roc":"2026-11-28T10:48:59+01:00","toit.html|hero.sylve":"2026-11-28T10:48:59+01:00","toit.html|hero.volt":"2026-11-28T10:48:59+01:00","toit.html|hero.ondine":"2026-11-28T10:48:59+01:00","toit.html|hero.zephyr":"2026-11-28T10:48:59+01:00","toit.html|vm.pistolet":"2026-11-28T04:50:32+01:00","toit.html|vm.assaut":"2026-11-28T04:50:32+01:00","toit.html|vm.sniper":"2026-11-28T04:50:32+01:00","toit.html|vm.fusil":"2026-11-28T04:50:32+01:00","toit.html|vm.pompe":"2026-11-28T04:50:32+01:00","toit.html|vm.lance":"2026-11-28T04:50:32+01:00","toit.html|vm.pelle":"2026-11-28T04:50:32+01:00","toit.html|vm.marteau":"2026-11-28T04:50:32+01:00","toit.html|vm.masse":"2026-11-28T04:50:32+01:00","toit.html|vm.leurre":"2026-11-28T04:50:32+01:00","toit.html|vm.radio":"2026-11-28T04:50:32+01:00","toit.html|vm.grappin":"2026-11-28T04:50:32+01:00","toit.html|pnj.villageois":"2026-11-28T00:38:20+01:00","toit.html|pnj.animal":"2026-11-28T00:38:20+01:00","toit.html|pnj.guide":"2026-11-28T00:38:20+01:00","ile.html|enemy.b":"2026-11-28T00:38:20+01:00","ile.html|enemy.tank":"2026-11-28T00:38:20+01:00","ile.html|enemy.air":"2026-11-28T00:38:20+01:00","ile.html|enemy.dig":"2026-11-28T00:38:20+01:00","ile.html|enemy.ste":"2026-11-28T00:38:20+01:00","ile.html|enemy.rng":"2026-11-28T00:38:20+01:00","ile.html|enemy.inc":"2026-11-28T00:38:20+01:00","ile.html|enemy.soi":"2026-11-28T00:38:20+01:00","ile.html|enemy.bro":"2026-11-28T00:38:20+01:00","ile.html|enemy.gol":"2026-11-28T00:38:20+01:00","ile.html|enemy.ecl":"2026-11-28T00:38:20+01:00","ile.html|enemy.sem":"2026-11-28T00:38:20+01:00","ile.html|enemy.tou":"2026-11-28T00:38:20+01:00","ile.html|enemy.gra":"2026-11-28T00:38:20+01:00","ile.html|boss.1":"2026-11-28T00:38:20+01:00","ile.html|boss.2":"2026-11-28T00:38:20+01:00","ile.html|boss.3":"2026-11-28T00:38:20+01:00","ile.html|tower.mortier":"2026-11-28T00:38:20+01:00","ile.html|tower.canon":"2026-11-28T00:38:20+01:00","ile.html|tower.archer":"2026-11-28T00:38:20+01:00","ile.html|wall":"2026-11-28T00:38:20+01:00","ile.html|shot.bomb":"2026-11-28T00:38:20+01:00","ile.html|shot.ball":"2026-11-28T00:38:20+01:00","ile.html|shot.arrow":"2026-11-28T00:38:20+01:00","ile.html|set.navire":"2026-11-28T00:38:20+01:00","ile.html|hero.braise":"2026-11-28T10:48:59+01:00","ile.html|hero.roc":"2026-11-28T10:48:59+01:00","ile.html|hero.sylve":"2026-11-28T10:48:59+01:00","ile.html|hero.volt":"2026-11-28T10:48:59+01:00","ile.html|hero.ondine":"2026-11-28T10:48:59+01:00","ile.html|hero.zephyr":"2026-11-28T10:48:59+01:00","ile.html|vm.pistolet":"2026-11-28T04:50:32+01:00","ile.html|vm.assaut":"2026-11-28T04:50:32+01:00","ile.html|vm.sniper":"2026-11-28T04:50:32+01:00","ile.html|vm.fusil":"2026-11-28T04:50:32+01:00","ile.html|vm.pompe":"2026-11-28T04:50:32+01:00","ile.html|vm.lance":"2026-11-28T04:50:32+01:00","ile.html|vm.pelle":"2026-11-28T04:50:32+01:00","ile.html|vm.marteau":"2026-11-28T04:50:32+01:00","ile.html|vm.grappin":"2026-11-28T04:50:32+01:00","ile.html|nat.pin1":"2026-11-28T00:38:20+01:00","ile.html|nat.pin2":"2026-11-28T00:38:20+01:00","ile.html|nat.pin3":"2026-11-28T00:38:20+01:00","ile.html|nat.arbre1":"2026-11-28T00:38:20+01:00","ile.html|nat.arbre2":"2026-11-28T00:38:20+01:00","ile.html|nat.arbre3":"2026-11-28T00:38:20+01:00","ile.html|nat.palmier":"2026-11-28T00:38:20+01:00","ile.html|nat.arbreMort":"2026-11-28T00:38:20+01:00","ile.html|nat.souche":"2026-11-28T00:38:20+01:00","ile.html|nat.tronc":"2026-11-28T00:38:20+01:00","ile.html|nat.buisson1":"2026-11-28T00:38:20+01:00","ile.html|nat.buisson2":"2026-11-28T00:38:20+01:00","ile.html|nat.fougere":"2026-11-28T00:38:20+01:00","ile.html|nat.herbe":"2026-11-28T00:38:20+01:00","ile.html|nat.fleur1":"2026-11-28T00:38:20+01:00","ile.html|nat.fleur2":"2026-11-28T00:38:20+01:00","ile.html|nat.fleur3":"2026-11-28T00:38:20+01:00","ile.html|nat.rocher1":"2026-11-28T00:38:20+01:00","ile.html|nat.rocher2":"2026-11-28T00:38:20+01:00","ile.html|nat.rocher3":"2026-11-28T00:38:20+01:00","ile.html|nat.caillou":"2026-11-28T00:38:20+01:00","ile.html|nat.rocherMousse":"2026-11-28T00:38:20+01:00","ile.html|nat.champi":"2026-11-28T00:38:20+01:00","ile.html|nat.roseaux":"2026-11-28T00:38:20+01:00","ile.html|nat.nuage1":"2026-11-28T00:38:20+01:00","ile.html|nat.nuage2":"2026-11-28T00:38:20+01:00","ile.html|nat.recif":"2026-11-28T00:38:20+01:00","ile.html|nat.ilot":"2026-11-28T00:38:20+01:00","ile.html|nat.mouette":"2026-11-28T00:38:20+01:00","ile.html|set.portail":"2026-11-28T00:38:20+01:00","ile.html|set.etal":"2026-11-28T00:38:20+01:00","ile.html|set.marchand":"2026-11-28T00:38:20+01:00","ile.html|set.lanterne":"2026-11-28T00:38:20+01:00","ile.html|set.statue":"2026-11-28T00:38:20+01:00","ile.html|set.colonne":"2026-11-28T00:38:20+01:00","ile.html|set.arche":"2026-11-28T00:38:20+01:00","ile.html|set.caisses":"2026-11-28T00:38:20+01:00","ile.html|set.barriere":"2026-11-28T00:38:20+01:00","ile.html|set.panneau":"2026-11-28T00:38:20+01:00","ile.html|set.ponton":"2026-11-28T00:38:20+01:00","ile.html|set.barque":"2026-11-28T00:38:20+01:00","ile.html|set.coeur":"2026-11-28T00:38:20+01:00","ile.html|obj.relique":"2026-11-28T00:38:20+01:00","ile.html|set.monolithe":"2026-11-28T00:38:20+01:00","ile.html|pnj.villageois":"2026-11-28T00:38:20+01:00","ile.html|pnj.animal":"2026-11-28T00:38:20+01:00","ile.html|pnj.guide":"2026-11-28T00:38:20+01:00"}};
 // la première version de chaque modèle de dessin/modeles/ (« page|clé » → [date de la première version, nombre de versions, empreinte de
 // son image dans dessin/vignettes/versions/ ou '', date où il apparaît], vignettes.js --versions puis fabriquer.py premieres()) : la case PENDANT des
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=210;
+const NUMERO_ATELIER=211;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -8655,7 +8766,8 @@ let tPrec=0;
 function boucle(now){
 requestAnimationFrame(boucle);
 const dt=Math.min(.1,(now-tPrec)/1000||0);tPrec=now;
-if(S.anim){S.t+=dt;for(const o of courant)K.pose(o,S.t,0,1);dirty=true;}
+// (l'Accueil et la Bibliothèque couvrent la vue : l'animation attend, seul un vrai changement est dessiné)
+if(S.anim&&!accOuvert()){S.t+=dt;for(const o of courant)K.pose(o,S.t,0,1);dirty=true;}
 animerVue(dt);
 // le Direct (12-direct.js) dessine sa scène à lui
 if(DI.on){boucleDirect(now);return;}
@@ -9076,12 +9188,6 @@ const OPTIONS_MODELE = [
 { nom: 'Supprimer ce modèle', ic: 'corbeille', cls: 'danger', fn: it => confirmerSuppr(it) }
 ];
 
-// un bouton de feuille avec son icône au trait (12-icones.js) devant le texte (03/12, étape 3 : plus d'émoji)
-function boutonIc(ic, txt, on, fn, cls) {
-const b = bouton('', on, fn, cls);
-b.append(ico(ic), cree('span', 'mmtx', txt));
-return b;
-}
 // la feuille qui monte du bas (comme « Plus »), par-dessus la liste
 function feuilleM(titre, remplir) {
 // une idée ouverte (13-carnet.js) garde son texte
@@ -9100,14 +9206,6 @@ const a = document.activeElement;
 if (a && a.blur && $('#mmenu').contains(a)) a.blur();
 $('#mmenu').hidden = true;
 caleClavier();
-}
-// le clavier du téléphone cache le bas de l'écran : la feuille monte juste au-dessus (visualViewport), et rétrécit s'il le faut
-function caleClavier() {
-const v = window.visualViewport,
-f = $('#mmfeuille');
-const bas = v && !$('#mmenu').hidden ? Math.max(0, Math.round(window.innerHeight - v.offsetTop - v.height)) : 0;
-f.style.bottom = bas > 1 ? bas + 'px' : '';
-f.style.maxHeight = bas > 1 ? Math.round(v.height * 0.9) + 'px' : '';
 }
 if (window.visualViewport) for (const n of ['resize', 'scroll']) window.visualViewport.addEventListener(n, caleClavier);
 const texteM = (c, t) => {
@@ -9463,34 +9561,6 @@ e.preventDefault();
 },
 true
 );
-function appuiLong(el, fn) {
-let t = null,
-x = 0,
-y = 0;
-const stop = () => {
-clearTimeout(t);
-t = null;
-};
-el.addEventListener('pointerdown', e => {
-avaler = 0;
-x = e.clientX;
-y = e.clientY;
-stop();
-t = setTimeout(() => {
-t = null;
-avaler = Date.now();
-try {
-if (navigator.vibrate) navigator.vibrate(15);
-} catch (_) {}
-fn();
-}, 500);
-});
-el.addEventListener('pointermove', e => {
-if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) stop();
-});
-for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, stop);
-el.addEventListener('contextmenu', e => e.preventDefault());
-}
 $('#mmferme').addEventListener('click', fermerM);
 $('#mmfond').addEventListener('click', fermerM);
 // Le rangement des modèles (demandé par le dessinateur le 02/12 : « un système plus poussé d'organisation, intuitif ») :
@@ -9631,7 +9701,7 @@ sauverRG();
 // nombre de triangles), par exemple un modèle que son Claude vient de changer. 160 au plus : les plus anciennes partent.
 // De deux vignettes du même modèle, on montre la plus récente.
 // VIGS_DEPOT : { "page|clé": [triangles, temps de fabrication (ms), date (s), empreinte du fichier] }, injecté par fabriquer.py
-const VIGS_DEPOT = {"ile.html|boss.1":[3218,35,1796290552,"08b4eaed"],"ile.html|boss.2":[3362,19,1796290552,"ee4cdcc1"],"ile.html|boss.3":[4444,26,1796290552,"ba4fa72c"],"ile.html|enemy.air":[718,5,1796290551,"eeb2a83d"],"ile.html|enemy.b":[990,1,1796290550,"0cc790bd"],"ile.html|enemy.bro":[1148,6,1796290551,"61743213"],"ile.html|enemy.dig":[1065,9,1796290551,"484d551e"],"ile.html|enemy.ecl":[1128,6,1796290551,"21155eff"],"ile.html|enemy.gol":[1368,11,1796290551,"fa232e59"],"ile.html|enemy.gra":[116,2,1796290552,"e1ee497d"],"ile.html|enemy.inc":[1146,4,1796290551,"154fe6ee"],"ile.html|enemy.rng":[1124,7,1796290551,"44225d4f"],"ile.html|enemy.sem":[1196,6,1796290551,"60c9796e"],"ile.html|enemy.soi":[1380,5,1796290551,"3cd9a343"],"ile.html|enemy.ste":[1146,7,1796290551,"48711a14"],"ile.html|enemy.tank":[1152,13,1796290551,"129a7ace"],"ile.html|enemy.tou":[1628,6,1796290552,"7805d9f3"],"ile.html|hero.braise":[2704,9,1796290553,"402e8bbb"],"ile.html|hero.ondine":[2850,10,1796290553,"7a59dc16"],"ile.html|hero.roc":[2507,13,1796290553,"18d6c964"],"ile.html|hero.sylve":[2318,10,1796290553,"70a51c06"],"ile.html|hero.volt":[2192,9,1796290553,"6fe907ea"],"ile.html|hero.zephyr":[3069,12,1796290553,"ac0abbb9"],"ile.html|nat.arbre1":[256,2,1796290555,"43adb44b"],"ile.html|nat.arbre2":[277,2,1796290555,"9f0624bd"],"ile.html|nat.arbre3":[244,2,1796290555,"2672a78a"],"ile.html|nat.arbreMort":[147,2,1796290555,"8dcabc7f"],"ile.html|nat.buisson1":[99,2,1796290555,"9acb370b"],"ile.html|nat.buisson2":[98,2,1796290555,"fc96f467"],"ile.html|nat.caillou":[16,2,1796290556,"e5d7c1b1"],"ile.html|nat.champi":[112,2,1796290556,"b89e0afe"],"ile.html|nat.fleur1":[40,1,1796290555,"95ff20b7"],"ile.html|nat.fleur2":[36,1,1796290555,"4f2ca99a"],"ile.html|nat.fleur3":[36,2,1796290555,"e70eb3f9"],"ile.html|nat.fougere":[80,1,1796290555,"a1745574"],"ile.html|nat.herbe":[16,1,1796290555,"aa789ccf"],"ile.html|nat.ilot":[507,6,1796290556,"b943a15a"],"ile.html|nat.mouette":[81,2,1796290556,"c868e910"],"ile.html|nat.nuage1":[256,3,1796290556,"7b2fe2fc"],"ile.html|nat.nuage2":[256,1,1796290556,"b30afb7b"],"ile.html|nat.palmier":[290,4,1796290555,"e6e0379c"],"ile.html|nat.pin1":[182,3,1796290554,"95c5f3f2"],"ile.html|nat.pin2":[206,4,1796290554,"d993373d"],"ile.html|nat.pin3":[242,3,1796290554,"76e56b66"],"ile.html|nat.recif":[201,2,1796290556,"b5fe819b"],"ile.html|nat.rocher1":[75,5,1796290556,"589a76ac"],"ile.html|nat.rocher2":[72,4,1796290556,"a620a55f"],"ile.html|nat.rocher3":[83,2,1796290556,"21a7b82d"],"ile.html|nat.rocherMousse":[120,7,1796290556,"303b0273"],"ile.html|nat.roseaux":[70,2,1796290556,"a278cd78"],"ile.html|nat.souche":[82,2,1796290555,"fd891b34"],"ile.html|nat.tronc":[126,2,1796290555,"7f55aff1"],"ile.html|obj.relique":[210,2,1796290557,"2128f4f7"],"ile.html|pnj.animal":[284,2,1796290558,"8f694a72"],"ile.html|pnj.guide":[481,3,1796290558,"9735c658"],"ile.html|pnj.villageois":[369,3,1796290558,"7f0cf29c"],"ile.html|set.arche":[554,3,1796290557,"4456677f"],"ile.html|set.barque":[390,2,1796290557,"becbae73"],"ile.html|set.barriere":[120,1,1796290557,"297d813b"],"ile.html|set.caisses":[512,2,1796290557,"c40fbe50"],"ile.html|set.coeur":[6639,29,1796290557,"2fb3194d"],"ile.html|set.colonne":[304,2,1796290557,"125d3a39"],"ile.html|set.etal":[2709,8,1796290556,"044841be"],"ile.html|set.lanterne":[212,2,1796290557,"c57bc32f"],"ile.html|set.marchand":[1395,15,1796290557,"edc0bdb7"],"ile.html|set.monolithe":[246,3,1796290558,"ed7b0202"],"ile.html|set.navire":[1716,13,1796290553,"4c93872c"],"ile.html|set.panneau":[150,2,1796290557,"6717eeb9"],"ile.html|set.ponton":[856,4,1796290557,"84035370"],"ile.html|set.portail":[2428,11,1796290556,"6a1f0f51"],"ile.html|set.statue":[699,5,1796290557,"a130c127"],"ile.html|shot.arrow":[48,1,1796290553,"ce506a3a"],"ile.html|shot.ball":[100,2,1796290553,"106d4eb5"],"ile.html|shot.bomb":[168,3,1796290553,"a3ab1f7b"],"ile.html|tower.archer":[2568,9,1796290552,"a4f9890a"],"ile.html|tower.canon":[2644,7,1796290552,"f98fe928"],"ile.html|tower.mortier":[2612,13,1796290552,"dd06d67e"],"ile.html|vm.assaut":[2416,6,1796290554,"5c44f857"],"ile.html|vm.fusil":[2110,5,1796290554,"c0d02fce"],"ile.html|vm.grappin":[466,3,1796290554,"1ca9d8bb"],"ile.html|vm.lance":[2574,6,1796290554,"04775755"],"ile.html|vm.marteau":[1227,3,1796290554,"7dda9e21"],"ile.html|vm.pelle":[1230,6,1796290554,"e62013db"],"ile.html|vm.pistolet":[1696,6,1796290553,"19a3bd8c"],"ile.html|vm.pompe":[2558,9,1796290554,"e3e14423"],"ile.html|vm.sniper":[2302,9,1796290554,"16aad0f4"],"ile.html|wall":[292,4,1796290553,"7793d8f2"],"index.html|arm.expo":[460,5,1796290544,"56e8b4e1"],"index.html|arm.housse":[176,2,1796290544,"c4e72c89"],"index.html|braise.mains":[4312,12,1796534332,"815dbfab"],"index.html|cel.maison-dragon":[28036,1351,1798173124,"1fad72dd"],"index.html|creature.j":[8098,96,1796436722,"bf03a187"],"index.html|dragon.feu":[12122,318,1796290537,"49b4fe31"],"index.html|dragon.feu.v2":[47309,2404,1796290537,"8d4de1f5"],"index.html|dragon.feu.vol":[79169,2419,1796519630,"a3516b21"],"index.html|elem.autels":[3486,8,1796519635,"e78e14f1"],"index.html|hall.voile":[270,3,1796290544,"2d0ec8e9"],"index.html|hero.braise":[2704,10,1796290539,"402e8bbb"],"index.html|hero.braise.armure":[2700,42,1796536224,"4310ba9a"],"index.html|hero.braise.essai":[3576,87,1796553739,"beaafe33"],"index.html|hero.gg":[2686,62,1796519627,"4b6e1799"],"index.html|hero.ondine":[2850,9,1796290540,"7a59dc16"],"index.html|hero.roc":[2507,7,1796290539,"18d6c964"],"index.html|hero.sylve":[2318,11,1796290540,"70a51c06"],"index.html|hero.volt":[2192,7,1796290540,"6fe907ea"],"index.html|hero.zephyr":[3069,9,1796290540,"ac0abbb9"],"index.html|inspi.raie":[3576,57,1796290538,"42c81793"],"index.html|inspi.tortue":[8238,244,1796290538,"9fb4585d"],"index.html|lob.astre":[2800,6,1796290539,"08c30712"],"index.html|lob.banniere":[158,2,1796290543,"1ea58efe"],"index.html|lob.butin":[542,3,1796290545,"97fd87c6"],"index.html|lob.ilot":[624,4,1796290543,"422ece34"],"index.html|lob.sceau":[1784,5,1796290543,"4fe7e041"],"index.html|main.3d":[6072,13,1796542500,"3a9a70f5"],"index.html|map.horloge":[92279,302,1798204201,"a41caf3f"],"index.html|mar.articles":[1935,5,1796519635,"73b90aa4"],"index.html|mine.charge":[312,2,1796290544,"54d1a798"],"index.html|mus.pieces":[1452,7,1796519635,"aa751609"],"index.html|nat.arbre1":[256,2,1796290541,"43adb44b"],"index.html|nat.arbre2":[277,2,1796290541,"9f0624bd"],"index.html|nat.arbre3":[244,2,1796290541,"2672a78a"],"index.html|nat.buisson1":[99,2,1796290541,"9acb370b"],"index.html|nat.buisson2":[98,2,1796290541,"fc96f467"],"index.html|nat.champi":[112,2,1796290542,"b89e0afe"],"index.html|nat.fleur1":[40,1,1796290541,"95ff20b7"],"index.html|nat.fleur2":[36,2,1796290542,"4f2ca99a"],"index.html|nat.fleur3":[36,2,1796290542,"e70eb3f9"],"index.html|nat.nuage1":[256,2,1796290542,"7b2fe2fc"],"index.html|nat.nuage2":[256,2,1796290542,"b30afb7b"],"index.html|nat.palmier":[290,2,1796290541,"e6e0379c"],"index.html|nat.pin1":[182,2,1796290541,"95c5f3f2"],"index.html|nat.pin2":[206,2,1796290541,"d993373d"],"index.html|nat.pin3":[242,3,1796290541,"76e56b66"],"index.html|nat.rocher1":[75,5,1796290542,"589a76ac"],"index.html|nat.rocher2":[72,3,1796290542,"a620a55f"],"index.html|nat.rocher3":[83,2,1796290542,"21a7b82d"],"index.html|pay.cel.arbre":[348,2,1796290543,"6eb1b290"],"index.html|pay.cel.flot":[540,3,1796290544,"f4cf82e6"],"index.html|pay.cel.grotte":[1476,7,1796290543,"56811cb6"],"index.html|pay.cel.monument":[2344,20,1796290544,"a077d41e"],"index.html|pay.cel.roc":[244,4,1796290543,"dda738f0"],"index.html|pay.cel.sol":[104,2,1796290543,"87f30bb0"],"index.html|pnj.animal":[284,3,1796290544,"8f694a72"],"index.html|pnj.guide":[481,3,1796290544,"9735c658"],"index.html|pnj.villageois":[369,4,1796290544,"7f0cf29c"],"index.html|requin.six":[28483,4016,1796290530,"65af6b16"],"index.html|set.arche":[554,4,1796290543,"4456677f"],"index.html|set.barriere":[120,1,1796290543,"297d813b"],"index.html|set.caisses":[512,2,1796290543,"c40fbe50"],"index.html|set.colonne":[304,2,1796290543,"125d3a39"],"index.html|set.etal":[2709,10,1796290542,"044841be"],"index.html|set.lanterne":[212,2,1796290542,"c57bc32f"],"index.html|set.marchand":[1395,7,1796290542,"edc0bdb7"],"index.html|set.portail":[2428,14,1796290542,"6a1f0f51"],"index.html|set.statue":[699,4,1796290543,"a130c127"],"index.html|studio.fontaine-des-voeux":[824,4,1796632434,"9ded7451"],"index.html|studio.moulin-a-vent":[508,20,1796640272,"39191eca"],"index.html|studio.rabbit-head":[12926,48,1796671299,"4709c5f5"],"index.html|studio.tour-de-guet":[1044,9,1796631917,"d0226a01"],"index.html|tav.trophees":[683,2,1796290544,"eb22dff5"],"index.html|vil.armes":[14546,22,1796519633,"1ebbac0c"],"index.html|vil.dessous":[2288,7,1796290539,"693f8ee8"],"index.html|vil.elem":[14660,35,1796519634,"4add92f1"],"index.html|vil.fontaine":[748,2,1796290539,"ad3df414"],"index.html|vil.hall":[16846,27,1796519633,"4fbdf560"],"index.html|vil.maison":[22984,34,1796561551,"f68ed5d9"],"index.html|vil.marchand":[8672,16,1796519633,"a8c90c60"],"index.html|vil.mine":[7360,16,1796519633,"88838f53"],"index.html|vil.musee":[10704,13,1796519633,"dd405865"],"index.html|vil.taverne":[19770,29,1796519633,"d33b0dba"],"index.html|vm.assaut":[2416,8,1796290540,"5c44f857"],"index.html|vm.fusil":[2110,6,1796290540,"c0d02fce"],"index.html|vm.grappin":[466,2,1796290541,"1ca9d8bb"],"index.html|vm.lance":[2574,6,1796290540,"04775755"],"index.html|vm.leurre":[390,2,1796290541,"b3ac8b06"],"index.html|vm.marteau":[1006,3,1796290541,"9ea5689b"],"index.html|vm.masse":[1400,5,1796290541,"51568918"],"index.html|vm.pelle":[1118,6,1796290540,"16fc5f19"],"index.html|vm.pistolet":[1696,8,1796290540,"19a3bd8c"],"index.html|vm.pompe":[2558,8,1796290540,"e3e14423"],"index.html|vm.radio":[390,2,1796290541,"88ec8f99"],"index.html|vm.sniper":[2302,6,1796290540,"16aad0f4"],"toit.html|barricade":[700,3,1796290547,"d0e2fb5f"],"toit.html|boutique":[468,2,1796290547,"1f570a3d"],"toit.html|camion.feu":[3760,1,1796635749,"b5a1b51c"],"toit.html|cloison":[12,1,1796290548,"13b54328"],"toit.html|gravats":[151,2,1796290548,"5440123b"],"toit.html|heli":[312,2,1796290547,"46c1455d"],"toit.html|hero.braise":[2704,21,1796290548,"402e8bbb"],"toit.html|hero.ondine":[2850,15,1796290548,"7a59dc16"],"toit.html|hero.roc":[2507,12,1796290548,"18d6c964"],"toit.html|hero.sylve":[2318,13,1796290548,"70a51c06"],"toit.html|hero.volt":[2192,12,1796290548,"6fe907ea"],"toit.html|hero.zephyr":[3069,13,1796290548,"ac0abbb9"],"toit.html|imm":[76108,1,1796290546,"43796fce"],"toit.html|leurre":[88,1,1796290547,"cbe22897"],"toit.html|missile":[128,2,1796290547,"ea06a898"],"toit.html|mur":[180,1,1796290547,"ef4deb32"],"toit.html|nid":[108,2,1796290547,"193a8a0b"],"toit.html|planche":[120,1,1796290548,"35852897"],"toit.html|pnj.animal":[284,3,1796290549,"8f694a72"],"toit.html|pnj.guide":[481,2,1796290550,"9735c658"],"toit.html|pnj.villageois":[369,3,1796290549,"7f0cf29c"],"toit.html|tour.fl":[448,2,1796290547,"aa3a714c"],"toit.html|tour.la":[384,4,1796290547,"d7fdc1cf"],"toit.html|tour.mg":[352,3,1796290547,"55d7ff9a"],"toit.html|tour.mo":[352,3,1796290547,"1cef04fe"],"toit.html|trou":[22,2,1796290548,"4c91ea38"],"toit.html|tyro":[5304,12,1796290547,"0e88623e"],"toit.html|ville":[29732,41,1796290547,"abb94ad1"],"toit.html|vm.assaut":[2416,11,1796290549,"5c44f857"],"toit.html|vm.fusil":[2110,5,1796290549,"c0d02fce"],"toit.html|vm.grappin":[466,2,1796290549,"1ca9d8bb"],"toit.html|vm.lance":[2574,9,1796290549,"04775755"],"toit.html|vm.leurre":[390,3,1796290549,"b3ac8b06"],"toit.html|vm.marteau":[1006,4,1796290549,"9ea5689b"],"toit.html|vm.masse":[1400,4,1796290549,"51568918"],"toit.html|vm.pelle":[1118,7,1796290549,"16fc5f19"],"toit.html|vm.pistolet":[1696,7,1796290548,"19a3bd8c"],"toit.html|vm.pompe":[2558,9,1796290549,"e3e14423"],"toit.html|vm.radio":[390,2,1796290549,"88ec8f99"],"toit.html|vm.sniper":[2302,6,1796290549,"16aad0f4"],"toit.html|volets":[1680,6,1796290546,"08614e21"],"toit.html|zombie":[372,3,1796290547,"08d7af93"]};
+const VIGS_DEPOT = {"ile.html|boss.1":[3218,35,1796290552,"08b4eaed"],"ile.html|boss.2":[3362,19,1796290552,"ee4cdcc1"],"ile.html|boss.3":[4444,26,1796290552,"ba4fa72c"],"ile.html|enemy.air":[718,5,1796290551,"eeb2a83d"],"ile.html|enemy.b":[990,1,1796290550,"0cc790bd"],"ile.html|enemy.bro":[1148,6,1796290551,"61743213"],"ile.html|enemy.dig":[1065,9,1796290551,"484d551e"],"ile.html|enemy.ecl":[1128,6,1796290551,"21155eff"],"ile.html|enemy.gol":[1368,11,1796290551,"fa232e59"],"ile.html|enemy.gra":[116,2,1796290552,"e1ee497d"],"ile.html|enemy.inc":[1146,4,1796290551,"154fe6ee"],"ile.html|enemy.rng":[1124,7,1796290551,"44225d4f"],"ile.html|enemy.sem":[1196,6,1796290551,"60c9796e"],"ile.html|enemy.soi":[1380,5,1796290551,"3cd9a343"],"ile.html|enemy.ste":[1146,7,1796290551,"48711a14"],"ile.html|enemy.tank":[1152,13,1796290551,"129a7ace"],"ile.html|enemy.tou":[1628,6,1796290552,"7805d9f3"],"ile.html|hero.braise":[2704,9,1796290553,"402e8bbb"],"ile.html|hero.ondine":[2850,10,1796290553,"7a59dc16"],"ile.html|hero.roc":[2507,13,1796290553,"18d6c964"],"ile.html|hero.sylve":[2318,10,1796290553,"70a51c06"],"ile.html|hero.volt":[2192,9,1796290553,"6fe907ea"],"ile.html|hero.zephyr":[3069,12,1796290553,"ac0abbb9"],"ile.html|nat.arbre1":[256,2,1796290555,"43adb44b"],"ile.html|nat.arbre2":[277,2,1796290555,"9f0624bd"],"ile.html|nat.arbre3":[244,2,1796290555,"2672a78a"],"ile.html|nat.arbreMort":[147,2,1796290555,"8dcabc7f"],"ile.html|nat.buisson1":[99,2,1796290555,"9acb370b"],"ile.html|nat.buisson2":[98,2,1796290555,"fc96f467"],"ile.html|nat.caillou":[16,2,1796290556,"e5d7c1b1"],"ile.html|nat.champi":[112,2,1796290556,"b89e0afe"],"ile.html|nat.fleur1":[40,1,1796290555,"95ff20b7"],"ile.html|nat.fleur2":[36,1,1796290555,"4f2ca99a"],"ile.html|nat.fleur3":[36,2,1796290555,"e70eb3f9"],"ile.html|nat.fougere":[80,1,1796290555,"a1745574"],"ile.html|nat.herbe":[16,1,1796290555,"aa789ccf"],"ile.html|nat.ilot":[507,6,1796290556,"b943a15a"],"ile.html|nat.mouette":[81,2,1796290556,"c868e910"],"ile.html|nat.nuage1":[256,3,1796290556,"7b2fe2fc"],"ile.html|nat.nuage2":[256,1,1796290556,"b30afb7b"],"ile.html|nat.palmier":[290,4,1796290555,"e6e0379c"],"ile.html|nat.pin1":[182,3,1796290554,"95c5f3f2"],"ile.html|nat.pin2":[206,4,1796290554,"d993373d"],"ile.html|nat.pin3":[242,3,1796290554,"76e56b66"],"ile.html|nat.recif":[201,2,1796290556,"b5fe819b"],"ile.html|nat.rocher1":[75,5,1796290556,"589a76ac"],"ile.html|nat.rocher2":[72,4,1796290556,"a620a55f"],"ile.html|nat.rocher3":[83,2,1796290556,"21a7b82d"],"ile.html|nat.rocherMousse":[120,7,1796290556,"303b0273"],"ile.html|nat.roseaux":[70,2,1796290556,"a278cd78"],"ile.html|nat.souche":[82,2,1796290555,"fd891b34"],"ile.html|nat.tronc":[126,2,1796290555,"7f55aff1"],"ile.html|obj.relique":[210,2,1796290557,"2128f4f7"],"ile.html|pnj.animal":[284,2,1796290558,"8f694a72"],"ile.html|pnj.guide":[481,3,1796290558,"9735c658"],"ile.html|pnj.villageois":[369,3,1796290558,"7f0cf29c"],"ile.html|set.arche":[554,3,1796290557,"4456677f"],"ile.html|set.barque":[390,2,1796290557,"becbae73"],"ile.html|set.barriere":[120,1,1796290557,"297d813b"],"ile.html|set.caisses":[512,2,1796290557,"c40fbe50"],"ile.html|set.coeur":[6639,29,1796290557,"2fb3194d"],"ile.html|set.colonne":[304,2,1796290557,"125d3a39"],"ile.html|set.etal":[2709,8,1796290556,"044841be"],"ile.html|set.lanterne":[212,2,1796290557,"c57bc32f"],"ile.html|set.marchand":[1395,15,1796290557,"edc0bdb7"],"ile.html|set.monolithe":[246,3,1796290558,"ed7b0202"],"ile.html|set.navire":[1716,13,1796290553,"4c93872c"],"ile.html|set.panneau":[150,2,1796290557,"6717eeb9"],"ile.html|set.ponton":[856,4,1796290557,"84035370"],"ile.html|set.portail":[2428,11,1796290556,"6a1f0f51"],"ile.html|set.statue":[699,5,1796290557,"a130c127"],"ile.html|shot.arrow":[48,1,1796290553,"ce506a3a"],"ile.html|shot.ball":[100,2,1796290553,"106d4eb5"],"ile.html|shot.bomb":[168,3,1796290553,"a3ab1f7b"],"ile.html|tower.archer":[2568,9,1796290552,"a4f9890a"],"ile.html|tower.canon":[2644,7,1796290552,"f98fe928"],"ile.html|tower.mortier":[2612,13,1796290552,"dd06d67e"],"ile.html|vm.assaut":[2416,6,1796290554,"5c44f857"],"ile.html|vm.fusil":[2110,5,1796290554,"c0d02fce"],"ile.html|vm.grappin":[466,3,1796290554,"1ca9d8bb"],"ile.html|vm.lance":[2574,6,1796290554,"04775755"],"ile.html|vm.marteau":[1227,3,1796290554,"7dda9e21"],"ile.html|vm.pelle":[1230,6,1796290554,"e62013db"],"ile.html|vm.pistolet":[1696,6,1796290553,"19a3bd8c"],"ile.html|vm.pompe":[2558,9,1796290554,"e3e14423"],"ile.html|vm.sniper":[2302,9,1796290554,"16aad0f4"],"ile.html|wall":[292,4,1796290553,"7793d8f2"],"index.html|arm.expo":[460,5,1796290544,"56e8b4e1"],"index.html|arm.housse":[176,2,1796290544,"c4e72c89"],"index.html|braise.mains":[4312,12,1796534332,"815dbfab"],"index.html|cel.maison-dragon":[28036,1351,1798173124,"1fad72dd"],"index.html|creature.j":[8098,96,1796436722,"bf03a187"],"index.html|dragon.feu":[12122,318,1796290537,"49b4fe31"],"index.html|dragon.feu.v2":[47309,2404,1796290537,"8d4de1f5"],"index.html|dragon.feu.vol":[79169,2419,1796519630,"a3516b21"],"index.html|elem.autels":[3486,8,1796519635,"e78e14f1"],"index.html|hall.voile":[270,3,1796290544,"2d0ec8e9"],"index.html|hero.braise":[2704,10,1796290539,"402e8bbb"],"index.html|hero.braise.armure":[2700,42,1796536224,"4310ba9a"],"index.html|hero.braise.essai":[3576,87,1796553739,"beaafe33"],"index.html|hero.gg":[2686,62,1796519627,"4b6e1799"],"index.html|hero.ondine":[2850,9,1796290540,"7a59dc16"],"index.html|hero.roc":[2507,7,1796290539,"18d6c964"],"index.html|hero.sylve":[2318,11,1796290540,"70a51c06"],"index.html|hero.volt":[2192,7,1796290540,"6fe907ea"],"index.html|hero.zephyr":[3069,9,1796290540,"ac0abbb9"],"index.html|inspi.raie":[3576,57,1796290538,"42c81793"],"index.html|inspi.tortue":[8238,244,1796290538,"9fb4585d"],"index.html|lob.astre":[2800,6,1796290539,"08c30712"],"index.html|lob.banniere":[158,2,1796290543,"1ea58efe"],"index.html|lob.butin":[542,3,1796290545,"97fd87c6"],"index.html|lob.ilot":[624,4,1796290543,"422ece34"],"index.html|lob.sceau":[1784,5,1796290543,"4fe7e041"],"index.html|main.3d":[6072,13,1796542500,"3a9a70f5"],"index.html|map.horloge":[92279,302,1798204201,"a41caf3f"],"index.html|mar.articles":[1935,5,1796519635,"73b90aa4"],"index.html|mine.charge":[312,2,1796290544,"54d1a798"],"index.html|mus.pieces":[1452,7,1796519635,"aa751609"],"index.html|nat.arbre1":[256,2,1796290541,"43adb44b"],"index.html|nat.arbre2":[277,2,1796290541,"9f0624bd"],"index.html|nat.arbre3":[244,2,1796290541,"2672a78a"],"index.html|nat.buisson1":[99,2,1796290541,"9acb370b"],"index.html|nat.buisson2":[98,2,1796290541,"fc96f467"],"index.html|nat.champi":[112,2,1796290542,"b89e0afe"],"index.html|nat.fleur1":[40,1,1796290541,"95ff20b7"],"index.html|nat.fleur2":[36,2,1796290542,"4f2ca99a"],"index.html|nat.fleur3":[36,2,1796290542,"e70eb3f9"],"index.html|nat.nuage1":[256,2,1796290542,"7b2fe2fc"],"index.html|nat.nuage2":[256,2,1796290542,"b30afb7b"],"index.html|nat.palmier":[290,2,1796290541,"e6e0379c"],"index.html|nat.pin1":[182,2,1796290541,"95c5f3f2"],"index.html|nat.pin2":[206,2,1796290541,"d993373d"],"index.html|nat.pin3":[242,3,1796290541,"76e56b66"],"index.html|nat.rocher1":[75,5,1796290542,"589a76ac"],"index.html|nat.rocher2":[72,3,1796290542,"a620a55f"],"index.html|nat.rocher3":[83,2,1796290542,"21a7b82d"],"index.html|pay.cel.arbre":[348,2,1796290543,"6eb1b290"],"index.html|pay.cel.flot":[540,3,1796290544,"f4cf82e6"],"index.html|pay.cel.grotte":[1476,7,1796290543,"56811cb6"],"index.html|pay.cel.monument":[2344,20,1796290544,"a077d41e"],"index.html|pay.cel.roc":[244,4,1796290543,"dda738f0"],"index.html|pay.cel.sol":[104,2,1796290543,"87f30bb0"],"index.html|pnj.animal":[284,3,1796290544,"8f694a72"],"index.html|pnj.guide":[481,3,1796290544,"9735c658"],"index.html|pnj.villageois":[369,4,1796290544,"7f0cf29c"],"index.html|requin.eau":[4176,24,1798311306,"2084d0e3"],"index.html|requin.eau.lisse":[28483,39,1798311306,"9886e7d4"],"index.html|requin.six":[28483,4016,1796290530,"65af6b16"],"index.html|set.arche":[554,4,1796290543,"4456677f"],"index.html|set.barriere":[120,1,1796290543,"297d813b"],"index.html|set.caisses":[512,2,1796290543,"c40fbe50"],"index.html|set.colonne":[304,2,1796290543,"125d3a39"],"index.html|set.etal":[2709,10,1796290542,"044841be"],"index.html|set.lanterne":[212,2,1796290542,"c57bc32f"],"index.html|set.marchand":[1395,7,1796290542,"edc0bdb7"],"index.html|set.portail":[2428,14,1796290542,"6a1f0f51"],"index.html|set.statue":[699,4,1796290543,"a130c127"],"index.html|studio.fontaine-des-voeux":[824,4,1796632434,"9ded7451"],"index.html|studio.moulin-a-vent":[508,20,1796640272,"39191eca"],"index.html|studio.rabbit-head":[12926,48,1796671299,"4709c5f5"],"index.html|studio.tour-de-guet":[1044,9,1796631917,"d0226a01"],"index.html|tav.trophees":[683,2,1796290544,"eb22dff5"],"index.html|vil.armes":[14546,22,1796519633,"1ebbac0c"],"index.html|vil.dessous":[2288,7,1796290539,"693f8ee8"],"index.html|vil.elem":[14660,35,1796519634,"4add92f1"],"index.html|vil.fontaine":[748,2,1796290539,"ad3df414"],"index.html|vil.hall":[16846,27,1796519633,"4fbdf560"],"index.html|vil.maison":[22984,34,1796561551,"f68ed5d9"],"index.html|vil.marchand":[8672,16,1796519633,"a8c90c60"],"index.html|vil.mine":[7360,16,1796519633,"88838f53"],"index.html|vil.musee":[10704,13,1796519633,"dd405865"],"index.html|vil.taverne":[19770,29,1796519633,"d33b0dba"],"index.html|vm.assaut":[2416,8,1796290540,"5c44f857"],"index.html|vm.fusil":[2110,6,1796290540,"c0d02fce"],"index.html|vm.grappin":[466,2,1796290541,"1ca9d8bb"],"index.html|vm.lance":[2574,6,1796290540,"04775755"],"index.html|vm.leurre":[390,2,1796290541,"b3ac8b06"],"index.html|vm.marteau":[1006,3,1796290541,"9ea5689b"],"index.html|vm.masse":[1400,5,1796290541,"51568918"],"index.html|vm.pelle":[1118,6,1796290540,"16fc5f19"],"index.html|vm.pistolet":[1696,8,1796290540,"19a3bd8c"],"index.html|vm.pompe":[2558,8,1796290540,"e3e14423"],"index.html|vm.radio":[390,2,1796290541,"88ec8f99"],"index.html|vm.sniper":[2302,6,1796290540,"16aad0f4"],"toit.html|barricade":[700,3,1796290547,"d0e2fb5f"],"toit.html|boutique":[468,2,1796290547,"1f570a3d"],"toit.html|camion.feu":[3760,1,1796635749,"b5a1b51c"],"toit.html|cloison":[12,1,1796290548,"13b54328"],"toit.html|gravats":[151,2,1796290548,"5440123b"],"toit.html|heli":[312,2,1796290547,"46c1455d"],"toit.html|hero.braise":[2704,21,1796290548,"402e8bbb"],"toit.html|hero.ondine":[2850,15,1796290548,"7a59dc16"],"toit.html|hero.roc":[2507,12,1796290548,"18d6c964"],"toit.html|hero.sylve":[2318,13,1796290548,"70a51c06"],"toit.html|hero.volt":[2192,12,1796290548,"6fe907ea"],"toit.html|hero.zephyr":[3069,13,1796290548,"ac0abbb9"],"toit.html|imm":[76108,1,1796290546,"43796fce"],"toit.html|leurre":[88,1,1796290547,"cbe22897"],"toit.html|missile":[128,2,1796290547,"ea06a898"],"toit.html|mur":[180,1,1796290547,"ef4deb32"],"toit.html|nid":[108,2,1796290547,"193a8a0b"],"toit.html|planche":[120,1,1796290548,"35852897"],"toit.html|pnj.animal":[284,3,1796290549,"8f694a72"],"toit.html|pnj.guide":[481,2,1796290550,"9735c658"],"toit.html|pnj.villageois":[369,3,1796290549,"7f0cf29c"],"toit.html|tour.fl":[448,2,1796290547,"aa3a714c"],"toit.html|tour.la":[384,4,1796290547,"d7fdc1cf"],"toit.html|tour.mg":[352,3,1796290547,"55d7ff9a"],"toit.html|tour.mo":[352,3,1796290547,"1cef04fe"],"toit.html|trou":[22,2,1796290548,"4c91ea38"],"toit.html|tyro":[5304,12,1796290547,"0e88623e"],"toit.html|ville":[29732,41,1796290547,"abb94ad1"],"toit.html|vm.assaut":[2416,11,1796290549,"5c44f857"],"toit.html|vm.fusil":[2110,5,1796290549,"c0d02fce"],"toit.html|vm.grappin":[466,2,1796290549,"1ca9d8bb"],"toit.html|vm.lance":[2574,9,1796290549,"04775755"],"toit.html|vm.leurre":[390,3,1796290549,"b3ac8b06"],"toit.html|vm.marteau":[1006,4,1796290549,"9ea5689b"],"toit.html|vm.masse":[1400,4,1796290549,"51568918"],"toit.html|vm.pelle":[1118,7,1796290549,"16fc5f19"],"toit.html|vm.pistolet":[1696,7,1796290548,"19a3bd8c"],"toit.html|vm.pompe":[2558,9,1796290549,"e3e14423"],"toit.html|vm.radio":[390,2,1796290549,"88ec8f99"],"toit.html|vm.sniper":[2302,6,1796290549,"16aad0f4"],"toit.html|volets":[1680,6,1796290546,"08614e21"],"toit.html|zombie":[372,3,1796290547,"08d7af93"]};
 let VIGS = null;
 const VIG = { attente: null };
 function vignettes() {
@@ -9881,7 +9951,7 @@ const jumeau = r => (PAS_PAREILS.includes(r) ? r : r.slice(r.indexOf('|') + 1));
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = '862dc00a763b861a';
+const EMPREINTE_PAGE = 'f7ca354f97f4db7f';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -13383,13 +13453,6 @@ ILES
 // GESTE.qui : le geste en cours (« glisser », ou « tirer » : tirer pour actualiser, 12-rafraichir.js), l'un empêche l'autre ;
 // GESTE.clic : quand le dernier des deux a été lâché (pas de clic juste après, sur le bouton où le doigt s'était posé).
 const GESTE = { qui: '', clic: 0 };
-// le sens d'un geste qui commence : 'h' (de côté), 'b' (vers le bas), 'v' (vers le haut), '' (pas encore décidé)
-function sensGeste(dx, dy) {
-const ax = Math.abs(dx),
-ay = Math.abs(dy);
-if (ax > ay) return ax >= 8 ? 'h' : '';
-return ay >= 6 ? (dy > 0 ? 'b' : 'v') : '';
-}
 const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
 (() => {
 // g : le geste en cours ; fin : le dernier glissé lâché (sa page finit de glisser)
@@ -14177,24 +14240,6 @@ out.push(o);
 }
 return out.sort((a, b) => (b.q || 0) - (a.q || 0) || a.n.localeCompare(b.n, 'fr'));
 }
-// « il y a 2 h », « hier », « 28 nov. » (et l'année si ce n'est pas celle-ci)
-function quandModif(q) {
-if (!q) return '';
-const now = new Date(),
-d = new Date(q),
-min = Math.round((now - d) / 60000);
-const jour = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-const ecart = Math.round((jour(now) - jour(d)) / 864e5);
-if (ecart <= 0) {
-if (min < 1) return 'à l’instant';
-if (min < 60) return 'il y a ' + min + ' min';
-return 'il y a ' + Math.round(min / 60) + ' h';
-}
-if (ecart === 1) return 'hier';
-const o = { day: 'numeric', month: 'short' };
-if (d.getFullYear() !== now.getFullYear()) o.year = 'numeric';
-return d.toLocaleDateString('fr-FR', o);
-}
 // la ligne « ce qui a été fait · quand »
 const texteModif = o => MODIF_TYPES[o.type] + (o.q ? ' · ' + quandModif(o.q) : '');
 // rouvrir la chose au bon endroit : le modèle en 3D, le dessin dans Planche, la scène, le dessin envoyé en grand
@@ -14970,38 +15015,6 @@ function sauverOrdre() {
 try {
 localStorage.setItem('atelier.ordre', JSON.stringify(ORDRE));
 } catch (_) {}
-}
-// ranger une liste d'objets selon l'ordre gardé (les nouveaux à la fin, dans leur ordre de départ) ; id(x) : la clé de chacun
-function selonOrdre(L, ordre, id) {
-const rang = x => {
-const i = (ordre || []).indexOf(id(x));
-return i < 0 ? 1e6 : i;
-};
-return L.map((x, i) => [x, i]).sort((a, b) => rang(a[0]) - rang(b[0]) || a[1] - b[1]).map(a => a[0]);
-}
-// la ligne d'une section en mode rangement : sa tuile, son nom, (pour une collection) l'œil, puis la poignée ; o.extra : d'autres boutons
-// avant l'œil (les tuiles de la page 3D : renommer, supprimer) ; o.fixe : une ligne qui ne se déplace pas (« Récemment »)
-function ligneOrg(o) {
-const l = cree('div', 'arow aorg' + (o.cache ? ' cachee' : '') + (o.fixe ? ' fixe' : ''));
-if (!o.fixe) l.dataset.o = o.id;
-l.appendChild(o.tuile);
-const tx = cree('span', 'atx');
-tx.appendChild(cree('b', '', o.titre));
-l.appendChild(tx);
-for (const b of o.extra || []) l.appendChild(b);
-if (o.oeil) {
-const e = btnAcc('aoeil', o.oeil, ico(o.cache ? 'oeilbarre' : 'oeil'));
-e.setAttribute('aria-label', (o.cache ? 'Montrer ' : 'Cacher ') + o.titre);
-e.setAttribute('aria-pressed', o.cache ? 'false' : 'true');
-l.appendChild(e);
-}
-if (o.fixe) return l;
-const p = cree('span', 'apoignee');
-p.appendChild(ico('poignee'));
-p.setAttribute('role', 'button');
-p.setAttribute('aria-label', 'Glisser pour déplacer ' + o.titre);
-l.appendChild(p);
-return l;
 }
 // glisser les lignes d'une boîte par leur poignée ; fini(ids) reçoit le nouvel ordre
 function rangeable(box, fini) {
@@ -17113,6 +17126,12 @@ const l = scenesIci();
 if (l.length) SCST.cur = l.sort((a, b) => (b.q || 0) - (a.q || 0))[0].id;
 else nouvelleScene();
 }
+const s = sceneCourante(),
+retour = (s.absents || []).filter(q => parCle(q.m)).slice(0, 12 - s.items.length);
+if (retour.length) {
+s.items.push(...retour);
+s.absents = s.absents.filter(q => !retour.includes(q));
+}
 fermerPlus();
 fermerListe();
 // une scène s'ouvre depuis l'éditeur de la page 3D, et y revient (12-page3d.js)
@@ -17242,8 +17261,9 @@ objs[i] = null;
 }
 }
 travail(null);
-// les modèles absents de cette page (ou en erreur) quittent la scène
+// les modèles absents de cette page (ou en erreur) quittent la scène ; gardés à part, ils y reviennent quand le modèle revient (entrerScene)
 if (objs.some(o => !o)) {
+s.absents = (s.absents || []).concat(s.items.filter((_, i) => !objs[i]));
 s.items = s.items.filter((_, i) => objs[i]);
 SC.objs = objs.filter(Boolean);
 sauverScenes();
@@ -18402,7 +18422,36 @@ if (STU.ouverte) remplirEtapeStudio();
 // ---------------------------------------------------------------- l'image de chaque étape
 // ce qu'une étape a donné, en petit : la fiche (Commande), le croquis (Concept), les blocs gris (Maquette), le modèle (Modèle, Animation,
 // Au jeu). Les blocs et le modèle sont dessinés ici, à plat, d'après les pièces de la création : pas besoin d'avoir ouvert l'éditeur.
+// Un dessin prend un moment (un quart de seconde pour une grande map) : le tableau s'affiche d'abord, puis les dessins arrivent un par un.
+// Modèle, Animation et Simulation montrent le même : il n'est fait qu'une fois.
 const VIG_ETAPE_STUDIO = new Map();
+const DESSINS_STUDIO = { file: [], tic: 0, vus: new Map() };
+function dessinerBientotStudio(cle, m, gris) {
+if (!DESSINS_STUDIO.file.some(q => q.cle === cle)) DESSINS_STUDIO.file.push({ cle, m, gris });
+if (!DESSINS_STUDIO.tic) DESSINS_STUDIO.tic = setTimeout(suiteDessinsStudio, 30);
+}
+function suiteDessinsStudio() {
+DESSINS_STUDIO.tic = 0;
+const q = !$('#studio').hidden && DESSINS_STUDIO.file.shift();
+// (Studio quitté : les dessins qui restent seront redemandés à la prochaine ouverture)
+if (!q) return void (DESSINS_STUDIO.file = []);
+// (jamais pendant un glissé entre les onglets)
+if (GESTE.qui) DESSINS_STUDIO.file.unshift(q);
+else {
+let u = '';
+try {
+u = dessinPiecesStudio(q.m, q.gris) || '';
+} catch (_) {}
+garderVigStudio(q.cle, u);
+for (const v of document.querySelectorAll('#stcols .stvg[data-cle="' + CSS.escape(q.cle) + '"]')) poserVigStudio(v, u);
+}
+if (DESSINS_STUDIO.file.length) DESSINS_STUDIO.tic = setTimeout(suiteDessinsStudio, 30);
+}
+function garderVigStudio(cle, u) {
+if (VIG_ETAPE_STUDIO.size > 400) VIG_ETAPE_STUDIO.clear();
+VIG_ETAPE_STUDIO.set(cle, u);
+DESSINS_STUDIO.vus.set(cle.slice(0, cle.lastIndexOf('|')), u);
+}
 function dessinPiecesStudio(m, gris) {
 const k = document.createElement('canvas');
 k.width = 240;
@@ -18464,50 +18513,68 @@ x.stroke();
 }
 return k.toDataURL('image/jpeg', 0.8);
 }
+// l'image d'une étape : { u } si on l'a, { u, cle } si elle est encore à dessiner (u : la précédente, en attendant)
 function imageEtapeStudio(c, n) {
 const k = ETAPES_STUDIO[n].k,
-cle = c.id + '|' + k + '|' + c.modif;
-if (VIG_ETAPE_STUDIO.has(cle)) return VIG_ETAPE_STUDIO.get(cle);
-let u = '';
+pieces = o => !!(o && Array.isArray(o.pieces) && o.pieces.length),
+dessin = (sorte, m, gris) => {
+const cle = c.id + '|' + sorte + '|' + c.modif;
+if (VIG_ETAPE_STUDIO.has(cle)) return { u: VIG_ETAPE_STUDIO.get(cle) };
+dessinerBientotStudio(cle, m, gris);
+return { u: DESSINS_STUDIO.vus.get(c.id + '|' + sorte) || '', cle };
+};
 try {
-const pieces = o => !!(o && Array.isArray(o.pieces) && o.pieces.length);
-if (k === 'commande') u = (c.refs.length && c.refs[0].vig) || '';
-else if (k === 'concept') u = typeof aCroquisStudio === 'function' && aCroquisStudio(c) ? vignetteCroquisStudio(c, 'face') : c.vigc || '';
-else if (k === 'maquette') u = pieces(c.maquette) ? dessinPiecesStudio(c.maquette, true) || '' : c.rendu && pieces(c.modele) ? dessinPiecesStudio(c.modele, true) || '' : '';
-// (un modèle rendu par Claude, posé d'un bloc dans la carte : sa vraie vignette ; à l'étape Maquette, ses volumes en gris)
-else if (k !== 'maquette' && c.rendu && typeof vignetteDe === 'function' && vignetteDe(PAGE + '|' + c.rendu)) u = vignetteDe(PAGE + '|' + c.rendu);
-else u = pieces(c.modele) ? dessinPiecesStudio(c.modele, false) || '' : c.vig || '';
-} catch (_) {}
-if (VIG_ETAPE_STUDIO.size > 400) VIG_ETAPE_STUDIO.clear();
-VIG_ETAPE_STUDIO.set(cle, u);
-return u;
+if (k === 'commande') return { u: (c.refs.length && c.refs[0].vig) || '' };
+if (k === 'concept') {
+if (typeof aCroquisStudio !== 'function' || !aCroquisStudio(c)) return { u: c.vigc || '' };
+const cle = c.id + '|concept|' + c.modif;
+if (!VIG_ETAPE_STUDIO.has(cle)) garderVigStudio(cle, vignetteCroquisStudio(c, 'face') || '');
+return { u: VIG_ETAPE_STUDIO.get(cle) };
+}
+if (k === 'maquette') return pieces(c.maquette) ? dessin('maquette', c.maquette, true) : c.rendu && pieces(c.modele) ? dessin('maquette', c.modele, true) : { u: '' };
+// (un modèle rendu par Claude, posé d'un bloc dans la carte : sa vraie vignette)
+const v = c.rendu && typeof vignetteDe === 'function' && vignetteDe(PAGE + '|' + c.rendu);
+return v ? { u: v } : pieces(c.modele) ? dessin('modele', c.modele, false) : { u: c.vig || '' };
+} catch (_) {
+return { u: '' };
+}
 }
 function vignetteEtapeStudio(c, n) {
 const v = cree('div', 'stvg'),
-et = ETAPES_STUDIO[n],
 el = ELEMENTS_STUDIO.find(e => e[0] === c.element) || ELEMENTS_STUDIO[0],
-src = imageEtapeStudio(c, n);
-v.dataset.e = et.k;
-if (src) {
-const im = cree('img');
-im.alt = '';
-im.src = src;
-v.appendChild(im);
-// (Animation et Simulation montrent le même modèle : leur signe dit ce que l'étape lui a ajouté)
-if (et.k === 'animation' || et.k === 'jeu') v.appendChild(cree('i', 'stsigne')).appendChild(ico(et.i));
-} else {
-v.style.background = 'linear-gradient(135deg,' + el[2] + '55,' + el[2] + '18)';
-v.style.color = el[2];
-v.appendChild(ico(et.i));
-}
+{ u, cle } = imageEtapeStudio(c, n);
+v.dataset.e = ETAPES_STUDIO[n].k;
+v.dataset.el = el[2];
+if (cle) v.dataset.cle = cle;
+poserVigStudio(v, u);
 return v;
+}
+// l'image (ou, sans image, le signe de l'étape sur la couleur de l'élément) ; le reste de la vignette, comme « À valider », ne bouge pas
+function poserVigStudio(v, u) {
+const et = ETAPES_STUDIO.find(e => e.k === v.dataset.e),
+el = v.dataset.el;
+v.querySelectorAll(':scope > img,:scope > .stsigne,:scope > .ico').forEach(x => x.remove());
+v.style.background = u ? '' : 'linear-gradient(135deg,' + el + '55,' + el + '18)';
+v.style.color = u ? '' : el;
+if (!u) return void v.prepend(ico(et.i));
+const im = cree('img'),
+L = [im];
+im.alt = '';
+im.src = u;
+// (Animation et Simulation montrent le même modèle : leur signe dit ce que l'étape lui a ajouté)
+if (et.k === 'animation' || et.k === 'jeu') {
+const s = cree('i', 'stsigne');
+s.appendChild(ico(et.i));
+L.push(s);
+}
+v.prepend(...L);
 }
 // la légende d'une étape, sous son image : ce qu'elle a donné, en trois mots
 function legendeEtapeStudio(c, n) {
 const k = ETAPES_STUDIO[n].k,
 nb = (o, mot) => { const q = o && Array.isArray(o.pieces) ? o.pieces.length : 0; return q ? q + ' ' + mot + (q > 1 ? 's' : '') : ''; };
 if (k === 'commande') return c.taille ? 'Fiche · ' + String(c.taille).replace('.', ',') + ' m' : 'La fiche';
-if (k === 'concept') return imageEtapeStudio(c, n) ? 'Croquis' : 'Pas de croquis';
+if (k === 'concept') return imageEtapeStudio(c, n).u ? 'Croquis' : 'Pas de croquis';
 if (k === 'maquette') return nb(c.maquette, 'bloc') || (c.rendu ? 'Volumes' : 'Pas de blocs');
 if (k === 'modele') return c.rendu && c.modele && c.modele.pieces.length === 1 ? 'Rendu par Claude' : nb(c.modele, 'pièce') || 'Pas de pièces';
 if (k === 'animation') { const q = c.modele && Array.isArray(c.modele.parties) ? c.modele.parties.length : 0; return q ? q + ' mouvement' + (q > 1 ? 's' : '') : filmPublieStudio(c) ? 'Animé' : 'Immobile'; }
@@ -19065,9 +19132,11 @@ if (b) fichiers.push(new File([b], 'studio-' + c.id + '-reference-' + (i + 1) + 
 await F3.copier(texte);
 try {
 if (navigator.canShare && navigator.share) {
-// tout ensemble si le téléphone le permet, sinon le message et le fichier de la création, sinon le message seul
-for (const d of [{ files: fichiers, text: texte, title: 'Studio · ' + c.nom }, { files: fichiers.slice(0, 1), text: texte, title: 'Studio · ' + c.nom }]) {
-if (navigator.canShare(d)) {
+// tout ensemble si le téléphone le permet, sinon les dessins avec le message (ils comptent plus que le fichier), sinon le fichier
+const images = fichiers.filter(f => /^image\//.test(f.type));
+for (const files of [fichiers, images, fichiers.slice(0, 1)]) {
+const d = { files, text: texte, title: 'Studio · ' + c.nom };
+if (files.length && navigator.canShare(d)) {
 await navigator.share(d);
 return 'partage';
 }
@@ -19076,14 +19145,18 @@ return 'partage';
 } catch (e) {
 if (e && e.name === 'AbortError') return 'annule';
 }
+// pas de partage : la création et ses dessins sont enregistrés, l'un après l'autre
+for (const [i, f] of fichiers.entries()) {
+if (i) await new Promise(r => setTimeout(r, 150));
 const a = document.createElement('a'),
-u = URL.createObjectURL(fichiers[0]);
+u = URL.createObjectURL(f);
 a.href = u;
-a.download = fichiers[0].name;
+a.download = f.name;
 document.body.appendChild(a);
 a.click();
 a.remove();
 setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
 return 'enregistre';
 }
 function feuilleClaudeStudio(c, n) {
@@ -19119,7 +19192,7 @@ changerStudio(c, x => {
 x.demandes.push({ t: Date.now(), q, e: et.k });
 if (x.demandes.length > 20) x.demandes.shift();
 });
-direStudio(r === 'partage' ? 'Envoyé. Le message est aussi copié.' : 'Fichier enregistré, message copié : envoie-les à ton Claude.');
+direStudio(r === 'partage' ? 'Envoyé. Le message est aussi copié.' : 'Fichiers enregistrés, message copié : envoie-les à ton Claude.');
 }, ico('envoi'), cree('span', '', 'Envoyer à mon Claude'));
 ok.id = 'stenvoi';
 ok.disabled = true;
@@ -22729,7 +22802,7 @@ if (fn) fn(x);
 x.demandes.push({ t: Date.now(), q, e: 'concept' });
 if (x.demandes.length > 20) x.demandes.shift();
 });
-direStudio(r === 'partage' ? 'Envoyé. La suite se voit dans le Direct.' : 'Fichier enregistré, message copié : envoie-les à ton Claude.');
+direStudio(r === 'partage' ? 'Envoyé. La suite se voit dans le Direct.' : 'Fichiers enregistrés, message copié : envoie-les à ton Claude.');
 return true;
 }
 // la bande « À valider », en haut d'une étape
@@ -24654,22 +24727,6 @@ c.scrollTop = st;
 }
 
 // ---------------------------------------------------------------- petits outils de construction
-// un bouton (ou un lien quand on donne href) avec ses enfants (icônes, textes)
-function btnAcc(cls, fn, ...enfants) {
-const b = cree('button', cls);
-b.type = 'button';
-for (const e of enfants) if (e) b.appendChild(e);
-if (fn) b.addEventListener('click', fn);
-return b;
-}
-function lienAcc(cls, href, ...enfants) {
-const a = cree('a', 'abtn ' + cls);
-a.href = href;
-a.target = '_blank';
-a.rel = 'noopener';
-for (const e of enfants) if (e) a.appendChild(e);
-return a;
-}
 // une ligne d'un bloc : sa tuile (icône ou image), son titre et son sous-titre, son nombre, ›
 // o : { ic, img, titre, sous, n, fn, lien, id, cls, long (appui long) }
 function ligneAcc(o) {

@@ -74,6 +74,12 @@ function entrerScene(id) {
     if (l.length) SCST.cur = l.sort((a, b) => (b.q || 0) - (a.q || 0))[0].id;
     else nouvelleScene();
   }
+  const s = sceneCourante(),
+    retour = (s.absents || []).filter(q => parCle(q.m)).slice(0, 12 - s.items.length);
+  if (retour.length) {
+    s.items.push(...retour);
+    s.absents = s.absents.filter(q => !retour.includes(q));
+  }
   fermerPlus();
   fermerListe();
   // une scène s'ouvre depuis l'éditeur de la page 3D, et y revient (12-page3d.js)
@@ -203,8 +209,9 @@ async function synchroniser(recadrer) {
     }
   }
   travail(null);
-  // les modèles absents de cette page (ou en erreur) quittent la scène
+  // les modèles absents de cette page (ou en erreur) quittent la scène ; gardés à part, ils y reviennent quand le modèle revient (entrerScene)
   if (objs.some(o => !o)) {
+    s.absents = (s.absents || []).concat(s.items.filter((_, i) => !objs[i]));
     s.items = s.items.filter((_, i) => objs[i]);
     SC.objs = objs.filter(Boolean);
     sauverScenes();
