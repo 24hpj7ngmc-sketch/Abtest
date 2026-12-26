@@ -150,7 +150,7 @@ float u=f*rot.z+z*rot.w,w=f*rot.w-z*rot.z;gl_Position=vec4(pro.x*r+cam.w*w,pro.y
 
   // la ville réaliste mène sa caméra elle-même ; les repères se posent sur chaque image qu'elle annonce
   function dessinerVille() {
-    Ville.envoyer({ milieu: milieu(), sy: (dedans[0] + (H - dedans[1] - dedans[0]) * (moi ? 0.6 : 0.5)) / H, moi, heure: Carte.heure });
+    Ville.envoyer({ bas: dedans[1] + 54, milieu: milieu(), sy: (dedans[0] + (H - dedans[1] - dedans[0]) * (moi ? 0.6 : 0.5)) / H, moi, heure: Carte.heure });
     return true;
   }
   function vueVille(m) { Object.assign(VUE, m.but); ecrire(m.K); }

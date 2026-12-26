@@ -1,13 +1,14 @@
 'use strict';
 // La ville réaliste (dessin/hennebont/), dans un cadre sous les repères : on lui envoie l'itinéraire, le scooter et où regarder ; la caméra et les gestes sont les siens, et elle renvoie sa vue à chaque image.
 // Tant qu'elle n'est pas prête, ou si le téléphone peine, l'appli garde la carte simple (carte.js).
+const VERSION = '1.5'; // le numéro affiché en bas de la carte : celui du code vraiment chargé (LISEZMOI.md pour le monter)
 const Ville = (() => {
   let cadre = null, prete = false, H, lent = 0, retour = {};
   const dire = m => cadre.contentWindow.postMessage({ livraison: 1, ...m }, '*');
 
-  // une page tuée par le téléphone n'efface pas cette marque : à l'ouverture suivante, carte simple pendant un jour
-  const CLE = 'livraison.ville', noter = v => { try { v ? localStorage.setItem(CLE, v) : localStorage.removeItem(CLE); } catch (e) { /* rien */ } };
-  const plantee = () => { try { return Date.now() - localStorage.getItem(CLE) < 864e5; } catch (e) { return false; } };
+  // une page tuée par le téléphone n'efface pas cette marque : à l'ouverture suivante, carte simple pendant une heure, ou jusqu'à la version suivante
+  const CLE = 'livraison.ville.' + VERSION, noter = v => { try { v ? localStorage.setItem(CLE, v) : localStorage.removeItem(CLE); } catch (e) { /* rien */ } };
+  const plantee = () => { try { return Date.now() - localStorage.getItem(CLE) < 36e5; } catch (e) { return false; } };
   const marquer = () => noter(cadre && !document.hidden ? Date.now() : 0);
 
   async function charger(suites) {
@@ -16,7 +17,7 @@ const Ville = (() => {
     noter(Date.now());
     document.addEventListener('visibilitychange', marquer);
     addEventListener('pagehide', arret);
-    const r = await fetch(document.documentElement.dataset.ville);
+    const r = await fetch(document.documentElement.dataset.ville + '?v=' + VERSION);
     if (!r.ok) throw new Error(r.status);
     const page = await r.text();
     cadre = document.createElement('iframe');
@@ -34,8 +35,8 @@ const Ville = (() => {
     const m = e.data;
     if (m.pret) { H = m; prete = true; retour.prete(); }
     if (m.K) retour.image(m);
-    // moins de 12 images par seconde pendant 12 secondes de suite : trop lent pour guider
-    if (m.cadence) { lent = m.cadence < 12 && !document.hidden ? lent + 1 : 0; Ville.cadence = m.cadence; if (lent > 2 && !Ville.forcee) { fermer(); retour.lente('Téléphone trop lent : carte simple'); } }
+    // moins de 8 images par seconde pendant 20 secondes de suite : trop lent pour guider
+    if (m.cadence) { lent = m.cadence < 8 && !document.hidden ? lent + 1 : 0; Ville.cadence = m.cadence; if (lent > 4 && !Ville.forcee) { fermer(); retour.lente('Téléphone trop lent : carte simple'); } }
     if (m.perdue) { fermer(); noter(Date.now()); retour.lente('La ville a fait planter : carte simple'); }
   }
 

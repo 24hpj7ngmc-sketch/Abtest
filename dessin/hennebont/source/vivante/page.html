@@ -28,7 +28,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--lampe); out
 #suivre button { padding: 0 2px; font-size: 14px; }
 #suivre button[aria-pressed=true] { background: var(--lampe); color: #2a1c08; }
 #mains { position: fixed; right: calc(12px + env(safe-area-inset-right)); bottom: calc(172px + env(safe-area-inset-bottom)); display: grid; gap: 8px; visibility: hidden; }
-.pret #mains { visibility: visible; }
+.pret #mains, .livraison #mains { visibility: visible; }
+.livraison #mains { bottom: var(--bas, 40vh); }
 #mains button { width: 48px; height: 48px; border-radius: 50%; background: var(--fond); display: grid; place-items: center; }
 #mains button:active { background: var(--lampe); color: #2a1c08; }
 #mains svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }

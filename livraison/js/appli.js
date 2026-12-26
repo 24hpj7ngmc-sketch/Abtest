@@ -36,6 +36,7 @@
     const h = haut.hidden || couche ? 0 : haut.offsetHeight, b = couche ? 0 : bas.offsetHeight;
     Carte.marges(h, b + 24, couche ? bas.offsetWidth : 0);
     $('credit').hidden = !photo.hidden;
+    $('credit').firstChild.textContent = `V${VERSION}${Carte.enVille ? '' : ' (carte simple)'} · `;
     $('vitesse').style.top = h + 12 + 'px';
     $('credit').style.bottom = b + 4 + 'px';
     $('centrer').style.bottom = b + 14 + 'px';
@@ -279,11 +280,11 @@
     } });
   }
 
-  // ---- les doigts sur la carte simple (dans la ville, ce sont les gestes de sa page) : un doigt fait glisser (avec élan), deux doigts zooment, toucher s'approche
+  // ---- les doigts sur la carte simple (dans la ville, ce sont les gestes de sa page) : un doigt fait glisser (avec élan), deux doigts zooment et tournent, toucher s'approche
   // La vue est verrouillée sur le livreur ; un doigt la libère, « Centrer » (ou l'étape suivante) la reverrouille.
   const doigts = new Map(), toile = $('dessus'), LOIN = [40, 4500];
   let bouge = 0, touche = 0;
-  const milieu = () => { const P = [...doigts.values()], n = P.length; return [P.reduce((s, q) => s + q[0], 0) / n, P.reduce((s, q) => s + q[1], 0) / n, n > 1 ? Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) : 0]; };
+  const milieu = () => { const P = [...doigts.values()], n = P.length; return [P.reduce((s, q) => s + q[0], 0) / n, P.reduce((s, q) => s + q[1], 0) / n, n > 1 ? Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) : 0, n > 1 ? Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]) : 0]; };
   function liberer() {
     vol = null;
     if (!verrou || etat === 'corriger') return;
@@ -312,8 +313,9 @@
     if (bouge < 9) return;
     liberer();
     const m = milieu();
-    if (avant[2] && m[2]) zoomer(avant[2] / m[2]);
-    const a = Carte.sol(avant[0], avant[1]), b = Carte.sol(m[0], m[1]);
+    const a = Carte.sol(avant[0], avant[1]);
+    if (avant[2] && m[2]) { zoomer(avant[2] / m[2]); V.cap -= Math.atan2(Math.sin(m[3] - avant[3]), Math.cos(m[3] - avant[3])); }
+    const b = Carte.sol(m[0], m[1]);
     if (!a || !b) return;
     // près de l'horizon, un petit geste irait trop loin
     const dx = a[0] - b[0], dy = a[1] - b[1], k = Math.min(1, V.loin * 0.3 / (Math.hypot(dx, dy) || 1));
@@ -371,7 +373,7 @@
 
   async function demarrer() {
     try {
-      const r = await fetch('donnees/carte.json');
+      const r = await fetch('donnees/carte.json?v=' + VERSION);
       if (!r.ok) throw new Error(r.status);
       carte = await r.json();
       appliquer();
@@ -392,15 +394,30 @@
     const simple = /[?&]simple\b/.test(location.search), tard = setTimeout(() => { Carte.attendre(false); sale = true; }, 12000);
     Carte.attendre(!simple);
     if (!simple) Ville.charger({
-      prete: () => { clearTimeout(tard); Carte.attendre(false); if (etat !== 'corriger') Carte.basculer(true); if (etat === 'accueil') tout(1); else if (suivi) raccord = 0; sale = true; },
+      prete: () => { clearTimeout(tard); Carte.attendre(false); if (etat !== 'corriger') Carte.basculer(true); cadre(); if (etat === 'accueil') tout(1); else if (suivi) raccord = 0; sale = true; },
       image: m => {
         if (!Carte.enVille) return;
         Carte.vueVille(m);
         if (m.libre === verrou) { verrou = !m.libre; $('centrer').hidden = verrou; }
       },
-      lente: t => { Carte.attendre(false); Carte.basculer(false); sale = true; dire(t); }
+      lente: t => { Carte.attendre(false); Carte.basculer(false); cadre(); dire(t); }
     }).catch(() => { Ville.fermer(); Carte.attendre(false); sale = true; });
     requestAnimationFrame(t => { dernier = t; image(t); });
   }
   demarrer();
+
+  // une version plus neuve est en ligne : l'appli se recharge seule, jamais pendant une tournée
+  async function nouvelle() {
+    if (document.hidden || etat !== 'accueil' || clients.length) return;
+    try {
+      const { v } = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
+      if (!v || v === VERSION || sessionStorage.getItem('livraison.version') === v) return;
+      sessionStorage.setItem('livraison.version', v);
+      await fetch(location.pathname, { cache: 'reload' }); // remplace la page gardée par le téléphone
+      if (etat === 'accueil' && !clients.length) location.reload();
+    } catch (e) { /* hors ligne : on garde celle-ci */ }
+  }
+  setTimeout(nouvelle, 1500);
+  document.addEventListener('visibilitychange', nouvelle);
+  addEventListener('gesturestart', e => e.preventDefault(), { passive: false }); // l'iPhone n'agrandit pas la page à la place de la carte
 }

@@ -1,4 +1,4 @@
-// La ville comme carte GPS de l'appli de livraison (livraison/js/ville.js) : la page est dans un cadre, sans ses boutons.
+// La ville comme carte GPS de l'appli de livraison (livraison/js/ville.js) : la page est dans un cadre, avec seulement ses boutons pour tourner et zoomer.
 // L'appli envoie l'itinéraire, le scooter et où regarder ; la caméra et les gestes sont ceux de la page, et chaque image renvoie sa vue, pour que les repères de l'appli restent collés au sol.
 // Repère de l'appli : mètres depuis le magasin, x vers l'est, y vers le nord.
 import * as THREE from 'three';
@@ -56,15 +56,17 @@ export function hote({ S, cam, PAYS, vue, ciel, mene }) {
   addEventListener('pointerdown', e => { appui = [e.clientX, e.clientY]; });
   addEventListener('pointermove', e => { if (appui && Math.hypot(e.clientX - appui[0], e.clientY - appui[1]) > 9) pris = true; });
   addEventListener('pointerup', () => { if (appui) pris = true; appui = null; });
+  addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+  document.body.classList.add('livraison');
   let etat = null, ordre = null, cadrage = '', images = 0, depuis = 0;
   addEventListener('message', e => {
     if (e.source !== parent || !e.data || !e.data.livraison) return;
-    if (e.data.milieu) etat = e.data;
+    if (e.data.milieu) { etat = e.data; document.body.style.setProperty('--bas', etat.bas + 'px'); }
     if (e.data.ordre) ordre = e.data.ordre;
     if (e.data.route) { listes = e.data.route; large = 0; }
   });
   const dire = (m, t) => parent.postMessage({ ville: 1, ...m }, '*', t);
-  document.head.insertAdjacentHTML('beforeend', '<style>body>:not(#vue){display:none!important}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>body>:not(#vue):not(#mains){display:none!important}</style>');
 
   return {
     get heure() { return etat && etat.heure !== undefined ? etat.heure : 12; },
@@ -89,7 +91,7 @@ export function hote({ S, cam, PAYS, vue, ciel, mene }) {
       }
       const o = ordre; ordre = null;
       if (o) pris = false;
-      if (o && o.suivre && moi) mene.suivre(livreur);
+      if (o && o.suivre && moi) { mene.tourne(0); mene.suivre(livreur); }
       else if (o && o.voler) {
         const { x, y, loin, cap, ms } = o.voler;
         mene.suivre(null);
@@ -108,7 +110,7 @@ export function hote({ S, cam, PAYS, vue, ciel, mene }) {
       const cp = Math.hypot(dir.x, dir.z) || 1e-6;
       dire({
         K: { x: cam.position.x - X0, y: Z0 - cam.position.z, z: cam.position.y, s: dir.x / cp, c: -dir.z / cp, sp: -dir.y, cp, f: innerHeight / 2 / Math.tan((cam.fov * Math.PI) / 360), cy: etat.sy * innerHeight },
-        but: { x: vue.x - X0, y: Z0 - vue.z, loin: vue.d }, libre: pris && mene.suivi() !== livreur
+        but: { x: vue.x - X0, y: Z0 - vue.z, loin: vue.d }, libre: pris && (mene.suivi() !== livreur || Math.abs(mene.tourne()) > 0.1)
       });
     },
     perdue() { dire({ perdue: 1 }); },

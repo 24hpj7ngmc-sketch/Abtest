@@ -434,6 +434,9 @@ function voler(o, T = 1.1) {
   if (o.d) cible.d = clamp(o.d, MIN, MAX);
   vol = { t: 0, T: doux ? 0.01 : T, de: { ...vue }, az: o.az === undefined ? vue.az : o.az, bond: o.bond || 0 };
 }
+// le livreur (hote.js) : l'angle choisi à deux doigts ou au bouton reste pendant qu'on le suit, jusqu'à « Centrer »
+let decale = 0;
+const loinSuivi = () => (suivi && suivi.genre === 'scooter' ? 900 : 200);
 function main1() { vol = null; repos = 0; vx = vz = 0; cible.d = vue.d; if (!suivi) { cible.x = vue.x; cible.z = vue.z; } }
 c0.addEventListener('pointerdown', e => { c0.setPointerCapture(e.pointerId); if (e.isPrimary) P.clear(); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); geste = mes(); touche = P.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now(), arret: !!vol || Math.hypot(vx, vz) > 12 } : 0; main1(); geste.t = performance.now(); });
 c0.addEventListener('pointermove', e => {
@@ -444,10 +447,10 @@ c0.addEventListener('pointermove', e => {
   if (touche) { if (Math.hypot(m.x - touche.x, m.y - touche.y) < 9) return; touche = 0; if (suivi && m.n === 1) suivre(null); }
   if (m.n > 1 && m.n === g.n) { // tourner deux doigts : seulement un vrai pivot (12°)
     let t = m.a - g.a; t = Math.atan2(Math.sin(t), Math.cos(t)); m.tw = (g.tw || 0) + t;
-    if (Math.abs(m.tw) > 0.21 || g.piv) { m.piv = true; vue.az += t; }
+    if (Math.abs(m.tw) > 0.21 || g.piv) { m.piv = true; vue.az += t; decale += t; }
   }
   if (m.n === g.n) {
-    if (suivi) { if (m.n > 1) cible.d = vue.d = clamp((vue.d * g.e) / (m.e || 1), 9, 200); }
+    if (suivi) { if (m.n > 1) cible.d = vue.d = clamp((vue.d * g.e) / (m.e || 1), 9, loinSuivi()); }
     else {
       const a = sousDoigt(g.x, g.y);
       if (m.n > 1) { cible.d = vue.d = clamp((vue.d * g.e) / (m.e || 1), MIN, MAX); if (!vue.fixe) vue.el = pente(vue.d); poserCam(); }
@@ -473,9 +476,9 @@ const lache = e => {
 c0.addEventListener('pointerup', lache);
 c0.addEventListener('pointercancel', lache);
 c0.addEventListener('contextmenu', e => e.preventDefault());
-c0.addEventListener('wheel', e => { e.preventDefault(); vol = null; repos = 0; cible.d = clamp(cible.d * Math.exp(e.deltaY * 0.0012), suivi ? 9 : MIN, suivi ? 200 : MAX); }, { passive: false });
-const zoomer = k => { repos = 0; if (suivi) cible.d = clamp(cible.d * k, 9, 200); else voler({ d: (vol ? cible.d : vue.d) * k }, 0.55); };
-const tourner = s => { repos = 0; voler({ az: (vol ? vol.az : vue.az) + (s * Math.PI) / 4 }, 0.8); };
+c0.addEventListener('wheel', e => { e.preventDefault(); vol = null; repos = 0; cible.d = clamp(cible.d * Math.exp(e.deltaY * 0.0012), suivi ? 9 : MIN, suivi ? loinSuivi() : MAX); }, { passive: false });
+const zoomer = k => { repos = 0; if (suivi) cible.d = clamp(cible.d * k, 9, loinSuivi()); else voler({ d: (vol ? cible.d : vue.d) * k }, 0.55); };
+const tourner = s => { repos = 0; if (suivi && suivi.genre === 'scooter') { decale += (s * Math.PI) / 4; return; } voler({ az: (vol ? vol.az : vue.az) + (s * Math.PI) / 4 }, 0.8); };
 $('#plus').addEventListener('click', () => zoomer(0.55));
 $('#moins').addEventListener('click', () => zoomer(1.8));
 $('#tour').addEventListener('click', () => tourner(1));
@@ -542,7 +545,7 @@ function camera(dt) {
   if (suivi) { cible.x = suivi.x; cible.y = suivi.y + (suivi.genre === 'train' ? 3 : 1.2); cible.z = suivi.z; }
   cam.fov = fov;
   repos += dt;
-  const but = suivi ? 0.42 : pente(vue.d);
+  const but = suivi ? 0.42 + (suivi.genre === 'scooter' ? (pente(vue.d) - 0.42) * lisse(90, 260, vue.d) : 0) : pente(vue.d); // de haut, le livreur se voit comme la ville
   if (vol) {
     vol.t = Math.min(1, vol.t + dt / vol.T);
     const t = vol.t, k = t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2, h = Math.sin(Math.PI * t), o = vol.de;
@@ -563,7 +566,7 @@ function camera(dt) {
     vue.d += (cible.d - vue.d) * k;
     if (!vue.fixe) vue.el += (but - vue.el) * k;
     // derrière ce qui roule, la caméra se place toute seule ; sans rien toucher, elle tourne doucement
-    if (suivi && !doux && !vue.fixe && ELAN.includes(suivi.genre) && suivi.genre !== 'train') { const e = suivi.ry + Math.PI + (suivi.genre === 'scooter' ? 0 : 0.45) - vue.az; vue.az += Math.atan2(Math.sin(e), Math.cos(e)) * (1 - Math.exp(-dt * (suivi.genre === 'scooter' ? 2.2 : 0.7))); }
+    if (suivi && !doux && !vue.fixe && ELAN.includes(suivi.genre) && suivi.genre !== 'train') { const e = suivi.ry + Math.PI + (suivi.genre === 'scooter' ? decale : 0.45) - vue.az; vue.az += Math.atan2(Math.sin(e), Math.cos(e)) * (1 - Math.exp(-dt * (suivi.genre === 'scooter' ? 2.2 : 0.7))); }
     else if (!suivi && !doux && !vue.fixe && !P.size && repos > 10) vue.az += dt * 0.025 * Math.min(1, (repos - 10) / 4);
   }
   monte += ((suivi ? Math.max(0, hausse()) : 0) - monte) * (1 - Math.exp(-dt * 3));
@@ -580,7 +583,7 @@ taille();
 cible.d = vue.d = loinVille();
 
 // ---------------------------------------------------------------- l'heure
-const finale = faireImage(R), hote = window.LIVRAISON ? faireHote({ S, cam, PAYS, vue, ciel, mene: { voler, suivre, suivi: () => suivi } }) : null;
+const finale = faireImage(R), hote = window.LIVRAISON ? faireHote({ S, cam, PAYS, vue, ciel, mene: { voler, suivre, suivi: () => suivi, tourne: v => (v === undefined ? decale : (decale = v)) } }) : null;
 let heure = 10, defile = true;
 const cur = $('#heure'), lire = $('#lire'), joue = $('#joue');
 const montreHeure = () => { const m = Math.floor(heure * 60) % 1440, t = Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); lire.textContent = t; cur.value = heure; cur.setAttribute('aria-valuetext', t); };
