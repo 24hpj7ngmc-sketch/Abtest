@@ -37,14 +37,16 @@ async function essai(nav, url, appareil) {
   const c = await nav.newContext({ ...devices[appareil], deviceScaleFactor: 1, serviceWorkers: 'block' }),
     p = await c.newPage(),
     dit = (n, v, vu) => verifie(appareil + ' : ' + n, v, vu),
-    attend = async (n, f, ms = 8000) => dit(n, await p.waitForFunction(f, null, { timeout: ms, polling: 50 }).then(() => true, () => false)),
+    attend = async (n, f, ms = 8000, x = null) => dit(n, await p.waitForFunction(f, x, { timeout: ms, polling: 50 }).then(() => true, () => false)),
     clic = s => p.evaluate(s => document.querySelector(s).click(), s);
   let lots = 1,
+    autres = [],
     apres = null;
   p.on('pageerror', e => dit('aucune erreur', false, e.message));
   await p.route('**/essai-direct/**', r => {
     const u = new URL(r.request().url()).pathname,
-      j = u.endsWith('fiche.json') ? { session: 's1', titre: 'Essai', qui: 'Essai', etat: 'pense', pense: '', n: lots, heure: new Date().toISOString() } : u.endsWith('/1.json') ? { n: 1, ...avant } : { n: 2, ...apres };
+      autre = autres.find(x => u.endsWith('fiches/' + x.session + '.json')),
+      j = u.endsWith('fiches.json') ? autres.map(x => x.session) : autre ? autre : u.endsWith('s0/1.json') ? { n: 1, ...lot([{ t: new Date().toISOString(), a: { m: '', x: "fetch('x')", n: 1, s: 'appli.js' }, o: [] }, { t: new Date().toISOString(), o: [{ o: 'img', src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }] }]) } : u.endsWith('fiche.json') ? { session: 's1', titre: 'Essai', qui: 'Essai', etat: 'pense', pense: '', n: lots, heure: new Date().toISOString() } : u.endsWith('/1.json') ? { n: 1, ...avant } : { n: 2, ...apres };
     return r.fulfill({ json: j });
   });
   // comme sur iPhone : pas de vrai plein écran du navigateur
@@ -229,6 +231,36 @@ async function essai(nav, url, appareil) {
     document.querySelector('#dichdir').click();
     return a && C.mode === 'direct' && C.kVu === C.G.length;
   }));
+  // le centre de contrôle : un deuxième chantier arrive, puis un troisième
+  autres = [{ session: 's0', titre: 'Une appli', etat: 'attend', pense: 'Je publie ?', n: 1, heure: new Date().toISOString() }];
+  await attend('deux chantiers : un mur de deux cartes', () => document.querySelectorAll('.diccarte').length === 2 && document.querySelector('#dicmur').offsetHeight > 0);
+  await attend('la photo de l’appli et son code, la 3D de l’autre', () => ((a, b) => /Une appli/.test(a.textContent) && !a.querySelector('img').hidden && /fetch/.test(a.querySelector('pre').textContent) && b.querySelector('canvas').width > 100 && !b.querySelector('canvas').hidden)(...[...document.querySelectorAll('.diccarte')].sort((x, y) => (/Une appli/.test(y.textContent) ? 1 : 0) - (/Une appli/.test(x.textContent) ? 1 : 0))));
+  const carte = t => p.locator('.diccarte', { hasText: t });
+  dit('celui qui attend le dit', /Attend ta réponse/.test(await carte('Une appli').textContent()) && /Je publie/.test(await carte('Une appli').textContent()) && /1 t’attend/.test(await p.locator('.diccht').textContent()));
+  const images = await p.evaluate(() => CHANTIER.CH.images);
+  await attend('la 3D du mur se dessine', n => CHANTIER.CH.images > n + 3, 8000, images);
+  await carte('Essai').locator('.diccouvrir').tap();
+  await attend('toucher ouvre en grand', () => !document.querySelector('#direct').classList.contains('centre') && document.querySelector('#dinom').textContent === 'Essai' && document.querySelector('.divue').offsetHeight > 0 && CHANTIER.CH.G.length > 3);
+  await p.locator('#dictout').tap();
+  await attend('« Tout voir » revient', () => document.querySelector('#direct').classList.contains('centre'));
+  await carte('Une appli').locator('.diccouvrir').tap();
+  await attend('l’autre aussi, sans mélanger', () => document.querySelector('#dinom').textContent === 'Une appli' && CHANTIER.CH.P.length === 0 && !document.querySelector('#dichimg').hidden);
+  await p.locator('#dictout').tap();
+  await attend('le mur revient', () => document.querySelector('#direct').classList.contains('centre'));
+  autres.push({ session: 's2', titre: 'Un troisième', etat: 'enligne', pense: '', n: 0, heure: new Date().toISOString() });
+  await attend('trois chantiers : la liste défile', () => ((l = document.querySelector('#dicc')) => l.children.length === 3 && (l.scrollHeight > l.clientHeight + 40 || l.scrollWidth > l.clientWidth + 40))());
+  dit('le nouveau se voit tout de suite', await p.evaluate(() => ((l = document.querySelector('#dicc')) => l.scrollTop + l.scrollLeft < 2)()), await p.evaluate(() => [document.querySelector('#dicc').scrollTop, document.querySelector('#dicc').scrollLeft]));
+  const q = await p.locator('.diccprise').first().boundingBox(),
+    noms = () => p.evaluate(() => [...document.querySelectorAll('.diccarte b:first-of-type')].map(b => b.textContent).join()),
+    n0 = await noms();
+  await p.mouse.move(q.x + 22, q.y + 22);
+  await p.mouse.down();
+  await p.mouse.move(q.x + 22 + (couche ? 330 : 0), q.y + 22 + (couche ? 0 : 280), { steps: 5 });
+  await p.mouse.up();
+  const n1b = await noms();
+  dit('la poignée change l’ordre', n1b !== n0, [n0, n1b, q, await p.evaluate(q => document.elementFromPoint(q.x + 22, q.y + 22)?.className, q)]);
+  await p.waitForTimeout(1500);
+  dit('et il est gardé', (await noms()) === n1b, await noms());
   await c.close();
 }
 (async () => {

@@ -118,6 +118,33 @@ def fichiers(chemins):
     return V
 
 
+class Photographe:
+    # la page telle qu'on la verrait au téléphone, à chaque changement : on regarde ce que le code fait, pas seulement ses lignes
+    def __init__(self, page, avant):
+        self.voulu, self.vue, self.p, self.page, self.avant = 0, '', None, page, avant
+
+    def prendre(self):
+        try:
+            if not self.p or self.p.poll() is not None:
+                env = dict(os.environ)
+                env['NODE_PATH'] = subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip()
+                env.pop('DIRECT_CODE', None)
+                self.p = subprocess.Popen(['nice', '-n', '10', 'node', os.path.join(ICI, 'direct_photo.js'), self.page] + ([self.avant] if self.avant else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
+            self.p.stdin.write('\n')
+            self.p.stdin.flush()
+            b = self.p.stdout.readline().strip()
+        except OSError:
+            return None
+        if not b or b == self.vue or len(b) > 690000:
+            return None
+        self.vue = b
+        return {'t': maintenant(), 'o': [{'o': 'img', 'src': 'data:image/jpeg;base64,' + b}]}
+
+    def fermer(self):
+        if self.p:
+            self.p.stdin.close()
+
+
 def suivre(sac, dossier):
     # une appli, une page, un script (26/12) : tout ce qui s'enregistre sous ces chemins part, le code puis l'image, sans y penser
     import base64
@@ -129,9 +156,22 @@ def suivre(sac, dossier):
             return
         lire = lambda f: open(f, encoding='utf-8', errors='replace').read()
         T, vus, C = {}, None, None
+        m = lire_json(etat, {})
+        photo = Photographe(m['page'], m.get('avant')) if m.get('page') else None
+        voulu = time.time() if photo else 0
+        # la page elle-même, même fabriquée ou très grosse : refaite, elle se rephotographie
+        page = re.sub(r'[?#].*$', '', m.get('page') or '')
+        datee = lambda: os.path.getmtime(page) if page and os.path.isfile(page) else 0
+        faite = datee()
         while time.time() < fin:
             m = lire_json(etat, {})
             if m.get('fini'):
+                if photo:
+                    g = voulu and photo.prendre()
+                    if g:
+                        ajouter_ligne(sac, 'G', g)
+                        lancer_facteur(sac, {'dossier': dossier})
+                    photo.fermer()
                 return
             la = fichiers(m['chemins'])
             if C != m['chemins']:
@@ -157,7 +197,17 @@ def suivre(sac, dossier):
                 for g in G:
                     ajouter_ligne(sac, 'G', g)
                 lancer_facteur(sac, {'dossier': dossier})
-            time.sleep(0.4)
+                voulu = time.time() if photo else 0
+            elif photo and datee() != faite:
+                faite, voulu = datee(), time.time()
+            elif voulu and time.time() - voulu > 0.5:
+                # plus rien ne s'écrit depuis une demi-seconde : la photo du résultat
+                voulu = 0
+                g = photo.prendre()
+                if g:
+                    ajouter_ligne(sac, 'G', g)
+                    lancer_facteur(sac, {'dossier': dossier})
+            time.sleep(0.2)
 
 
 if __name__ == '__main__':

@@ -39,6 +39,7 @@ class Dossier:
     def envoi(self, fiche, lot=None):
         if lot:
             self.ecrire('%s/%d' % (fiche['session'], lot['n']), lot)
+        self.ecrire('fiches/' + fiche['session'], fiche)
         self.ecrire('fiche', fiche)
 
 
@@ -52,8 +53,9 @@ class Firestore:
         self.doc = self.nom + '/direct/' + e['DIRECT_CODE']
 
     def envoi(self, fiche, lot=None):
-        # le lot et la fiche en une seule fois : moitié moins d'attente, et jamais l'un sans l'autre
-        L = ([('%s/%s/%d' % (self.doc, fiche['session'], lot['n']), lot)] if lot else []) + [(self.doc, fiche)]
+        # le lot et la fiche en une seule fois : moitié moins d'attente, et jamais l'un sans l'autre. La fiche part à deux endroits : la
+        # dernière qui a bougé (le Direct ne relit qu'elle), et celle de ce chantier (le centre de contrôle les montre tous)
+        L = ([('%s/%s/%d' % (self.doc, fiche['session'], lot['n']), lot)] if lot else []) + [('%s/fiches/%s' % (self.doc, fiche['session']), fiche), (self.doc, fiche)]
         champs = lambda d: {k: {'integerValue': str(v)} if isinstance(v, int) else {'stringValue': v} for k, v in d.items()}
         r = urllib.request.Request(self.url, json.dumps({'writes': [{'update': {'name': n, 'fields': champs(d)}} for n, d in L]}).encode(), {'Content-Type': 'application/json'})
         urllib.request.urlopen(r, timeout=60).read()
@@ -208,8 +210,8 @@ class Chantier:
             subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_guetteur.py'), self.sac] + ([self.dossier] if self.dossier else []),
                              stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
 
-    def suivre_fichiers(self, chemins):
-        ecrire_json(os.path.join(self.sac, 'suivi.json'), {'chemins': [os.path.abspath(c) for c in chemins]})
+    def suivre_fichiers(self, chemins, page, avant):
+        ecrire_json(os.path.join(self.sac, 'suivi.json'), {'chemins': [os.path.abspath(c) for c in chemins], 'page': page, 'avant': avant})
         with open(os.path.join(self.sac, 'journal'), 'a') as j:
             subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_guetteur.py'), self.sac, self.dossier or '', 'suivre'],
                              stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
@@ -427,6 +429,10 @@ if __name__ == '__main__':
     a.add_argument('--niveau', type=int, help='le niveau montré (1 à 6)')
     a.add_argument('--image', help='montrer une photo ou un croquis (500 Ko au plus)')
     a.add_argument('--suivre', nargs='+', help='sans 3D (une appli, une page) : les fichiers ou dossiers dont chaque enregistrement se voit, code et images')
+    a.add_argument('--page', help='avec --suivre : la page (fichier ou adresse) photographiée au format téléphone après chaque changement')
+    a.add_argument('--avant', help='avec --page : du JavaScript joué avant la photo (ouvrir le bon écran)')
+    a.add_argument('--attend', help='le chantier attend sa réponse : la question, en une phrase')
+    a.add_argument('--en-ligne', action='store_true', help='le chantier est fini et publié')
     a.add_argument('--fin', action='store_true', help='le travail est terminé')
     a.add_argument('--facteur', help=argparse.SUPPRESS)
     a = a.parse_args()
@@ -437,10 +443,11 @@ if __name__ == '__main__':
     sac = blend and blend + '.direct'
     if not a.titre and not (sac and os.path.exists(os.path.join(sac, 'chantier.json'))):
         sys.exit('Direct : --titre manque (le premier lancement d’un chantier).')
+    a.fin = a.fin or a.en_ligne
     guet = bool(a.modele or a.niveau)
-    if not (a.script or a.pense or a.note or a.fin or a.image or guet or a.suivre):
+    if not (a.script or a.pense or a.note or a.fin or a.image or guet or a.suivre or a.attend):
         sys.exit('Direct : donne un script, --modele, --image, --pense, --note ou --fin.')
-    if (a.pense or a.fin or guet or a.suivre) and not blend:
+    if (a.pense or a.fin or guet or a.suivre or a.attend) and not blend:
         sys.exit('Direct : --modele, --suivre, --niveau, --pense et --fin vont avec --blend.')
     if bool(a.modele) != bool(a.cle):
         sys.exit('Direct : --modele et --cle vont ensemble.')
@@ -455,7 +462,7 @@ if __name__ == '__main__':
     if a.suivre:
         ch.fiche('encours')
         ch.garder()
-        ch.suivre_fichiers(a.suivre)
+        ch.suivre_fichiers(a.suivre, a.page, a.avant)
         ch.facteur()
     if a.note:
         ch.note(a.note)
@@ -478,8 +485,8 @@ if __name__ == '__main__':
             ch.facteur()
     if a.fin:
         ch.guet_fini()
-    if a.pense or a.fin or ((a.note or a.image) and not a.script):
-        ch.fiche('fini' if a.fin else 'pense', a.pense or '')
+    if a.pense or a.fin or a.attend or ((a.note or a.image) and not a.script):
+        ch.fiche('enligne' if a.en_ligne else 'fini' if a.fin else 'attend' if a.attend else 'pense', a.attend or a.pense or '')
         ch.garder()
         ch.facteur()
     if a.fin or not blend:

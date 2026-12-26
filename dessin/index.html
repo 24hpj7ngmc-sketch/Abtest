@@ -1212,6 +1212,50 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
   #direct.plein.chantier .dinote{font-size:17px;line-height:24px}
   #direct.plein.chantier .dicode pre{font-size:13px}
 }
+/* le centre de contrôle (26/12, 12-direct4-centre.js) : une carte par chantier, deux à l'écran, la suite défile */
+#direct .dicentre,#direct .dictout{display:none}
+#direct.chantier.centre>:not(.dicentre){display:none}
+#direct.chantier.centre .dicentre{position:absolute;inset:0;display:flex;flex-direction:column}
+#direct .diccht{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 calc(6px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
+#direct.plein .diccht{padding-top:var(--sat)}
+#direct .diccht b{font-size:17px;font-weight:650}
+#direct .diccht span{flex:1;min-width:0;color:var(--a-tx2);font-size:13.5px}
+#direct .diccht button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+#direct .diccht .ico:last-child,#direct.plein .diccht .ico:first-child{display:none}
+#direct.plein .diccht .ico:last-child{display:block}
+#direct .dicc{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));overflow:hidden auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;scroll-snap-type:y proximity;scroll-padding:0 8px}
+#direct .dicc::-webkit-scrollbar{display:none}
+#direct .diccarte{position:relative;flex:0 0 calc(50% - 4px);min-height:190px;border-radius:20px;overflow:hidden;background:#20242d;scroll-snap-align:start;isolation:isolate}
+#direct .dicc[data-n="3"] .diccarte{flex-basis:calc(46% - 4px)}
+#direct .diccarte.tenue{z-index:5;box-shadow:0 0 0 2px var(--a-ac),0 16px 34px rgba(0,0,0,.5)}
+#direct .diccarte canvas,#direct .diccarte>img{position:absolute;inset:0;width:100%;height:100%}
+#direct .diccarte>img{object-fit:cover;object-position:50% 0}
+#direct .diccn{position:absolute;left:0;right:0;top:0;padding:10px 54px 26px 14px;background:linear-gradient(rgba(14,16,20,.94),rgba(14,16,20,.84) 70%,rgba(14,16,20,0))}
+#direct .diccn b{display:block;margin-top:2px;font-size:17px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#direct .diccn p{margin:1px 0 0;color:#d6dae3;font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#direct .diccetat{display:inline-flex;align-items:center;gap:6px;color:#c3c8d3;font-size:12px;font-weight:600}
+#direct .diccetat::before{content:"";width:8px;height:8px;border-radius:50%;background:#8b93a3}
+#direct [data-etat=encours] .diccetat::before{background:#ef4444;animation:dipouls 1.6s ease-out infinite}
+#direct [data-etat=attend] .diccetat{color:#fcd34d}
+#direct [data-etat=attend] .diccetat::before{background:#fbbf24}
+#direct [data-etat=enligne] .diccetat::before{background:#34d399}
+#direct .dicck{position:absolute;left:8px;right:8px;bottom:8px;padding:7px 12px 8px;border-radius:13px;background:rgba(14,16,20,.86)}
+#direct .dicck b{display:block;font-size:12px;font-weight:650;line-height:18px}
+#direct .dicck pre{max-height:36px;margin:0;overflow:hidden;color:#a7f3c0;font:11.5px/18px ui-monospace,Menlo,monospace}
+#direct .diccarte.sans .dicck pre{max-height:126px}
+#direct .dicck pre.ote{color:#fca5a5}
+#direct .diccouvrir{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;touch-action:pan-y}
+#direct .diccprise{position:absolute;right:4px;top:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#d6dae3;touch-action:none;cursor:grab}
+#direct.chantier.plusieurs:not(.centre) .dictout{position:absolute;z-index:7;right:calc(10px + env(safe-area-inset-right));top:6px;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:14px;background:rgba(38,43,54,.92);color:var(--a-tx);font-size:13.5px;font-weight:600}
+#direct.chantier.plein .dictout{top:calc(4px + var(--sat))!important}
+#direct.chantier.plusieurs .dil1{padding-right:112px}
+#direct.chantier.plusieurs .dietat{width:24px;padding:0;justify-content:center;gap:0;font-size:0}
+::view-transition-group(dichoisi){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+@media (orientation:landscape){
+  #direct .dicc{flex-direction:row;overflow:auto hidden;touch-action:pan-x;scroll-snap-type:x proximity}
+  #direct .diccouvrir{touch-action:pan-x}
+  #direct.chantier.plein.plusieurs .dictout{right:calc(50% + 10px)}
+}
 #direct .dichimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--a-s1);pointer-events:none}
 @media (orientation:landscape){
   #direct{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr)}
@@ -33924,7 +33968,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=197;
+const NUMERO_ATELIER=199;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -35915,7 +35959,7 @@ const jumeau = r => (PAS_PAREILS.includes(r) ? r : r.slice(r.indexOf('|') + 1));
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = 'd0329a43f5abac38';
+const EMPREINTE_PAGE = '308f7d750509ed52';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -37746,7 +37790,7 @@ for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) c.addEventList
 function boucleDirect(now) {
 const dt = Math.min(0.1, (now - DI.tPrec) / 1000 || 0);
 if (!renderer || !DI.scene) return;
-if (CH.on) return boucleChantier(now);
+if (CH.on) return CC.on ? boucleCentre(now) : boucleChantier(now);
 // les vignettes des étapes : une par image
 if (DI.vigs.length) {
 vignetteDirect(DI.vigs.shift());
@@ -37866,7 +37910,7 @@ DI.dirty = true;
 // « mis à jour il y a 2 min » et « vérifié il y a 4 s » (refait toutes les 10 secondes)
 function majTexteDirect() {
 if (!$('#direct')) return;
-if (CH.on) return majChantier();
+if (CH.on) return CC.on ? majMur(listeChantiers()) : majChantier();
 const d = DI.data,
 q = DI.montre !== null ? DI.etapes.get(DI.montre) : derniereDirect(),
 l = [];
@@ -37993,6 +38037,7 @@ return x.json();
 };
 return {
 fiche: () => lire('fiche.json'),
+fiches: async () => Promise.all((await lire('fiches.json')).map(n => lire('fiches/' + n + '.json'))),
 lots: async (s, de, a) => (await Promise.all(Array.from({ length: Math.min(20, a - de) }, (_, i) => lire(s + '/' + (de + 1 + i) + '.json')))).filter(Boolean)
 };
 }
@@ -38007,6 +38052,18 @@ const x = await fetch(doc, { cache: 'no-store' });
 if (x.status === 404) return null;
 if (!x.ok) throw new Error('HTTP ' + x.status);
 return champs(await x.json());
+},
+// les fiches de tous les chantiers (direct4) : celles qui ont bougé depuis
+fiches: async depuis => {
+const q = {
+from: [{ collectionId: 'fiches' }],
+orderBy: [{ field: { fieldPath: 'heure' }, direction: 'DESCENDING' }],
+limit: 8
+};
+if (depuis) q.where = { fieldFilter: { field: { fieldPath: 'heure' }, op: 'GREATER_THAN', value: { stringValue: depuis } } };
+const x = await fetch(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
+if (!x.ok) throw new Error('HTTP ' + x.status);
+return (await x.json()).filter(r => r.document).map(r => champs(r.document));
 },
 lots: async (s, de) => {
 const q = {
@@ -38032,39 +38089,7 @@ if (!CH.src) CH.src = sourceChantier();
 if (!CH.src) return proposerRelier();
 CH.occupe = true;
 try {
-const f = await CH.src.fiche();
-CH.reseau = 'ok';
-if (f && f.session) {
-if (!CH.fiche || CH.fiche.session !== f.session) {
-viderChantier();
-// un chantier qui commence pendant qu'on regarde se construit depuis le début
-CH.neuf = !CH.lue;
-}
-CH.fiche = f;
-// le chantier passe devant l'ancien Direct tant qu'il est le plus récent
-const passe = !DI.data || String(f.heure) >= String(DI.data.heure || '');
-if (passe !== CH.on) basculerChantier(passe);
-while (CH.on && DI.on && CH.lu < f.n) {
-const L = await CH.src.lots(f.session, CH.lu, f.n);
-if (!L.length) break;
-// les lots se suivent : un trou (un lot pas encore lisible) attend la relecture suivante
-let suite = false;
-for (const l of L.sort((a, b) => a.n - b.n)) {
-if (l.n !== CH.lu + 1) break;
-const L = await ouvrirLot(l.d);
-for (const g of L) ajouterGroupe(g);
-CH.lu = l.n;
-suite = true;
-}
-if (!suite) break;
-}
-// on arrive en cours de route : tout ce qui est déjà fait est là d'un coup, la suite se construit sous les yeux
-if (CH.neuf && CH.G.length) {
-CH.neuf = false;
-CH.k = CH.G.length;
-montrerChantier(CH.k, true);
-}
-}
+await lireChantiers();
 CH.lue = true;
 } catch (e) {
 CH.reseau = 'horsligne';
@@ -38124,15 +38149,6 @@ b.append(i, ok, m);
 $('#direct .dihisto').prepend(b);
 }
 // ---------------------------------------------------------------- les pièces
-function viderChantier() {
-for (const b of CH.blocs) if (b.mesh) b.mesh.geometry.dispose();
-for (const a of CH.anim) a.mesh.geometry.dispose();
-if (CH.racine) while (CH.racine.children.length) CH.racine.remove(CH.racine.children[0]);
-CH.parts.clear();
-CH.scenes.clear();
-CH.scene = CH.joue = null;
-Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null, neuf: true, cours: null, gVu: undefined, tImg: -1e9 });
-}
 function ajouterGroupe(g) {
 const n = CH.G.length + 1;
 g.P = [];
@@ -38374,6 +38390,7 @@ if (CH.scene) bougerParts(performance.now() / 1000);
 majScene();
 }
 function majScene() {
+if (CC.on) return;
 const b = $('#discene'),
 s = CH.joue && CH.scenes.get(CH.joue.s.id);
 if (!b) return;
@@ -38448,6 +38465,7 @@ for (let i = CH.kVu; i < N; i++) u += CH.G[i].u;
 return Math.max(120, Math.min(2500, (6000 * CH.G[CH.kVu].u) / u));
 }
 // ---------------------------------------------------------------- le dessin (appelé par boucleDirect)
+const toileChantier = () => (CC.on ? CC.tous.get(CC.ici).tuile.toile : $('#dicv'));
 function boucleChantier(now) {
 const dt = Math.min(0.1, (now - CH.tPrec) / 1000 || 0);
 CH.tPrec = now;
@@ -38482,7 +38500,7 @@ if (CH.boite) {
 const b = poserDirect(CH.boite, { ref: 0, sol: CH.boite.min[1] < -0.3 ? 0 : 1 });
 DI.sol.position.y = -0.02;
 // le cadrage suit la construction tant qu'on n'a pas touché la vue
-const c = $('#dicv'),
+const c = toileChantier(),
 a = c.clientHeight ? Math.max(0.2, z ? z.w / z.h : c.clientWidth / c.clientHeight) : 1,
 loin = z ? c.clientHeight / z.h : 1,
 but = { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 * loin },
@@ -38521,7 +38539,9 @@ DI.rep.visible = false;
 fondDirect(false);
 }
 if (DI.tourne) v.az += dt * (CH.suit || carteDirect() ? 3 : 9);
-const c = $('#dicv'),
+// une carte sans 3D n'a rien à dessiner
+if (CC.on && !CH.boite) return;
+const c = toileChantier(),
 w = c.clientWidth,
 h = c.clientHeight;
 if (!w || !h) return;
@@ -38558,6 +38578,7 @@ return null;
 // en plein écran, la 3D se met au milieu du plus grand espace que l'en-tête, les deux bulles et les boutons laissent libre ;
 // mesuré deux fois par seconde (null : rien d'assez grand, elle reste au milieu de l'écran)
 function placeLibre() {
+if (CC.on) return placeTuile();
 if (!DI.plein) return (CH.libre = null);
 const t = performance.now();
 if (CH.libre && t < CH.libre.t) return CH.libre;
@@ -38637,6 +38658,7 @@ im.id = 'dichimg';
 im.alt = 'Image de l’étape';
 im.hidden = true;
 $('#dicv').after(im);
+construireCentre();
 const touche = () => {
 CH.auto = false;
 CH.sol = null;
@@ -38752,8 +38774,7 @@ $('#direct').classList.toggle('chantier', oui);
 if (oui) {
 retirerDirect();
 DI.affiche = 0;
-if (!CH.racine) CH.racine = new THREE.Group();
-DI.scene.add(CH.racine);
+if (CH.racine) DI.scene.add(CH.racine);
 CH.cadre = false;
 } else {
 DI.scene.remove(CH.racine);
@@ -38851,20 +38872,21 @@ function majChantier() {
 const f = CH.fiche,
 p = $('#direct');
 if (!f || !p || !CH.on) return;
+if (CC.on) return majTuile(CC.ici);
 const N = CH.G.length,
 k = CH.kVu,
 g = CH.G[k - 1],
 hors = CH.reseau === 'horsligne',
-vieux = !(Date.now() - Date.parse(f.heure) < DI.perime),
-et = hors ? 'horsligne' : (f.etat === 'fini' || vieux) && !(k < N && CH.mode === 'direct') ? 'fini' : 'encours';
+vieux = ficheVieille(f),
+et = hors ? 'horsligne' : (FINIS.includes(f.etat) || vieux) && !(k < N && CH.mode === 'direct') ? 'fini' : 'encours';
 p.dataset.etat = et;
 p.classList.toggle('sansmodele', !k);
-$('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? 'Terminé' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
+$('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? (f.etat === 'enligne' ? 'En ligne' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
 $('#dinom').textContent = f.titre || 'Direct';
 // tout ce qui est fait est montré, et la suite s'écrit : on dit que ça réfléchit, à quoi, et depuis quand
 const pense = f.etat === 'pense' && et === 'encours' && k === N && CH.mode === 'direct' && !(CH.cours && performance.now() < CH.cours.fin);
 p.classList.toggle('pense', pense);
-$('#diphrase').textContent = pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
+$('#diphrase').textContent = f.etat === 'attend' && k === N ? f.pense : pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
 const l = [];
 if (pense) l.push(ilYaDirect(f.heure).replace('il y a', 'depuis'));
 else if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));
@@ -39089,6 +39111,373 @@ CARTE.v = null;
 tenirCarte(a, x, y);
 }
 window.CHANTIER.carte = { CARTE, pas: pasCarte, sol: solSous };
+// ---------------------------------------------------------------- le centre de contrôle du Direct (26/12, son croquis validé) : tous les chantiers
+// en même temps, chacun avec son visuel (sa 3D qui se construit, ou la photo de sa page), son code et où il en est ; en toucher un l'ouvre
+// en grand (la vue de 12-direct2-chantier.js), « Tout voir » revient. La poignée change l'ordre ; à partir de trois, la liste défile.
+// Un seul CH (12-direct2-chantier.js) : chaque chantier a son état, rangé dans CC.tous, et entrerChantier() le met en place. Un seul contexte
+// WebGL dessine donc toutes les cartes, chacune à son tour, et rien pour une carte qui ne bouge plus ou qu'on ne voit pas.
+const CC = {
+// le mur de cartes est montré ; ici : le chantier en place dans CH ; seul : celui qu'on a ouvert en grand
+on: false,
+ici: null,
+seul: null,
+// session → { fiche, l'état de CH, vue, tourne, carte, tuile }
+tous: new Map(),
+derniere: '',
+depuis: '',
+tour: 0,
+cle: 'atelier.direct.ordre',
+max: 6
+};
+const CLES_CH = ['fiche', 'lu', 'G', 'P', 'vivant', 'blocs', 'anim', 'k', 'kVu', 'mode', 'auto', 'sol', 'boite', 'neuf', 'cours', 'gVu', 'tImg', 'parts', 'scenes', 'scene', 'joue', 'ecrit', 'racine', 'tris', 'cadre', 'suit', 'ox', 'oy', 'libre', 'tPrec'];
+const FINIS = ['fini', 'enligne'];
+function chantierNeuf(f) {
+return {
+fiche: f, lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null,
+// un chantier qui commence pendant qu'on regarde se construit depuis le début
+neuf: !CH.lue,
+cours: null, gVu: undefined, tImg: -1e9, parts: new Map(), scenes: new Map(), scene: null, joue: null, ecrit: null, racine: new THREE.Group(), tris: 0, cadre: false, suit: false, ox: 0, oy: 0, libre: null, tPrec: 0,
+vue: { az: 28, el: 18, d: 10, tx: 0, ty: 0, tz: 0, R: 5 },
+tourne: true,
+carte: { tout: 0, vx: 0, vz: 0, v: null, g: null },
+tuile: null
+};
+}
+function entrerChantier(s) {
+if (CC.ici === s) return;
+const a = CC.tous.get(CC.ici),
+b = CC.tous.get(s);
+if (a) {
+for (const c of CLES_CH) a[c] = CH[c];
+a.vue = { ...DI.vue };
+a.tourne = DI.tourne;
+for (const c in a.carte) a.carte[c] = CARTE[c];
+if (a.racine) a.racine.visible = false;
+}
+CC.ici = s;
+if (!b) return;
+for (const c of CLES_CH) CH[c] = b[c];
+Object.assign(DI.vue, b.vue);
+DI.tourne = b.tourne;
+Object.assign(CARTE, b.carte);
+if (b.racine.parent !== DI.scene) DI.scene.add(b.racine);
+b.racine.visible = true;
+}
+// faire quelque chose dans un chantier, puis revenir à celui d'avant (jamais d'attente au milieu)
+function dansChantier(s, f) {
+const a = CC.ici;
+entrerChantier(s);
+try {
+return f(CC.tous.get(s));
+} finally {
+if (a) entrerChantier(a);
+}
+}
+const champChantier = (s, c) => (CC.ici === s ? CH[c] : CC.tous.get(s)[c]);
+const ficheVieille = f => !(Date.now() - Date.parse(f.heure) < DI.perime);
+// la fiche d'un chantier est arrivée (la même, plus vieille, ne change rien)
+function garderFiche(f) {
+if (!f || !f.session) return;
+const e = CC.tous.get(f.session);
+if (!e) return void CC.tous.set(f.session, chantierNeuf(f));
+if (String(f.heure) < String(champChantier(f.session, 'fiche').heure)) return;
+e.fiche = f;
+if (CC.ici === f.session) CH.fiche = f;
+}
+function ordreGarde() {
+try {
+return JSON.parse(localStorage.getItem(CC.cle)) || [];
+} catch (_) {
+return [];
+}
+}
+// les chantiers montrés : ceux des dernières 24 heures (et toujours le dernier), le plus récent d'abord, sauf ceux qu'on a rangés à la main
+function listeChantiers() {
+const F = [...CC.tous.keys()].map(s => champChantier(s, 'fiche')).sort((a, b) => (a.heure < b.heure ? 1 : -1)),
+L = F.filter((f, i) => !i || Date.now() - Date.parse(f.heure) < 864e5).slice(0, CC.max).map(f => f.session),
+O = ordreGarde(),
+r = s => (O.includes(s) ? O.indexOf(s) : -1);
+return L.sort((a, b) => r(a) - r(b) || (a < b ? 1 : -1));
+}
+const chantiersFinis = () => listeChantiers().every(s => FINIS.includes(champChantier(s, 'fiche').etat) && champChantier(s, 'kVu') >= champChantier(s, 'G').length);
+// ---------------------------------------------------------------- relire
+async function lireChantiers() {
+const f = await CH.src.fiche();
+CH.reseau = 'ok';
+if (!f || !f.session) return;
+const sig = [f.session, f.heure, f.n, f.etat].join();
+if (sig !== CC.derniere) {
+// quelque chose a bougé : les fiches des autres, seulement celles qui ont changé (une minute de marge entre les horloges)
+const L = CH.src.fiches ? await CH.src.fiches(CC.depuis).catch(() => []) : [];
+for (const x of [...(Array.isArray(L) ? L : []), f]) garderFiche(x);
+CC.derniere = sig;
+CC.depuis = new Date(Date.parse(f.heure) - 60000).toISOString();
+// le chantier passe devant l'ancien Direct tant qu'il est le plus récent
+const passe = !DI.data || String(f.heure) >= String(DI.data.heure || '');
+if (!CC.ici) entrerChantier(f.session);
+if (passe !== CH.on) basculerChantier(passe);
+}
+disposerCentre();
+if (!CH.on) return;
+// celui qu'on regarde d'abord ; sur le mur, tous
+await Promise.all((CC.on ? listeChantiers() : [CC.ici]).map(lireLots));
+}
+async function lireLots(s) {
+const e = CC.tous.get(s);
+while (CH.on && DI.on && champChantier(s, 'lu') < champChantier(s, 'fiche').n) {
+const lu = champChantier(s, 'lu'),
+L = (await CH.src.lots(s, lu, champChantier(s, 'fiche').n)).sort((a, b) => a.n - b.n),
+T = [];
+// les lots se suivent : un trou (un lot pas encore lisible) attend la relecture suivante
+for (const l of L) {
+if (l.n !== lu + T.length + 1) break;
+T.push(await ouvrirLot(l.d));
+}
+if (!T.length) break;
+dansChantier(s, () => {
+for (const G of T) for (const g of G) ajouterGroupe(g);
+CH.lu = lu + T.length;
+});
+}
+// on arrive en cours de route : tout ce qui est déjà fait est là d'un coup, la suite se construit sous les yeux
+if (champChantier(s, 'neuf') && champChantier(s, 'G').length)
+dansChantier(s, () => {
+CH.neuf = false;
+CH.k = CH.G.length;
+montrerChantier(CH.k, true);
+});
+e.bouge = performance.now();
+}
+// ---------------------------------------------------------------- le mur, ou un seul
+function disposerCentre() {
+const L = listeChantiers(),
+p = $('#direct'),
+s = L.length < 2 ? L[0] : L.includes(CC.seul) ? CC.seul : null,
+mur = !s && CH.on;
+if (!p || !L.length) return;
+p.classList.toggle('plusieurs', L.length > 1);
+if (mur !== CC.on || (s && s !== CC.ici)) {
+CC.on = mur;
+p.classList.toggle('centre', mur);
+clearInterval(CH.frappe);
+clearInterval(CH.plume);
+if (s) {
+entrerChantier(s);
+CH.codeVu = CH.noteVu = undefined;
+CH.libre = null;
+tournerDirect(DI.tourne);
+if ($('#dichj')) $('#dichj').dataset.cle = '';
+majChantier();
+// les bulles se mesurent une fois la vue visible
+CHANTIER.ranger();
+}
+DI.dirty = true;
+}
+if (mur) majMur(L);
+}
+// d'une carte au plein cadre, et retour : le navigateur fond l'une dans l'autre (sans lui, on y est tout de suite)
+function allerChantier(s) {
+const e = CC.tous.get(s || CC.seul),
+c = e && e.tuile && e.tuile.el,
+faire = () => {
+CC.seul = s;
+disposerCentre();
+if (c) c.style.viewTransitionName = s ? '' : 'dichoisi';
+$('#direct .divue').style.viewTransitionName = s ? 'dichoisi' : '';
+if (c && !s) c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+DI.dirty = true;
+boucleDirect(performance.now());
+};
+if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return faire();
+if (c && s) c.style.viewTransitionName = 'dichoisi';
+document.startViewTransition(faire).finished.finally(() => {
+if (c) c.style.viewTransitionName = '';
+$('#direct .divue').style.viewTransitionName = '';
+});
+}
+function construireCentre() {
+const m = cree('div', 'dicentre'),
+h = cree('div', 'diccht'),
+l = cree('div', 'dicc'),
+pl = btnAcc('', () => pleinDirect(!DI.plein), ico('plein'), ico('reduire')),
+tout = btnAcc('dictout', () => allerChantier(null), ico('gauche'), cree('span', '', 'Tout voir'));
+m.id = 'dicmur';
+l.id = 'dicc';
+tout.id = 'dictout';
+pl.id = 'dicplein';
+pl.setAttribute('aria-label', 'Plein écran');
+h.append(cree('b', '', 'En direct'), cree('span', '', ''), pl);
+m.append(h, l);
+$('#direct').append(m, tout);
+CC.vues = new IntersectionObserver(L => L.forEach(x => {
+const e = [...CC.tous.values()].find(e => e.tuile && e.tuile.el === x.target);
+if (!e) return;
+e.tuile.vue = x.isIntersecting;
+e.bouge = performance.now();
+}), { root: l, rootMargin: '40px' });
+CC.tailles = new ResizeObserver(() => CC.tous.forEach(e => (e.bouge = performance.now())));
+CC.tailles.observe(l);
+}
+function tuileChantier(s) {
+const e = CC.tous.get(s);
+if (e.tuile) return e.tuile;
+const el = cree('section', 'diccarte'),
+toile = cree('canvas'),
+im = cree('img'),
+n = cree('div', 'diccn'),
+c = cree('div', 'dicck'),
+ouvrir = btnAcc('diccouvrir', () => allerChantier(s)),
+prise = btnAcc('diccprise', null, ico('poignee')),
+t = (e.tuile = { el, toile, im, n, c, ouvrir, vue: true, peint: 0, code: null, frappe: 0 });
+im.alt = '';
+im.hidden = c.hidden = true;
+n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''));
+c.append(cree('b', '', ''), cree('pre', '', ''));
+prise.setAttribute('aria-label', 'Déplacer ce chantier');
+el.append(toile, im, n, c, ouvrir, prise);
+glisserCarteChantier(prise, el, s);
+CC.vues.observe(el);
+return t;
+}
+// les cartes, dans l'ordre, sans refaire celles qui sont déjà là
+function majMur(L) {
+const l = $('#dicc');
+if (!l || CC.prise) return;
+const T = L.map(s => tuileChantier(s).el);
+if (T.some((x, i) => l.children[i] !== x) || l.children.length !== T.length) {
+// en haut de la liste, on y reste : le nouveau chantier se voit tout de suite
+const haut = l.scrollTop < 40 && l.scrollLeft < 40;
+l.replaceChildren(...T);
+if (haut) l.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+}
+l.dataset.n = Math.min(3, L.length);
+const A = L.filter(s => champChantier(s, 'fiche').etat === 'attend').length;
+$('#dicmur .diccht>span').textContent = nb(L.length) + ' chantiers' + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
+for (const s of L) dansChantier(s, () => majTuile(s));
+}
+const ETATS_CC = { attend: 'Attend ta réponse', enligne: 'En ligne', fini: 'Terminé', pause: 'En pause', encours: 'En cours' };
+function majTuile(s) {
+const e = CC.tous.get(s),
+t = tuileChantier(s),
+f = CH.fiche,
+k = CH.kVu,
+g = CH.G[k - 1],
+et = f.etat === 'attend' || FINIS.includes(f.etat) ? f.etat : ficheVieille(f) ? 'pause' : 'encours',
+vus = CH.G.slice(0, k),
+note = vus.filter(x => x.no).pop(),
+code = vus.filter(x => x.a).pop(),
+// sans 3D, la dernière photo reste ; avec, elle laisse la 3D revenir
+img = CH.P.length ? (g && g.img && performance.now() - CH.tImg < 6000 ? g.img : '') : vus.reduce((x, y) => y.img || x, ''),
+mettre = (n, x) => n.textContent !== x && (n.textContent = x);
+t.el.dataset.etat = CH.reseau === 'horsligne' ? 'pause' : et;
+mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : ETATS_CC[et]);
+mettre(t.n.children[1], f.titre || 'Chantier');
+mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (k ? '' : 'Le travail commence…'));
+t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);
+if (img && t.im.src !== img) t.im.src = img;
+t.im.hidden = !img;
+t.toile.hidden = !CH.P.length;
+t.c.hidden = !code;
+t.el.classList.toggle('sans', !img && !CH.P.length);
+if (code && t.code !== code) {
+t.code = code;
+clearInterval(t.frappe);
+const a = code.a,
+x = (a.x || a.m || '').replace(/^/gm, a.d ? '' : a.x ? '+ ' : '− '),
+p = t.c.lastChild;
+mettre(t.c.firstChild, a.s);
+p.classList.toggle('ote', !a.x);
+if (Date.now() - Date.parse(code.t) > 30000 || matchMedia('(prefers-reduced-motion: reduce)').matches) p.textContent = x;
+else {
+// il s'écrit sous les yeux, en 4 secondes au plus
+let n = 0;
+t.frappe = setInterval(() => {
+n += Math.max(2, Math.ceil(x.length / 80));
+p.textContent = x.slice(0, n);
+p.scrollTop = p.scrollHeight;
+if (n >= x.length) clearInterval(t.frappe);
+}, 50);
+}
+p.scrollTop = p.scrollHeight;
+}
+e.bouge = performance.now();
+}
+// le milieu de la carte, entre le titre et le code
+function placeTuile() {
+const c = toileChantier(),
+w = c.clientWidth,
+h = c.clientHeight,
+haut = 40,
+bas = 70;
+return (CH.libre = h > 200 ? { x: w / 2, y: (h + haut - bas) / 2, w, h: h - haut - bas } : null);
+}
+// une image du mur : 30 par seconde et par carte au plus, et seulement ce qui bouge et se voit
+function boucleCentre(now) {
+for (const s of listeVue()) {
+const e = CC.tous.get(s),
+t = e.tuile;
+if (!t || !t.vue || now - t.peint < 30) continue;
+const G = champChantier(s, 'G'),
+f = champChantier(s, 'fiche'),
+actif = !FINIS.includes(f.etat) && !ficheVieille(f),
+suite = champChantier(s, 'kVu') < G.length || champChantier(s, 'anim').length > 0;
+if (!suite && !(champChantier(s, 'P').length && (actif || champChantier(s, 'scenes').size)) && now - (e.bouge || 0) > 4000) continue;
+t.peint = now;
+dansChantier(s, () => {
+const tourne = DI.tourne;
+DI.tourne = tourne && actif;
+boucleChantier(now);
+DI.tourne = tourne;
+});
+}
+}
+const listeVue = () => ($('#dicc') ? [...$('#dicc').children].map(el => [...CC.tous].find(([, e]) => e.tuile && e.tuile.el === el)).filter(Boolean).map(x => x[0]) : []);
+// la poignée : la carte suit le doigt, les autres lui font la place ; l'ordre est gardé
+function glisserCarteChantier(b, el, s) {
+let g = null;
+const couche = () => getComputedStyle($('#dicc')).flexDirection === 'row',
+fin = e => {
+if (!g || e.pointerId !== g.id) return;
+g = CC.prise = null;
+el.classList.remove('tenue');
+el.style.transform = '';
+try {
+localStorage.setItem(CC.cle, JSON.stringify(listeVue()));
+} catch (_) {}
+};
+b.addEventListener('pointerdown', e => {
+e.preventDefault();
+try {
+b.setPointerCapture(e.pointerId);
+} catch (_) {}
+g = CC.prise = { id: e.pointerId, x: e.clientX, y: e.clientY };
+el.classList.add('tenue');
+});
+b.addEventListener('pointermove', e => {
+if (!g || e.pointerId !== g.id) return;
+const l = couche(),
+cle = l ? 'offsetLeft' : 'offsetTop';
+let d = l ? e.clientX - g.x : e.clientY - g.y;
+const autre = d > 0 ? el.nextElementSibling : el.previousElementSibling;
+if (autre && Math.abs(d) > Math.abs(autre[cle] - el[cle]) / 2 + 10) {
+const avant = [el[cle], autre[cle]];
+if (d > 0) autre.after(el);
+else autre.before(el);
+const saut = el[cle] - avant[0];
+if (l) g.x += saut;
+else g.y += saut;
+d -= saut;
+const v = avant[1] - autre[cle];
+autre.animate([{ transform: `translate${l ? 'X' : 'Y'}(${v}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+try {
+b.setPointerCapture(e.pointerId);
+} catch (_) {}
+}
+el.style.transform = `translate${l ? 'X' : 'Y'}(${d}px) scale(1.02)`;
+});
+b.addEventListener('pointerup', fin);
+b.addEventListener('pointercancel', fin);
+}
 // L'écran où l'on est, gardé pour le rechargement (demandé par Frédéric le 03/12 : « rafraîchi ≠ page précédente ? BUG! »).
 // À chaque changement d'écran (un toucher, une touche, un défilement, un nouveau modèle) et quand la page se cache ou se recharge,
 // sessionStorage « atelier.ecran.<page> » garde : l'écran (accueil et sa page, son filtre, sa recherche, son tri, l'endroit où l'on avait
@@ -52099,7 +52488,7 @@ requestAnimationFrame(boucle);
 // Studio, ni devant un film ou un chantier du Direct (en revenant dans l'appli : seulement pas en plein écran)
 window.VIS.ajour=AJOUR;
 suivreMiseAJour(PAGE,retour=>ECRAN.pret&&!GESTE.qui&&enVitrine3()&&!STU.ouverte&&!DI.plein&&!CIL.plein
-&&!(DI.on&&CH.on&&!retour&&(CH.mode!=='direct'||CH.kVu<CH.G.length||!(CH.fiche&&CH.fiche.etat==='fini')))
+&&!(DI.on&&CH.on&&!retour&&(CH.mode!=='direct'||CH.kVu<CH.G.length||!chantiersFinis()))
 &&['#plus','#phmenu','#mmenu','#edsheet','#rpop','#travail','#liste','#voyage'].every(s=>$(s).hidden),noterEcran);
 })();
 </script>
