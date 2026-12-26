@@ -44,7 +44,7 @@ let accueilAuDepart=false;
 try{accueilAuDepart=EC?EC.e==='accueil':!lireHash()&&!sessionStorage.getItem('atelier.accueil');sessionStorage.setItem('atelier.accueil','vu');}catch(_){}
 if(EC&&EC.e==='accueil'){ACC.page=PAGES_ACC[EC.p]?EC.p:'accueil';ACC.filtre=String(EC.f||'tout');ACC.q=String(EC.q||'');ACC.tri=TRIS.some(t=>t[0]===EC.tri)?EC.tri:'nom';}
 // le Direct (12-direct.js) : l'adresse #direct, la 2D (« Direct » de Planche) ou un rechargement sur cet onglet ; pas d'accueil avant
-const directDepart=CENTRE||location.hash==='#direct'||ouvrirDepart==='direct'||!!(EC&&EC.e==='direct');
+const directDepart=location.hash==='#direct'||ouvrirDepart==='direct'||!!(EC&&EC.e==='direct');
 if(directDepart)accueilAuDepart=false;
 // le Studio (12-studio.js) : l'adresse #studio, la 2D (« Studio » de Planche) ou un rechargement sur cet onglet
 const studioDepart=!directDepart&&(location.hash==='#studio'||ouvrirDepart==='studio'||!!(EC&&EC.e==='studio'));
@@ -82,6 +82,6 @@ requestAnimationFrame(boucle);
 // la mise à jour toute seule (12-a-jour.js) : jamais pendant un geste, sous une feuille ouverte, dans l'éditeur ou un mode, dans une étape du
 // Studio, ni devant un film ou un chantier du Direct (en revenant dans l'appli : seulement pas en plein écran)
 window.VIS.ajour=AJOUR;
-suivreMiseAJour(PAGE,retour=>ECRAN.pret&&!GESTE.qui&&enVitrine3()&&!STU.ouverte&&(!DI.plein||(CENTRE&&(CC.on||retour)))&&!CIL.plein
+suivreMiseAJour(PAGE,retour=>ECRAN.pret&&!GESTE.qui&&enVitrine3()&&!STU.ouverte&&!DI.plein&&!CIL.plein
   &&!(DI.on&&CH.on&&!retour&&(CH.mode!=='direct'||CH.kVu<CH.G.length||!chantiersFinis()))
   &&['#plus','#phmenu','#mmenu','#edsheet','#rpop','#travail','#liste','#voyage'].every(s=>$(s).hidden),noterEcran);

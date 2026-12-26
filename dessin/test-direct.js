@@ -263,16 +263,6 @@ async function essai(nav, url, appareil) {
   dit('la poignée change l’ordre', n1b !== n0, [n0, n1b, q, await p.evaluate(q => document.elementFromPoint(q.x + 22, q.y + 22)?.className, q)]);
   await p.waitForTimeout(1500);
   dit('et il est gardé', (await noms()) === n1b, await noms());
-  // l'appli à part (?centre) : la même page, reliée ou non
-  await p.goto('about:blank');
-  await p.goto(url + '?centre#direct', { waitUntil: 'commit' });
-  await attend('l’appli « Centre de contrôle » : rien que les chantiers', () => document.querySelectorAll('.diccarte').length === 3 && document.querySelector('#direct').classList.contains('plein') && document.querySelector('#dicmur').getBoundingClientRect().top < 2 && !document.querySelector('#dicplein').offsetHeight, 15000);
-  dit('elle garde le code dans son adresse, son nom et son icône', await p.evaluate(() => location.hash === '#direct=dossier:essai-direct' && document.title === 'Centre de contrôle' && !document.querySelector('link[rel=manifest]') && /centre-180/.test(document.querySelector('link[rel=apple-touch-icon]').href)), await p.evaluate(() => [location.hash, document.title]));
-  await p.evaluate(() => localStorage.removeItem(CHANTIER.CH.cle));
-  await p.goto('about:blank');
-  await p.goto(url + '?centre', { waitUntil: 'commit' });
-  await attend('pas reliée : elle demande le lien', () => ((b = document.querySelector('#direlier')) => b && ((r = b.getBoundingClientRect()) => r.height > 30 && r.top > 0 && b.contains(document.elementFromPoint(r.left + 30, r.top + 20)))())(), 15000);
-  dit('l’appli : aucune erreur', !(await p.evaluate(() => window.VIS && VIS.erreurs && VIS.erreurs.length)));
   await c.close();
 }
 (async () => {

@@ -1,0 +1,364 @@
+// ---------------------------------------------------------------- le centre de contrôle du Direct (26/12, son croquis validé) : tous les chantiers
+// en même temps, chacun avec son visuel (sa 3D qui se construit, ou la photo de sa page), son code et où il en est ; en toucher un l'ouvre
+// en grand (la vue de 3-chantier.js), « Tout voir » revient. La poignée change l'ordre ; à partir de trois, la liste défile.
+// Un seul CH (3-chantier.js) : chaque chantier a son état, rangé dans CC.tous, et entrerChantier() le met en place. Un seul contexte
+// WebGL dessine donc toutes les cartes, chacune à son tour, et rien pour une carte qui ne bouge plus ou qu'on ne voit pas.
+const CC = {
+  // le mur de cartes est montré ; ici : le chantier en place dans CH ; seul : celui qu'on a ouvert en grand
+  on: false,
+  ici: null,
+  seul: null,
+  // session → { fiche, l'état de CH, vue, tourne, carte, tuile }
+  tous: new Map(),
+  derniere: '',
+  depuis: '',
+  tour: 0,
+  cle: 'centre.direct.ordre',
+  max: 6
+};
+const CLES_CH = ['fiche', 'lu', 'G', 'P', 'vivant', 'blocs', 'anim', 'k', 'kVu', 'mode', 'auto', 'sol', 'boite', 'neuf', 'cours', 'gVu', 'tImg', 'parts', 'scenes', 'scene', 'joue', 'ecrit', 'racine', 'tris', 'cadre', 'suit', 'ox', 'oy', 'libre', 'tPrec'];
+const FINIS = ['fini', 'enligne'];
+function chantierNeuf(f) {
+  return {
+    fiche: f, lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null,
+    // un chantier qui commence pendant qu'on regarde se construit depuis le début
+    neuf: !CH.lue,
+    cours: null, gVu: undefined, tImg: -1e9, parts: new Map(), scenes: new Map(), scene: null, joue: null, ecrit: null, racine: new THREE.Group(), tris: 0, cadre: false, suit: false, ox: 0, oy: 0, libre: null, tPrec: 0,
+    vue: { az: 28, el: 18, d: 10, tx: 0, ty: 0, tz: 0, R: 5 },
+    tourne: true,
+    carte: { tout: 0, vx: 0, vz: 0, v: null, g: null },
+    tuile: null
+  };
+}
+function entrerChantier(s) {
+  if (CC.ici === s) return;
+  const a = CC.tous.get(CC.ici),
+    b = CC.tous.get(s);
+  if (a) {
+    for (const c of CLES_CH) a[c] = CH[c];
+    a.vue = { ...DI.vue };
+    a.tourne = DI.tourne;
+    for (const c in a.carte) a.carte[c] = CARTE[c];
+    if (a.racine) a.racine.visible = false;
+  }
+  CC.ici = s;
+  if (!b) return;
+  for (const c of CLES_CH) CH[c] = b[c];
+  Object.assign(DI.vue, b.vue);
+  DI.tourne = b.tourne;
+  Object.assign(CARTE, b.carte);
+  if (b.racine.parent !== DI.scene) DI.scene.add(b.racine);
+  b.racine.visible = true;
+}
+// faire quelque chose dans un chantier, puis revenir à celui d'avant (jamais d'attente au milieu)
+function dansChantier(s, f) {
+  const a = CC.ici;
+  entrerChantier(s);
+  try {
+    return f(CC.tous.get(s));
+  } finally {
+    if (a) entrerChantier(a);
+  }
+}
+const champChantier = (s, c) => (CC.ici === s ? CH[c] : CC.tous.get(s)[c]);
+const ficheVieille = f => !(Date.now() - Date.parse(f.heure) < DI.perime);
+// la fiche d'un chantier est arrivée (la même, plus vieille, ne change rien)
+function garderFiche(f) {
+  if (!f || !f.session) return;
+  const e = CC.tous.get(f.session);
+  if (!e) return void CC.tous.set(f.session, chantierNeuf(f));
+  if (String(f.heure) < String(champChantier(f.session, 'fiche').heure)) return;
+  e.fiche = f;
+  if (CC.ici === f.session) CH.fiche = f;
+}
+function ordreGarde() {
+  try {
+    return JSON.parse(localStorage.getItem(CC.cle)) || [];
+  } catch (_) {
+    return [];
+  }
+}
+// les chantiers montrés : ceux des dernières 24 heures (et toujours le dernier), le plus récent d'abord, sauf ceux qu'on a rangés à la main
+function listeChantiers() {
+  const F = [...CC.tous.keys()].map(s => champChantier(s, 'fiche')).sort((a, b) => (a.heure < b.heure ? 1 : -1)),
+    tourne = f => !FINIS.includes(f.etat) && !ficheVieille(f),
+    // s'il y en a trop, ceux qui tournent passent d'abord
+    L = F.filter((f, i) => !i || Date.now() - Date.parse(f.heure) < 864e5).sort((a, b) => tourne(b) - tourne(a)).slice(0, CC.max).map(f => f.session),
+    O = ordreGarde(),
+    r = s => (O.includes(s) ? O.indexOf(s) : -1);
+  return L.sort((a, b) => r(a) - r(b) || (a < b ? 1 : -1));
+}
+const chantiersFinis = () => listeChantiers().every(s => FINIS.includes(champChantier(s, 'fiche').etat) && champChantier(s, 'kVu') >= champChantier(s, 'G').length);
+// ---------------------------------------------------------------- relire
+async function lireChantiers() {
+  const f = await CH.src.fiche();
+  CH.reseau = 'ok';
+  if (!f || !f.session) return;
+  const sig = [f.session, f.heure, f.n, f.etat].join();
+  if (sig !== CC.derniere) {
+    // quelque chose a bougé : les fiches des autres, seulement celles qui ont changé (une minute de marge entre les horloges)
+    const L = CH.src.fiches ? await CH.src.fiches(CC.depuis).catch(() => []) : [];
+    for (const x of [...(Array.isArray(L) ? L : []), f]) garderFiche(x);
+    CC.derniere = sig;
+    CC.depuis = new Date(Date.parse(f.heure) - 60000).toISOString();
+    if (!CC.ici) entrerChantier(f.session);
+    if (!CH.on) basculerChantier();
+  }
+  disposerCentre();
+  if (!CH.on) return;
+  // celui qu'on regarde d'abord ; sur le mur, tous
+  await Promise.all((CC.on ? listeChantiers() : [CC.ici]).map(lireLots));
+}
+async function lireLots(s) {
+  const e = CC.tous.get(s);
+  while (CH.on && DI.on && champChantier(s, 'lu') < champChantier(s, 'fiche').n) {
+    const lu = champChantier(s, 'lu'),
+      L = (await CH.src.lots(s, lu, champChantier(s, 'fiche').n)).sort((a, b) => a.n - b.n),
+      T = [];
+    // les lots se suivent : un trou (un lot pas encore lisible) attend la relecture suivante
+    for (const l of L) {
+      if (l.n !== lu + T.length + 1) break;
+      T.push(await ouvrirLot(l.d));
+    }
+    if (!T.length) break;
+    dansChantier(s, () => {
+      for (const G of T) for (const g of G) ajouterGroupe(g);
+      CH.lu = lu + T.length;
+    });
+  }
+  // on arrive en cours de route : tout ce qui est déjà fait est là d'un coup, la suite se construit sous les yeux
+  if (champChantier(s, 'neuf') && champChantier(s, 'G').length)
+    dansChantier(s, () => {
+      CH.neuf = false;
+      CH.k = CH.G.length;
+      montrerChantier(CH.k, true);
+    });
+  e.bouge = performance.now();
+}
+// ---------------------------------------------------------------- le mur, ou un seul
+function disposerCentre() {
+  const L = listeChantiers(),
+    p = $('#direct'),
+    s = L.includes(CC.seul) ? CC.seul : null,
+    mur = !s && CH.on;
+  if (!p || !L.length) return;
+  p.classList.add('plusieurs');
+  if (mur !== CC.on || (s && s !== CC.ici)) {
+    CC.on = mur;
+    p.classList.toggle('centre', mur);
+    clearInterval(CH.plume);
+    if (s) {
+      entrerChantier(s);
+      CH.codeVu = CH.noteVu = undefined;
+      CH.libre = null;
+      tournerDirect(DI.tourne);
+      if ($('#dichj')) $('#dichj').dataset.cle = '';
+      majChantier();
+      // les bulles se mesurent une fois la vue visible
+      CHANTIER.ranger();
+    }
+    DI.dirty = true;
+  }
+  if (mur) majMur(L);
+}
+// d'une carte au plein cadre, et retour : le navigateur fond l'une dans l'autre (sans lui, on y est tout de suite)
+function allerChantier(s) {
+  const e = CC.tous.get(s || CC.seul),
+    c = e && e.tuile && e.tuile.el,
+    faire = () => {
+      CC.seul = s;
+      disposerCentre();
+      if (c) c.style.viewTransitionName = s ? '' : 'dichoisi';
+      $('#direct .divue').style.viewTransitionName = s ? 'dichoisi' : '';
+      if (c && !s) c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      DI.dirty = true;
+      CC.on ? boucleCentre(performance.now()) : boucleChantier(performance.now());
+    };
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return faire();
+  if (c && s) c.style.viewTransitionName = 'dichoisi';
+  document.startViewTransition(faire).finished.finally(() => {
+    if (c) c.style.viewTransitionName = '';
+    $('#direct .divue').style.viewTransitionName = '';
+  });
+}
+function construireCentre() {
+  const m = cree('div', 'dicentre'),
+    h = cree('div', 'diccht'),
+    l = cree('div', 'dicc'),
+    tout = btnAcc('dictout', () => allerChantier(null), ico('gauche'), cree('span', '', 'Tout voir'));
+  m.id = 'dicmur';
+  l.id = 'dicc';
+  tout.id = 'dictout';
+  h.append(cree('b', '', 'Centre de contrôle'), cree('span', '', ''));
+  m.append(construireSphere(h), l);
+  $('#direct').append(m, tout);
+  CC.vues = new IntersectionObserver(L => L.forEach(x => {
+    const e = [...CC.tous.values()].find(e => e.tuile && e.tuile.el === x.target);
+    if (!e) return;
+    e.tuile.vue = x.isIntersecting;
+    e.bouge = performance.now();
+  }), { root: l, rootMargin: '40px' });
+  CC.tailles = new ResizeObserver(() => CC.tous.forEach(e => (e.bouge = performance.now())));
+  CC.tailles.observe(l);
+}
+function tuileChantier(s) {
+  const e = CC.tous.get(s);
+  if (e.tuile) return e.tuile;
+  const el = cree('section', 'diccarte'),
+    toile = cree('canvas'),
+    im = cree('img'),
+    n = cree('div', 'diccn'),
+    c = cree('div', 'dicck'),
+    ouvrir = btnAcc('diccouvrir', () => performance.now() - (+el.dataset.glisse || -1e9) > 300 && allerChantier(s)),
+    t = (e.tuile = { el, toile, im, n, c, ouvrir, vue: true, peint: 0 });
+  im.alt = '';
+  im.hidden = c.hidden = true;
+  n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''));
+  c.append(cree('b', '', ''), cree('pre', '', ''));
+  el.append(toile, im, n, c, ouvrir);
+  glisserCarteChantier(ouvrir, el);
+  CC.vues.observe(el);
+  return t;
+}
+// les cartes, dans l'ordre, sans refaire celles qui sont déjà là
+function majMur(L) {
+  const l = $('#dicc');
+  if (!l || CC.prise) return;
+  const T = L.map(s => tuileChantier(s).el);
+  if (T.some((x, i) => l.children[i] !== x) || l.children.length !== T.length) {
+    l.replaceChildren(...T);
+    placerPanneaux();
+  }
+  const A = L.filter(s => champChantier(s, 'fiche').etat === 'attend').length;
+  $('#dicmur .diccht>span').textContent = nb(L.length) + (L.length > 1 ? ' chantiers' : ' chantier') + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
+  for (const s of L) dansChantier(s, () => majTuile(s));
+}
+const ETATS_CC = { attend: 'T’attend', enligne: 'En ligne', fini: 'Terminé', pause: 'En pause', encours: 'En cours' };
+function majTuile(s) {
+  const e = CC.tous.get(s),
+    t = tuileChantier(s),
+    f = CH.fiche,
+    k = CH.kVu,
+    g = CH.G[k - 1],
+    et = f.etat === 'attend' || FINIS.includes(f.etat) ? f.etat : ficheVieille(f) ? 'pause' : 'encours',
+    vus = CH.G.slice(0, k),
+    note = vus.filter(x => x.no).pop(),
+    // sans 3D, la dernière photo reste ; avec, elle laisse la 3D revenir
+    img = CH.P.length ? (g && g.img && performance.now() - CH.tImg < 6000 ? g.img : '') : vus.reduce((x, y) => y.img || x, ''),
+    mettre = (n, x) => n.textContent !== x && (n.textContent = x);
+  t.el.dataset.etat = CH.reseau === 'horsligne' ? 'pause' : et;
+  mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : ETATS_CC[et]);
+  mettre(t.n.children[1], f.titre || 'Chantier');
+  mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (k ? '' : 'Le travail commence…'));
+  t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);
+  if (img && t.im._s !== img) t.im.src = t.im._s = img;
+  t.im.hidden = !img;
+  t.toile.hidden = !CH.P.length;
+  t.el.classList.toggle('sans', !img && !CH.P.length);
+  e.bouge = performance.now();
+}
+// le milieu de la carte, entre le titre et le code
+function placeTuile() {
+  const c = toileChantier(),
+    w = c.clientWidth,
+    h = c.clientHeight,
+    // un panneau bas et large met le visuel à part, à côté du texte
+    seul = getComputedStyle(c).width !== getComputedStyle(c.parentNode).width,
+    haut = seul ? 0 : Math.min(60, h * 0.3),
+    bas = seul ? 0 : Math.min(70, h * 0.3);
+  return (CH.libre = h > 90 ? { x: w / 2, y: (h + haut - bas) / 2, w, h: h - haut - bas } : null);
+}
+// une image du mur : 30 par seconde et par carte au plus, et seulement ce qui bouge et se voit
+function boucleCentre(now) {
+  for (const s of listeVue()) {
+    const e = CC.tous.get(s),
+      t = e.tuile;
+    if (!t || !t.vue || now - t.peint < 30) continue;
+    const G = champChantier(s, 'G'),
+      f = champChantier(s, 'fiche'),
+      actif = !FINIS.includes(f.etat) && !ficheVieille(f),
+      suite = champChantier(s, 'kVu') < G.length || champChantier(s, 'anim').length > 0;
+    if (!suite && !(champChantier(s, 'P').length && actif) && now - (e.bouge || 0) > 4000) continue;
+    t.peint = now;
+    dansChantier(s, () => {
+      const tourne = DI.tourne;
+      DI.tourne = tourne && actif;
+      boucleChantier(now);
+      DI.tourne = tourne;
+    });
+  }
+}
+const listeVue = () => ($('#dicc') ? [...$('#dicc').children].map(el => [...CC.tous].find(([, e]) => e.tuile && e.tuile.el === el)).filter(Boolean).map(x => x[0]) : []);
+// un panneau se touche (il s'ouvre) ou se glisse : lâché sur un autre, ils échangent leur place ; l'ordre est gardé
+function glisserCarteChantier(b, el) {
+  let g = null;
+  const milieu = x => {
+    const q = x.getBoundingClientRect();
+    return [q.left + q.width / 2, q.top + q.height / 2];
+  };
+  b.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) return;
+    g = { id: e.pointerId, x: e.clientX, y: e.clientY, pris: false };
+  });
+  b.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x,
+      dy = e.clientY - g.y;
+    if (!g.pris) {
+      if (Math.hypot(dx, dy) < 9 || $('#dicc').children.length < 2) return;
+      g.pris = CC.prise = true;
+      try {
+        b.setPointerCapture(e.pointerId);
+      } catch (_) {}
+      el.classList.add('tenue');
+    }
+    el.style.transform = `translate(${dx}px,${dy}px) scale(1.04)`;
+  });
+  const fin = e => {
+    if (!g || e.pointerId !== g.id) return;
+    const pris = g.pris;
+    g = null;
+    if (!pris) return;
+    CC.prise = null;
+    const L = [...$('#dicc').children],
+      avant = new Map(L.map(x => [x, x.getBoundingClientRect()])),
+      [x, y] = [e.clientX, e.clientY],
+      autre = e.type === 'pointerup' && L.filter(z => z !== el).find(z => ((q = z.getBoundingClientRect()) => x > q.left && x < q.right && y > q.top && y < q.bottom)()),
+      // lâché de l'autre côté de la sphère, là où il n'y a personne : il change quand même de côté
+      cote = e.type === 'pointerup' && !autre && L.length > 1 && (x < innerWidth / 2) !== (L.indexOf(el) % 2 === 0) ? L.filter(z => z !== el && L.indexOf(z) % 2 !== L.indexOf(el) % 2).sort((a, b) => Math.abs(milieu(a)[1] - y) - Math.abs(milieu(b)[1] - y))[0] : null,
+      z = autre || cote;
+    el.classList.remove('tenue');
+    el.style.transform = '';
+    if (z) {
+      const i = L.indexOf(el),
+        j = L.indexOf(z);
+      [L[i], L[j]] = [L[j], L[i]];
+      $('#dicc').replaceChildren(...L);
+      placerPanneaux();
+      try {
+        localStorage.setItem(CC.cle, JSON.stringify(listeVue()));
+      } catch (_) {}
+    }
+    for (const k of L) {
+      const a = avant.get(k),
+        n = k.getBoundingClientRect();
+      if (Math.hypot(a.left - n.left, a.top - n.top) > 1) k.animate([{ transform: `translate(${a.left - n.left}px,${a.top - n.top}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+    // le toucher qui finit un glissé n'ouvre pas le panneau
+    el.dataset.glisse = performance.now();
+  };
+  b.addEventListener('pointerup', fin);
+  b.addEventListener('pointercancel', fin);
+}
+// à gauche, à droite, à gauche… ; de chaque côté, les panneaux se partagent la hauteur
+function placerPanneaux() {
+  const L = [...$('#dicc').children];
+  L.forEach((el, i) => {
+    const n = Math.ceil((L.length - (i % 2)) / 2),
+      h = 6 / n,
+      k = i >> 1;
+    el.style.gridArea = `${1 + k * h} / ${i % 2 ? 3 : 1} / span ${h}`;
+    el.dataset.n = n;
+    el.dataset.cote = i % 2 ? 'd' : 'g';
+  });
+}

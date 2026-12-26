@@ -81,7 +81,9 @@ function ordreGarde() {
 // les chantiers montrés : ceux des dernières 24 heures (et toujours le dernier), le plus récent d'abord, sauf ceux qu'on a rangés à la main
 function listeChantiers() {
   const F = [...CC.tous.keys()].map(s => champChantier(s, 'fiche')).sort((a, b) => (a.heure < b.heure ? 1 : -1)),
-    L = F.filter((f, i) => !i || Date.now() - Date.parse(f.heure) < 864e5).slice(0, CC.max).map(f => f.session),
+    tourne = f => !FINIS.includes(f.etat) && !ficheVieille(f),
+    // s'il y en a trop, ceux qui tournent passent d'abord
+    L = F.filter((f, i) => !i || Date.now() - Date.parse(f.heure) < 864e5).sort((a, b) => tourne(b) - tourne(a)).slice(0, CC.max).map(f => f.session),
     O = ordreGarde(),
     r = s => (O.includes(s) ? O.indexOf(s) : -1);
   return L.sort((a, b) => r(a) - r(b) || (a < b ? 1 : -1));
@@ -146,7 +148,6 @@ function disposerCentre() {
   if (mur !== CC.on || (s && s !== CC.ici)) {
     CC.on = mur;
     p.classList.toggle('centre', mur);
-    clearInterval(CH.frappe);
     clearInterval(CH.plume);
     if (s) {
       entrerChantier(s);
@@ -215,7 +216,7 @@ function tuileChantier(s) {
     c = cree('div', 'dicck'),
     ouvrir = btnAcc('diccouvrir', () => allerChantier(s)),
     prise = btnAcc('diccprise', null, ico('poignee')),
-    t = (e.tuile = { el, toile, im, n, c, ouvrir, vue: true, peint: 0, code: null, frappe: 0 });
+    t = (e.tuile = { el, toile, im, n, c, ouvrir, vue: true, peint: 0 });
   im.alt = '';
   im.hidden = c.hidden = true;
   n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''));
@@ -252,7 +253,6 @@ function majTuile(s) {
     et = f.etat === 'attend' || FINIS.includes(f.etat) ? f.etat : ficheVieille(f) ? 'pause' : 'encours',
     vus = CH.G.slice(0, k),
     note = vus.filter(x => x.no).pop(),
-    code = vus.filter(x => x.a).pop(),
     // sans 3D, la dernière photo reste ; avec, elle laisse la 3D revenir
     img = CH.P.length ? (g && g.img && performance.now() - CH.tImg < 6000 ? g.img : '') : vus.reduce((x, y) => y.img || x, ''),
     mettre = (n, x) => n.textContent !== x && (n.textContent = x);
@@ -261,32 +261,10 @@ function majTuile(s) {
   mettre(t.n.children[1], f.titre || 'Chantier');
   mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (k ? '' : 'Le travail commence…'));
   t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);
-  if (img && t.im.src !== img) t.im.src = img;
+  if (img && t.im._s !== img) t.im.src = t.im._s = img;
   t.im.hidden = !img;
   t.toile.hidden = !CH.P.length;
-  t.c.hidden = !code;
   t.el.classList.toggle('sans', !img && !CH.P.length);
-  if (code && t.code !== code) {
-    t.code = code;
-    clearInterval(t.frappe);
-    const a = code.a,
-      x = (a.x || a.m || '').replace(/^/gm, a.d ? '' : a.x ? '+ ' : '− '),
-      p = t.c.lastChild;
-    mettre(t.c.firstChild, a.s);
-    p.classList.toggle('ote', !a.x);
-    if (Date.now() - Date.parse(code.t) > 30000 || matchMedia('(prefers-reduced-motion: reduce)').matches) p.textContent = x;
-    else {
-      // il s'écrit sous les yeux, en 4 secondes au plus
-      let n = 0;
-      t.frappe = setInterval(() => {
-        n += Math.max(2, Math.ceil(x.length / 80));
-        p.textContent = x.slice(0, n);
-        p.scrollTop = p.scrollHeight;
-        if (n >= x.length) clearInterval(t.frappe);
-      }, 50);
-    }
-    p.scrollTop = p.scrollHeight;
-  }
   e.bouge = performance.now();
 }
 // le milieu de la carte, entre le titre et le code

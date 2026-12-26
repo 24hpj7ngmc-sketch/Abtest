@@ -149,14 +149,14 @@ function ouvrirDirect() {
   placerDirect();
   sceneDirect();
   try {
-    if (!CENTRE) history.replaceState(null, '', '#direct');
+    history.replaceState(null, '', '#direct');
   } catch (_) {}
   DI.dirty = true;
   let plein = false;
   try {
     plein = localStorage.getItem('atelier.direct.plein') === '1';
   } catch (_) {}
-  if (plein || CENTRE) pleinDirect(true, true);
+  if (plein) pleinDirect(true, true);
   majDirect();
   verifierDirect();
   // le chantier (12-direct2-chantier.js) : sa fiche relue toutes les 2 secondes
@@ -690,7 +690,10 @@ function gestesDirect(c) {
 function boucleDirect(now) {
   const dt = Math.min(0.1, (now - DI.tPrec) / 1000 || 0);
   if (!renderer || !DI.scene) return;
-  if (CH.on) return CC.on ? boucleCentre(now) : boucleChantier(now);
+  if (CH.on) {
+    vivreChantiers(now);
+    return CC.on ? boucleCentre(now) : boucleChantier(now);
+  }
   // les vignettes des étapes : une par image
   if (DI.vigs.length) {
     vignetteDirect(DI.vigs.shift());

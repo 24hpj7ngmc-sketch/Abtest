@@ -1,0 +1,2836 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Centre de contrôle">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e1014">
+<script>try{if(navigator.standalone)document.documentElement.classList.add('appli')}catch(e){}</script>
+<!-- pas de manifeste : l'icône de l'iPhone garde alors l'adresse entière, avec le code du Direct (voir LISEZMOI.md) -->
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" type="image/png" href="icone.png">
+<title>Centre de contrôle</title>
+<style>
+/* Centre de contrôle. Le bas de la feuille vient du Direct de l'Atelier (26/12) ; la sphère et le mur sont ici. */
+:root{color-scheme:dark;--sat:env(safe-area-inset-top);--a-bg:#030806;--a-s1:#0a1410;--a-s2:#11201a;--a-s3:#1a3127;--a-bd:#1b3529;--a-tx:#e9f7ef;--a-tx2:#96b5a5;--a-tx3:#66877a;--a-ac:#34e07f}
+html.appli{--sat:calc(env(safe-area-inset-top) + min(20px, env(safe-area-inset-top)))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--a-bg);overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:transparent;border:0;border-radius:10px;padding:0;margin:0;min-width:0;min-height:44px;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--a-ac);outline-offset:-2px}
+.ico{display:block;flex:none;width:20px;height:20px}
+#direct{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-tx);
+  font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;touch-action:pan-y;padding-bottom:env(safe-area-inset-bottom)}
+#direct[hidden],#direct [hidden]{display:none!important}
+#direct .ditete{flex:none;display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left))}
+#direct .dil1{display:flex;align-items:center;gap:10px;min-width:0}
+#direct .dietat{flex:none;display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px;border-radius:999px;background:var(--a-s2);color:var(--a-tx2);font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+#direct .dipoint{width:8px;height:8px;border-radius:50%;background:var(--a-tx3)}
+#direct[data-etat=encours] .dietat{background:rgba(239,68,68,.14);color:#fecaca}
+#direct[data-etat=encours] .dipoint{background:#ef4444;animation:dipouls 1.6s ease-out infinite}
+#direct[data-etat=fini] .dipoint{background:var(--a-ac)}
+#direct[data-etat=horsligne] .dipoint,#direct[data-etat=attente] .dipoint{background:transparent;box-shadow:inset 0 0 0 1.5px var(--a-tx3)}
+@keyframes dipouls{0%{box-shadow:0 0 0 0 rgba(239,68,68,.65)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+#direct .dinom{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:650;letter-spacing:-.01em}
+#direct .diphrase{margin:0;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#direct .diphrase:empty{display:none}
+#direct .diquand{margin:0;color:var(--a-tx3);font-size:12.5px;font-variant-numeric:tabular-nums}
+#direct .divue{position:relative;flex:1 1 auto;min-height:0;margin:0 calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));border:1px solid var(--a-bd);border-radius:14px;overflow:hidden;background:#2c3139}
+#dicv{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+#direct .divide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;background:var(--a-s1);color:var(--a-tx2);font-size:13.5px;text-align:center}
+#direct .divide .ico{width:34px;height:34px;margin-bottom:6px;color:var(--a-ac)}
+#direct .divide b{color:var(--a-tx);font-size:17px;font-weight:650}
+#direct .divide span{max-width:330px}
+#direct .dimsg{position:absolute;left:10px;right:10px;top:10px;padding:10px 12px;border-radius:10px;background:rgba(14,16,20,.88);color:#fca5a5;font-size:13px}
+#direct .dioutils{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+#direct .dioutils button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:rgba(14,16,20,.72);color:var(--a-tx2)}
+#direct .dioutils button.on{color:var(--a-ac)}
+#discene{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:8px;min-width:0;max-width:calc(100% - 222px);height:44px;padding:0 13px 0 11px;border-radius:12px;background:rgba(14,16,20,.72);color:var(--a-tx2);font-size:14px;font-weight:600}
+#discene span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#discene .ico{flex:none}
+#discene.on{color:var(--a-ac)}
+#discene[hidden],#direct.sansmodele #discene{display:none}
+#direct.plein #discene{left:calc(10px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;max-width:calc(100% - 226px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+#direct.plein{display:block;z-index:60;padding-bottom:0}
+#direct.plein .divue{position:absolute;inset:0;margin:0;border:0;border-radius:0}
+#direct.plein .ditete{position:absolute;left:0;right:0;top:0;z-index:2;padding:calc(10px + var(--sat)) calc(16px + env(safe-area-inset-right)) 26px calc(16px + env(safe-area-inset-left));background:linear-gradient(rgba(14,16,20,.82),rgba(14,16,20,.5) 62%,rgba(14,16,20,0));pointer-events:none}
+#direct.plein .dihisto{display:none}
+#direct.plein .dioutils{right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:3}
+#direct.plein.sansmodele .dioutils{display:flex}
+#direct.plein.sansmodele .dioutils #dicentre,#direct.plein.sansmodele .dioutils #ditourne{display:none}
+#direct.plein .dimsg,#direct.plein .diancien{top:auto;bottom:calc(118px + env(safe-area-inset-bottom))}
+#direct.plein .dineuf{top:auto;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3}
+#direct .dineuf{position:absolute;left:50%;top:12px;padding:7px 13px;border-radius:999px;background:var(--a-ac);color:#fff;font-size:13px;font-weight:600;opacity:0;transform:translate(-50%,8px);pointer-events:none}
+#direct .dineuf.vu{animation:dineuf 2.6s ease-out}
+@keyframes dineuf{0%{opacity:0;transform:translate(-50%,8px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+#direct .dihisto{flex:none;min-height:0;padding:10px 0 12px}
+#direct .dihtitre{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 calc(16px + env(safe-area-inset-right)) 7px calc(16px + env(safe-area-inset-left));color:var(--a-tx3);font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+#direct .diverif{font-weight:500;letter-spacing:0;text-transform:none}
+#direct .dichantier,#direct:not(.chantier) .dichimg{display:none}
+#direct.chantier.pense .diphrase{animation:dipense 1.8s ease-in-out infinite}
+@keyframes dipense{50%{opacity:.45}}
+#direct.chantier .dichantier{display:flex;flex-direction:column;gap:8px;padding:0 calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
+@media (orientation:portrait){#direct.chantier .divue{min-height:36%}#direct.chantier .dihisto{flex:0 1 auto;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}}
+#direct .dichantier input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;touch-action:none}
+#direct .dichantier input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a-ac) var(--p,0%),var(--a-s2) var(--p,0%))}
+#direct .dichantier input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#direct .direlier{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left))}
+#direct .direlier input{min-width:0;height:44px;padding:0 12px;border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s1);color:var(--a-tx);font-size:16px;-webkit-user-select:text;user-select:text}
+#direct .direlier button{min-height:44px;padding:0 18px;border-radius:12px;background:var(--a-ac);color:#fff;font-weight:650}
+#direct .direlier button:disabled{opacity:.6}
+#direct .direlier p{grid-column:1/3;margin:0;color:var(--a-tx2);font-size:13px}
+#direct .dicode{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s1);overflow:hidden}
+#direct .dicode b{padding:8px 0 6px 12px;color:var(--a-tx);font-size:12.5px;font-weight:650}
+#direct .dicode span{padding:8px 12px 6px 0;color:var(--a-tx3);font-size:12.5px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#direct .dicode pre{grid-column:1/3;min-height:36px;max-height:96px;margin:0;padding:2px 0 8px;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;color:var(--a-tx2);font:11.5px/1.55 ui-monospace,Menlo,monospace}
+#direct .dicode del,#direct .dicode ins{display:block;width:max-content;min-width:100%;box-sizing:border-box;padding:0 12px;text-decoration:none}
+#direct .dicode del{background:rgba(239,68,68,.16);color:#fca5a5}
+#direct .dicode ins{background:rgba(34,197,94,.13);color:#a7f3c0}
+#direct .dichl{display:flex;gap:8px}
+#direct .dichl button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;font-weight:600}
+#direct .dichl button.on{border-color:var(--a-ac);color:var(--a-tx)}
+#direct .dichj{display:flex;flex-direction:column;gap:4px;max-height:84px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+#direct .dichj:empty{display:none}
+#direct .dichj>b{color:var(--a-tx3);font-size:12px;font-weight:650;letter-spacing:.04em}
+#direct .dichn{flex:none;min-height:44px;padding:7px 12px;border-radius:10px;background:var(--a-s1);color:var(--a-tx2);font-size:13.5px;line-height:1.35;text-align:left}
+#direct .dichj>b+.dichn{color:var(--a-tx);box-shadow:inset 2px 0 0 var(--a-ac)}
+#direct .dinote,#direct .dicoin{display:none}
+#direct.plein.chantier .dihisto{display:none}
+#direct.plein.chantier .ditete{flex-flow:row wrap;align-items:baseline;column-gap:10px}
+#direct.plein.chantier .dil1{flex:0 0 100%}
+#direct.plein.chantier .diphrase{flex:0 1 auto;min-width:0;max-width:60%}
+#direct.plein.chantier .diquand{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#direct.plein.chantier .dioutils{z-index:6}
+#direct.plein.chantier :is(.dinote,.dicode){position:absolute;z-index:3;box-sizing:border-box;margin:0;border-radius:16px;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.34)) 50% 4px/36px 4px no-repeat border-box,rgba(14,16,20,.78);touch-action:none;cursor:grab}
+#direct.plein.chantier :is(.dinote,.dicode).tenu{cursor:grabbing;box-shadow:0 0 0 2px var(--a-ac),0 10px 26px rgba(0,0,0,.45)}
+#direct.plein.chantier .dinote{display:block;padding:0;border:solid transparent;border-width:12px 14px 8px;overflow:hidden;color:var(--a-tx);font-size:15px;line-height:21px}
+#direct .dinote:has(span:empty):has(i:empty),#direct .dinote:has(span:empty):has(i:empty)+.dicoin,#direct .dicode[hidden]+.dicoin{display:none!important}
+#direct .dinote i{font-style:normal;color:transparent}
+#direct .dinote .dipasse{display:none;color:var(--a-tx3)}
+#direct .dinote .dipasse p{margin:0}
+#direct.grandn .dinote .dipasse{display:block}
+#direct .dinote.ecrit span{box-shadow:2px 0 0 var(--a-ac)}
+#direct.plein.chantier .dicode{grid-template-rows:auto minmax(0,1fr);border-color:transparent}
+#direct.plein.chantier .dicode>:not(pre){padding-top:12px}
+#direct.plein.chantier .dicode pre{max-height:none;cursor:auto}
+#direct .dicode pre>span{display:block;width:max-content;padding:0 13px;color:var(--a-tx2);text-align:left;overflow:visible}
+#direct .dicode pre>.divient{color:var(--a-tx3)}
+#direct.plein.chantier .dicoin{display:block;position:absolute;z-index:3;width:44px;height:44px;margin:-32px 0 0 -32px;touch-action:none;cursor:nwse-resize}
+#direct .dicoin::after{content:"";position:absolute;right:14px;bottom:14px;width:13px;height:13px;border:solid rgba(255,255,255,.55);border-width:0 3px 3px 0;border-radius:0 0 13px 0}
+#direct .dicoin.tenu::after{border-color:var(--a-ac)}
+@media (orientation:landscape){
+  #direct.plein.chantier .ditete{right:50%;padding-right:12px;background:none}
+  #direct.plein.chantier .ditete::before{content:"";position:absolute;z-index:-1;left:0;top:0;bottom:0;width:100vw;background:linear-gradient(rgba(14,16,20,.82),rgba(14,16,20,.5) 62%,rgba(14,16,20,0))}
+  #direct.plein.chantier .dinote{font-size:17px;line-height:24px}
+  #direct.plein.chantier .dicode pre{font-size:13px}
+}
+#direct .dicentre,#direct .dictout{display:none}
+#direct.chantier.centre>:not(.dicentre){display:none}
+#direct.chantier.centre .dicentre{position:absolute;inset:0;display:flex;flex-direction:column}
+#direct .diccht{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 calc(6px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
+#direct.plein .diccht{padding-top:var(--sat)}
+#direct .diccht b{font-size:17px;font-weight:650}
+#direct .diccht span{flex:1;min-width:0;color:var(--a-tx2);font-size:13.5px}
+#direct .diccht button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+#direct .diccht .ico:last-child,#direct.plein .diccht .ico:first-child{display:none}
+#direct.plein .diccht .ico:last-child{display:block}
+#direct .dicc{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));overflow:hidden auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;scroll-snap-type:y proximity;scroll-padding:0 8px}
+#direct .dicc::-webkit-scrollbar{display:none}
+#direct .diccarte{position:relative;flex:0 0 calc(50% - 4px);min-height:190px;border-radius:20px;overflow:hidden;background:#20242d;scroll-snap-align:start;isolation:isolate}
+#direct .dicc[data-n="3"] .diccarte{flex-basis:calc(46% - 4px)}
+#direct .diccarte.tenue{z-index:5;box-shadow:0 0 0 2px var(--a-ac),0 16px 34px rgba(0,0,0,.5)}
+#direct .diccarte canvas,#direct .diccarte>img{position:absolute;inset:0;width:100%;height:100%}
+#direct .diccarte>img{object-fit:cover;object-position:50% 0}
+#direct .diccn{position:absolute;left:0;right:0;top:0;padding:10px 54px 26px 14px;background:linear-gradient(rgba(14,16,20,.94),rgba(14,16,20,.84) 70%,rgba(14,16,20,0))}
+#direct .diccn b{display:block;margin-top:2px;font-size:17px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#direct .diccn p{margin:1px 0 0;color:#d6dae3;font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#direct .diccetat{display:inline-flex;align-items:center;gap:6px;color:#c3c8d3;font-size:12px;font-weight:600}
+#direct .diccetat::before{content:"";width:8px;height:8px;border-radius:50%;background:#8b93a3}
+#direct [data-etat=encours] .diccetat::before{background:#ef4444;animation:dipouls 1.6s ease-out infinite}
+#direct [data-etat=attend] .diccetat{color:#fcd34d}
+#direct [data-etat=attend] .diccetat::before{background:#fbbf24}
+#direct [data-etat=enligne] .diccetat::before{background:#34d399}
+#direct .dicck{position:absolute;left:8px;right:8px;bottom:8px;padding:7px 12px 8px;border-radius:13px;background:rgba(14,16,20,.86)}
+#direct .dicck b{display:block;font-size:12px;font-weight:650;line-height:18px}
+#direct .dicck pre{max-height:36px;margin:0;overflow:hidden;color:#a7f3c0;font:11.5px/18px ui-monospace,Menlo,monospace}
+#direct .diccarte.sans .dicck pre{max-height:126px}
+/* le code tapé sous les yeux : les longues lignes reviennent à la ligne, pour voir chaque lettre arriver */
+#direct .dicode :is(ins,del,pre>span:not(.divient)){width:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#direct .dicck pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#direct .dicck ins{text-decoration:none}
+#direct .dicck del{color:#fca5a5;text-decoration:none}
+#direct pre.tape>:last-child::after{content:"";display:inline-block;width:.55em;height:1.15em;margin-left:1px;background:#a7f3c0;vertical-align:-.22em}
+#direct .diccouvrir{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;touch-action:pan-y}
+#direct .diccprise{position:absolute;right:4px;top:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#d6dae3;touch-action:none;cursor:grab}
+#direct.chantier.plusieurs:not(.centre) .dictout{position:absolute;z-index:7;right:calc(10px + env(safe-area-inset-right));top:6px;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:14px;background:rgba(38,43,54,.92);color:var(--a-tx);font-size:13.5px;font-weight:600}
+#direct.chantier.plein .dictout{top:calc(4px + var(--sat))!important}
+#direct.chantier.plusieurs .dil1{padding-right:112px}
+#direct.chantier.plusieurs .dietat{width:24px;padding:0;justify-content:center;gap:0;font-size:0}
+::view-transition-group(dichoisi){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+@media (orientation:landscape){
+  #direct .dicc{flex-direction:row;overflow:auto hidden;touch-action:pan-x;scroll-snap-type:x proximity}
+  #direct .diccouvrir{touch-action:pan-x}
+  #direct.chantier.plein.plusieurs .dictout{right:calc(50% + 10px)}
+}
+#direct .dichimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--a-s1);pointer-events:none}
+@media (orientation:landscape){
+  #direct{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr)}
+  #direct .divue{grid-column:1;grid-row:1/3;margin:6px 0 10px calc(10px + env(safe-area-inset-left))}
+  #direct .ditete{grid-column:2;grid-row:1;padding:6px calc(14px + env(safe-area-inset-right)) 8px 14px}
+  #direct .dihisto{grid-column:2;grid-row:2;overflow-y:auto;padding-top:2px}
+  #direct .dihtitre{padding:0 calc(14px + env(safe-area-inset-right)) 6px 14px}
+          }
+/* le centre : la sphère au milieu, un panneau par chantier à gauche et à droite, rien en bas. Pensé couché, utilisable debout. */
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+#direct .dicentre #sphere{position:absolute;inset:0;width:100%;height:100%;border-radius:0;overflow:hidden;background:none}
+#sphere canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#direct #sphere .diccht{position:absolute;left:50%;top:max(10px,var(--sat));transform:translateX(-50%);display:block;width:calc(100% - 2*var(--pan) - 36px - env(safe-area-inset-left) - env(safe-area-inset-right));min-height:0;padding:0;text-align:center;text-shadow:0 0 10px #030806,0 0 4px #030806}
+#direct #sphere .diccht>b{display:block;font-size:16px;font-weight:650}
+#direct #sphere .diccht>span{display:block;font-size:13px}
+#direct #sphere{touch-action:none}
+#direct #dit{margin:7px 0 0;color:var(--a-tx);font-size:15px;line-height:1.35;text-wrap:balance}
+#direct #dit b{display:block;margin-bottom:1px;color:var(--a-ac);font-size:13px;font-weight:600}
+#direct #dit span{color:var(--a-tx);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#direct .dicentre{--pan:clamp(200px,29vw,360px)}
+#direct .dicentre .dicc{position:absolute;inset:0;display:grid;grid-template-columns:var(--pan) minmax(0,1fr) var(--pan);grid-template-rows:repeat(6,minmax(0,1fr));gap:0;margin:0;padding:max(10px,var(--sat)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:visible;pointer-events:none;touch-action:none}
+#direct .dicentre .diccarte{min-height:0;margin:4px 0;border-radius:18px;background:rgba(9,20,15,.86);box-shadow:inset 0 0 0 1px rgba(52,224,127,.22);pointer-events:auto}
+#direct .dicentre .diccarte.tenue{box-shadow:0 0 0 2px var(--a-ac),0 18px 40px rgba(0,0,0,.6)}
+#direct .dicentre .diccarte[data-etat=attend]{box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.75)}
+#direct .diccouvrir{touch-action:none}
+#direct .diccn{padding-right:14px;padding-bottom:22px;background:linear-gradient(rgba(3,10,7,.94),rgba(3,10,7,.8) 70%,rgba(3,10,7,0))}
+#direct .diccn b{font-size:15.5px}
+#direct .dicck{background:rgba(3,10,7,.86)}
+#direct .dicck pre{max-height:54px}
+#direct .dicck b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#direct .dicentre .diccarte[data-etat=encours]{box-shadow:inset 0 0 0 1.5px var(--a-ac),0 0 22px rgba(52,224,127,.28)}
+#direct .diccarte.sans .dicck pre{max-height:90px}
+@media (orientation:landscape) and (max-height:620px){
+  /* à deux ou trois du même côté : le visuel à gauche, le texte et le code à droite */
+  #direct .diccarte:is([data-n="2"],[data-n="3"]):not(.sans) :is(canvas,img){width:40%}
+  #direct .diccarte:is([data-n="2"],[data-n="3"]) :is(canvas,img){position:absolute;inset:0 auto 0 0;height:100%}
+  #direct .diccarte:is([data-n="2"],[data-n="3"]):not(.sans) :is(.diccn,.dicck){left:40%}
+  #direct .diccarte:is([data-n="2"],[data-n="3"]) .diccn{padding:9px 10px 4px 12px;background:none}
+  #direct .diccarte:is([data-n="2"],[data-n="3"]) .diccn b{font-size:14.5px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  #direct .diccarte:is([data-n="2"],[data-n="3"]):not(.sans) .diccn p{display:none}
+  #direct .diccarte:is([data-n="2"],[data-n="3"]) .dicck{right:0;bottom:0;padding:4px 10px 8px 12px;background:none}
+  #direct .diccarte[data-n="2"] .dicck pre{max-height:36px}
+  #direct .diccarte[data-n="3"] .diccn b{-webkit-line-clamp:1}
+  #direct .diccarte[data-n="3"] .dicck b{display:none}
+  #direct .diccarte[data-n="3"] .dicck pre{max-height:36px}
+}
+#direct .dicentre .direlier{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(480px,calc(100% - 32px));padding:0;z-index:3}
+#direct .direlier button{color:#04140b}
+@media (orientation:portrait){
+  #direct .dicentre{--pan:112px}
+  #direct #sphere .diccht{width:calc(100% - 32px);top:calc(12px + var(--sat))}
+  #direct .dicentre .dicc{padding:calc(150px + var(--sat)) 8px max(16px,env(safe-area-inset-bottom))}
+  #direct .diccn{padding:8px 10px 18px}
+  #direct .diccn b{font-size:13.5px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  #direct .diccn p{display:none}
+  #direct .diccetat{font-size:11.5px}
+  #direct .dicck{left:5px;right:5px;bottom:5px;padding:5px 8px 6px}
+  #direct .dicentre .diccarte{max-height:250px;align-self:center;height:calc(100% - 8px)}
+}
+</style>
+</head>
+<body>
+<script>// three-lite : un sous-ensemble de l'API three.js r128, écrit pour l'APERÇU LOCAL uniquement (WebGL2).
+// Il sert à faire tourner le jeu dans le navigateur de test (sans accès à internet) et à voir ce qu'on modélise.
+// Le jeu publié, lui, charge le vrai three.js r128. Tout ce qui est ici doit donc se comporter COMME three r128
+// (repères, ordre des rotations, sens des faces, éclairage Lambert/Phong sans conversion de couleur).
+(function(){
+'use strict';
+const T={REVISION:'lite-128'};
+// ---------------------------------------------------------------- maths
+class Vector2{constructor(x=0,y=0){this.x=x;this.y=y;}set(x,y){this.x=x;this.y=y;return this;}copy(v){this.x=v.x;this.y=v.y;return this;}clone(){return new Vector2(this.x,this.y);}setScalar(s){this.x=this.y=s;return this;}}
+class Vector3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;}
+  set(x,y,z){this.x=x;this.y=y;this.z=z===undefined?this.z:z;return this;}setScalar(s){this.x=this.y=this.z=s;return this;}
+  copy(v){this.x=v.x;this.y=v.y;this.z=v.z;return this;}clone(){return new Vector3(this.x,this.y,this.z);}
+  add(v){this.x+=v.x;this.y+=v.y;this.z+=v.z;return this;}sub(v){this.x-=v.x;this.y-=v.y;this.z-=v.z;return this;}
+  addVectors(a,b){this.x=a.x+b.x;this.y=a.y+b.y;this.z=a.z+b.z;return this;}subVectors(a,b){this.x=a.x-b.x;this.y=a.y-b.y;this.z=a.z-b.z;return this;}
+  addScaledVector(v,s){this.x+=v.x*s;this.y+=v.y*s;this.z+=v.z*s;return this;}multiplyScalar(s){this.x*=s;this.y*=s;this.z*=s;return this;}divideScalar(s){return this.multiplyScalar(1/s);}
+  multiply(v){this.x*=v.x;this.y*=v.y;this.z*=v.z;return this;}negate(){this.x=-this.x;this.y=-this.y;this.z=-this.z;return this;}
+  dot(v){return this.x*v.x+this.y*v.y+this.z*v.z;}lengthSq(){return this.x*this.x+this.y*this.y+this.z*this.z;}length(){return Math.sqrt(this.lengthSq());}
+  normalize(){const l=this.length()||1;return this.multiplyScalar(1/l);}distanceTo(v){return Math.hypot(this.x-v.x,this.y-v.y,this.z-v.z);}
+  cross(v){return this.crossVectors(this,v);}crossVectors(a,b){const ax=a.x,ay=a.y,az=a.z,bx=b.x,by=b.y,bz=b.z;this.x=ay*bz-az*by;this.y=az*bx-ax*bz;this.z=ax*by-ay*bx;return this;}
+  lerp(v,t){this.x+=(v.x-this.x)*t;this.y+=(v.y-this.y)*t;this.z+=(v.z-this.z)*t;return this;}equals(v){return v.x===this.x&&v.y===this.y&&v.z===this.z;}
+  applyMatrix4(m){const e=m.elements,x=this.x,y=this.y,z=this.z,w=1/(e[3]*x+e[7]*y+e[11]*z+e[15]);this.x=(e[0]*x+e[4]*y+e[8]*z+e[12])*w;this.y=(e[1]*x+e[5]*y+e[9]*z+e[13])*w;this.z=(e[2]*x+e[6]*y+e[10]*z+e[14])*w;return this;}
+  setFromMatrixPosition(m){const e=m.elements;this.x=e[12];this.y=e[13];this.z=e[14];return this;}toArray(a=[],o=0){a[o]=this.x;a[o+1]=this.y;a[o+2]=this.z;return a;}fromArray(a,o=0){this.x=a[o];this.y=a[o+1];this.z=a[o+2];return this;}}
+class Euler{constructor(x=0,y=0,z=0,order='XYZ'){this.x=x;this.y=y;this.z=z;this.order=order;}set(x,y,z,order){this.x=x;this.y=y;this.z=z;if(order)this.order=order;return this;}copy(e){this.x=e.x;this.y=e.y;this.z=e.z;this.order=e.order;return this;}clone(){return new Euler(this.x,this.y,this.z,this.order);}
+  setFromRotationMatrix(m,order){const te=m.elements,m11=te[0],m12=te[4],m13=te[8],m21=te[1],m22=te[5],m23=te[9],m31=te[2],m32=te[6],m33=te[10],cl=v=>Math.max(-1,Math.min(1,v));order=order||this.order;
+    if(order==='YXZ'){this.x=Math.asin(-cl(m23));if(Math.abs(m23)<.9999999){this.y=Math.atan2(m13,m33);this.z=Math.atan2(m21,m22);}else{this.y=Math.atan2(-m31,m11);this.z=0;}}
+    else{this.y=Math.asin(cl(m13));if(Math.abs(m13)<.9999999){this.x=Math.atan2(-m23,m33);this.z=Math.atan2(-m12,m11);}else{this.x=Math.atan2(m32,m22);this.z=0;}}
+    this.order=order;return this;}}
+class Matrix4{constructor(){this.elements=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);}
+  identity(){this.elements.set([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);return this;}copy(m){this.elements.set(m.elements);return this;}clone(){return new Matrix4().copy(this);}
+  multiplyMatrices(a,b){const ae=a.elements,be=b.elements,o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=ae[r]*be[c*4]+ae[4+r]*be[c*4+1]+ae[8+r]*be[c*4+2]+ae[12+r]*be[c*4+3];this.elements.set(o);return this;}
+  multiply(m){return this.multiplyMatrices(this,m);}premultiply(m){return this.multiplyMatrices(m,this);}
+  // three : 'XYZ' = Rx·Ry·Rz, 'YXZ' = Ry·Rx·Rz, etc.
+  makeRotationFromEuler(eu){const X=(a)=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,c,-s,0,s,c];},Y=(a)=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,1,0,-s,0,c];},Z=(a)=>{const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,s,c,0,0,0,1];};
+    const mm=(a,b)=>{const o=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)o[r*3+c]=a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c];return o;},M={X:X(eu.x),Y:Y(eu.y),Z:Z(eu.z)},o=eu.order||'XYZ',r=mm(mm(M[o[0]],M[o[1]]),M[o[2]]),e=this.elements;
+    e[0]=r[0];e[4]=r[1];e[8]=r[2];e[1]=r[3];e[5]=r[4];e[9]=r[5];e[2]=r[6];e[6]=r[7];e[10]=r[8];e[3]=e[7]=e[11]=e[12]=e[13]=e[14]=0;e[15]=1;return this;}
+  compose(p,eu,s){this.makeRotationFromEuler(eu);const e=this.elements;e[0]*=s.x;e[1]*=s.x;e[2]*=s.x;e[4]*=s.y;e[5]*=s.y;e[6]*=s.y;e[8]*=s.z;e[9]*=s.z;e[10]*=s.z;e[12]=p.x;e[13]=p.y;e[14]=p.z;return this;}
+  setPosition(x,y,z){const e=this.elements;if(x&&x.x!==undefined){e[12]=x.x;e[13]=x.y;e[14]=x.z;}else{e[12]=x;e[13]=y;e[14]=z;}return this;}
+  determinant(){const e=this.elements;return e[0]*(e[5]*e[10]-e[9]*e[6])-e[4]*(e[1]*e[10]-e[9]*e[2])+e[8]*(e[1]*e[6]-e[5]*e[2]);} // partie 3x3 (suffit pour le sens des faces)
+  invert(){const m=this.elements,inv=new Float32Array(16);
+    inv[0]=m[5]*m[10]*m[15]-m[5]*m[11]*m[14]-m[9]*m[6]*m[15]+m[9]*m[7]*m[14]+m[13]*m[6]*m[11]-m[13]*m[7]*m[10];inv[4]=-m[4]*m[10]*m[15]+m[4]*m[11]*m[14]+m[8]*m[6]*m[15]-m[8]*m[7]*m[14]-m[12]*m[6]*m[11]+m[12]*m[7]*m[10];
+    inv[8]=m[4]*m[9]*m[15]-m[4]*m[11]*m[13]-m[8]*m[5]*m[15]+m[8]*m[7]*m[13]+m[12]*m[5]*m[11]-m[12]*m[7]*m[9];inv[12]=-m[4]*m[9]*m[14]+m[4]*m[10]*m[13]+m[8]*m[5]*m[14]-m[8]*m[6]*m[13]-m[12]*m[5]*m[10]+m[12]*m[6]*m[9];
+    inv[1]=-m[1]*m[10]*m[15]+m[1]*m[11]*m[14]+m[9]*m[2]*m[15]-m[9]*m[3]*m[14]-m[13]*m[2]*m[11]+m[13]*m[3]*m[10];inv[5]=m[0]*m[10]*m[15]-m[0]*m[11]*m[14]-m[8]*m[2]*m[15]+m[8]*m[3]*m[14]+m[12]*m[2]*m[11]-m[12]*m[3]*m[10];
+    inv[9]=-m[0]*m[9]*m[15]+m[0]*m[11]*m[13]+m[8]*m[1]*m[15]-m[8]*m[3]*m[13]-m[12]*m[1]*m[11]+m[12]*m[3]*m[9];inv[13]=m[0]*m[9]*m[14]-m[0]*m[10]*m[13]-m[8]*m[1]*m[14]+m[8]*m[2]*m[13]+m[12]*m[1]*m[10]-m[12]*m[2]*m[9];
+    inv[2]=m[1]*m[6]*m[15]-m[1]*m[7]*m[14]-m[5]*m[2]*m[15]+m[5]*m[3]*m[14]+m[13]*m[2]*m[7]-m[13]*m[3]*m[6];inv[6]=-m[0]*m[6]*m[15]+m[0]*m[7]*m[14]+m[4]*m[2]*m[15]-m[4]*m[3]*m[14]-m[12]*m[2]*m[7]+m[12]*m[3]*m[6];
+    inv[10]=m[0]*m[5]*m[15]-m[0]*m[7]*m[13]-m[4]*m[1]*m[15]+m[4]*m[3]*m[13]+m[12]*m[1]*m[7]-m[12]*m[3]*m[5];inv[14]=-m[0]*m[5]*m[14]+m[0]*m[6]*m[13]+m[4]*m[1]*m[14]-m[4]*m[2]*m[13]-m[12]*m[1]*m[6]+m[12]*m[2]*m[5];
+    inv[3]=-m[1]*m[6]*m[11]+m[1]*m[7]*m[10]+m[5]*m[2]*m[11]-m[5]*m[3]*m[10]-m[9]*m[2]*m[7]+m[9]*m[3]*m[6];inv[7]=m[0]*m[6]*m[11]-m[0]*m[7]*m[10]-m[4]*m[2]*m[11]+m[4]*m[3]*m[10]+m[8]*m[2]*m[7]-m[8]*m[3]*m[6];
+    inv[11]=-m[0]*m[5]*m[11]+m[0]*m[7]*m[9]+m[4]*m[1]*m[11]-m[4]*m[3]*m[9]-m[8]*m[1]*m[7]+m[8]*m[3]*m[5];inv[15]=m[0]*m[5]*m[10]-m[0]*m[6]*m[9]-m[4]*m[1]*m[10]+m[4]*m[2]*m[9]+m[8]*m[1]*m[6]-m[8]*m[2]*m[5];
+    let det=m[0]*inv[0]+m[1]*inv[4]+m[2]*inv[8]+m[3]*inv[12];det=det?1/det:0;for(let i=0;i<16;i++)this.elements[i]=inv[i]*det;return this;}
+  lookAt(eye,target,up){const z=new Vector3().subVectors(eye,target);if(z.lengthSq()===0)z.z=1;z.normalize();const x=new Vector3().crossVectors(up,z);if(x.lengthSq()===0){if(Math.abs(up.z)===1)z.x+=.0001;else z.z+=.0001;z.normalize();x.crossVectors(up,z);}x.normalize();const y=new Vector3().crossVectors(z,x),e=this.elements;
+    e[0]=x.x;e[4]=y.x;e[8]=z.x;e[1]=x.y;e[5]=y.y;e[9]=z.y;e[2]=x.z;e[6]=y.z;e[10]=z.z;return this;}
+  makePerspective(fov,aspect,near,far){const t=near*Math.tan(fov*Math.PI/360),r=t*aspect,e=this.elements;e.fill(0);e[0]=near/r;e[5]=near/t;e[10]=-(far+near)/(far-near);e[11]=-1;e[14]=-2*far*near/(far-near);return this;}
+  makeOrthographic(l,r,t,b,n,f){const e=this.elements;e.fill(0);e[0]=2/(r-l);e[5]=2/(t-b);e[10]=-2/(f-n);e[12]=-(r+l)/(r-l);e[13]=-(t+b)/(t-b);e[14]=-(f+n)/(f-n);e[15]=1;return this;}}
+let _cx=null;
+class Color{constructor(r,g,b){this.r=1;this.g=1;this.b=1;if(g===undefined&&b===undefined){if(r!==undefined)this.set(r);}else this.setRGB(r,g,b);}
+  set(v){if(v&&v.isColor)this.copy(v);else if(typeof v==='number')this.setHex(v);else if(typeof v==='string')this.setStyle(v);return this;}
+  setHex(h){h=Math.floor(h);this.r=(h>>16&255)/255;this.g=(h>>8&255)/255;this.b=(h&255)/255;return this;}setRGB(r,g,b){this.r=r;this.g=g;this.b=b;return this;}
+  setStyle(s){if(!_cx)_cx=document.createElement('canvas').getContext('2d');_cx.fillStyle='#000';_cx.fillStyle=s;const f=_cx.fillStyle;if(f[0]==='#')return this.setHex(parseInt(f.slice(1),16));const m=f.match(/[\d.]+/g);return this.setRGB(m[0]/255,m[1]/255,m[2]/255);}
+  getHex(){return Math.round(Math.max(0,Math.min(1,this.r))*255)<<16^Math.round(Math.max(0,Math.min(1,this.g))*255)<<8^Math.round(Math.max(0,Math.min(1,this.b))*255);}
+  copy(c){this.r=c.r;this.g=c.g;this.b=c.b;return this;}clone(){return new Color(this.r,this.g,this.b);}multiplyScalar(s){this.r*=s;this.g*=s;this.b*=s;return this;}multiply(c){this.r*=c.r;this.g*=c.g;this.b*=c.b;return this;}
+  lerp(c,t){this.r+=(c.r-this.r)*t;this.g+=(c.g-this.g)*t;this.b+=(c.b-this.b)*t;return this;}}
+Color.prototype.isColor=true;
+// ---------------------------------------------------------------- graphe de scène
+let _id=1;const _up=new Vector3(0,1,0);
+class Object3D{constructor(){this.id=_id++;this.parent=null;this.children=[];this.position=new Vector3();this.rotation=new Euler();this.scale=new Vector3(1,1,1);this.up=new Vector3(0,1,0);this.matrix=new Matrix4();this.matrixWorld=new Matrix4();
+    this.visible=true;this.castShadow=false;this.receiveShadow=false;this.frustumCulled=true;this.renderOrder=0;this.userData={};this.name='';}
+  add(o){if(o.parent)o.parent.remove(o);o.parent=this;this.children.push(o);return this;}remove(o){const i=this.children.indexOf(o);if(i>=0){this.children.splice(i,1);o.parent=null;}return this;}
+  updateMatrix(){this.matrix.compose(this.position,this.rotation,this.scale);}
+  updateMatrixWorld(){this.updateMatrix();if(this.parent)this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);else this.matrixWorld.copy(this.matrix);for(const c of this.children)c.updateMatrixWorld();}
+  lookAt(x,y,z){const t=x&&x.x!==undefined?x:new Vector3(x,y,z),m=new Matrix4();if(this.isCamera||this.isLight)m.lookAt(this.position,t,this.up);else m.lookAt(t,this.position,this.up);this.rotation.setFromRotationMatrix(m,this.rotation.order);}
+  traverse(f){f(this);for(const c of this.children)c.traverse(f);}getWorldPosition(v){return v.setFromMatrixPosition(this.matrixWorld);}}
+Object3D.prototype.isObject3D=true;
+class Group extends Object3D{}Group.prototype.isGroup=true;
+class Scene extends Object3D{constructor(){super();this.background=null;this.fog=null;}}Scene.prototype.isScene=true;
+class Mesh extends Object3D{constructor(g,m){super();this.geometry=g;this.material=m;}}Mesh.prototype.isMesh=true;
+class InstancedMesh extends Mesh{constructor(g,m,n){super(g,m);this.count=n;this.instanceMatrix=new BufferAttribute(new Float32Array(n*16),16);}setMatrixAt(i,m){this.instanceMatrix.array.set(m.elements,i*16);this.instanceMatrix.version++;}getMatrixAt(i,m){m.elements.set(this.instanceMatrix.array.subarray(i*16,i*16+16));}}InstancedMesh.prototype.isInstancedMesh=true;
+class Sprite extends Object3D{constructor(m){super();this.material=m||new SpriteMaterial();this.center=new Vector2(.5,.5);}}Sprite.prototype.isSprite=true;
+class Camera extends Object3D{constructor(){super();this.projectionMatrix=new Matrix4();this.matrixWorldInverse=new Matrix4();}}Camera.prototype.isCamera=true;
+class PerspectiveCamera extends Camera{constructor(fov=50,aspect=1,near=.1,far=2000){super();this.fov=fov;this.aspect=aspect;this.near=near;this.far=far;this.updateProjectionMatrix();}updateProjectionMatrix(){this.projectionMatrix.makePerspective(this.fov,this.aspect,this.near,this.far);}}
+class Light extends Object3D{constructor(c,i=1){super();this.color=new Color(c===undefined?0xffffff:c);this.intensity=i;}}Light.prototype.isLight=true;
+class AmbientLight extends Light{}AmbientLight.prototype.isAmbientLight=true;
+class HemisphereLight extends Light{constructor(s,g,i){super(s,i);this.groundColor=new Color(g===undefined?0xffffff:g);this.position.set(0,1,0);}}HemisphereLight.prototype.isHemisphereLight=true;
+class DirectionalLight extends Light{constructor(c,i){super(c,i);this.position.set(0,1,0);this.target=new Object3D();this.shadow={mapSize:new Vector2(512,512),camera:{left:-5,right:5,top:5,bottom:-5,near:.5,far:500},bias:0,normalBias:0,radius:1};}}DirectionalLight.prototype.isDirectionalLight=true;
+class PointLight extends Light{constructor(c,i,d=0,decay=1){super(c,i);this.distance=d;this.decay=decay;}}PointLight.prototype.isPointLight=true;
+class Fog{constructor(c,n=1,f=1000){this.color=new Color(c);this.near=n;this.far=f;}}
+// ---------------------------------------------------------------- géométrie
+class BufferAttribute{constructor(a,n){this.array=a;this.itemSize=n;this.count=a.length/n;this.version=1;}set needsUpdate(v){if(v)this.version++;}getX(i){return this.array[i*this.itemSize];}getY(i){return this.array[i*this.itemSize+1];}getZ(i){return this.array[i*this.itemSize+2];}setXYZ(i,x,y,z){const o=i*this.itemSize;this.array[o]=x;this.array[o+1]=y;this.array[o+2]=z;return this;}}
+class Float32BufferAttribute extends BufferAttribute{constructor(a,n){super(a instanceof Float32Array?a:new Float32Array(a),n);}}
+class Uint16BufferAttribute extends BufferAttribute{constructor(a,n){super(a instanceof Uint16Array?a:new Uint16Array(a),n);}}
+class Uint32BufferAttribute extends BufferAttribute{constructor(a,n){super(a instanceof Uint32Array?a:new Uint32Array(a),n);}}
+class BufferGeometry{constructor(){this.id=_id++;this.attributes={};this.index=null;this.boundingSphere=null;}
+  setAttribute(n,a){this.attributes[n]=a;return this;}getAttribute(n){return this.attributes[n];}deleteAttribute(n){delete this.attributes[n];return this;}
+  setIndex(i){this.index=Array.isArray(i)?new (Math.max.apply(null,i.length?i:[0])>65535?Uint32BufferAttribute:Uint16BufferAttribute)(i,1):i;return this;}
+  toNonIndexed(){if(!this.index)return this.clone();const g=new BufferGeometry(),ix=this.index.array;for(const k in this.attributes){const a=this.attributes[k],n=a.itemSize,o=new Float32Array(ix.length*n);for(let i=0;i<ix.length;i++)for(let j=0;j<n;j++)o[i*n+j]=a.array[ix[i]*n+j];g.setAttribute(k,new BufferAttribute(o,n));}return g;}
+  clone(){const g=new BufferGeometry();for(const k in this.attributes){const a=this.attributes[k];g.setAttribute(k,new BufferAttribute(a.array.slice(),a.itemSize));}if(this.index)g.index=new BufferAttribute(this.index.array.slice(),1);return g;}
+  computeVertexNormals(){const p=this.attributes.position;if(!p)return;const n=new Float32Array(p.count*3),ix=this.index?this.index.array:null,cnt=ix?ix.length:p.count,P=p.array;
+    for(let i=0;i<cnt;i+=3){const a=ix?ix[i]:i,b=ix?ix[i+1]:i+1,c=ix?ix[i+2]:i+2,ax=P[a*3],ay=P[a*3+1],az=P[a*3+2],ux=P[b*3]-ax,uy=P[b*3+1]-ay,uz=P[b*3+2]-az,vx=P[c*3]-ax,vy=P[c*3+1]-ay,vz=P[c*3+2]-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+      for(const q of[a,b,c]){n[q*3]+=nx;n[q*3+1]+=ny;n[q*3+2]+=nz;}}
+    for(let i=0;i<n.length;i+=3){const l=Math.hypot(n[i],n[i+1],n[i+2])||1;n[i]/=l;n[i+1]/=l;n[i+2]/=l;}this.setAttribute('normal',new BufferAttribute(n,3));}
+  applyMatrix4(m){const p=this.attributes.position,e=m.elements,v=new Vector3();for(let i=0;i<p.count;i++){v.fromArray(p.array,i*3).applyMatrix4(m).toArray(p.array,i*3);}p.version++;
+    const n=this.attributes.normal;if(n){const it=new Matrix4().copy(m).invert().elements;for(let i=0;i<n.count;i++){const x=n.array[i*3],y=n.array[i*3+1],z=n.array[i*3+2],a=it[0]*x+it[1]*y+it[2]*z,b=it[4]*x+it[5]*y+it[6]*z,c=it[8]*x+it[9]*y+it[10]*z,l=Math.hypot(a,b,c)||1;n.array[i*3]=a/l;n.array[i*3+1]=b/l;n.array[i*3+2]=c/l;}n.version++;}return this;}
+  translate(x,y,z){const p=this.attributes.position.array;for(let i=0;i<p.length;i+=3){p[i]+=x;p[i+1]+=y;p[i+2]+=z;}this.attributes.position.version++;return this;}
+  scale(x,y,z){const p=this.attributes.position.array;for(let i=0;i<p.length;i+=3){p[i]*=x;p[i+1]*=y;p[i+2]*=z;}this.attributes.position.version++;return this;}
+  rotateX(a){return this.applyMatrix4(new Matrix4().makeRotationFromEuler(new Euler(a,0,0)));}rotateY(a){return this.applyMatrix4(new Matrix4().makeRotationFromEuler(new Euler(0,a,0)));}rotateZ(a){return this.applyMatrix4(new Matrix4().makeRotationFromEuler(new Euler(0,0,a)));}
+  computeBoundingSphere(){this.boundingSphere={radius:1};}computeBoundingBox(){}dispose(){this._gone=true;}}
+BufferGeometry.prototype.isBufferGeometry=true;
+function build(g,P,N,U,I){g.setAttribute('position',new Float32BufferAttribute(P,3));g.setAttribute('normal',new Float32BufferAttribute(N,3));g.setAttribute('uv',new Float32BufferAttribute(U,2));if(I)g.setIndex(I);return g;}
+class BoxGeometry extends BufferGeometry{constructor(w=1,h=1,d=1){super();const P=[],N=[],U=[],I=[];let n=0;
+    const pl=(u,v,wA,ud,vd,W,Hh,D)=>{const hw=W/2,hh=Hh/2,hd=D/2;for(let iy=0;iy<2;iy++)for(let ix=0;ix<2;ix++){const p=[0,0,0];p[u]=(ix*W-hw)*ud;p[v]=(iy*Hh-hh)*vd;p[wA]=hd;P.push(p[0],p[1],p[2]);const q=[0,0,0];q[wA]=D>0?1:-1;N.push(q[0],q[1],q[2]);U.push(ix,1-iy);}
+      I.push(n,n+2,n+1,n+2,n+3,n+1);n+=4;};
+    pl(2,1,0,-1,-1,d,h,w);pl(2,1,0,1,-1,d,h,-w);pl(0,2,1,1,1,w,d,h);pl(0,2,1,1,-1,w,d,-h);pl(0,1,2,1,-1,w,h,d);pl(0,1,2,-1,-1,w,h,-d);build(this,P,N,U,I);}}
+class SphereGeometry extends BufferGeometry{constructor(r=1,ws=8,hs=6,ps=0,pl=Math.PI*2,ts=0,tl=Math.PI){super();ws=Math.max(3,Math.floor(ws));hs=Math.max(2,Math.floor(hs));const P=[],N=[],U=[],I=[],grid=[],te=Math.min(ts+tl,Math.PI);let idx=0;
+    for(let iy=0;iy<=hs;iy++){const row=[],v=iy/hs;for(let ix=0;ix<=ws;ix++){const u=ix/ws,x=-r*Math.cos(ps+u*pl)*Math.sin(ts+v*tl),y=r*Math.cos(ts+v*tl),z=r*Math.sin(ps+u*pl)*Math.sin(ts+v*tl);P.push(x,y,z);const l=Math.hypot(x,y,z)||1;N.push(x/l,y/l,z/l);U.push(u,1-v);row.push(idx++);}grid.push(row);}
+    for(let iy=0;iy<hs;iy++)for(let ix=0;ix<ws;ix++){const a=grid[iy][ix+1],b=grid[iy][ix],c=grid[iy+1][ix],d=grid[iy+1][ix+1];if(iy!==0||ts>0)I.push(a,b,d);if(iy!==hs-1||te<Math.PI)I.push(b,c,d);}build(this,P,N,U,I);}}
+class CylinderGeometry extends BufferGeometry{constructor(rt=1,rb=1,h=1,rs=8,hs=1,open=false,ts=0,tl=Math.PI*2){super();rs=Math.floor(rs);hs=Math.floor(hs);const P=[],N=[],U=[],I=[],hh=h/2,slope=(rb-rt)/h,ia=[];let idx=0;
+    for(let y=0;y<=hs;y++){const row=[],v=y/hs,rad=v*(rb-rt)+rt;for(let x=0;x<=rs;x++){const u=x/rs,th=u*tl+ts,s=Math.sin(th),c=Math.cos(th);P.push(rad*s,-v*h+hh,rad*c);const l=Math.hypot(s,slope,c);N.push(s/l,slope/l,c/l);U.push(u,1-v);row.push(idx++);}ia.push(row);}
+    for(let x=0;x<rs;x++)for(let y=0;y<hs;y++){const a=ia[y][x],b=ia[y+1][x],c=ia[y+1][x+1],d=ia[y][x+1];I.push(a,b,d,b,c,d);}
+    const cap=top=>{const cs=idx,rad=top?rt:rb,sg=top?1:-1;for(let x=1;x<=rs;x++){P.push(0,hh*sg,0);N.push(0,sg,0);U.push(.5,.5);idx++;}const ce=idx;
+      for(let x=0;x<=rs;x++){const th=x/rs*tl+ts,c=Math.cos(th),s=Math.sin(th);P.push(rad*s,hh*sg,rad*c);N.push(0,sg,0);U.push(c*.5+.5,s*.5*sg+.5);idx++;}
+      for(let x=0;x<rs;x++){const c=cs+x,i=ce+x;if(top)I.push(i,i+1,c);else I.push(i+1,i,c);}};
+    if(!open){if(rt>0)cap(true);if(rb>0)cap(false);}build(this,P,N,U,I);}}
+class ConeGeometry extends CylinderGeometry{constructor(r=1,h=1,rs=8,hs=1,open=false,ts=0,tl=Math.PI*2){super(0,r,h,rs,hs,open,ts,tl);}}
+class TorusGeometry extends BufferGeometry{constructor(R=1,t=.4,rs=8,ts=6,arc=Math.PI*2){super();rs=Math.floor(rs);ts=Math.floor(ts);const P=[],N=[],U=[],I=[];
+    for(let j=0;j<=rs;j++)for(let i=0;i<=ts;i++){const u=i/ts*arc,v=j/rs*Math.PI*2,x=(R+t*Math.cos(v))*Math.cos(u),y=(R+t*Math.cos(v))*Math.sin(u),z=t*Math.sin(v);P.push(x,y,z);const cx=R*Math.cos(u),cy=R*Math.sin(u),l=Math.hypot(x-cx,y-cy,z)||1;N.push((x-cx)/l,(y-cy)/l,z/l);U.push(i/ts,j/rs);}
+    for(let j=1;j<=rs;j++)for(let i=1;i<=ts;i++){const a=(ts+1)*j+i-1,b=(ts+1)*(j-1)+i-1,c=(ts+1)*(j-1)+i,d=(ts+1)*j+i;I.push(a,b,d,b,c,d);}build(this,P,N,U,I);}}
+class CircleGeometry extends BufferGeometry{constructor(r=1,s=8,ts=0,tl=Math.PI*2){super();s=Math.max(3,s);const P=[0,0,0],N=[0,0,1],U=[.5,.5],I=[];for(let i=0;i<=s;i++){const a=ts+i/s*tl;P.push(r*Math.cos(a),r*Math.sin(a),0);N.push(0,0,1);U.push(Math.cos(a)*.5+.5,Math.sin(a)*.5+.5);}for(let i=1;i<=s;i++)I.push(i,i+1,0);build(this,P,N,U,I);}}
+class RingGeometry extends BufferGeometry{constructor(ri=.5,ro=1,ts=8,ps=1,st=0,tl=Math.PI*2){super();ts=Math.max(3,ts);ps=Math.max(1,ps);const P=[],N=[],U=[],I=[];let rad=ri;const step=(ro-ri)/ps;
+    for(let j=0;j<=ps;j++){for(let i=0;i<=ts;i++){const a=st+i/ts*tl,x=rad*Math.cos(a),y=rad*Math.sin(a);P.push(x,y,0);N.push(0,0,1);U.push((x/ro+1)/2,(y/ro+1)/2);}rad+=step;}
+    for(let j=0;j<ps;j++){const o=j*(ts+1);for(let i=0;i<ts;i++){const s=i+o,a=s,b=s+ts+1,c=s+ts+2,d=s+1;I.push(a,b,d,b,c,d);}}build(this,P,N,U,I);}}
+class PlaneGeometry extends BufferGeometry{constructor(w=1,h=1,ws=1,hs=1){super();const P=[],N=[],U=[],I=[];for(let iy=0;iy<=hs;iy++)for(let ix=0;ix<=ws;ix++){P.push(ix/ws*w-w/2,-(iy/hs*h-h/2),0);N.push(0,0,1);U.push(ix/ws,1-iy/hs);}
+    for(let iy=0;iy<hs;iy++)for(let ix=0;ix<ws;ix++){const a=ix+(ws+1)*iy,b=ix+(ws+1)*(iy+1),c=ix+1+(ws+1)*(iy+1),d=ix+1+(ws+1)*iy;I.push(a,b,d,b,c,d);}build(this,P,N,U,I);}}
+// polyèdres : enveloppe convexe des sommets (les faces sont planes, donc le découpage en triangles ne change rien à l'œil), non indexés comme dans three
+function hullTris(V){const n=V.length,faces=[],seen=new Set(),sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++){let nr=cr(sub(V[j],V[i]),sub(V[k],V[i]));const l=Math.hypot(nr[0],nr[1],nr[2]);if(l<1e-9)continue;nr=nr.map(x=>x/l);let d=dt(nr,V[i]);if(d<0){nr=nr.map(x=>-x);d=-d;}
+    let ok=true;const on=[];for(let q=0;q<n;q++){const s=dt(nr,V[q])-d;if(s>1e-6){ok=false;break;}if(s>-1e-6)on.push(q);}if(!ok)continue;const key=on.join(',');if(seen.has(key))continue;seen.add(key);
+    const c=[0,0,0];for(const q of on)for(let a=0;a<3;a++)c[a]+=V[q][a]/on.length;const u=sub(V[on[0]],c),ul=Math.hypot(u[0],u[1],u[2]),ux=u.map(x=>x/ul),vx=cr(nr,ux);
+    on.sort((p,q)=>Math.atan2(dt(sub(V[p],c),vx),dt(sub(V[p],c),ux))-Math.atan2(dt(sub(V[q],c),vx),dt(sub(V[q],c),ux)));for(let q=1;q<on.length-1;q++)faces.push([on[0],on[q],on[q+1]]);}
+  return faces;}
+class PolyhedronGeometry extends BufferGeometry{constructor(verts,_ix,radius=1,detail=0){super();const V=[];for(let i=0;i<verts.length;i+=3){const l=Math.hypot(verts[i],verts[i+1],verts[i+2]);V.push([verts[i]/l,verts[i+1]/l,verts[i+2]/l]);}
+    const P=[],cols=detail+1,nz=p=>{const l=Math.hypot(p[0],p[1],p[2]);return[p[0]/l*radius,p[1]/l*radius,p[2]/l*radius];},lp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+    for(const f of hullTris(V)){const a=V[f[0]],b=V[f[1]],c=V[f[2]],v=[];for(let i=0;i<=cols;i++){v[i]=[];const aj=lp(a,c,i/cols),bj=lp(b,c,i/cols),rows=cols-i;for(let j=0;j<=rows;j++)v[i][j]=j===0&&i===cols?aj:lp(aj,bj,j/(rows||1));}
+      for(let i=0;i<cols;i++)for(let j=0;j<2*(cols-i)-1;j++){const k=Math.floor(j/2);const tri=j%2===0?[v[i][k+1],v[i+1][k],v[i][k]]:[v[i][k+1],v[i+1][k+1],v[i+1][k]];for(const p of tri){const q=nz(p);P.push(q[0],q[1],q[2]);}}}
+    this.setAttribute('position',new Float32BufferAttribute(P,3));if(detail===0)this.computeVertexNormals();else{const N=new Float32Array(P.length);for(let i=0;i<P.length;i+=3){const l=Math.hypot(P[i],P[i+1],P[i+2])||1;N[i]=P[i]/l;N[i+1]=P[i+1]/l;N[i+2]=P[i+2]/l;}this.setAttribute('normal',new BufferAttribute(N,3));}
+    this.setAttribute('uv',new BufferAttribute(new Float32Array(P.length/3*2),2));}}
+const PHI=(1+Math.sqrt(5))/2,RPHI=1/PHI;
+class TetrahedronGeometry extends PolyhedronGeometry{constructor(r=1,d=0){super([1,1,1,-1,-1,1,-1,1,-1,1,-1,-1],null,r,d);}}
+class OctahedronGeometry extends PolyhedronGeometry{constructor(r=1,d=0){super([1,0,0,-1,0,0,0,1,0,0,-1,0,0,0,1,0,0,-1],null,r,d);}}
+class IcosahedronGeometry extends PolyhedronGeometry{constructor(r=1,d=0){super([-1,PHI,0,1,PHI,0,-1,-PHI,0,1,-PHI,0,0,-1,PHI,0,1,PHI,0,-1,-PHI,0,1,-PHI,PHI,0,-1,PHI,0,1,-PHI,0,-1,-PHI,0,1],null,r,d);}}
+class DodecahedronGeometry extends PolyhedronGeometry{constructor(r=1,d=0){super([-1,-1,-1,-1,-1,1,-1,1,-1,-1,1,1,1,-1,-1,1,-1,1,1,1,-1,1,1,1,0,-RPHI,-PHI,0,-RPHI,PHI,0,RPHI,-PHI,0,RPHI,PHI,-RPHI,-PHI,0,-RPHI,PHI,0,RPHI,-PHI,0,RPHI,PHI,0,-PHI,0,-RPHI,PHI,0,-RPHI,-PHI,0,RPHI,PHI,0,RPHI],null,r,d);}}
+// ---------------------------------------------------------------- matières et textures
+const C={FrontSide:0,BackSide:1,DoubleSide:2,NoBlending:0,NormalBlending:1,AdditiveBlending:2,NeverDepth:0,AlwaysDepth:1,LessDepth:2,LessEqualDepth:3,EqualDepth:4,GreaterEqualDepth:5,GreaterDepth:6,NotEqualDepth:7,
+  BasicShadowMap:0,PCFShadowMap:1,PCFSoftShadowMap:2,RepeatWrapping:1000,ClampToEdgeWrapping:1001,MirroredRepeatWrapping:1002,NearestFilter:1003,LinearFilter:1006,LinearMipmapLinearFilter:1008,LinearMipMapLinearFilter:1008,RGBAFormat:1023,RGBFormat:1022,UnsignedByteType:1009};
+Object.assign(T,C);
+class Material{constructor(){this.id=_id++;this.opacity=1;this.transparent=false;this.side=0;this.depthTest=true;this.depthWrite=true;this.depthFunc=3;this.colorWrite=true;this.blending=1;this.visible=true;this.fog=true;this.polygonOffset=false;this.polygonOffsetFactor=0;this.polygonOffsetUnits=0;this.vertexColors=false;this.flatShading=false;this.alphaTest=0;}
+  setValues(o){if(!o)return;for(const k in o){const v=o[k],c=this[k];if(v===undefined)continue;if(c&&c.isColor)c.set(v);else this[k]=v;}}dispose(){}set needsUpdate(v){}}
+class MeshBasicMaterial extends Material{constructor(o){super();this.color=new Color(0xffffff);this.map=null;this.lit=0;this.setValues(o);}}
+class MeshLambertMaterial extends Material{constructor(o){super();this.color=new Color(0xffffff);this.map=null;this.emissive=new Color(0);this.emissiveIntensity=1;this.lit=1;this.setValues(o);}}
+class MeshPhongMaterial extends Material{constructor(o){super();this.color=new Color(0xffffff);this.map=null;this.emissive=new Color(0);this.emissiveIntensity=1;this.specular=new Color(0x111111);this.shininess=30;this.lit=2;this.setValues(o);}}
+class MeshStandardMaterial extends MeshPhongMaterial{constructor(o){super();this.roughness=1;this.metalness=0;this.setValues(o);this.shininess=Math.max(2,(1-this.roughness)*90);this.specular.setRGB(.04+this.metalness*.6,.04+this.metalness*.6,.04+this.metalness*.6);}}
+class SpriteMaterial extends Material{constructor(o){super();this.color=new Color(0xffffff);this.map=null;this.rotation=0;this.sizeAttenuation=true;this.transparent=true;this.setValues(o);}}SpriteMaterial.prototype.isSpriteMaterial=true;
+class ShaderMaterial extends Material{constructor(o){super();this.uniforms={};this.vertexShader='';this.fragmentShader='';this.fog=false;this.setValues(o);}}ShaderMaterial.prototype.isShaderMaterial=true;
+class Texture{constructor(img){this.image=img;this.wrapS=1001;this.wrapT=1001;this.magFilter=1006;this.minFilter=1008;this.repeat=new Vector2(1,1);this.offset=new Vector2(0,0);this.anisotropy=1;this.flipY=true;this.generateMipmaps=true;this.version=0;}set needsUpdate(v){if(v)this.version++;}dispose(){this._gone=true;}}Texture.prototype.isTexture=true;
+class CanvasTexture extends Texture{constructor(c){super(c);this.version=1;}}
+class DataTexture extends Texture{constructor(d,w,h,f){super({data:d,width:w,height:h});this.format=f;this.magFilter=1003;this.minFilter=1003;this.flipY=false;this.generateMipmaps=false;}}
+// ---------------------------------------------------------------- rendu
+const PRE_V='#version 300 es\n#define attribute in\n#define varying out\n#define texture2D texture\nprecision highp float;precision highp int;uniform mat4 modelMatrix,modelViewMatrix,projectionMatrix,viewMatrix;uniform mat3 normalMatrix;uniform vec3 cameraPosition;layout(location=0) in vec3 position;layout(location=1) in vec3 normal;layout(location=2) in vec2 uv;\n';
+const PRE_F='#version 300 es\n#define varying in\nlayout(location=0) out highp vec4 pc_fragColor;\n#define gl_FragColor pc_fragColor\n#define texture2D texture\nprecision highp float;precision highp int;uniform mat4 viewMatrix;uniform vec3 cameraPosition;\n';
+const STD_V=`#version 300 es
+precision highp float;layout(location=0) in vec3 position;layout(location=1) in vec3 normal;layout(location=2) in vec2 uv;layout(location=3) in vec3 color;layout(location=4) in mat4 instanceMatrix;
+uniform mat4 modelMatrix,viewMatrix,projectionMatrix;uniform vec2 uvRep;out vec3 vW;out vec3 vN;out vec2 vUv;out vec3 vCol;out float vDepth;
+void main(){mat4 m=modelMatrix*instanceMatrix;vec4 w=m*vec4(position,1.0);vW=w.xyz;vN=normalize(transpose(inverse(mat3(m)))*normal);vUv=uv*uvRep;vCol=color;vec4 mv=viewMatrix*w;vDepth=-mv.z;gl_Position=projectionMatrix*mv;}`;
+const STD_F=`#version 300 es
+precision highp float;in vec3 vW;in vec3 vN;in vec2 vUv;in vec3 vCol;in float vDepth;out vec4 o;
+uniform int lit;uniform vec3 diffuse,emissive,specular;uniform float opacity,shininess,alphaT;uniform bool useMap,useVC,flatS,useFog,recv,hasSh,dbl;uniform sampler2D map;
+uniform vec3 hemiSky,hemiGround,ambient,dirDir,dirColor,ptPos,ptColor;uniform float ptDist,ptDecay;uniform vec3 fogColor;uniform float fogNear,fogFar;uniform vec3 cameraPosition;
+uniform highp sampler2D shMap;uniform mat4 shMat;uniform float shBias,shNB,shTexel;
+float shadow(vec3 N){if(!hasSh||!recv)return 1.0;vec4 c=shMat*vec4(vW+N*shNB,1.0);vec3 p=c.xyz/c.w*0.5+0.5;if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0)return 1.0;float s=0.0;
+  for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){float d=texture(shMap,p.xy+vec2(float(x),float(y))*shTexel).r;s+=(p.z+shBias>d)?0.0:1.0;}return s/9.0;}
+void main(){vec4 d=vec4(diffuse,opacity);if(useMap){vec4 tx_=texture(map,vUv);if(tx_.a<alphaT)discard;d*=tx_;}if(useVC)d.rgb*=vCol;vec3 col;
+  if(lit==0)col=d.rgb;else{vec3 N=flatS?normalize(cross(dFdx(vW),dFdy(vW))):normalize(vN);if(dbl&&!flatS&&!gl_FrontFacing)N=-N;
+    vec3 irr=ambient+mix(hemiGround,hemiSky,0.5*N.y+0.5);float ndl=max(dot(N,dirDir),0.0),sh=shadow(N);vec3 direct=dirColor*ndl*sh;
+    vec3 pl=ptPos-vW;float pd=length(pl);vec3 pt=vec3(0.0);if(ptDist>0.0&&pd<ptDist){pt=ptColor*max(dot(N,pl/pd),0.0)*pow(clamp(1.0-pd/ptDist,0.0,1.0),ptDecay);}
+    col=d.rgb*(irr+direct+pt)+emissive;
+    if(lit==2){vec3 V=normalize(cameraPosition-vW),Hh=normalize(V+dirDir);col+=specular*pow(max(dot(N,Hh),0.0),shininess)*(shininess*0.5+1.0)*0.25*dirColor*ndl*sh;}}
+  if(useFog)col=mix(col,fogColor,smoothstep(fogNear,fogFar,vDepth));o=vec4(col,d.a);}`;
+const DEP_V=`#version 300 es
+precision highp float;layout(location=0) in vec3 position;layout(location=4) in mat4 instanceMatrix;uniform mat4 modelMatrix,vp;void main(){gl_Position=vp*modelMatrix*instanceMatrix*vec4(position,1.0);}`;
+const DEP_F=`#version 300 es
+precision highp float;out vec4 o;void main(){o=vec4(1.0);}`;
+const SPR_V=`#version 300 es
+precision highp float;layout(location=0) in vec2 corner;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;uniform vec2 center;uniform float rot;uniform vec2 uvRep;out vec2 vUv;out float vDepth;
+void main(){vec2 sc=vec2(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz));vec4 mv=viewMatrix*modelMatrix*vec4(0.0,0.0,0.0,1.0);vec2 a=(corner-center)*sc;float c=cos(rot),s=sin(rot);mv.xy+=vec2(c*a.x-s*a.y,s*a.x+c*a.y);vUv=corner*uvRep;vDepth=-mv.z;gl_Position=projectionMatrix*mv;}`;
+const SPR_F=`#version 300 es
+precision highp float;in vec2 vUv;in float vDepth;out vec4 o;uniform vec3 diffuse;uniform float opacity;uniform bool useMap,useFog;uniform sampler2D map;uniform vec3 fogColor;uniform float fogNear,fogFar;
+void main(){vec4 d=vec4(diffuse,opacity);if(useMap)d*=texture(map,vUv);if(useFog)d.rgb=mix(d.rgb,fogColor,smoothstep(fogNear,fogFar,vDepth));o=d;}`;
+class WebGLRenderer{constructor(o={}){const canvas=o.canvas||document.createElement('canvas');this.domElement=canvas;const gl=canvas.getContext('webgl2',{antialias:o.antialias!==false,alpha:false,preserveDrawingBuffer:true});if(!gl)throw new Error('WebGL2 indisponible');
+    this.gl=gl;this.pr=1;this.shadowMap={enabled:false,type:1};this.info={render:{calls:0,triangles:0}};this.capabilities={getMaxAnisotropy:()=>1,isWebGL2:true};this._prog={};this._w=canvas.width;this._h=canvas.height;
+    this._std=this._mk(STD_V,STD_F,'std');this._dep=this._mk(DEP_V,DEP_F,'dep');this._spr=this._mk(SPR_V,SPR_F,'spr');this._quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this._quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,1,1,0,0,1,1,0,1]),gl.STATIC_DRAW);
+    this._white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this._white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));}
+  _mk(v,f,name){const gl=this.gl,sh=(ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const m='[three-lite] shader '+name+' : '+gl.getShaderInfoLog(s);console.error(m);(window.__shaderErrors=window.__shaderErrors||[]).push(m);}return s;},p=gl.createProgram();
+    gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){const m='[three-lite] lien '+name+' : '+gl.getProgramInfoLog(p);console.error(m);(window.__shaderErrors=window.__shaderErrors||[]).push(m);}
+    const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace(/\[0\]$/,'')]={loc:gl.getUniformLocation(p,a.name),type:a.type};}return{p,u};}
+  setPixelRatio(v){this.pr=v;this.setSize(this._cw||this.domElement.width,this._ch||this.domElement.height,false);}getPixelRatio(){return this.pr;}
+  setSize(w,h,style){this._cw=w;this._ch=h;const c=this.domElement;c.width=Math.floor(w*this.pr);c.height=Math.floor(h*this.pr);if(style!==false){c.style.width=w+'px';c.style.height=h+'px';}}
+  dispose(){}
+  _buf(geo,name){const gl=this.gl,a=name==='index'?geo.index:geo.attributes[name];if(!a)return null;if(!a._b){a._b=gl.createBuffer();a._v=-1;}if(a._v!==a.version){const tg=name==='index'?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER;gl.bindBuffer(tg,a._b);gl.bufferData(tg,a.array,gl.STATIC_DRAW);a._v=a.version;}return a;}
+  _tex(t){const gl=this.gl;if(!t._t){t._t=gl.createTexture();t._v=-1;}gl.bindTexture(gl.TEXTURE_2D,t._t);
+    if(t._v!==t.version||(t._v===-1)){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,t.flipY?1:0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,0);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);const im=t.image;
+      if(im&&im.data)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,im.width,im.height,0,gl.RGBA,gl.UNSIGNED_BYTE,im.data);else if(im)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+      const wr=v=>v===1000?gl.REPEAT:v===1002?gl.MIRRORED_REPEAT:gl.CLAMP_TO_EDGE,mip=t.generateMipmaps&&t.minFilter===1008;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wr(t.wrapS));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wr(t.wrapT));
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,t.magFilter===1003?gl.NEAREST:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:t.minFilter===1003?gl.NEAREST:gl.LINEAR);if(mip)gl.generateMipmap(gl.TEXTURE_2D);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,0);t._v=t.version;}}
+  _state(m,flip){const gl=this.gl;if(m.side===2)gl.disable(gl.CULL_FACE);else{gl.enable(gl.CULL_FACE);gl.cullFace(m.side===1?gl.FRONT:gl.BACK);}gl.frontFace(flip?gl.CW:gl.CCW);
+    if(m.depthTest){gl.enable(gl.DEPTH_TEST);gl.depthFunc([gl.NEVER,gl.ALWAYS,gl.LESS,gl.LEQUAL,gl.EQUAL,gl.GEQUAL,gl.GREATER,gl.NOTEQUAL][m.depthFunc]);}else gl.disable(gl.DEPTH_TEST);gl.depthMask(!!m.depthWrite);gl.colorMask(m.colorWrite,m.colorWrite,m.colorWrite,m.colorWrite);
+    if(m.transparent||m.blending===2){gl.enable(gl.BLEND);if(m.blending===2)gl.blendFunc(gl.SRC_ALPHA,gl.ONE);else gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);}else gl.disable(gl.BLEND);
+    if(m.polygonOffset){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(m.polygonOffsetFactor,m.polygonOffsetUnits);}else gl.disable(gl.POLYGON_OFFSET_FILL);}
+  _attrs(o,withAll){const gl=this.gl,g=o.geometry,bind=(name,loc,n)=>{const a=this._buf(g,name);if(a){gl.bindBuffer(gl.ARRAY_BUFFER,a._b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(loc,0);}else{gl.disableVertexAttribArray(loc);if(loc===3)gl.vertexAttrib3f(3,1,1,1);else if(loc===1)gl.vertexAttrib3f(1,0,1,0);else gl.vertexAttrib2f(loc,0,0);}};
+    bind('position',0,3);if(withAll){bind('normal',1,3);bind('uv',2,2);bind('color',3,3);}
+    if(o.isInstancedMesh){const im=o.instanceMatrix;if(!im._b){im._b=gl.createBuffer();im._v=-1;}gl.bindBuffer(gl.ARRAY_BUFFER,im._b);if(im._v!==im.version){gl.bufferData(gl.ARRAY_BUFFER,im.array,gl.DYNAMIC_DRAW);im._v=im.version;}
+      for(let i=0;i<4;i++){gl.enableVertexAttribArray(4+i);gl.vertexAttribPointer(4+i,4,gl.FLOAT,false,64,i*16);gl.vertexAttribDivisor(4+i,1);}}
+    else for(let i=0;i<4;i++){gl.disableVertexAttribArray(4+i);gl.vertexAttribDivisor(4+i,0);gl.vertexAttrib4f(4+i,i===0?1:0,i===1?1:0,i===2?1:0,i===3?1:0);}}
+  _draw(o){const gl=this.gl,g=o.geometry,ix=this._buf(g,'index'),n=ix?ix.count:g.attributes.position.count,inst=o.isInstancedMesh?o.count:0;this.info.render.calls++;this.info.render.triangles+=n/3*(inst||1);
+    if(ix){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ix._b);const ty=ix.array instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;if(inst)gl.drawElementsInstanced(gl.TRIANGLES,n,ty,0,inst);else gl.drawElements(gl.TRIANGLES,n,ty,0);}
+    else if(inst)gl.drawArraysInstanced(gl.TRIANGLES,0,n,inst);else gl.drawArrays(gl.TRIANGLES,0,n);}
+  _uni(pr,name,v){const gl=this.gl,u=pr.u[name];if(!u||v===undefined||v===null)return;const l=u.loc;
+    if(typeof v==='number'||typeof v==='boolean'){if(u.type===gl.INT||u.type===gl.BOOL||u.type===gl.SAMPLER_2D)gl.uniform1i(l,+v);else gl.uniform1f(l,+v);}
+    else if(v.isColor)gl.uniform3f(l,v.r,v.g,v.b);else if(v.elements)(v.elements.length===9?gl.uniformMatrix3fv(l,false,v.elements):gl.uniformMatrix4fv(l,false,v.elements));
+    else if(v.z!==undefined&&v.w!==undefined)gl.uniform4f(l,v.x,v.y,v.z,v.w);else if(v.z!==undefined)gl.uniform3f(l,v.x,v.y,v.z);else if(v.y!==undefined)gl.uniform2f(l,v.x,v.y);
+    else if(v.length===16)gl.uniformMatrix4fv(l,false,v);else if(v.length===3)gl.uniform3fv(l,v);else if(v.length===2)gl.uniform2fv(l,v);}
+  render(scene,camera){const gl=this.gl,cv=this.domElement,W=cv.width,H=cv.height;this.info.render.calls=0;this.info.render.triangles=0;
+    scene.updateMatrixWorld();if(!camera.parent)camera.updateMatrixWorld();camera.matrixWorldInverse.copy(camera.matrixWorld).invert();const view=camera.matrixWorldInverse,proj=camera.projectionMatrix,camPos=new Vector3().setFromMatrixPosition(camera.matrixWorld);
+    // listes
+    const opaque=[],transp=[],L={hemiSky:new Color(0),hemiGround:new Color(0),ambient:new Color(0),dirDir:new Vector3(0,1,0),dirColor:new Color(0),ptPos:new Vector3(),ptColor:new Color(0),ptDist:0,ptDecay:1};let sun=null;const ve=view.elements;
+    const walk=(o,vis)=>{vis=vis&&o.visible;if(!vis)return;
+      if(o.isLight){if(o.isHemisphereLight){L.hemiSky.copy(o.color).multiplyScalar(o.intensity);L.hemiGround.copy(o.groundColor).multiplyScalar(o.intensity);}else if(o.isAmbientLight)L.ambient.copy(o.color).multiplyScalar(o.intensity);
+        else if(o.isDirectionalLight){const p=new Vector3().setFromMatrixPosition(o.matrixWorld),t=new Vector3().setFromMatrixPosition(o.target.matrixWorld);L.dirDir.subVectors(p,t).normalize();L.dirColor.copy(o.color).multiplyScalar(o.intensity);sun=o;sun._p=p;sun._t=t;}
+        else if(o.isPointLight){L.ptPos.setFromMatrixPosition(o.matrixWorld);L.ptColor.copy(o.color).multiplyScalar(o.intensity);L.ptDist=o.distance||1e6;L.ptDecay=o.decay;}}
+      else if((o.isMesh||o.isSprite)&&o.material&&o.material.visible!==false&&(o.isSprite||(o.geometry&&o.geometry.attributes.position))){const e=o.matrixWorld.elements;o._z=-(ve[2]*e[12]+ve[6]*e[13]+ve[10]*e[14]+ve[14]);(o.material.transparent?transp:opaque).push(o);}
+      for(const c of o.children)walk(c,vis);};
+    walk(scene,true);if(sun&&sun.target&&!sun.target.parent)sun.target.updateMatrixWorld();
+    opaque.sort((a,b)=>a.renderOrder-b.renderOrder||a._z-b._z||a.id-b.id);transp.sort((a,b)=>a.renderOrder-b.renderOrder||b._z-a._z||a.id-b.id);
+    // ombres du soleil
+    let shOn=false;const shMat=new Matrix4();
+    if(this.shadowMap.enabled&&sun&&sun.castShadow){const S=sun.shadow,sz=S.mapSize.x;if(!this._sh||this._sh.sz!==sz){const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,sz,sz,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tex,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);this._sh={tex,fb,sz};}
+      const lv=new Matrix4().lookAt(sun._p,sun._t,_up);lv.setPosition(sun._p);lv.invert();const c=S.camera,lp=new Matrix4().makeOrthographic(c.left,c.right,c.top,c.bottom,c.near,c.far);shMat.multiplyMatrices(lp,lv);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,this._sh.fb);gl.viewport(0,0,sz,sz);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.colorMask(false,false,false,false);gl.disable(gl.BLEND);gl.clearDepth(1);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(this._dep.p);this._uni(this._dep,'vp',shMat);
+      for(const o of opaque.concat(transp)){if(!o.castShadow||!o.isMesh||o.material.isShaderMaterial)continue;const m=o.material;if(m.side===2)gl.disable(gl.CULL_FACE);else{gl.enable(gl.CULL_FACE);gl.cullFace(m.side===1?gl.BACK:gl.FRONT);}gl.frontFace(o.matrixWorld.determinant()<0?gl.CW:gl.CCW);
+        this._uni(this._dep,'modelMatrix',o.matrixWorld);this._attrs(o,false);this._draw(o);}
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);shOn=true;}
+    const calls0=this.info.render.calls,tris0=this.info.render.triangles;this.info.render.calls=0;this.info.render.triangles=0;this.info.shadow={calls:calls0,triangles:tris0};
+    gl.viewport(0,0,W,H);gl.colorMask(true,true,true,true);gl.depthMask(true);const bg=scene.background&&scene.background.isColor?scene.background:new Color(0);gl.clearColor(bg.r,bg.g,bg.b,1);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const fog=scene.fog,mv=new Matrix4();
+    for(const o of opaque.concat(transp)){const m=o.material,flip=o.matrixWorld.determinant()<0;
+      if(o.isSprite){const pr=this._spr;gl.useProgram(pr.p);this._state(m,false);gl.disable(gl.CULL_FACE);this._uni(pr,'modelMatrix',o.matrixWorld);this._uni(pr,'viewMatrix',view);this._uni(pr,'projectionMatrix',proj);this._uni(pr,'center',o.center);this._uni(pr,'rot',m.rotation||0);
+        this._uni(pr,'diffuse',m.color);this._uni(pr,'opacity',m.opacity);this._uni(pr,'useMap',!!m.map);this._uni(pr,'uvRep',m.map?m.map.repeat:new Vector2(1,1));gl.activeTexture(gl.TEXTURE0);if(m.map)this._tex(m.map);else gl.bindTexture(gl.TEXTURE_2D,this._white);this._uni(pr,'map',0);
+        this._uni(pr,'useFog',!!(fog&&m.fog));if(fog){this._uni(pr,'fogColor',fog.color);this._uni(pr,'fogNear',fog.near);this._uni(pr,'fogFar',fog.far);}
+        for(let i=1;i<8;i++){gl.disableVertexAttribArray(i);gl.vertexAttribDivisor(i,0);}gl.bindBuffer(gl.ARRAY_BUFFER,this._quad);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(0,0);gl.drawArrays(gl.TRIANGLES,0,6);this.info.render.calls++;continue;}
+      if(m.isShaderMaterial){let pr=m._pr;if(!pr||m._src!==m.vertexShader+m.fragmentShader){pr=m._pr=this._mk(PRE_V+m.vertexShader,PRE_F+m.fragmentShader,'ShaderMaterial');m._src=m.vertexShader+m.fragmentShader;}gl.useProgram(pr.p);this._state(m,flip);
+        mv.multiplyMatrices(view,o.matrixWorld);this._uni(pr,'modelMatrix',o.matrixWorld);this._uni(pr,'viewMatrix',view);this._uni(pr,'modelViewMatrix',mv);this._uni(pr,'projectionMatrix',proj);this._uni(pr,'cameraPosition',camPos);
+        let unit=0;for(const k in m.uniforms){const v=m.uniforms[k].value;if(v&&v.isTexture){gl.activeTexture(gl.TEXTURE0+unit);this._tex(v);this._uni(pr,k,unit++);}else this._uni(pr,k,v);}
+        this._attrs(o,true);this._draw(o);continue;}
+      const pr=this._std;gl.useProgram(pr.p);this._state(m,flip);this._uni(pr,'modelMatrix',o.matrixWorld);this._uni(pr,'viewMatrix',view);this._uni(pr,'projectionMatrix',proj);this._uni(pr,'cameraPosition',camPos);
+      this._uni(pr,'lit',m.lit|0);this._uni(pr,'diffuse',m.color);this._uni(pr,'opacity',m.opacity);const em=m.emissive?m.emissive.clone().multiplyScalar(m.emissiveIntensity===undefined?1:m.emissiveIntensity):new Color(0);this._uni(pr,'emissive',em);this._uni(pr,'specular',m.specular||new Color(0));this._uni(pr,'shininess',m.shininess||30);this._uni(pr,'alphaT',m.alphaTest||0);
+      this._uni(pr,'useMap',!!m.map);this._uni(pr,'useVC',!!m.vertexColors);this._uni(pr,'flatS',!!m.flatShading);this._uni(pr,'dbl',m.side===2);this._uni(pr,'uvRep',m.map?m.map.repeat:new Vector2(1,1));
+      gl.activeTexture(gl.TEXTURE0);if(m.map)this._tex(m.map);else gl.bindTexture(gl.TEXTURE_2D,this._white);this._uni(pr,'map',0);
+      for(const k in L)this._uni(pr,k,L[k]);this._uni(pr,'useFog',!!(fog&&m.fog));if(fog){this._uni(pr,'fogColor',fog.color);this._uni(pr,'fogNear',fog.near);this._uni(pr,'fogFar',fog.far);}
+      this._uni(pr,'hasSh',shOn);this._uni(pr,'recv',!!o.receiveShadow);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shOn?this._sh.tex:this._white);this._uni(pr,'shMap',1);
+      if(shOn){this._uni(pr,'shMat',shMat);this._uni(pr,'shBias',sun.shadow.bias*1.0-0.0006);this._uni(pr,'shNB',sun.shadow.normalBias||0);this._uni(pr,'shTexel',1/this._sh.sz);}
+      this._attrs(o,true);this._draw(o);}
+    gl.depthMask(true);gl.colorMask(true,true,true,true);}}
+Object.assign(T,{Vector2,Vector3,Euler,Matrix4,Color,Object3D,Group,Scene,Mesh,InstancedMesh,Sprite,Camera,PerspectiveCamera,Light,AmbientLight,HemisphereLight,DirectionalLight,PointLight,Fog,
+  BufferAttribute,Float32BufferAttribute,Uint16BufferAttribute,Uint32BufferAttribute,BufferGeometry,BoxGeometry,SphereGeometry,CylinderGeometry,ConeGeometry,TorusGeometry,CircleGeometry,RingGeometry,PlaneGeometry,
+  PolyhedronGeometry,TetrahedronGeometry,OctahedronGeometry,IcosahedronGeometry,DodecahedronGeometry,Material,MeshBasicMaterial,MeshLambertMaterial,MeshPhongMaterial,MeshStandardMaterial,SpriteMaterial,ShaderMaterial,Texture,CanvasTexture,DataTexture,WebGLRenderer});
+// alias historiques de three (r128 les accepte encore)
+for(const k of['Box','Sphere','Cylinder','Cone','Torus','Circle','Ring','Plane','Octahedron','Icosahedron','Dodecahedron','Tetrahedron'])T[k+'BufferGeometry']=T[k+'Geometry'];
+window.THREE=T;
+})();
+</script>
+<script>(() => {
+// Les petits outils et les icônes.
+const $ = s => document.querySelector(s);
+const cree = (tag, cls, txt) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt !== undefined) e.textContent = txt;
+  return e;
+};
+const nb = v => (+v).toLocaleString('fr-FR');
+function btnAcc(cls, fn, ...enfants) {
+  const b = cree('button', cls);
+  b.type = 'button';
+  for (const e of enfants) if (e) b.appendChild(e);
+  if (fn) b.addEventListener('click', fn);
+  return b;
+}
+const ICO = {
+  cible: '<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>',
+  direct: '<circle cx="12" cy="12" r="2"/><path d="M8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>',
+  gauche: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
+  lecture: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  plein: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  poignee: '<path d="M5 8h14M5 12h14M5 16h14"/>',
+  reduire: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+  tourne: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5V9H15"/>',
+};
+const ICO_PLEIN = new Set(['points']);
+function ico(nom, cls) {
+  const t = document.createElement('template');
+  const plein = ICO_PLEIN.has(nom);
+  t.innerHTML =
+    '<svg class="ico' +
+    (cls ? ' ' + cls : '') +
+    '" viewBox="0 0 24 24" fill="' +
+    (plein ? 'currentColor' : 'none') +
+    '" stroke="' +
+    (plein ? 'none' : 'currentColor') +
+    '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    (ICO[nom] || '') +
+    '</svg>';
+  return t.content.firstChild;
+}
+
+// La vue 3D : le moteur, la scène, la caméra, les gestes (sortis du Direct de l'Atelier le 26/12).
+const SUN = new THREE.Vector3(50, 46, -64).normalize();
+const cv = document.createElement('canvas');
+let renderer = null;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+} catch (_) {}
+const DI = {
+  on: false,
+  // l'appli est toujours en plein écran
+  plein: true,
+  // au-delà d'une heure sans rien, un chantier est « en pause »
+  perime: 3600000,
+  vue: { az: 28, el: 18, d: 10, tx: 0, ty: 0, tz: 0, R: 5 },
+  tourne: true,
+  dirty: true,
+  tPrec: 0,
+  reveil: null,
+  scene: null
+};
+function recul(aspect) {
+  const vf = (45 * Math.PI) / 180,
+    hf = 2 * Math.atan(Math.tan(vf / 2) * aspect);
+  return 1 / Math.sin(Math.min(vf, hf) / 2);
+}
+function ilYaDirect(iso) {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return '';
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 45) return 'à l’instant';
+  if (s < 90) return 'il y a 1 min';
+  if (s < 3600) return 'il y a ' + Math.round(s / 60) + ' min';
+  if (s < 86400) return 'il y a ' + Math.floor(s / 3600) + ' h';
+  const d = new Date(t);
+  return 'le ' + d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' à ' + d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0');
+}
+function construireDirect() {
+  if ($('#direct')) return;
+  const p = cree('section', 'pro plein chantier centre plusieurs');
+  p.id = 'direct';
+  p.setAttribute('aria-label', 'Les chantiers en direct');
+  const tete = cree('div', 'ditete');
+  const l1 = cree('div', 'dil1');
+  const pas = cree('span', 'dietat');
+  pas.id = 'dietat';
+  pas.append(cree('i', 'dipoint'), cree('span', '', ''));
+  const nom = cree('b', 'dinom', '');
+  nom.id = 'dinom';
+  l1.append(pas, nom);
+  const ph = cree('p', 'diphrase', '');
+  ph.id = 'diphrase';
+  const qd = cree('p', 'diquand', '');
+  qd.id = 'diquand';
+  tete.append(l1, ph, qd);
+  // la vue
+  const v = cree('div', 'divue');
+  const c = cree('canvas');
+  c.id = 'dicv';
+  const vide = cree('div', 'divide');
+  vide.id = 'divide';
+  vide.hidden = true;
+  vide.append(ico('direct'), cree('b', '', 'Aucun chantier pour l’instant'), cree('span', '', ''));
+  const msg = cree('div', 'dimsg');
+  msg.id = 'dimsg';
+  msg.hidden = true;
+  const outils = cree('div', 'dioutils');
+  const rc = btnAcc('', () => recentrerDirect(true), ico('cible'));
+  rc.id = 'dicentre';
+  rc.setAttribute('aria-label', 'Recentrer');
+  const tr = btnAcc('on', () => tournerDirect(!DI.tourne), ico('tourne'));
+  tr.id = 'ditourne';
+  tr.setAttribute('aria-label', 'Tourner tout seul');
+  outils.append(rc, tr);
+  const neuf = cree('div', 'dineuf', 'Nouvelle étape');
+  neuf.id = 'dineuf';
+  v.append(c, vide, msg, outils, neuf);
+  // les dernières étapes
+  const h = cree('div', 'dihisto');
+  p.append(tete, v, h);
+  document.body.appendChild(p);
+  gestesDirect(c);
+}
+function signalDirect(mot) {
+  const b = $('#dineuf');
+  if (!b) return;
+  b.textContent = mot;
+  b.classList.remove('vu');
+  void b.offsetWidth;
+  b.classList.add('vu');
+}
+async function garderEcranDirect(oui) {
+  try {
+    if (!oui) {
+      if (DI.reveil) DI.reveil.release();
+      DI.reveil = null;
+      return;
+    }
+    if (navigator.wakeLock && !DI.reveil) {
+      DI.reveil = await navigator.wakeLock.request('screen');
+      DI.reveil.addEventListener('release', () => (DI.reveil = null));
+    }
+  } catch (_) {
+    DI.reveil = null;
+  }
+}
+function sceneDirect() {
+  if (DI.scene) return;
+  const s = new THREE.Scene();
+  s.fog = new THREE.Fog(0x2c3139, 120, 480);
+  s.add(new THREE.HemisphereLight(0xe2efff, 0x8c9478, 0.68));
+  const so = new THREE.DirectionalLight(0xfff0d2, 1.0);
+  so.castShadow = true;
+  so.shadow.mapSize.set(1024, 1024);
+  so.shadow.bias = -0.0006;
+  so.shadow.normalBias = 0.05;
+  s.add(so);
+  s.add(so.target);
+  const g = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshLambertMaterial({ color: 0x5d9a4c }));
+  g.rotation.x = -Math.PI / 2;
+  g.receiveShadow = true;
+  s.add(g);
+  // le repère de 1,70 m, à droite du modèle
+  const rp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.7, 0.3), new THREE.MeshLambertMaterial({ color: 0xdddddd }));
+  rp.castShadow = true;
+  s.add(rp);
+  Object.assign(DI, { scene: s, soleil: so, sol: g, rep: rp, cam: new THREE.PerspectiveCamera(45, 1, 0.05, 2000) });
+}
+function fondDirect(sansSol) {
+  DI.scene.background = new THREE.Color(0x2c3139);
+  DI.scene.fog.color = new THREE.Color(0x2c3139);
+  DI.sol.material.color.set(0x292d34);
+}
+// pose un modèle dans la scène ; renvoie sa boîte
+function poserDirect(r, f) {
+  const mn = r.min.slice(),
+    mx = r.max.slice(),
+    t = Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]),
+    ref = f.ref !== 0,
+    sansSol = f.sol === 0;
+  DI.rep.visible = ref;
+  DI.rep.position.set(mx[0] + Math.max(0.6, t * 0.05) + 0.25, 0.85, 0);
+  if (ref) {
+    mx[0] = Math.max(mx[0], DI.rep.position.x + 0.25);
+    mx[1] = Math.max(mx[1], 1.75);
+    mn[1] = Math.min(mn[1], 0);
+  }
+  DI.sol.visible = !sansSol;
+  fondDirect(sansSol);
+  const cx = (mn[0] + mx[0]) / 2,
+    cy = (mn[1] + mx[1]) / 2,
+    cz = (mn[2] + mx[2]) / 2,
+    R = 0.5 * Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]);
+  DI.sol.scale.setScalar(Math.max(160, t * 3));
+  DI.scene.fog.near = Math.max(120, t * 4);
+  DI.scene.fog.far = Math.max(480, t * 12);
+  const sc = Math.max(12, t * 1.6),
+    so = DI.soleil,
+    c = so.shadow.camera;
+  so.target.position.set(cx, 0, cz);
+  so.position.set(cx + SUN.x * 200, SUN.y * 200, cz + SUN.z * 200);
+  c.left = -sc;
+  c.right = sc;
+  c.top = sc;
+  c.bottom = -sc;
+  c.near = 1;
+  c.far = Math.max(460, t * 6);
+  if (c.updateProjectionMatrix) c.updateProjectionMatrix();
+  return { cx, cy, cz, R: R * 1.06 };
+}
+function tournerDirect(oui) {
+  DI.tourne = !!oui;
+  const b = $('#ditourne');
+  if (b) {
+    b.classList.toggle('on', DI.tourne);
+    b.setAttribute('aria-pressed', DI.tourne ? 'true' : 'false');
+  }
+}
+function camDirect(aspect) {
+  const v = DI.vue,
+      cm = DI.cam,
+    az = (v.az * Math.PI) / 180,
+    el = (v.el * Math.PI) / 180;
+  cm.aspect = aspect;
+  const py = v.ty + Math.sin(el) * v.d;
+  cm.position.set(v.tx + Math.sin(az) * Math.cos(el) * v.d, DI.sol.visible ? Math.max(0.12, py) : py, v.tz + Math.cos(az) * Math.cos(el) * v.d);
+  cm.near = Math.max(0.01, v.d * 0.01);
+  cm.far = Math.max(400, v.d * 40 + v.R * 8);
+  cm.updateProjectionMatrix();
+  cm.lookAt(v.tx, v.ty, v.tz);
+  if (cm.updateMatrixWorld) cm.updateMatrixWorld(true);
+  if (cm.matrixWorldInverse && cm.matrixWorldInverse.copy) cm.matrixWorldInverse.copy(cm.matrixWorld).invert();
+}
+// un doigt tourne, deux doigts zooment et déplacent ; une grande scène se parcourt comme une carte (4-carte.js)
+function gestesDirect(c) {
+  const P = new Map();
+  let der = null;
+  const mes = () => {
+    const p = [...P.values()];
+    if (!p.length) return null;
+    return {
+      n: p.length,
+      cx: p.reduce((s, q) => s + q.x, 0) / p.length,
+      cy: p.reduce((s, q) => s + q.y, 0) / p.length,
+      dist: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0,
+      angle: p.length > 1 ? (Math.atan2(p[1].y - p[0].y, p[1].x - p[0].x) * 180) / Math.PI : 0
+    };
+  };
+  const bouger = (dx, dy) => {
+    const v = DI.vue,
+      k = (2 * v.d * Math.tan((45 * Math.PI) / 360)) / Math.max(1, c.clientHeight),
+      az = (v.az * Math.PI) / 180,
+      el = (v.el * Math.PI) / 180,
+      dr = [Math.cos(az), 0, -Math.sin(az)],
+      up = [-Math.sin(el) * Math.sin(az), Math.cos(el), -Math.sin(el) * Math.cos(az)];
+    v.tx += (-dx * dr[0] + dy * up[0]) * k;
+    v.ty += dy * up[1] * k;
+    v.tz += (-dx * dr[2] + dy * up[2]) * k;
+  };
+  // le début du geste à deux doigts : on ne zoome qu'une fois les doigts vraiment écartés
+  let deb = null;
+  // un doigt dont la fin s'est perdue (l'iPhone en oublie) comptait encore : le doigt suivant ne faisait plus que zoomer
+  const oublier = (n, e) => {
+    for (const k of [...P.keys()].slice(0, Math.max(0, P.size - n))) P.delete(k);
+    der = deb = mes();
+    if (carteDirect()) poserCarte(der, e.timeStamp);
+  };
+  for (const x of ['touchstart', 'touchend', 'touchcancel']) c.addEventListener(x, e => e.touches.length < P.size && oublier(e.touches.length, e), { passive: true });
+  c.addEventListener('pointerdown', e => {
+    try {
+      c.setPointerCapture(e.pointerId);
+    } catch (_) {}
+    if (e.isPrimary) P.clear();
+    P.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button });
+    der = deb = mes();
+    if (DI.tourne) tournerDirect(false);
+    if (carteDirect()) poserCarte(der, e.timeStamp);
+  });
+  c.addEventListener('pointermove', e => {
+    const p = P.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    const m = mes(),
+      v = DI.vue;
+    if (!m || !der) return;
+    if (carteDirect() && p.b !== 2) glisserCarte(m);
+    else if (m.n === 1) {
+      const dx = m.cx - der.cx,
+        dy = m.cy - der.cy;
+      if (p.b === 2 && !carteDirect()) bouger(dx, dy);
+      else {
+        v.az -= dx * 0.45;
+        v.el = Math.max(DI.sol.visible ? -8 : -89, Math.min(DI.sol.visible ? 85 : 89, v.el + dy * 0.35));
+      }
+    } else if (der.n >= 2 && der.dist > 0) {
+      if (!deb.zoome && Math.abs(m.dist - deb.dist) > 12) deb.zoome = true;
+      if (deb.zoome) v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, (v.d * der.dist) / Math.max(1, m.dist)));
+      bouger(m.cx - der.cx, m.cy - der.cy);
+    }
+    der = m;
+    DI.dirty = true;
+  });
+  const fin = e => {
+    if (!P.delete(e.pointerId)) return;
+    der = deb = mes();
+    if (!carteDirect()) return;
+    if (der) poserCarte(der, e.timeStamp);
+    else lacherCarte(e.type === 'pointercancel', e.timeStamp);
+  };
+  c.addEventListener('lostpointercapture', fin);
+  c.addEventListener('pointerup', fin);
+  c.addEventListener('pointercancel', fin);
+  c.addEventListener('contextmenu', e => e.preventDefault());
+  c.addEventListener(
+    'wheel',
+    e => {
+      e.preventDefault();
+      const v = DI.vue;
+      if (carteDirect()) moletteCarte(e.clientX, e.clientY, Math.exp(e.deltaY * 0.0015));
+      else v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, v.d * Math.exp(e.deltaY * 0.0015)));
+      DI.dirty = true;
+    },
+    { passive: false }
+  );
+  c.addEventListener('dblclick', () => carteDirect() || recentrerDirect(true));
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) c.addEventListener(ev, e => e.preventDefault());
+}
+function recentrerDirect(doux, f) {
+  // la carte y revient en douceur (« Centrer » relance le cadrage automatique)
+  if (carteDirect()) return;
+  f = f || {};
+  const c = $('#dicv'),
+    v = DI.vue,
+    a = c && c.clientHeight ? Math.max(0.2, c.clientWidth / c.clientHeight) : 1;
+  v.az = f.az !== undefined ? f.az : 28;
+  v.el = f.el !== undefined ? f.el : 18;
+  v.d = v.R * recul(a) * 1.02 * (f.zoom > 0 ? f.zoom : 1);
+  v.tx = v.cx;
+  v.ty = v.cy;
+  v.tz = v.cz;
+  DI.dirty = true;
+}
+
+// Le Direct, deuxième partie (25/12) : le chantier, une création longue (une île, un bâtiment…) qui se construit pièce par pièce sous les
+// yeux de Grand Dieu tout-puissant, et qu'on peut revoir depuis le début. Le Claude qui travaille lance son script Blender avec
+// dessin/direct_blender.py : chaque objet créé part aussitôt (sa forme et ses couleurs, pas une photo), et c'est le téléphone qui le
+// dessine ; on tourne donc autour pendant que ça se construit. Des images (croquis, rendus) peuvent se glisser entre les pièces.
+// Les pièces n'arrivent pas par le site (rien à republier) mais par une base Firestore : cet onglet relit sa fiche toutes les secondes et
+// ne demande la suite que s'il y en a. Le réglage « projet/code » vient d'un lien (…/dessin/#direct=projet/code), gardé sur le téléphone,
+// jamais dans le dépôt (il est public). « dossier:… » lit les mêmes fichiers dans un dossier du site (les essais).
+// Une fiche : { session, titre, qui, etat (encours, pense, fini), pense (ce que le Claude cherche), n (le dernier lot), heure }. Un lot : { n, d } ; d = base64(gzip(JSON)), une liste de groupes
+// { t (heure), ph (phrase), a: { s (fichier), m (lignes enlevées), x (lignes écrites), n (combien), d (le début du fichier, au départ) }, no (une note du journal de bord), o: [opérations] } : { o:'+', id, b, v, i, c, m, l } (une pièce), { o:'-', id } (enlevée), { o:'img', src }.
+// Un modèle animé (direct_modele.js) : pt = la part d'une pièce, { o:'parts', L } la table des parts, { o:'scene', id, nom, d, n, P } une scène.
+const CH = {
+  cle: 'centre.direct.flux',
+  src: null,
+  fiche: null,
+  on: false,
+  lu: 0,
+  G: [],
+  P: [],
+  vivant: new Map(),
+  blocs: [],
+  anim: [],
+  // la pièce en train de monter
+  cours: null,
+  // l'image montrée : depuis quand (elle reste 3 secondes)
+  tImg: -1e9,
+  // les mouvements : les parts (un groupe chacune, null : pas encore monté), les scènes, celle qu'on garde (null : toutes à la suite)
+  parts: new Map(),
+  scenes: new Map(),
+  scene: null,
+  joue: null,
+  ecrit: null,
+  sol: null,
+  // le plein écran : le décalage de l'image, vers la place laissée libre
+  ox: 0,
+  oy: 0,
+  libre: null,
+  // k : le nombre de groupes montrés ; mode : direct, film ou pause
+  k: 0,
+  kVu: 0,
+  mode: 'direct',
+  auto: true,
+  boite: null,
+  minuterie: 0,
+  occupe: false,
+  racine: null,
+  tPrec: 0
+};
+const CH_BLOC = 12000;
+// le code du Direct arrive par l'adresse et y reste : l'icône de l'écran d'accueil l'emporte
+(function () {
+  const m = /^#direct=(.+)$/.exec(location.hash);
+  try {
+    if (m) localStorage.setItem(CH.cle, decodeURIComponent(m[1]));
+    else if (localStorage.getItem(CH.cle)) history.replaceState(null, '', '#direct=' + localStorage.getItem(CH.cle));
+  } catch (_) {}
+})();
+// ---------------------------------------------------------------- lire la base (ou un dossier)
+function sourceChantier() {
+  let r = '';
+  try {
+    r = localStorage.getItem(CH.cle) || '';
+  } catch (_) {}
+  if (!r) return null;
+  if (r.startsWith('dossier:')) {
+    const base = new URL(r.slice(8).replace(/\/*$/, '/'), location.href);
+    if (base.origin !== location.origin) return null;
+    const lire = async f => {
+      const x = await fetch(base + f + '?t=' + Date.now(), { cache: 'no-store' });
+      if (x.status === 404) return null;
+      if (!x.ok) throw new Error('HTTP ' + x.status);
+      return x.json();
+    };
+    return {
+      fiche: () => lire('fiche.json'),
+      fiches: async () => Promise.all((await lire('fiches.json')).map(n => lire('fiches/' + n + '.json'))),
+      lots: async (s, de, a) => (await Promise.all(Array.from({ length: Math.min(20, a - de) }, (_, i) => lire(s + '/' + (de + 1 + i) + '.json')))).filter(Boolean)
+    };
+  }
+  const m = /^([a-z0-9-]+)\/([A-Za-z0-9_-]+)$/.exec(r);
+  if (!m) return null;
+  const doc = 'https://firestore.googleapis.com/v1/projects/' + m[1] + '/databases/(default)/documents/direct/' + m[2],
+    val = v => ('integerValue' in v ? +v.integerValue : v.stringValue),
+    champs = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, val(v)]));
+  return {
+    fiche: async () => {
+      const x = await fetch(doc, { cache: 'no-store' });
+      if (x.status === 404) return null;
+      if (!x.ok) throw new Error('HTTP ' + x.status);
+      return champs(await x.json());
+    },
+    // les fiches de tous les chantiers (direct4) : celles qui ont bougé depuis
+    fiches: async depuis => {
+      const q = {
+        from: [{ collectionId: 'fiches' }],
+        orderBy: [{ field: { fieldPath: 'heure' }, direction: 'DESCENDING' }],
+        limit: 8
+      };
+      if (depuis) q.where = { fieldFilter: { field: { fieldPath: 'heure' }, op: 'GREATER_THAN', value: { stringValue: depuis } } };
+      const x = await fetch(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
+      if (!x.ok) throw new Error('HTTP ' + x.status);
+      return (await x.json()).filter(r => r.document).map(r => champs(r.document));
+    },
+    lots: async (s, de) => {
+      const q = {
+        from: [{ collectionId: s }],
+        where: { fieldFilter: { field: { fieldPath: 'n' }, op: 'GREATER_THAN', value: { integerValue: String(de) } } },
+        orderBy: [{ field: { fieldPath: 'n' } }],
+        limit: 20
+      };
+      const x = await fetch(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
+      if (!x.ok) throw new Error('HTTP ' + x.status);
+      return (await x.json()).filter(r => r.document).map(r => champs(r.document));
+    }
+  };
+}
+const octetsB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function ouvrirLot(d) {
+  const f = new Blob([octetsB64(d)]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(f).text());
+}
+async function verifierChantier() {
+  if (!DI.on || CH.occupe || document.visibilityState !== 'visible') return;
+  if (!CH.src) CH.src = sourceChantier();
+  if (!CH.src) return proposerRelier();
+  CH.occupe = true;
+  try {
+    await lireChantiers();
+    CH.lue = true;
+  } catch (e) {
+    CH.reseau = 'horsligne';
+  } finally {
+    CH.occupe = false;
+    majDirect();
+  }
+}
+// L'appli de l'écran d'accueil (iPhone) n'a pas la mémoire de Safari : le lien ouvert dans Safari n'y sert à rien.
+// Tant que cet appareil n'est pas relié, l'onglet propose de coller le lien (ou le code seul), une fois.
+function proposerRelier() {
+  if ($('#direlier')) return;
+  const b = cree('form', 'direlier'),
+    i = cree('input'),
+    m = cree('p', ''),
+    ok = btnAcc('', null, cree('span', '', 'Relier'));
+  b.id = 'direlier';
+  i.type = 'text';
+  i.placeholder = 'Colle ton lien du Direct';
+  i.autocomplete = 'off';
+  i.autocapitalize = 'off';
+  i.spellcheck = false;
+  i.setAttribute('aria-label', 'Lien du Direct');
+  ok.type = 'submit';
+  m.setAttribute('role', 'status');
+  m.textContent = 'Pour voir ici les créations de Claude, à faire une seule fois.';
+  b.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (ok.disabled) return;
+    let v = i.value.trim();
+    try {
+      v = decodeURIComponent(v.split('#direct=').pop());
+    } catch (_) {}
+    if (/^[A-Za-z0-9_-]{16,}$/.test(v)) v = 'abtest-jeu/' + v;
+    const rate = t => {
+      try {
+        localStorage.removeItem(CH.cle);
+      } catch (_) {}
+      m.textContent = t;
+      ok.disabled = false;
+    };
+    if (!/^[a-z0-9-]+\/[A-Za-z0-9_-]+$/.test(v)) return rate('Ce n’est pas le lien du Direct. Copie-le en entier, puis colle-le ici.');
+    ok.disabled = true;
+    m.textContent = 'Je vérifie…';
+    try {
+      localStorage.setItem(CH.cle, v);
+      const src = sourceChantier();
+      await src.fiche();
+      CH.src = src;
+      b.remove();
+      verifierChantier();
+    } catch (x) {
+      rate(/HTTP 4/.test(x.message) ? 'Ce lien n’est pas le bon.' : 'Pas de réseau pour l’instant : réessaie.');
+    }
+  });
+  b.append(i, ok, m);
+  $('#dicc').before(b);
+}
+// ---------------------------------------------------------------- les pièces
+function ajouterGroupe(g) {
+  const n = CH.G.length + 1;
+  g.P = [];
+  g.ote = [];
+  for (const o of g.o || []) {
+    if (o.o === 'img') {
+      g.img = String(o.src).startsWith('data:image/') ? o.src : '';
+      if (Array.isArray(o.film)) garderFilm(g, o.film, o.pas);
+    }
+    if (o.o === 'parts') poserParts(o.L);
+    if (o.o === 'scene') {
+      CH.scenes.set(o.id, o);
+      // le mouvement que Claude vient d'écrire se joue aussitôt (le premier, s'il en a changé plusieurs)
+      if (CH.neuf === false && !CH.scenes.has(CH.ecrit)) CH.ecrit = o.id;
+    }
+    if (o.o === '-') CH.scenes.delete(o.id);
+    const vieux = (o.o === '+' || o.o === '-') && CH.vivant.get(o.id);
+    if (vieux) {
+      vieux.g1 = n;
+      CH.vivant.delete(o.id);
+      g.ote.push(vieux);
+    }
+    if (o.o !== '+') continue;
+    const p = lirePiece(o);
+    p.g0 = n;
+    p.g1 = Infinity;
+    g.P.push(p);
+    CH.vivant.set(o.id, p);
+    CH.P.push(p);
+    // un bloc ne mélange pas les parts : chacune bouge seule
+    p.pt = o.pt || 'body';
+    let b = CH.blocs.filter(b => b.pt === p.pt).pop();
+    if (!b || b.n + p.n > CH_BLOC) CH.blocs.push((b = { n: 0, P: [], mesh: null, forme: false, pt: p.pt }));
+    p.de = b.n;
+    p.bloc = b;
+    b.n += p.n;
+    b.P.push(p);
+    b.forme = false;
+  }
+  g.o = null;
+  g.n = n;
+  // une phrase ou des lignes seules gardent le nom de la pièce d'avant
+  if (!g.ph && n > 1) g.ph = CH.G[n - 2].ph;
+  // sa part du temps de montage : une grosse pièce monte plus longtemps, sans écraser les petites
+  g.u = g.P.length + g.ote.length ? 1 + Math.min(4, Math.sqrt(g.P.reduce((a, p) => a + p.n, 0) / 3000)) : 0.05;
+  CH.G.push(g);
+}
+// une pièce : v = les sommets (16 bits, dans la boîte b), i = les triangles, m = la couleur de chaque triangle (dans c), l = lisse
+function lirePiece(o) {
+  const V = new Uint16Array(octetsB64(o.v).buffer),
+    brut = octetsB64(o.i).buffer,
+    I = o.g ? new Uint32Array(brut) : new Uint16Array(brut),
+    M = o.m ? octetsB64(o.m) : null,
+    [x0, y0, z0, dx, dy, dz] = o.b,
+    n = I.length,
+    pos = new Float32Array(n * 3),
+    nor = new Float32Array(n * 3),
+    col = new Float32Array(n * 3),
+    som = o.l ? new Float32Array(V.length) : null;
+  for (let t = 0; t < n; t += 3) {
+    for (let j = 0; j < 3; j++) {
+      const s = I[t + j] * 3,
+        q = (t + j) * 3;
+      pos[q] = x0 + (V[s] / 65535) * dx;
+      pos[q + 1] = y0 + (V[s + 1] / 65535) * dy;
+      pos[q + 2] = z0 + (V[s + 2] / 65535) * dz;
+      const c = o.c[M ? M[t / 3] : 0] || o.c[0];
+      col.set(c, q);
+    }
+    const a = t * 3,
+      ux = pos[a + 3] - pos[a],
+      uy = pos[a + 4] - pos[a + 1],
+      uz = pos[a + 5] - pos[a + 2],
+      vx = pos[a + 6] - pos[a],
+      vy = pos[a + 7] - pos[a + 1],
+      vz = pos[a + 8] - pos[a + 2],
+      N = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx],
+      l = Math.hypot(...N) || 1;
+    for (let j = 0; j < 3; j++) {
+      if (som) for (let e = 0; e < 3; e++) som[I[t + j] * 3 + e] += N[e];
+      else for (let e = 0; e < 3; e++) nor[a + j * 3 + e] = N[e] / l;
+    }
+  }
+  if (som)
+    for (let t = 0; t < n; t++) {
+      const s = I[t] * 3,
+        l = Math.hypot(som[s], som[s + 1], som[s + 2]) || 1;
+      for (let e = 0; e < 3; e++) nor[t * 3 + e] = som[s + e] / l;
+    }
+  return { n, pos, nor, col, min: [x0, y0, z0], max: [x0 + dx, y0 + dy, z0 + dz] };
+}
+const viePiece = (p, k) => p.g0 <= k && k < p.g1;
+let CH_MAT = null;
+function meshChantier(pos, nor, col, idx) {
+  if (!CH_MAT) CH_MAT = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (idx) g.setIndex(new THREE.BufferAttribute(idx, 1));
+  const m = new THREE.Mesh(g, CH_MAT);
+  m.castShadow = m.receiveShadow = true;
+  // la boîte change à chaque pièce : on ne trie pas par le champ de vue
+  m.frustumCulled = false;
+  return m;
+}
+// un bloc : ses pièces dans un seul maillage (peu d'ordres de dessin, même pour une île) ; l'index dit lesquelles se voient
+function formerBloc(b) {
+  if (!b.forme) {
+    if (b.mesh) {
+      b.mesh.parent.remove(b.mesh);
+      b.mesh.geometry.dispose();
+    }
+    const pos = new Float32Array(b.n * 3),
+      nor = new Float32Array(b.n * 3),
+      col = new Float32Array(b.n * 3);
+    for (const p of b.P) {
+      pos.set(p.pos, p.de * 3);
+      nor.set(p.nor, p.de * 3);
+      col.set(p.col, p.de * 3);
+    }
+    b.mesh = meshChantier(pos, nor, col, new Uint32Array(b.n));
+    partChantier(b.pt).dedans.add(b.mesh);
+    b.forme = true;
+  }
+  const ix = b.mesh.geometry.index;
+  let n = 0;
+  for (const p of b.P) if (viePiece(p, CH.kVu) && !p.anim) for (let i = 0; i < p.n; i++) ix.array[n++] = p.de + i;
+  ix.count = n;
+  ix.needsUpdate = true;
+  b.mesh.visible = n > 0;
+  b.sale = false;
+}
+// montrer les k premiers groupes ; les pièces qui viennent d'arriver tombent en place
+function montrerChantier(k, saut) {
+  k = Math.max(0, Math.min(CH.G.length, k));
+  const a = CH.kVu,
+    lo = Math.min(a, k),
+    hi = Math.max(a, k);
+  finirAnims();
+  CH.cours = null;
+  CH.kVu = k;
+  let mn = null,
+    mx = null,
+    tris = 0;
+  for (const p of CH.P) {
+    if ((p.g0 > lo && p.g0 <= hi) || (p.g1 > lo && p.g1 <= hi)) p.bloc.sale = true;
+    if (!viePiece(p, k)) continue;
+    tris += p.n / 3;
+    mn = mn ? mn.map((v, i) => Math.min(v, p.min[i])) : p.min.slice();
+    mx = mx ? mx.map((v, i) => Math.max(v, p.max[i])) : p.max.slice();
+  }
+  CH.boite = mn && { min: mn, max: mx };
+  CH.tris = tris;
+  majChantier();
+}
+// ---------------------------------------------------------------- les mouvements
+// une part : un groupe posé sur son pivot (dans celui de son parent, comme K.inst), et dedans ses pièces, qui gardent les mesures du modèle
+function partChantier(nom) {
+  let q = CH.parts.get(nom);
+  if (!q) {
+    q = { g: new THREE.Group(), dedans: new THREE.Group(), repos: [0, 0, 0], anim: [], v: null };
+    q.g.add(q.dedans);
+    CH.racine.add(q.g);
+    CH.parts.set(nom, q);
+  }
+  return q;
+}
+function poserParts(L) {
+  const T = new Map(L.map(x => [x[0], x]));
+  for (const [nom, parent, pivot, anim] of L) {
+    const q = partChantier(nom),
+      a = T.get(parent),
+      pp = a ? a[2] : [0, 0, 0];
+    (a && a[0] !== nom ? partChantier(parent).g : CH.racine).add(q.g);
+    q.repos = pivot.map((v, i) => v - pp[i]);
+    q.dedans.position.set(-pivot[0], -pivot[1], -pivot[2]);
+    q.anim = anim;
+  }
+}
+const REPOS_PART = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1];
+// une valeur d'une scène à l'instant u (0 à 1, en boucle) : une courbe lisse (Catmull-Rom) entre les poses reçues
+function valeurScene(c, u) {
+  if (typeof c === 'number') return c;
+  const n = c.length,
+    x = u * n,
+    i = Math.floor(x),
+    f = x - i,
+    [a, b, d, e] = [c[(i + n - 1) % n], c[i % n], c[(i + 1) % n], c[(i + 2) % n]];
+  return b + 0.5 * f * (d - a + f * (2 * a - 5 * b + 4 * d - e + f * (3 * (b - d) + e - a)));
+}
+// à chaque image : les anim du kit (K.pose), et la scène par-dessus ; d'une scène à l'autre, une demi-seconde de fondu
+function bougerParts(t) {
+  const S = [...CH.scenes.values()];
+  let j = CH.joue;
+  if (!S.length) j = CH.joue = null;
+  else {
+    const garde = CH.scenes.get(CH.scene),
+      ecrit = CH.scenes.get(CH.ecrit);
+    CH.ecrit = null;
+    let s = garde || ecrit || (j && CH.scenes.get(j.s.id)) || S[0];
+    if (!garde && !ecrit && j && s === j.s && t - j.t >= s.d) s = S[(S.indexOf(s) + 1) % S.length];
+    if (!j || s !== j.s || (!garde && t - j.t >= s.d)) {
+      for (const q of CH.parts.values()) q.de = q.v;
+      j = CH.joue = { s, t, fondu: !!j };
+      majScene();
+    }
+  }
+  const u = j ? ((t - j.t) / j.s.d) % 1 : 0,
+    f = j && j.fondu ? Math.min(1, (t - j.t) / 0.5) : 1,
+    k = f * f * (3 - 2 * f);
+  for (const [nom, q] of CH.parts) {
+    const P = j && j.s.P[nom];
+    if (!P && !q.v && !q.anim.length) continue;
+    const v = (q.v = REPOS_PART.map((r, i) => {
+        let b = P ? valeurScene(P[i], u) : r;
+        // la courbe dépasse un peu : une échelle ne passe pas sous zéro
+        if (i > 5) b = Math.max(0, b);
+        return k < 1 && q.de ? q.de[i] + (b - q.de[i]) * k : b;
+      })),
+      m = { rot: v.slice(0, 3), pos: v.slice(3, 6), scl: v.slice(6, 9) };
+    for (const a of q.anim) {
+      const i = 'xyz'.indexOf(a.axis),
+        w = t * (a.sp || 1) + (a.ph || 0),
+        x = (a.base || 0) + (a.spin ? w : (a.abs ? Math.abs(Math.sin(w)) : Math.sin(w)) * (a.amp === undefined ? 1 : a.amp) * v[9]);
+      if (a.k === 'scl') m.scl[i] *= 1 + x;
+      else (m[a.k] || m.rot)[i] += x;
+    }
+    q.g.position.set(q.repos[0] + m.pos[0], q.repos[1] + m.pos[1], q.repos[2] + m.pos[2]);
+    q.g.rotation.set(...m.rot);
+    // une échelle nulle n'a pas d'inverse : la part se cache
+    q.g.visible = m.scl.every(x => Math.abs(x) > 0.002);
+    if (q.g.visible) q.g.scale.set(...m.scl);
+  }
+}
+// le bouton des mouvements : toucher garde la scène suivante ; après la dernière, elles s'enchaînent de nouveau
+function sceneSuivante() {
+  const L = [...CH.scenes.keys()],
+    i = L.indexOf(CH.scene);
+  CH.scene = i + 1 < L.length ? L[i + 1] : null;
+  if (CH.scene) bougerParts(performance.now() / 1000);
+  majScene();
+}
+function majScene() {
+  if (CC.on) return;
+  const b = $('#discene'),
+    s = CH.joue && CH.scenes.get(CH.joue.s.id);
+  if (!b) return;
+  b.hidden = !s;
+  if (!s) return;
+  b.lastChild.textContent = s.nom;
+  b.classList.toggle('on', !!CH.scene);
+  b.setAttribute('aria-label', (CH.scene ? 'Mouvement gardé : ' : 'Les mouvements à la suite : ') + s.nom + '. Toucher pour le suivant');
+}
+// une pièce monte de bas en haut (l'index, trié par hauteur, s'allonge) ; celle qu'elle remplace rougit, puis s'efface par le bas
+let CH_VIF = null,
+  CH_ROUGE = null;
+function monterGroupe(g, d) {
+  if (!CH_VIF) {
+    CH_VIF = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, emissive: 0x24366f });
+    CH_ROUGE = new THREE.MeshLambertMaterial({ color: 0xff7a66, vertexColors: true, emissive: 0x7a140c });
+  }
+  const t = performance.now(),
+    corrige = g.ote.length > 0,
+    mettre = (p, neuf) => {
+      // du plus bas au plus haut pour monter ; l'inverse pour s'effacer par le bas quand une nouvelle pièce monte à la place
+      const N = p.n / 3,
+        h = new Float32Array(N),
+        o = new Uint32Array(N),
+        sens = neuf || !g.P.length ? 1 : -1,
+        ix = new Uint32Array(p.n);
+      for (let i = 0; i < N; i++) {
+        o[i] = i;
+        h[i] = (p.pos[i * 9 + 1] + p.pos[i * 9 + 4] + p.pos[i * 9 + 7]) * sens;
+      }
+      o.sort((x, y) => h[x] - h[y]);
+      for (let i = 0; i < N; i++) for (let j = 0; j < 3; j++) ix[i * 3 + j] = o[i] * 3 + j;
+      const m = meshChantier(p.pos, p.nor, p.col, ix);
+      m.material = neuf ? CH_VIF : CH_ROUGE;
+      m.geometry.index.count = neuf ? 0 : p.n;
+      m.visible = !neuf;
+      partChantier(p.pt).dedans.add(m);
+      if (neuf) p.anim = true;
+      CH.anim.push({ p, mesh: m, neuf, t, d, corrige });
+    };
+  for (const p of g.ote.slice(0, 24)) mettre(p, false);
+  for (const p of g.P.slice(0, 24)) mettre(p, true);
+}
+function finirAnims(t) {
+  if (CH.anim.length && t !== undefined) CH_VIF.emissiveIntensity = 1 - Math.pow(Math.min(1, (t - CH.anim[0].t) / CH.anim[0].d), 4);
+  CH.anim = CH.anim.filter(x => {
+    let u = t === undefined ? 1 : (t - x.t) / x.d;
+    if (u < 1) {
+      // une correction : l'ancienne reste rouge un instant avant de laisser la place
+      const r = x.corrige ? Math.min(0.3, 1200 / x.d) : 0;
+      u = Math.max(0, (u - r) / (1 - r));
+      const n = Math.round((x.p.n / 3) * (x.neuf ? u : 1 - u)) * 3;
+      x.mesh.geometry.index.count = n;
+      x.mesh.visible = n > 0;
+      return true;
+    }
+    if (x.neuf) {
+      x.p.anim = false;
+      x.p.bloc.sale = true;
+    }
+    x.mesh.parent.remove(x.mesh);
+    x.mesh.geometry.dispose();
+    return false;
+  });
+}
+// combien de temps monter le groupe suivant : du direct, sans retard ajouté ; tout ce qui attend est posé en 6 secondes, une pièce seule en 2,5
+function dureeGroupe() {
+  const N = CH.G.length;
+  if (CH.mode === 'film') return Math.min(2000, 40000 / N);
+  let u = 0;
+  for (let i = CH.kVu; i < N; i++) u += CH.G[i].u;
+  return Math.max(120, Math.min(2500, (6000 * CH.G[CH.kVu].u) / u));
+}
+// ---------------------------------------------------------------- le dessin (appelé par boucleDirect)
+const toileChantier = () => (CC.on ? CC.tous.get(CC.ici).tuile.toile : $('#dicv'));
+function boucleChantier(now) {
+  const dt = Math.min(0.1, (now - CH.tPrec) / 1000 || 0);
+  CH.tPrec = now;
+  const N = CH.G.length;
+  // une image reste 3 secondes à l'écran avant la pièce suivante
+  const g = CH.G[CH.kVu - 1];
+  if (g !== CH.gVu) {
+    CH.gVu = g;
+    CH.tImg = g && g.img ? now : -1e9;
+  }
+  // une pièce à la fois : la suivante commence quand celle-ci est montée (l'horloge de la page, pas celle de l'image)
+  const ici = performance.now();
+  if (CH.neuf === false && CH.k !== CH.kVu) montrerChantier(CH.k, true);
+  if (CH.kVu < N && CH.mode !== 'pause' && now - CH.tImg > 3000 && (!CH.cours || ici >= CH.cours.fin)) {
+    const d = dureeGroupe(),
+      // l'onglet était caché longtemps : le retard se rattrape d'un coup, sauf les dernières pièces
+      k = CH.mode === 'direct' && N - CH.kVu > 40 && d <= 120 ? N - 10 : CH.kVu + 1;
+    montrerChantier(k);
+    CH.k = k;
+    const x = CH.G[k - 1];
+    if (d >= 250) monterGroupe(x, d);
+    CH.cours = { g: x, fin: ici + d, d };
+    if (k >= N && CH.mode === 'film') CH.mode = 'direct';
+  }
+  if (CH.anim.length) finirAnims(ici);
+  bougerParts(ici / 1000);
+  for (const b of CH.blocs) if (b.sale || !b.forme) formerBloc(b);
+  const v = DI.vue;
+  const z = placeLibre();
+  if (CH.boite) {
+    // une île (elle descend sous zéro) flotte, sans le sol de l'Atelier ; un bâtiment est posé dessus, un rien plus haut
+    const b = poserDirect(CH.boite, { ref: 0, sol: CH.boite.min[1] < -0.3 ? 0 : 1 });
+    DI.sol.position.y = -0.02;
+    // le cadrage suit la construction tant qu'on n'a pas touché la vue
+    const c = toileChantier(),
+      a = c.clientHeight ? Math.max(0.2, z ? z.w / z.h : c.clientWidth / c.clientHeight) : 1,
+      loin = z ? c.clientHeight / z.h : 1,
+      but = { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 * loin },
+      // la caméra va vers la pièce qui monte, si elle monte assez longtemps ; toucher la vue l'arrête, « Centrer » la relance
+      x = CH.auto && CH.anim.length && CH.cours && CH.cours.d >= 1000 ? CH.cours.g : null,
+      carte = carteDirect(),
+      f = CH.cadre || carte ? 1 - Math.exp(-dt * (x ? 1.2 : carte ? 1.6 : 2)) : 1;
+    if (carte) {
+      CARTE.tout = but.d;
+      but.d *= 0.6;
+      // l'arrivée : de haut et de loin, la caméra descend en tournant
+      if (!CH.cadre) Object.assign(v, { tx: b.cx, ty: b.cy, tz: b.cz, d: but.d * 2.4, el: 82, az: v.az - 40 });
+    }
+    if (x) {
+      const L = x.P.length ? x.P : x.ote,
+        q = [0, 1, 2].map(i => (Math.min(...L.map(p => p.min[i])) + Math.max(...L.map(p => p.max[i]))) / 2),
+        r = Math.max(...L.map(p => Math.hypot(...p.max.map((m, i) => m - p.min[i])))) / 2,
+        dx = q[0] - b.cx,
+        dz = q[2] - b.cz;
+      but.tx += dx * 0.55;
+      but.ty += (q[1] - b.cy) * 0.55;
+      but.tz += dz * 0.55;
+      but.d = Math.min(but.d, Math.max(but.d * 0.55, r * recul(a) * 1.5 * loin));
+      if (DI.tourne && Math.hypot(dx, dz) > b.R * 0.2) {
+        const e = ((((Math.atan2(dx, dz) * 180) / Math.PI + 20 - v.az) % 360) + 540) % 360 - 180;
+        v.az += e * (1 - Math.exp(-dt * 0.7));
+      }
+    }
+    Object.assign(v, b);
+    if (CH.auto) for (const x in but) v[x] += (but[x] - v[x]) * f;
+    if (carte) pasCarte(dt);
+    CH.suit = !!x;
+    CH.cadre = true;
+  } else {
+    DI.rep.visible = false;
+    fondDirect(false);
+  }
+  if (DI.tourne) v.az += dt * (CH.suit || carteDirect() ? 3 : 9);
+  // une carte sans 3D n'a rien à dessiner
+  if (CC.on && !CH.boite) return;
+  const c = toileChantier(),
+    w = c.clientWidth,
+    h = c.clientHeight;
+  if (!w || !h) return;
+  if (renderer._cw !== w || renderer._ch !== h) renderer.setSize(w, h, false);
+  if (c.width !== cv.width || c.height !== cv.height) {
+    c.width = cv.width;
+    c.height = cv.height;
+  }
+  camDirect(w / h);
+  // le plein écran : la pièce se place au milieu de ce que le journal et le code laissent libre
+  const gl = 1 - Math.exp(-dt * 4);
+  CH.ox += ((z ? w / 2 - z.x : 0) - CH.ox) * gl;
+  CH.oy += ((z ? h / 2 - z.y : 0) - CH.oy) * gl;
+  // (camDirect refait la matrice à chaque image)
+  const m = DI.cam.projectionMatrix.elements;
+  m[8] += (2 * CH.ox) / w;
+  m[9] -= (2 * CH.oy) / h;
+  renderer.render(DI.scene, DI.cam);
+  c.getContext('2d').drawImage(cv, 0, 0);
+  CH.images = (CH.images || 0) + 1;
+}
+// la hauteur du sol sous le regard : les points les plus bas des pièces à moins de 12 m (sinon 40 m), sans le dessous de la scène
+function solChantier(x, z) {
+  for (const r of [12, 40]) {
+    const Y = [];
+    for (const p of CH.P) {
+      if (!viePiece(p, CH.kVu) || p.min[0] > x + r || p.max[0] < x - r || p.min[2] > z + r || p.max[2] < z - r) continue;
+      for (let i = 0; i < p.pos.length; i += 3) if (Math.abs(p.pos[i] - x) < r && Math.abs(p.pos[i + 2] - z) < r && p.pos[i + 1] > CH.boite.min[1] + 1 && p.nor[i + 1] > 0.3) Y.push(p.pos[i + 1]);
+    }
+    if (Y.length > 5) return Y.sort((a, b) => a - b)[Math.floor(Y.length * 0.2)];
+  }
+  return null;
+}
+// en plein écran, la 3D se met au milieu du plus grand espace que l'en-tête, les deux bulles et les boutons laissent libre ;
+// mesuré deux fois par seconde (null : rien d'assez grand, elle reste au milieu de l'écran)
+function placeLibre() {
+  if (CC.on) return placeTuile();
+  if (!DI.plein) return (CH.libre = null);
+  const t = performance.now();
+  if (CH.libre && t < CH.libre.t) return CH.libre;
+  const W = innerWidth,
+    H = innerHeight,
+    O = ['#direct .ditete', '#dicode', '#dinote', '#direct .dioutils'].map((s, i) => ((r = $(s).getBoundingClientRect()) => ({ g: r.left, h: r.top, d: r.right, b: r.bottom - (i ? 0 : 20) }))()).filter(o => o.d > o.g && o.b > o.h),
+    X = [0, W, ...O.flatMap(o => [o.g, o.d])],
+    Y = [0, H, ...O.flatMap(o => [o.h, o.b])];
+  let m = null;
+  for (const g of X)
+    for (const d of X)
+      if (d - g >= 110)
+        for (const h of Y)
+          for (const b of Y) {
+            const w = d - g,
+              k = b - h;
+            if (k < 110 || O.some(o => o.g < d && g < o.d && o.h < b && h < o.b)) continue;
+            const note = w * k * Math.sqrt(Math.min(w / k, k / w));
+            if (!m || note > m.note) m = { x: (g + d) / 2, y: (h + b) / 2, w, h: k, note };
+          }
+  if (m) m.t = t + 500;
+  return (CH.libre = m);
+}
+// ---------------------------------------------------------------- l'onglet
+function construireChantier() {
+  if ($('#dichantier')) return;
+  const p = cree('div', 'dichantier');
+  p.id = 'dichantier';
+  const r = cree('input');
+  r.type = 'range';
+  r.id = 'dichk';
+  r.min = 0;
+  r.step = 1;
+  r.setAttribute('aria-label', 'Revoir la construction');
+  r.addEventListener('input', () => {
+    CH.k = +r.value;
+    CH.mode = CH.k >= CH.G.length ? 'direct' : 'pause';
+    montrerChantier(CH.k, true);
+  });
+  const l = cree('div', 'dichl'),
+    film = btnAcc('', () => {
+      CH.k = 0;
+      CH.mode = 'film';
+      montrerChantier(0, true);
+    }, ico('tourne'), cree('span', '', 'Revoir du début')),
+    dir = btnAcc('', () => {
+      CH.k = CH.G.length;
+      CH.mode = 'direct';
+      montrerChantier(CH.k, true);
+    }, ico('direct'), cree('span', '', 'En direct'));
+  film.id = 'dichfilm';
+  dir.id = 'dichdir';
+  l.append(film, dir);
+  // le journal de bord : des notes écrites pour Grand Dieu tout-puissant (pas la réflexion brute) ; toucher une note y retourne
+  const j = cree('div', 'dichj');
+  j.id = 'dichj';
+  j.setAttribute('aria-label', 'Journal de bord');
+  // le fichier que Claude écrit : ses dernières lignes changées
+  const e = cree('div', 'dicode');
+  e.id = 'dicode';
+  e.hidden = true;
+  e.append(cree('b', '', ''), cree('span', '', ''), cree('pre', '', ''));
+  p.append(e, j, r, l);
+  // la dernière note, pour le plein écran (bullesChantier)
+  const no = cree('p', 'dinote');
+  no.id = 'dinote';
+  no.append(cree('div', 'dipasse'), cree('span', '', ''), cree('i', '', ''));
+  $('#direct .dihisto').appendChild(p);
+  $('#direct .ditete').appendChild(no);
+  const sc = btnAcc('', sceneSuivante, ico('lecture'), cree('span', '', ''));
+  sc.id = 'discene';
+  sc.hidden = true;
+  $('#direct .dioutils').after(sc);
+  bullesChantier();
+  const im = cree('img', 'dichimg');
+  im.id = 'dichimg';
+  im.alt = 'Image de l’étape';
+  im.hidden = true;
+  $('#dicv').after(im);
+  construireCentre();
+  const touche = () => {
+    CH.auto = false;
+    CH.sol = null;
+  };
+  $('#dicv').addEventListener('pointerdown', touche);
+  $('#dicv').addEventListener('wheel', touche, { passive: true });
+  $('#dicentre').addEventListener('click', () => (CH.auto = true));
+}
+// le code et le texte, deux bulles en plein écran (25/12, sa demande) : on les déplace au doigt (le code par son titre), leur coin
+// change leur taille ; places et tailles gardées à part debout (d) et couché (c). Hors du plein écran, le code reprend sa place dans l'onglet
+function bullesChantier() {
+  const cle = 'centre.direct.bulles',
+    p = $('#direct'),
+    B = { code: $('#dicode'), note: $('#dinote') },
+    coin = {},
+    sens = () => (innerWidth > innerHeight ? 'c' : 'd');
+  let T = { d: {}, c: {} };
+  try {
+    const L = JSON.parse(localStorage.getItem(cle));
+    if (L && L.d && L.c) T = L;
+  } catch (_) {}
+  // l'écran sans l'encoche, et la place de départ : debout le code en haut et le texte en bas, couché les deux à droite
+  const ecran = () => {
+      const o = $('#direct .dioutils').getBoundingClientRect(),
+        t = getComputedStyle($('#direct .ditete'));
+      return { g: parseFloat(t.paddingLeft) - 16 || 0, h: parseFloat(t.paddingTop) - 10 || 0, d: o.right + 10, b: o.bottom + 12, o: o.top, og: o.left };
+    },
+    depart = (n, E) => {
+      if (sens() === 'c') {
+        const x = innerWidth / 2;
+        return n === 'note' ? { x, y: E.h + 10, w: E.d - x - 10, h: 92 } : { x, y: E.h + 108, w: E.d - x - 10, h: E.o - E.h - 116 };
+      }
+      const w = E.d - E.g - 20;
+      return n === 'note' ? { x: E.g + 10, y: E.o - 91, w, h: 83 } : { x: E.g + 10, y: E.h + 66, w, h: 134 };
+    },
+    borne = (x, a, b) => Math.round(Math.max(a, Math.min(b, x))),
+    placer = () => {
+      if (!DI.plein) {
+        if (B.code.parentNode === p) {
+          $('#dichantier').prepend(B.code);
+          B.code.removeAttribute('style');
+        }
+        return;
+      }
+      if (B.code.parentNode !== p) p.append(B.code, coin.code, B.note, coin.note);
+      const E = ecran();
+      for (const n in B) {
+        const v = T[sens()][n] || depart(n, E),
+          w = borne(v.w, 130, E.d - E.g - 8),
+          x = borne(v.x, E.g + 4, E.d - w - 4),
+          // jamais sous les boutons : son coin ne s'attraperait plus
+          bas = x + w + 12 > E.og ? E.o - 4 : E.b,
+          h = borne(v.h, n === 'note' ? (sens() === 'c' ? 44 : 41) : 74, bas - E.h - 8),
+          y = borne(v.y, E.h + 4, bas - h - 4);
+        Object.assign(B[n].style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+        Object.assign(coin[n].style, { left: x + w + 'px', top: y + h + 'px' });
+      }
+      p.classList.toggle('grandn', B.note.clientHeight > (sens() === 'c' ? 24 : 21) * 3.5);
+      CH.libre = null;
+      calerNote();
+    },
+    // e : ce qu'on touche ; bouge(départ, x, y) rend la nouvelle place
+    prendre = (e, n, bouge) => {
+      let d = null;
+      e.addEventListener('pointerdown', q => {
+        if (!DI.plein || d || q.target.closest('pre')) return;
+        const s = B[n].style;
+        d = { x: q.clientX, y: q.clientY, v: { x: parseFloat(s.left), y: parseFloat(s.top), w: parseFloat(s.width), h: parseFloat(s.height) }, id: q.pointerId };
+        for (const x of [B[n], coin[n]]) {
+          x.classList.add('tenu');
+          x.style.zIndex = 4;
+        }
+        for (const x in B) if (x !== n) B[x].style.zIndex = coin[x].style.zIndex = '';
+        e.setPointerCapture(q.pointerId);
+        q.preventDefault();
+      });
+      e.addEventListener('pointermove', q => {
+        if (!d || q.pointerId !== d.id) return;
+        T[sens()][n] = bouge(d.v, q.clientX - d.x, q.clientY - d.y);
+        placer();
+      });
+      const lache = q => {
+        if (!d || q.pointerId !== d.id) return;
+        d = null;
+        B[n].classList.remove('tenu');
+        coin[n].classList.remove('tenu');
+        // ce qui est gardé est ce qu'on voit (dans l'écran), pas jusqu'où le doigt est allé
+        const s = B[n].style;
+        if (T[sens()][n]) T[sens()][n] = { x: parseFloat(s.left), y: parseFloat(s.top), w: parseFloat(s.width), h: parseFloat(s.height) };
+        try {
+          localStorage.setItem(cle, JSON.stringify(T));
+        } catch (_) {}
+      };
+      for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(x, lache);
+    };
+  for (const n in B) {
+    coin[n] = cree('div', 'dicoin');
+    coin[n].id = 'dicoin' + n;
+    coin[n].setAttribute('aria-hidden', 'true');
+    prendre(B[n], n, (v, x, y) => ({ ...v, x: v.x + x, y: v.y + y }));
+    // le texte grandit de ligne en ligne
+    const l = () => (sens() === 'c' ? 24 : 21);
+    prendre(coin[n], n, (v, x, y) => ({ ...v, w: v.w + x, h: n === 'note' ? Math.max(1, Math.round((v.h + y - 20) / l())) * l() + 20 : v.h + y }));
+  }
+  CH.ranger = placer;
+  addEventListener('resize', placer);
+  placer();
+}
+function basculerChantier() {
+  CH.on = true;
+  if (CH.racine) DI.scene.add(CH.racine);
+  CH.cadre = false;
+  DI.dirty = true;
+}
+// le fichier en cours : tout de suite en direct, à sa place dans « Revoir » ; les lignes s'écrivent
+function majCode() {
+  const e = $('#dicode'),
+    direct = CH.mode === 'direct';
+  let g = null;
+  // en direct, les lettres arrivent une à une (vivreChantiers)
+  if (direct) g = plumeChantier(CC.ici, performance.now()).g;
+  else for (let i = CH.kVu; i > 0 && !g; i--) if (CH.G[i - 1].a) g = CH.G[i - 1];
+  // la fenêtre reste toujours là (25/12, sa demande) : les dernières lignes, ou un mot tant que rien n'est écrit
+  e.hidden = false;
+  if (!g) {
+    CH.codeVu = null;
+    e.firstChild.textContent = 'Code';
+    e.children[1].textContent = '';
+    if (!e.lastChild.querySelector('.divient')) e.lastChild.replaceChildren(cree('span', 'divient', 'Les lignes de code s’écriront ici.'));
+    return;
+  }
+  const a = g.a,
+    pre = e.lastChild,
+    s = Math.round((Date.now() - Date.parse(g.t)) / 1000);
+  e.firstChild.textContent = a.s;
+  e.children[1].textContent = nb(a.n) + (a.d ? ' lignes' : a.n > 1 ? ' lignes changées' : ' ligne changée') + (direct && s < 600 ? ', il y a ' + (s < 60 ? Math.max(0, s) + ' s' : Math.floor(s / 60) + ' min') : '');
+  if (direct) return void (CH.codeVu = null);
+  if (CH.codeVu === g) return;
+  CH.codeVu = g;
+  pre._g = null;
+  pre.classList.remove('tape');
+  pre.textContent = '';
+  if (a.m) pre.appendChild(cree('del', '', a.m.replace(/^/gm, '− ')));
+  if (!a.x) return;
+  // d : le fichier tel qu'il est au départ du chantier, rien n'y a encore changé
+  const t = a.d ? a.x : a.x.replace(/^/gm, '+ '),
+    ins = cree(a.d ? 'span' : 'ins', '', '');
+  pre.appendChild(ins);
+  ins.textContent = t;
+}
+// la dernière note s'écrit comme au clavier, en 5 secondes au plus ; la fin, invisible, garde déjà sa place : rien ne saute.
+// Le texte agrandi montre aussi les notes d'avant, au-dessus
+function majNote(notes) {
+  const g = notes[notes.length - 1] || null;
+  if (CH.noteVu === g) return;
+  CH.noteVu = g;
+  clearInterval(CH.plume);
+  CH.plume = 0;
+  const e = $('#dinote'),
+    t = g ? g.no : '',
+    ecrire = n => {
+      e.children[1].textContent = t.slice(0, n);
+      e.children[2].textContent = t.slice(n);
+      e.classList.toggle('ecrit', n < t.length);
+      calerNote();
+    };
+  e.firstChild.innerHTML = '';
+  for (const x of notes.slice(-12, -1)) e.firstChild.appendChild(cree('p', '', x.no));
+  if (!g || CH.mode !== 'direct' || Date.now() - Date.parse(g.t) > 30000 || matchMedia('(prefers-reduced-motion: reduce)').matches) return ecrire(t.length);
+  const t0 = performance.now(),
+    v = Math.max(0.03, t.length / 5000);
+  ecrire(0);
+  CH.plume = setInterval(() => {
+    const n = Math.min(t.length, Math.floor((performance.now() - t0) * v));
+    ecrire(n);
+    if (n >= t.length) clearInterval(CH.plume);
+  }, 33);
+}
+// un texte plus long que sa place monte à mesure qu'il s'écrit ; une note ancienne se lit depuis son début
+function calerNote() {
+  const e = $('#dinote');
+  if (!e || !e.clientHeight) return;
+  const h = parseFloat(getComputedStyle(e).lineHeight) || 21,
+    n = Math.max(1, Math.round(e.clientHeight / h)),
+    ligne = Math.round(e.children[2].offsetTop / h);
+  e.scrollTop = CH.plume || $('#direct').classList.contains('grandn') ? (ligne - n + 1) * h : 0;
+}
+function majChantier() {
+  const f = CH.fiche,
+    p = $('#direct');
+  if (!f || !p || !CH.on) return;
+  if (CC.on) return majTuile(CC.ici);
+  const N = CH.G.length,
+    k = CH.kVu,
+    g = CH.G[k - 1],
+    hors = CH.reseau === 'horsligne',
+    vieux = ficheVieille(f),
+    et = hors ? 'horsligne' : (FINIS.includes(f.etat) || vieux) && !(k < N && CH.mode === 'direct') ? 'fini' : 'encours';
+  p.dataset.etat = et;
+  p.classList.toggle('sansmodele', !k);
+  $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? (f.etat === 'enligne' ? 'En ligne' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
+  $('#dinom').textContent = f.titre || 'Direct';
+  // tout ce qui est fait est montré, et la suite s'écrit : on dit que ça réfléchit, à quoi, et depuis quand
+  const pense = f.etat === 'pense' && et === 'encours' && k === N && CH.mode === 'direct' && !(CH.cours && performance.now() < CH.cours.fin);
+  p.classList.toggle('pense', pense);
+  $('#diphrase').textContent = f.etat === 'attend' && k === N ? f.pense : pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
+  const l = [];
+  if (pense) l.push(ilYaDirect(f.heure).replace('il y a', 'depuis'));
+  else if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));
+  if (CH.tris) l.push(nb(CH.tris) + ' triangles');
+  $('#diquand').textContent = l.join(' · ');
+  $('#divide').hidden = $('#dimsg').hidden = true;
+  const r = $('#dichk');
+  r.max = N;
+  r.value = k;
+  r.style.setProperty('--p', (N ? (100 * k) / N : 0) + '%');
+  $('#dichdir').classList.toggle('on', CH.mode === 'direct');
+  $('#dichfilm').classList.toggle('on', CH.mode === 'film');
+  const notes = CH.G.filter(x => x.no && (x.n <= k || CH.mode === 'direct')),
+    j = $('#dichj'),
+    cle = f.session + notes.map(x => x.n).join();
+  majNote(notes);
+  if (j.dataset.cle !== cle) {
+    j.dataset.cle = cle;
+    j.innerHTML = '';
+    if (notes.length) j.appendChild(cree('b', '', 'Journal de bord'));
+    for (const x of notes.reverse())
+      j.appendChild(
+        btnAcc('dichn', () => {
+          CH.k = x.n;
+          CH.mode = CH.k >= CH.G.length ? 'direct' : 'pause';
+          montrerChantier(CH.k, true);
+        }, cree('span', '', x.no))
+      );
+  }
+  majScene();
+  majCode();
+  const im = $('#dichimg'),
+    // un chantier sans pièce 3D (une appli, 26/12) : sa dernière image reste à l'écran, au lieu d'un fond vide
+    seule = !CH.P.length,
+    s = (g && g.img) || (seule && CH.G.slice(0, k).reduce((x, y) => y.img || x, '')) || '';
+  // un film prend la suite de sa première image
+  if (s && im._s !== s) im.src = im._s = s;
+  // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
+  im.hidden = !s || (!seule && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
+}
+window.CHANTIER = { CH, DI, bouger: bougerParts, verifier: verifierChantier, ranger: () => CH.ranger && CH.ranger() };
+
+// ---------------------------------------------------------------- une grande scène du Direct (une ville, une île) se parcourt comme une carte
+// de Clash of Clans (26/12, sa demande : « c'est chiant de zoomer à 2 doigts ») :
+// - un doigt fait glisser la carte (le point touché reste sous le doigt), elle continue sur sa lancée ;
+// - un toucher : la caméra vole jusque-là et s'approche ; tout près, elle se recentre seulement ; « Centrer » revient à la vue entière ;
+// - pincer zoome là où sont les doigts, les tourner pivote : jamais obligé ;
+// - la caméra plonge de loin et se couche de près, toute seule ; les bords et le zoom résistent, puis reviennent.
+// Les mêmes réglages que la page de la ville. Un objet plus petit ou tout en hauteur garde « un doigt tourne » (12-direct.js).
+const CARTE = {
+  rayon: 60,
+  loin: 46,
+  pres: 36,
+  elan: 0.32,
+  vol: 900,
+  approche: 3,
+  tour: 14,
+  // la distance de la vue entière (tenue à jour par boucleChantier), l'élan, le vol, le geste en cours
+  tout: 0,
+  vx: 0,
+  vz: 0,
+  v: null,
+  g: null
+};
+function carteDirect() {
+  const B = CH.boite;
+  return !!(CH.on && B && DI.vue.R > CARTE.rayon && B.max[1] - B.min[1] < 0.6 * Math.max(B.max[0] - B.min[0], B.max[2] - B.min[2]));
+}
+const minCarte = () => Math.max(18, DI.vue.R * 0.05);
+const maxCarte = () => Math.max(minCarte() * 2, CARTE.tout);
+// l'inclinaison, d'après la distance
+function pencheCarte(d) {
+  const m = minCarte(),
+    u = Math.log(d / m) / Math.log((maxCarte() * 0.6) / m);
+  return CARTE.pres + (CARTE.loin - CARTE.pres) * Math.max(0, Math.min(1, u));
+}
+// le point du sol sous un point de l'écran (à la hauteur du regard)
+function solSous(x, y) {
+  const v = DI.vue,
+    q = $('#dicv').getBoundingClientRect(),
+    k = Math.tan((DI.cam.fov * Math.PI) / 360) / Math.max(1, q.height / 2),
+    px = (x - q.left - q.width / 2 + CH.ox) * k,
+    py = (y - q.top - q.height / 2 + CH.oy) * k,
+    az = (v.az * Math.PI) / 180,
+    el = (v.el * Math.PI) / 180,
+    [sa, ca, se, ce] = [Math.sin(az), Math.cos(az), Math.sin(el), Math.cos(el)],
+    // (vers l'horizon, le rayon ne descend plus : on s'arrête avant)
+    s = (v.d * se) / Math.max(0.12, se + py * ce);
+  return [v.tx + sa * ce * v.d + s * (-sa * ce + ca * px + se * sa * py), v.tz + ca * ce * v.d + s * (-ca * ce - sa * px + se * ca * py)];
+}
+// jusqu'où va le regard : de loin, il reste vers le milieu de la carte
+function bordsCarte(d) {
+  const B = CH.boite;
+  return [0, 2].map(i => {
+    const c = (B.min[i] + B.max[i]) / 2,
+      r = (B.max[i] - B.min[i]) / 2,
+      l = Math.max(r * 0.15, r - d * 0.08);
+    return [c - l, c + l];
+  });
+}
+const borne = (x, [a, b]) => Math.max(a, Math.min(b, x));
+// le point a de la carte revient sous (x, y) ; au-delà du bord, elle résiste
+function tenirCarte(a, x, y) {
+  const v = DI.vue,
+    p = solSous(x, y),
+    B = bordsCarte(v.d);
+  ['tx', 'tz'].forEach((n, i) => {
+    const t = v[n] + a[i] - p[i],
+      l = borne(t, B[i]);
+    v[n] = l + (t - l) * 0.35;
+  });
+}
+// (t : l'heure du doigt, pas celle où la page la traite : un téléphone occupé ne rate pas un toucher)
+function poserCarte(m, t) {
+  CARTE.v = null;
+  CARTE.vx = CARTE.vz = 0;
+  const avant = CARTE.g;
+  if (!m) return (CARTE.g = null);
+  // un doigt de plus ou de moins : le même geste continue depuis ici, ce n'est plus un toucher
+  CARTE.g = { m, a: solSous(m.cx, m.cy), n: m.n, x0: m.cx, y0: m.cy, t0: t, dist: m.dist, angle: m.angle, d: 0, tourne: false, toucher: m.n === 1 && !(avant && avant.n > 1), suivi: [] };
+}
+function glisserCarte(m) {
+  const g = CARTE.g,
+    v = DI.vue;
+  if (!g || m.n !== g.n) return;
+  const der = g.m;
+  g.m = m;
+  if (g.toucher) {
+    if (Math.hypot(m.cx - g.x0, m.cy - g.y0) < 10) return;
+    g.toucher = false;
+    g.a = solSous(m.cx, m.cy);
+  }
+  if (m.n > 1) {
+    const ecart = a => ((a + 540) % 360) - 180;
+    if (!g.d && Math.abs(m.dist - g.dist) > 12) {
+      g.d = v.d;
+      g.dist = m.dist;
+    }
+    if (!g.tourne && Math.abs(ecart(m.angle - g.angle)) > 12) g.tourne = true;
+    else if (g.tourne) v.az += ecart(m.angle - der.angle);
+    if (g.d) {
+      const d = (g.d * g.dist) / Math.max(1, m.dist),
+        l = borne(d, [minCarte(), maxCarte()]);
+      v.d = l * Math.pow(d / l, 0.3);
+    }
+  }
+  tenirCarte(g.a, m.cx, m.cy);
+  const t = performance.now();
+  g.suivi.push([t, v.tx, v.tz]);
+  while (g.suivi.length > 2 && t - g.suivi[0][0] > 100) g.suivi.shift();
+}
+// tous les doigts sont levés
+function lacherCarte(annule, t) {
+  const g = CARTE.g,
+    v = DI.vue;
+  CARTE.g = null;
+  if (!g || annule) return;
+  if (g.toucher) {
+    if (t - g.t0 < 350) volerCarte(g.a);
+    return;
+  }
+  const a = g.suivi[0],
+    b = g.suivi[g.suivi.length - 1];
+  if (g.n === 1 && a !== b && performance.now() - b[0] < 60) {
+    const dt = Math.max(16, b[0] - a[0]) / 1000,
+      x = (b[1] - a[1]) / dt,
+      z = (b[2] - a[2]) / dt,
+      f = Math.min(1, (2.5 * v.d) / Math.max(1e-6, Math.hypot(x, z)));
+    CARTE.vx = x * f;
+    CARTE.vz = z * f;
+  }
+  CH.sol = solChantier(v.tx + CARTE.vx * CARTE.elan, v.tz + CARTE.vz * CARTE.elan);
+}
+function volerCarte(p) {
+  const v = DI.vue,
+    d = v.d < minCarte() * 1.3 ? v.d : Math.max(minCarte(), v.d / CARTE.approche),
+    B = bordsCarte(d);
+  CARTE.v = { t: performance.now(), x0: v.tx, z0: v.tz, d0: v.d, az: v.az, x: borne(p[0], B[0]), z: borne(p[1], B[1]), d };
+  CH.sol = solChantier(CARTE.v.x, CARTE.v.z);
+}
+// une image de la carte (après le cadrage de boucleChantier) ; dt en secondes
+function pasCarte(dt) {
+  const v = DI.vue,
+    C = CARTE,
+    vers = k => 1 - Math.exp(-dt * k);
+  if (C.v) {
+    const w = C.v,
+      u = Math.min(1, (performance.now() - w.t) / C.vol),
+      s = u * u * u * (u * (u * 6 - 15) + 10),
+      d = w.d0 * Math.pow(w.d / w.d0, s),
+      // l'endroit touché se rapproche du milieu aussi vite que la carte grandit
+      r = Math.abs(w.d0 - w.d) > 1e-3 ? (d - w.d) / (w.d0 - w.d) : 1 - s;
+    v.d = d;
+    v.tx = w.x + (w.x0 - w.x) * r;
+    v.tz = w.z + (w.z0 - w.z) * r;
+    v.az = w.az + (w.d < w.d0 ? C.tour * s : 0);
+    if (u === 1) C.v = null;
+  }
+  v.el += (pencheCarte(v.d) - v.el) * vers(CH.auto ? 1.6 : 7);
+  if (CH.auto) return;
+  if (CH.sol !== null) v.ty += (CH.sol - v.ty) * vers(4);
+  if (C.g) {
+    // la caméra se penche encore : ce qu'on tient reste sous les doigts
+    if (!C.g.toucher) tenirCarte(C.g.a, C.g.m.cx, C.g.m.cy);
+    return;
+  }
+  if (C.v) return;
+  v.tx += C.vx * dt;
+  v.tz += C.vz * dt;
+  C.vx *= Math.exp(-dt / C.elan);
+  C.vz *= Math.exp(-dt / C.elan);
+  v.d += (borne(v.d, [minCarte(), maxCarte()]) - v.d) * vers(9);
+  const B = bordsCarte(v.d);
+  v.tx += (borne(v.tx, B[0]) - v.tx) * vers(9);
+  v.tz += (borne(v.tz, B[1]) - v.tz) * vers(9);
+}
+// la molette, sur un ordinateur
+function moletteCarte(x, y, f) {
+  const a = solSous(x, y);
+  DI.vue.d = borne(DI.vue.d * f, [minCarte(), maxCarte()]);
+  CARTE.v = null;
+  tenirCarte(a, x, y);
+}
+window.CHANTIER.carte = { CARTE, pas: pasCarte, sol: solSous };
+
+// ---------------------------------------------------------------- le centre de contrôle du Direct (26/12, son croquis validé) : tous les chantiers
+// en même temps, chacun avec son visuel (sa 3D qui se construit, ou la photo de sa page), son code et où il en est ; en toucher un l'ouvre
+// en grand (la vue de 3-chantier.js), « Tout voir » revient. La poignée change l'ordre ; à partir de trois, la liste défile.
+// Un seul CH (3-chantier.js) : chaque chantier a son état, rangé dans CC.tous, et entrerChantier() le met en place. Un seul contexte
+// WebGL dessine donc toutes les cartes, chacune à son tour, et rien pour une carte qui ne bouge plus ou qu'on ne voit pas.
+const CC = {
+  // le mur de cartes est montré ; ici : le chantier en place dans CH ; seul : celui qu'on a ouvert en grand
+  on: false,
+  ici: null,
+  seul: null,
+  // session → { fiche, l'état de CH, vue, tourne, carte, tuile }
+  tous: new Map(),
+  derniere: '',
+  depuis: '',
+  tour: 0,
+  cle: 'centre.direct.ordre',
+  max: 6
+};
+const CLES_CH = ['fiche', 'lu', 'G', 'P', 'vivant', 'blocs', 'anim', 'k', 'kVu', 'mode', 'auto', 'sol', 'boite', 'neuf', 'cours', 'gVu', 'tImg', 'parts', 'scenes', 'scene', 'joue', 'ecrit', 'racine', 'tris', 'cadre', 'suit', 'ox', 'oy', 'libre', 'tPrec'];
+const FINIS = ['fini', 'enligne'];
+function chantierNeuf(f) {
+  return {
+    fiche: f, lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null,
+    // un chantier qui commence pendant qu'on regarde se construit depuis le début
+    neuf: !CH.lue,
+    cours: null, gVu: undefined, tImg: -1e9, parts: new Map(), scenes: new Map(), scene: null, joue: null, ecrit: null, racine: new THREE.Group(), tris: 0, cadre: false, suit: false, ox: 0, oy: 0, libre: null, tPrec: 0,
+    vue: { az: 28, el: 18, d: 10, tx: 0, ty: 0, tz: 0, R: 5 },
+    tourne: true,
+    carte: { tout: 0, vx: 0, vz: 0, v: null, g: null },
+    tuile: null
+  };
+}
+function entrerChantier(s) {
+  if (CC.ici === s) return;
+  const a = CC.tous.get(CC.ici),
+    b = CC.tous.get(s);
+  if (a) {
+    for (const c of CLES_CH) a[c] = CH[c];
+    a.vue = { ...DI.vue };
+    a.tourne = DI.tourne;
+    for (const c in a.carte) a.carte[c] = CARTE[c];
+    if (a.racine) a.racine.visible = false;
+  }
+  CC.ici = s;
+  if (!b) return;
+  for (const c of CLES_CH) CH[c] = b[c];
+  Object.assign(DI.vue, b.vue);
+  DI.tourne = b.tourne;
+  Object.assign(CARTE, b.carte);
+  if (b.racine.parent !== DI.scene) DI.scene.add(b.racine);
+  b.racine.visible = true;
+}
+// faire quelque chose dans un chantier, puis revenir à celui d'avant (jamais d'attente au milieu)
+function dansChantier(s, f) {
+  const a = CC.ici;
+  entrerChantier(s);
+  try {
+    return f(CC.tous.get(s));
+  } finally {
+    if (a) entrerChantier(a);
+  }
+}
+const champChantier = (s, c) => (CC.ici === s ? CH[c] : CC.tous.get(s)[c]);
+const ficheVieille = f => !(Date.now() - Date.parse(f.heure) < DI.perime);
+// la fiche d'un chantier est arrivée (la même, plus vieille, ne change rien)
+function garderFiche(f) {
+  if (!f || !f.session) return;
+  const e = CC.tous.get(f.session);
+  if (!e) return void CC.tous.set(f.session, chantierNeuf(f));
+  if (String(f.heure) < String(champChantier(f.session, 'fiche').heure)) return;
+  e.fiche = f;
+  if (CC.ici === f.session) CH.fiche = f;
+}
+function ordreGarde() {
+  try {
+    return JSON.parse(localStorage.getItem(CC.cle)) || [];
+  } catch (_) {
+    return [];
+  }
+}
+// les chantiers montrés : ceux des dernières 24 heures (et toujours le dernier), le plus récent d'abord, sauf ceux qu'on a rangés à la main
+function listeChantiers() {
+  const F = [...CC.tous.keys()].map(s => champChantier(s, 'fiche')).sort((a, b) => (a.heure < b.heure ? 1 : -1)),
+    tourne = f => !FINIS.includes(f.etat) && !ficheVieille(f),
+    // s'il y en a trop, ceux qui tournent passent d'abord
+    L = F.filter((f, i) => !i || Date.now() - Date.parse(f.heure) < 864e5).sort((a, b) => tourne(b) - tourne(a)).slice(0, CC.max).map(f => f.session),
+    O = ordreGarde(),
+    r = s => (O.includes(s) ? O.indexOf(s) : -1);
+  return L.sort((a, b) => r(a) - r(b) || (a < b ? 1 : -1));
+}
+const chantiersFinis = () => listeChantiers().every(s => FINIS.includes(champChantier(s, 'fiche').etat) && champChantier(s, 'kVu') >= champChantier(s, 'G').length);
+// ---------------------------------------------------------------- relire
+async function lireChantiers() {
+  const f = await CH.src.fiche();
+  CH.reseau = 'ok';
+  if (!f || !f.session) return;
+  const sig = [f.session, f.heure, f.n, f.etat].join();
+  if (sig !== CC.derniere) {
+    // quelque chose a bougé : les fiches des autres, seulement celles qui ont changé (une minute de marge entre les horloges)
+    const L = CH.src.fiches ? await CH.src.fiches(CC.depuis).catch(() => []) : [];
+    for (const x of [...(Array.isArray(L) ? L : []), f]) garderFiche(x);
+    CC.derniere = sig;
+    CC.depuis = new Date(Date.parse(f.heure) - 60000).toISOString();
+    if (!CC.ici) entrerChantier(f.session);
+    if (!CH.on) basculerChantier();
+  }
+  disposerCentre();
+  if (!CH.on) return;
+  // celui qu'on regarde d'abord ; sur le mur, tous
+  await Promise.all((CC.on ? listeChantiers() : [CC.ici]).map(lireLots));
+}
+async function lireLots(s) {
+  const e = CC.tous.get(s);
+  while (CH.on && DI.on && champChantier(s, 'lu') < champChantier(s, 'fiche').n) {
+    const lu = champChantier(s, 'lu'),
+      L = (await CH.src.lots(s, lu, champChantier(s, 'fiche').n)).sort((a, b) => a.n - b.n),
+      T = [];
+    // les lots se suivent : un trou (un lot pas encore lisible) attend la relecture suivante
+    for (const l of L) {
+      if (l.n !== lu + T.length + 1) break;
+      T.push(await ouvrirLot(l.d));
+    }
+    if (!T.length) break;
+    dansChantier(s, () => {
+      for (const G of T) for (const g of G) ajouterGroupe(g);
+      CH.lu = lu + T.length;
+    });
+  }
+  // on arrive en cours de route : tout ce qui est déjà fait est là d'un coup, la suite se construit sous les yeux
+  if (champChantier(s, 'neuf') && champChantier(s, 'G').length)
+    dansChantier(s, () => {
+      CH.neuf = false;
+      CH.k = CH.G.length;
+      montrerChantier(CH.k, true);
+    });
+  e.bouge = performance.now();
+}
+// ---------------------------------------------------------------- le mur, ou un seul
+function disposerCentre() {
+  const L = listeChantiers(),
+    p = $('#direct'),
+    s = L.includes(CC.seul) ? CC.seul : null,
+    mur = !s && CH.on;
+  if (!p || !L.length) return;
+  p.classList.add('plusieurs');
+  if (mur !== CC.on || (s && s !== CC.ici)) {
+    CC.on = mur;
+    p.classList.toggle('centre', mur);
+    clearInterval(CH.plume);
+    if (s) {
+      entrerChantier(s);
+      CH.codeVu = CH.noteVu = undefined;
+      CH.libre = null;
+      tournerDirect(DI.tourne);
+      if ($('#dichj')) $('#dichj').dataset.cle = '';
+      majChantier();
+      // les bulles se mesurent une fois la vue visible
+      CHANTIER.ranger();
+    }
+    DI.dirty = true;
+  }
+  if (mur) majMur(L);
+}
+// d'une carte au plein cadre, et retour : le navigateur fond l'une dans l'autre (sans lui, on y est tout de suite)
+function allerChantier(s) {
+  const e = CC.tous.get(s || CC.seul),
+    c = e && e.tuile && e.tuile.el,
+    faire = () => {
+      CC.seul = s;
+      disposerCentre();
+      if (c) c.style.viewTransitionName = s ? '' : 'dichoisi';
+      $('#direct .divue').style.viewTransitionName = s ? 'dichoisi' : '';
+      if (c && !s) c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      DI.dirty = true;
+      CC.on ? boucleCentre(performance.now()) : boucleChantier(performance.now());
+    };
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return faire();
+  if (c && s) c.style.viewTransitionName = 'dichoisi';
+  document.startViewTransition(faire).finished.finally(() => {
+    if (c) c.style.viewTransitionName = '';
+    $('#direct .divue').style.viewTransitionName = '';
+  });
+}
+function construireCentre() {
+  const m = cree('div', 'dicentre'),
+    h = cree('div', 'diccht'),
+    l = cree('div', 'dicc'),
+    tout = btnAcc('dictout', () => allerChantier(null), ico('gauche'), cree('span', '', 'Tout voir'));
+  m.id = 'dicmur';
+  l.id = 'dicc';
+  tout.id = 'dictout';
+  h.append(cree('b', '', 'Centre de contrôle'), cree('span', '', ''));
+  m.append(construireSphere(h), l);
+  $('#direct').append(m, tout);
+  CC.vues = new IntersectionObserver(L => L.forEach(x => {
+    const e = [...CC.tous.values()].find(e => e.tuile && e.tuile.el === x.target);
+    if (!e) return;
+    e.tuile.vue = x.isIntersecting;
+    e.bouge = performance.now();
+  }), { root: l, rootMargin: '40px' });
+  CC.tailles = new ResizeObserver(() => CC.tous.forEach(e => (e.bouge = performance.now())));
+  CC.tailles.observe(l);
+}
+function tuileChantier(s) {
+  const e = CC.tous.get(s);
+  if (e.tuile) return e.tuile;
+  const el = cree('section', 'diccarte'),
+    toile = cree('canvas'),
+    im = cree('img'),
+    n = cree('div', 'diccn'),
+    c = cree('div', 'dicck'),
+    ouvrir = btnAcc('diccouvrir', () => performance.now() - (+el.dataset.glisse || -1e9) > 300 && allerChantier(s)),
+    t = (e.tuile = { el, toile, im, n, c, ouvrir, vue: true, peint: 0 });
+  im.alt = '';
+  im.hidden = c.hidden = true;
+  n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''));
+  c.append(cree('b', '', ''), cree('pre', '', ''));
+  el.append(toile, im, n, c, ouvrir);
+  glisserCarteChantier(ouvrir, el);
+  CC.vues.observe(el);
+  return t;
+}
+// les cartes, dans l'ordre, sans refaire celles qui sont déjà là
+function majMur(L) {
+  const l = $('#dicc');
+  if (!l || CC.prise) return;
+  const T = L.map(s => tuileChantier(s).el);
+  if (T.some((x, i) => l.children[i] !== x) || l.children.length !== T.length) {
+    l.replaceChildren(...T);
+    placerPanneaux();
+  }
+  const A = L.filter(s => champChantier(s, 'fiche').etat === 'attend').length;
+  $('#dicmur .diccht>span').textContent = nb(L.length) + (L.length > 1 ? ' chantiers' : ' chantier') + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
+  for (const s of L) dansChantier(s, () => majTuile(s));
+}
+const ETATS_CC = { attend: 'T’attend', enligne: 'En ligne', fini: 'Terminé', pause: 'En pause', encours: 'En cours' };
+function majTuile(s) {
+  const e = CC.tous.get(s),
+    t = tuileChantier(s),
+    f = CH.fiche,
+    k = CH.kVu,
+    g = CH.G[k - 1],
+    et = f.etat === 'attend' || FINIS.includes(f.etat) ? f.etat : ficheVieille(f) ? 'pause' : 'encours',
+    vus = CH.G.slice(0, k),
+    note = vus.filter(x => x.no).pop(),
+    // sans 3D, la dernière photo reste ; avec, elle laisse la 3D revenir
+    img = CH.P.length ? (g && g.img && performance.now() - CH.tImg < 6000 ? g.img : '') : vus.reduce((x, y) => y.img || x, ''),
+    mettre = (n, x) => n.textContent !== x && (n.textContent = x);
+  t.el.dataset.etat = CH.reseau === 'horsligne' ? 'pause' : et;
+  mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : ETATS_CC[et]);
+  mettre(t.n.children[1], f.titre || 'Chantier');
+  mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (k ? '' : 'Le travail commence…'));
+  t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);
+  if (img && t.im._s !== img) t.im.src = t.im._s = img;
+  t.im.hidden = !img;
+  t.toile.hidden = !CH.P.length;
+  t.el.classList.toggle('sans', !img && !CH.P.length);
+  e.bouge = performance.now();
+}
+// le milieu de la carte, entre le titre et le code
+function placeTuile() {
+  const c = toileChantier(),
+    w = c.clientWidth,
+    h = c.clientHeight,
+    // un panneau bas et large met le visuel à part, à côté du texte
+    seul = getComputedStyle(c).width !== getComputedStyle(c.parentNode).width,
+    haut = seul ? 0 : Math.min(60, h * 0.3),
+    bas = seul ? 0 : Math.min(70, h * 0.3);
+  return (CH.libre = h > 90 ? { x: w / 2, y: (h + haut - bas) / 2, w, h: h - haut - bas } : null);
+}
+// une image du mur : 30 par seconde et par carte au plus, et seulement ce qui bouge et se voit
+function boucleCentre(now) {
+  for (const s of listeVue()) {
+    const e = CC.tous.get(s),
+      t = e.tuile;
+    if (!t || !t.vue || now - t.peint < 30) continue;
+    const G = champChantier(s, 'G'),
+      f = champChantier(s, 'fiche'),
+      actif = !FINIS.includes(f.etat) && !ficheVieille(f),
+      suite = champChantier(s, 'kVu') < G.length || champChantier(s, 'anim').length > 0;
+    if (!suite && !(champChantier(s, 'P').length && actif) && now - (e.bouge || 0) > 4000) continue;
+    t.peint = now;
+    dansChantier(s, () => {
+      const tourne = DI.tourne;
+      DI.tourne = tourne && actif;
+      boucleChantier(now);
+      DI.tourne = tourne;
+    });
+  }
+}
+const listeVue = () => ($('#dicc') ? [...$('#dicc').children].map(el => [...CC.tous].find(([, e]) => e.tuile && e.tuile.el === el)).filter(Boolean).map(x => x[0]) : []);
+// un panneau se touche (il s'ouvre) ou se glisse : lâché sur un autre, ils échangent leur place ; l'ordre est gardé
+function glisserCarteChantier(b, el) {
+  let g = null;
+  const milieu = x => {
+    const q = x.getBoundingClientRect();
+    return [q.left + q.width / 2, q.top + q.height / 2];
+  };
+  b.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) return;
+    g = { id: e.pointerId, x: e.clientX, y: e.clientY, pris: false };
+  });
+  b.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x,
+      dy = e.clientY - g.y;
+    if (!g.pris) {
+      if (Math.hypot(dx, dy) < 9 || $('#dicc').children.length < 2) return;
+      g.pris = CC.prise = true;
+      try {
+        b.setPointerCapture(e.pointerId);
+      } catch (_) {}
+      el.classList.add('tenue');
+    }
+    el.style.transform = `translate(${dx}px,${dy}px) scale(1.04)`;
+  });
+  const fin = e => {
+    if (!g || e.pointerId !== g.id) return;
+    const pris = g.pris;
+    g = null;
+    if (!pris) return;
+    CC.prise = null;
+    const L = [...$('#dicc').children],
+      avant = new Map(L.map(x => [x, x.getBoundingClientRect()])),
+      [x, y] = [e.clientX, e.clientY],
+      autre = e.type === 'pointerup' && L.filter(z => z !== el).find(z => ((q = z.getBoundingClientRect()) => x > q.left && x < q.right && y > q.top && y < q.bottom)()),
+      // lâché de l'autre côté de la sphère, là où il n'y a personne : il change quand même de côté
+      cote = e.type === 'pointerup' && !autre && L.length > 1 && (x < innerWidth / 2) !== (L.indexOf(el) % 2 === 0) ? L.filter(z => z !== el && L.indexOf(z) % 2 !== L.indexOf(el) % 2).sort((a, b) => Math.abs(milieu(a)[1] - y) - Math.abs(milieu(b)[1] - y))[0] : null,
+      z = autre || cote;
+    el.classList.remove('tenue');
+    el.style.transform = '';
+    if (z) {
+      const i = L.indexOf(el),
+        j = L.indexOf(z);
+      [L[i], L[j]] = [L[j], L[i]];
+      $('#dicc').replaceChildren(...L);
+      placerPanneaux();
+      try {
+        localStorage.setItem(CC.cle, JSON.stringify(listeVue()));
+      } catch (_) {}
+    }
+    for (const k of L) {
+      const a = avant.get(k),
+        n = k.getBoundingClientRect();
+      if (Math.hypot(a.left - n.left, a.top - n.top) > 1) k.animate([{ transform: `translate(${a.left - n.left}px,${a.top - n.top}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+    // le toucher qui finit un glissé n'ouvre pas le panneau
+    el.dataset.glisse = performance.now();
+  };
+  b.addEventListener('pointerup', fin);
+  b.addEventListener('pointercancel', fin);
+}
+// à gauche, à droite, à gauche… ; de chaque côté, les panneaux se partagent la hauteur
+function placerPanneaux() {
+  const L = [...$('#dicc').children];
+  L.forEach((el, i) => {
+    const n = Math.ceil((L.length - (i % 2)) / 2),
+      h = 6 / n,
+      k = i >> 1;
+    el.style.gridArea = `${1 + k * h} / ${i % 2 ? 3 : 1} / span ${h}`;
+    el.dataset.n = n;
+    el.dataset.cote = i % 2 ? 'd' : 'g';
+  });
+}
+
+// Ce qui vit dans un chantier (26/12, sa demande) : le code tapé lettre par lettre, sans s'arrêter tant qu'il en reste, et le petit film de la page.
+// Le code arrive par blocs (à chaque enregistrement) : ils font la queue ici, et la frappe accélère s'ils s'accumulent.
+function plumeChantier(s, now) {
+  const e = CC.tous.get(s),
+    y = e.plume || (e.plume = { lu: 0, file: [], g: null, n: 0, t: now }),
+    G = champChantier(s, 'G'),
+    calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (; y.lu < G.length; y.lu++) {
+    const g = G[y.lu];
+    if (!g.a) continue;
+    g.tx = g.a.x ? (g.a.d ? g.a.x : g.a.x.replace(/^/gm, '+ ')) : (g.a.m || '').replace(/^/gm, '− ');
+    if (!calme && Date.now() - Date.parse(g.t) < 60000) y.file.push(g);
+    else {
+      // ce qui a été écrit avant qu'on arrive est montré entier
+      y.g = g;
+      y.n = g.tx.length;
+      y.file = [];
+    }
+  }
+  const dt = Math.min(0.25, (now - y.t) / 1000);
+  y.t = now;
+  if (y.file.length && (!y.g || y.n >= y.g.tx.length)) {
+    y.g = y.file.shift();
+    y.n = 0;
+  }
+  if (y.g && y.n < y.g.tx.length) y.n = Math.min(y.g.tx.length, y.n + dt * Math.max(45, (y.file.reduce((a, g) => a + g.tx.length, 0) + y.g.tx.length - y.n) / 22));
+  return y;
+}
+// recopie dans la fenêtre les lettres nouvelles seulement
+function taperDans(pre, y, avecOte) {
+  const g = y.g,
+    n = Math.floor(y.n),
+    a = g.a;
+  if (pre._g !== g || pre._n > n) {
+    pre._g = g;
+    pre._n = 0;
+    pre.textContent = '';
+    if (avecOte && a.m && a.x) pre.appendChild(cree('del', '', a.m.replace(/^/gm, '− ')));
+    pre._t = document.createTextNode('');
+    pre.appendChild(cree(a.d ? 'span' : a.x ? 'ins' : 'del')).appendChild(pre._t);
+  }
+  if (n > pre._n) {
+    pre._t.appendData(g.tx.slice(pre._n, n));
+    pre._n = n;
+    pre.scrollTop = pre.scrollHeight;
+  }
+  pre.classList.toggle('tape', n < g.tx.length);
+}
+// le film d'une étape : ses images à la suite, aller puis retour ; seul le dernier film d'un chantier reste en mémoire
+function garderFilm(g, L, pas) {
+  for (const x of CH.G) if (x.film) {
+    x.film.forEach(u => URL.revokeObjectURL(u));
+    x.film = null;
+  }
+  // une image illisible : pas de film, la photo reste
+  try {
+    g.film = L.filter(u => String(u).startsWith('data:image/')).map(u => URL.createObjectURL(new Blob([octetsB64(u.split(',')[1])], { type: 'image/jpeg' })));
+    g.pas = Math.max(40, +pas || 120);
+    g.vues = g.film.map(u => Object.assign(new Image(), { src: u }));
+  } catch (_) {
+    g.film = null;
+  }
+}
+function imageFilm(g, now) {
+  const N = g.film.length,
+    i = Math.floor(now / g.pas) % Math.max(1, 2 * N - 2);
+  return g.film[i < N ? i : 2 * N - 2 - i];
+}
+function filmerDans(im, s, now) {
+  if (im.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const g = champChantier(s, 'G').slice(0, champChantier(s, 'kVu')).filter(x => x.img).pop();
+  if (!g || !g.film || g.film.length < 2 || !g.vues.every(v => v.complete)) return;
+  const u = imageFilm(g, now);
+  if (im.src !== u) im.src = u;
+}
+function vivreChantiers(now) {
+  if (!CC.on) {
+    if (!CC.ici) return;
+    if (CH.mode === 'direct') {
+      const y = plumeChantier(CC.ici, now),
+        e = $('#dicode');
+      if (y.g && e) {
+        if (e.lastChild._g !== y.g) CH.codeVu = undefined;
+        taperDans(e.lastChild, y, true);
+        if (e.firstChild.textContent !== y.g.a.s) e.firstChild.textContent = y.g.a.s;
+      }
+    }
+    if ($('#dichimg')) filmerDans($('#dichimg'), CC.ici, now);
+    return;
+  }
+  for (const s of listeVue()) {
+    const t = CC.tous.get(s).tuile;
+    if (!t || !t.vue) continue;
+    const y = plumeChantier(s, now);
+    t.c.hidden = !y.g;
+    if (y.g) {
+      if (t.c.firstChild.textContent !== y.g.a.s) t.c.firstChild.textContent = y.g.a.s;
+      taperDans(t.c.lastChild, y, false);
+    }
+    filmerDans(t.im, s, now);
+  }
+}
+
+// La sphère : elle vit au milieu de l'écran, faite de signes, bouge avec les chantiers et lit les nouvelles à voix haute.
+// La voix est celle du téléphone (speechSynthesis) ; elle lit, elle n'écoute pas et ne répond pas.
+const SPH = {
+  points: [],
+  // de 0 (calme) à 1 : ce qui vient d'arriver la réveille, la voix la fait onduler
+  energie: 0.6,
+  voix: false,
+  parle: false,
+  syllabe: 0,
+  dits: new Map(),
+  file: [],
+  frappe: 0,
+  t: 0,
+  // sa rotation (a, e), l'élan donné par le doigt (va, ve)
+  a: 0,
+  e: 0.42,
+  va: 0,
+  ve: 0,
+  flux: [],
+  tFlux: 0,
+  attend: false,
+  tPrec: 0,
+  tNouvelles: 0,
+  signes: null,
+  pluie: null
+};
+const SIGNES = '01<>{}[]()=+-*/;:#&%$?!abcdefxyz';
+function construireSphere(tete) {
+  const b = btnAcc('', null, cree('canvas')),
+    f = document.createDocumentFragment(),
+    p = cree('canvas'),
+    d = cree('p');
+  b.id = 'sphere';
+  p.id = 'pluie';
+  d.id = 'dit';
+  d.setAttribute('aria-live', 'polite');
+  d.append(cree('b', '', 'Touche-moi pour m’entendre'), cree('span', '', ''));
+  // ce qu'elle dit est au-dessus d'elle : rien en bas
+  tete.append(d);
+  b.prepend(tete);
+  // des points répartis régulièrement sur la boule ; un sur six est un signe de code
+  const n = 1080;
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (2 * (i + 0.5)) / n,
+      r = Math.sqrt(1 - y * y),
+      a = i * 2.39996;
+    SPH.points.push({ x: Math.cos(a) * r, y, z: Math.sin(a) * r, s: i % 6 ? -1 : (i / 6) % SIGNES.length | 0, h: Math.random() * 6.28 });
+  }
+  gestesSphere(b);
+  f.append(p, b);
+  return f;
+}
+// un doigt la fait tourner (elle garde son élan) ; un simple toucher la fait parler
+function gestesSphere(b) {
+  let g = null;
+  b.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) return;
+    g = { id: e.pointerId, x: e.clientX, y: e.clientY, loin: 0 };
+    SPH.energie = Math.min(1, SPH.energie + 0.25);
+  });
+  b.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x,
+      dy = e.clientY - g.y;
+    g.loin += Math.hypot(dx, dy);
+    g.x = e.clientX;
+    g.y = e.clientY;
+    SPH.va = dx * 0.5;
+    SPH.ve = dy * 0.5;
+    SPH.a += dx * 0.009;
+    SPH.e = Math.max(-1.2, Math.min(1.2, SPH.e + dy * 0.009));
+  });
+  const fin = e => {
+    if (g && e.pointerId === g.id) b.dataset.glisse = g.loin > 10 ? 1 : 0;
+    g = null;
+  };
+  b.addEventListener('pointerup', fin);
+  b.addEventListener('pointercancel', fin);
+  b.addEventListener('click', () => {
+    if (+b.dataset.glisse) b.dataset.glisse = 0;
+    else toucherSphere();
+  });
+}
+// chaque signe dessiné une fois ; l'image est ensuite recopiée, bien moins chère que du texte
+function planchesSignes() {
+  const T = 28,
+    c = cree('canvas'),
+    x = c.getContext('2d');
+  c.width = T * (SIGNES.length + 1);
+  c.height = T * 2;
+  x.font = '600 20px ui-monospace,Menlo,monospace';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  ['#34e07f', '#eafff2'].forEach((coul, l) => {
+    x.fillStyle = coul;
+    [...SIGNES].forEach((s, i) => x.fillText(s, T * (i + 0.5), T * (l + 0.5)));
+    // et un point de lumière
+    x.beginPath();
+    x.arc(T * (SIGNES.length + 0.5), T * (l + 0.5), T * 0.36, 0, 7);
+    x.fill();
+  });
+  SPH.signes = { c, T };
+}
+const mesureToile = (c, dpr) => {
+  const w = Math.round(c.clientWidth * dpr),
+    h = Math.round(c.clientHeight * dpr);
+  if (c.width !== w || c.height !== h) {
+    c.width = w;
+    c.height = h;
+    return true;
+  }
+  return false;
+};
+function boucleSphere(now) {
+  const dt = Math.min(0.05, (now - SPH.tPrec) / 1000);
+  if (now - SPH.tPrec < 15) return;
+  SPH.tPrec = now;
+  if (!SPH.signes) planchesSignes();
+  if (now - SPH.tNouvelles > 400) {
+    SPH.tNouvelles = now;
+    nouvelles();
+  }
+  pluieSphere(now);
+  const c = $('#sphere canvas'),
+    dpr = Math.min(2, devicePixelRatio || 1);
+  mesureToile(c, dpr);
+  const w = c.width,
+    h = c.height,
+    x = c.getContext('2d');
+  if (!w || !h) return;
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches,
+    but = SPH.parle ? 0.55 : 0.12;
+  SPH.energie += (but - SPH.energie) * Math.min(1, dt * 1.4);
+  SPH.syllabe *= Math.exp(-dt * 7);
+  const vie = calme ? 0 : dt * (0.16 + SPH.energie * 0.5);
+  SPH.t += calme ? 0 : dt * (0.5 + SPH.energie);
+  // l'élan du doigt s'éteint, elle reprend sa rotation à elle
+  SPH.a += vie + SPH.va * dt;
+  SPH.e += SPH.ve * dt + (0.42 - SPH.e) * dt * 0.25;
+  SPH.va *= Math.exp(-dt * 2.2);
+  SPH.ve *= Math.exp(-dt * 4);
+  const t = SPH.t,
+    haut = ($('.diccht').offsetTop + $('.diccht').offsetHeight + 4) * dpr,
+    libre = h - haut - 10 * dpr,
+    // debout, elle passe un peu derrière les panneaux
+    entre = (innerHeight > innerWidth ? innerWidth * 0.78 : largeurLibre()) * dpr,
+    // toujours une vraie boule : elle respire en entier, elle ne se cabosse pas
+    R = Math.min(entre * 0.4, libre * 0.41) * (1 + Math.sin(t * 1.7) * 0.012 + SPH.syllabe * 0.06 + SPH.energie * 0.03),
+    cx = w / 2,
+    cy = haut + libre / 2,
+    // ambre quand un chantier attend sa réponse
+    attend = SPH.attend,
+    rvb = attend ? '251,191,36' : '52,224,127';
+  x.clearRect(0, 0, w, h);
+  const g = x.createRadialGradient(cx, cy, 0, cx, cy, R * 1.55);
+  g.addColorStop(0, `rgba(190,255,216,${0.3 + SPH.energie * 0.25 + SPH.syllabe * 0.3})`);
+  g.addColorStop(0.22, `rgba(52,224,127,${0.2 + SPH.energie * 0.14})`);
+  g.addColorStop(0.62, 'rgba(8,60,36,.34)');
+  g.addColorStop(0.68, `rgba(52,224,127,${0.16 + SPH.energie * 0.16})`);
+  g.addColorStop(1, 'rgba(3,8,6,0)');
+  x.fillStyle = g;
+  x.fillRect(cx - R * 1.55, cy - R * 1.55, R * 3.1, R * 3.1);
+  fluxSphere(x, dt, cx, cy, R, dpr);
+  const ca = Math.cos(SPH.a),
+    sa = Math.sin(SPH.a),
+    ci = Math.cos(SPH.e),
+    si = Math.sin(SPH.e),
+    { c: planche, T } = SPH.signes,
+    balai = Math.sin(t * 0.9);
+  for (const p of SPH.points) {
+    const X = p.x * ca + p.z * sa,
+      Z0 = p.z * ca - p.x * sa,
+      Y = p.y * ci - Z0 * si,
+      Z = Z0 * ci + p.y * si,
+      a = (Z + 1) / 2,
+      // une bande de lumière qui la parcourt, et l'éclat de ce qui arrive des chantiers
+      bande = Math.max(0, 1 - Math.abs(p.y - balai) * 5) * 0.7,
+      vif = Math.min(1, bande + Math.max(0, Math.sin(t * 5 + p.h) - 0.94) * 14 * (0.3 + SPH.energie)),
+      signe = p.s >= 0,
+      l = R * (signe ? 0.07 + a * 0.075 : 0.022 + a * 0.03 + vif * 0.018);
+    x.globalAlpha = Math.min(1, 0.07 + a * a * (signe ? 0.95 : 0.6) + vif * a * 0.5);
+    if (signe && vif > 0.8 && Math.random() < 0.1) p.s = (Math.random() * SIGNES.length) | 0;
+    x.drawImage(planche, (signe ? p.s : SIGNES.length) * T, vif > 0.55 ? T : 0, T, T, cx + X * R - l / 2, cy + Y * R - l / 2, l, l);
+  }
+  // deux anneaux penchés, et un point qui court sur chacun
+  x.lineWidth = 1.4 * dpr;
+  for (let i = 0; i < 2; i++) {
+    const de = t * (i ? -1.1 : 0.8) + i * 2,
+      rx = R * (1.2 + i * 0.13),
+      ry = R * (0.3 + i * 0.12),
+      pe = i ? 0.5 : -0.35;
+    x.strokeStyle = x.fillStyle = `rgb(${rvb})`;
+    x.globalAlpha = 0.35 + SPH.energie * 0.4;
+    x.beginPath();
+    x.ellipse(cx, cy, rx, ry, pe, de, de + 3.9);
+    x.stroke();
+    x.globalAlpha = 1;
+    const u = de + 3.9;
+    x.beginPath();
+    x.arc(cx + Math.cos(u) * rx * Math.cos(pe) - Math.sin(u) * ry * Math.sin(pe), cy + Math.cos(u) * rx * Math.sin(pe) + Math.sin(u) * ry * Math.cos(pe), 2.6 * dpr, 0, 7);
+    x.fill();
+  }
+  x.globalAlpha = 1;
+}
+// le code qui s'écrit dans un panneau coule vers la sphère, signe par signe
+function fluxSphere(x, dt, cx, cy, R, dpr) {
+  const { c: planche, T } = SPH.signes;
+  SPH.tFlux += dt;
+  if (SPH.tFlux > 0.055) {
+    SPH.tFlux = 0;
+    for (const s of listeVue()) {
+      const e = CC.tous.get(s);
+      if (!e.plume || !e.plume.g || e.plume.n >= e.plume.g.tx.length || SPH.flux.length > 90) continue;
+      const el = e.tuile.el,
+        g = el.dataset.cote === 'g';
+      SPH.flux.push({ x: (el.offsetLeft + (g ? el.offsetWidth : 0)) * dpr, y: (el.offsetTop + el.offsetHeight * (0.25 + Math.random() * 0.5)) * dpr, k: 0, s: (Math.random() * SIGNES.length) | 0, c: Math.random() - 0.5 });
+      SPH.energie = Math.min(0.75, SPH.energie + 0.02);
+    }
+  }
+  SPH.flux = SPH.flux.filter(f => (f.k += dt * 0.95) < 1);
+  for (const f of SPH.flux) {
+    const k = f.k * f.k * (3 - 2 * f.k),
+      l = R * 0.15 * (1 - k * 0.5);
+    x.globalAlpha = Math.min(1, f.k * 6) * (1 - k * 0.6);
+    x.drawImage(planche, f.s * T, f.k > 0.7 ? T : 0, T, T, f.x + (cx - f.x) * k - l / 2, f.y + (cy - f.y) * k + Math.sin(k * 3.14) * f.c * R - l / 2, l, l);
+  }
+  x.globalAlpha = 1;
+}
+// la place entre les panneaux de gauche et de droite
+function largeurLibre() {
+  const l = $('#dicc');
+  if (!l || !l.children.length) return innerWidth;
+  if (!SPH.large || performance.now() - SPH.large.t > 500) {
+    const Q = [...l.children].map(e => e.offsetLeft + (e.dataset.cote === 'g' ? e.offsetWidth : 0)),
+      g = l.children[0].offsetLeft + l.children[0].offsetWidth;
+    SPH.large = { t: performance.now(), v: Math.max(120, 2 * (l.clientWidth / 2 - Math.max(g, ...Q.filter(x => x < l.clientWidth / 2)))) };
+  }
+  return SPH.large.v;
+}
+// la pluie de signes derrière tout : 14 images par seconde suffisent
+function pluieSphere(now) {
+  const c = $('#pluie');
+  let P = SPH.pluie;
+  if (P && now - P.t < 70) return;
+  if (mesureToile(c, 1) || !P) P = SPH.pluie = { t: 0, y: Array.from({ length: Math.ceil(c.width / 16) }, () => Math.random() * -40), v: [] };
+  if (P.t && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  P.t = now;
+  const x = c.getContext('2d'),
+    { c: planche, T } = SPH.signes;
+  x.fillStyle = 'rgba(3,8,6,.1)';
+  x.fillRect(0, 0, c.width, c.height);
+  P.y.forEach((y, i) => {
+    const n = (Math.random() * SIGNES.length) | 0;
+    x.globalAlpha = 0.35 + (i % 5) * 0.12;
+    x.drawImage(planche, n * T, 0, T, T, i * 16, y * 16, 16, 16);
+    P.y[i] = y * 16 > c.height && Math.random() > 0.96 ? 0 : y + 0.6 + (i % 3) * 0.2;
+  });
+  x.globalAlpha = 1;
+}
+// ---------------------------------------------------------------- ce qu'elle dit
+const phraseChantier = s => {
+  const f = champChantier(s, 'fiche'),
+    note = champChantier(s, 'G').filter(g => g.no).pop();
+  return f.etat === 'attend' ? 'J’attends ta réponse. ' + f.pense : (note && note.no) || f.pense || '';
+};
+function nouvelles() {
+  SPH.attend = listeChantiers().some(s => champChantier(s, 'fiche').etat === 'attend');
+  for (const s of listeChantiers()) {
+    if (champChantier(s, 'lu') < champChantier(s, 'fiche').n) continue;
+    const f = champChantier(s, 'fiche'),
+      p = phraseChantier(s),
+      cle = f.etat + '|' + p,
+      avant = SPH.dits.get(s);
+    const lignes = champChantier(s, 'G').length;
+    if (avant && avant.lignes !== lignes) SPH.energie = Math.min(1, SPH.energie + 0.45);
+    if (avant && avant.cle === cle) {
+      avant.lignes = lignes;
+      continue;
+    }
+    SPH.dits.set(s, { cle, lignes });
+    // à l'ouverture, seulement le dernier qui a bougé
+    if (p && (avant || !SPH.montre || String(f.heure) > SPH.montre)) {
+      SPH.montre = String(f.heure);
+      montrerPhrase(f.titre, p);
+      if (avant && SPH.voix) dire(f.titre + '. ' + p);
+    }
+  }
+}
+function montrerPhrase(titre, p) {
+  const [b, s] = $('#dit').children;
+  SPH.titre = titre;
+  SPH.energie = 1;
+  if (SPH.voix) b.textContent = titre;
+  clearInterval(SPH.frappe);
+  let n = 0;
+  SPH.frappe = setInterval(() => {
+    n += 2;
+    s.textContent = p.slice(0, n);
+    if (n >= p.length) clearInterval(SPH.frappe);
+  }, 30);
+}
+function dire(texte) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(texte),
+    V = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang));
+  u.lang = 'fr-FR';
+  const v = V.find(v => /premium|enhanced|améliorée/i.test(v.name)) || V.find(v => v.lang === 'fr-FR') || V[0];
+  if (v) u.voice = v;
+  u.onstart = () => (SPH.parle = true);
+  u.onboundary = () => (SPH.syllabe = 1);
+  u.onend = u.onerror = () => (SPH.parle = speechSynthesis.pending);
+  // gardée le temps de parler : Safari oublie sinon de prévenir de la fin
+  SPH.enCours = u;
+  speechSynthesis.speak(u);
+}
+// toucher : elle fait le point, puis lit chaque nouvelle ; retoucher : silence
+function toucherSphere() {
+  const b = $('#dit').firstChild;
+  SPH.voix = !SPH.voix;
+  SPH.energie = 1;
+  $('#sphere').setAttribute('aria-pressed', SPH.voix);
+  if (!window.speechSynthesis) return void (b.textContent = 'Ce navigateur n’a pas de voix');
+  speechSynthesis.cancel();
+  SPH.parle = false;
+  if (!SPH.voix) return void (b.textContent = 'Touche-moi pour m’entendre');
+  b.textContent = 'Je te lis les nouvelles. Touche-moi pour couper';
+  const L = listeChantiers(),
+    F = L.map(s => champChantier(s, 'fiche')),
+    A = F.filter(f => f.etat === 'attend').length,
+    C = F.filter(f => !FINIS.includes(f.etat) && f.etat !== 'attend' && !ficheVieille(f)),
+    der = L.slice().sort((a, b) => (champChantier(a, 'fiche').heure < champChantier(b, 'fiche').heure ? 1 : -1))[0];
+  dire(
+    'Grand Dieu tout-puissant. ' +
+      (L.length ? (C.length ? (C.length > 1 ? C.length + ' chantiers sont en cours. ' : 'Un chantier est en cours : ' + C[0].titre + '. ') : 'Aucun chantier ne tourne en ce moment. ') : 'Je ne vois aucun chantier. ') +
+      (A ? (A > 1 ? A + ' chantiers attendent ta réponse. ' : 'Un chantier attend ta réponse. ') : '') +
+      (der ? phraseChantier(der) : '')
+  );
+}
+
+// Le départ, et la boucle qui dessine tout.
+function majDirect() {
+  if (!CH.on) return;
+  if (CC.on) majMur(listeChantiers());
+  else majChantier();
+}
+function boucle(now) {
+  requestAnimationFrame(boucle);
+  if (document.visibilityState !== 'visible') return;
+  if (CC.on) boucleSphere(now);
+  if (!CH.on) return;
+  vivreChantiers(now);
+  if (!renderer) return;
+  if (CC.on) boucleCentre(now);
+  else boucleChantier(now);
+}
+sceneDirect();
+construireDirect();
+construireChantier();
+CC.on = true;
+DI.on = true;
+verifierChantier();
+setInterval(verifierChantier, 1000);
+// « il y a 2 min » avance tout seul
+setInterval(majDirect, 10000);
+garderEcranDirect(true);
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
+requestAnimationFrame(boucle);
+
+})();</script>
+</body>
+</html>

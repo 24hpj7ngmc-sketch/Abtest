@@ -48,11 +48,9 @@ const CH = {
 const CH_BLOC = 12000;
 (function () {
   const m = /^#direct=(.+)$/.exec(location.hash);
+  if (!m) return;
   try {
-    if (m) localStorage.setItem(CH.cle, decodeURIComponent(m[1]));
-    // l'appli « Centre de contrôle » garde le code dans son adresse : son icône l'emporte
-    if (CENTRE) return history.replaceState(null, '', '#direct' + (localStorage.getItem(CH.cle) ? '=' + localStorage.getItem(CH.cle) : ''));
-    if (!m) return;
+    localStorage.setItem(CH.cle, decodeURIComponent(m[1]));
     history.replaceState(null, '', '#direct');
   } catch (_) {}
 })();
@@ -183,7 +181,7 @@ function proposerRelier() {
     }
   });
   b.append(i, ok, m);
-  (CENTRE ? $('#direct') : $('#direct .dihisto')).prepend(b);
+  $('#direct .dihisto').prepend(b);
 }
 // ---------------------------------------------------------------- les pièces
 function ajouterGroupe(g) {
@@ -191,7 +189,10 @@ function ajouterGroupe(g) {
   g.P = [];
   g.ote = [];
   for (const o of g.o || []) {
-    if (o.o === 'img') g.img = String(o.src).startsWith('data:image/') ? o.src : '';
+    if (o.o === 'img') {
+      g.img = String(o.src).startsWith('data:image/') ? o.src : '';
+      if (Array.isArray(o.film)) garderFilm(g, o.film, o.pas);
+    }
     if (o.o === 'parts') poserParts(o.L);
     if (o.o === 'scene') {
       CH.scenes.set(o.id, o);
@@ -829,11 +830,12 @@ function majCode() {
   const e = $('#dicode'),
     direct = CH.mode === 'direct';
   let g = null;
-  for (let i = direct ? CH.G.length : CH.kVu; i > 0 && !g; i--) if (CH.G[i - 1].a) g = CH.G[i - 1];
+  // en direct, les lettres arrivent une à une (vivreChantiers)
+  if (direct) g = plumeChantier(CC.ici, performance.now()).g;
+  else for (let i = CH.kVu; i > 0 && !g; i--) if (CH.G[i - 1].a) g = CH.G[i - 1];
   // la fenêtre reste toujours là (25/12, sa demande) : les dernières lignes, ou un mot tant que rien n'est écrit
   e.hidden = false;
   if (!g) {
-    clearInterval(CH.frappe);
     CH.codeVu = null;
     e.firstChild.textContent = 'Code';
     e.children[1].textContent = '';
@@ -845,9 +847,11 @@ function majCode() {
     s = Math.round((Date.now() - Date.parse(g.t)) / 1000);
   e.firstChild.textContent = a.s;
   e.children[1].textContent = nb(a.n) + (a.d ? ' lignes' : a.n > 1 ? ' lignes changées' : ' ligne changée') + (direct && s < 600 ? ', il y a ' + (s < 60 ? Math.max(0, s) + ' s' : Math.floor(s / 60) + ' min') : '');
+  if (direct) return void (CH.codeVu = null);
   if (CH.codeVu === g) return;
   CH.codeVu = g;
-  clearInterval(CH.frappe);
+  pre._g = null;
+  pre.classList.remove('tape');
   pre.textContent = '';
   if (a.m) pre.appendChild(cree('del', '', a.m.replace(/^/gm, '− ')));
   if (!a.x) return;
@@ -855,18 +859,7 @@ function majCode() {
   const t = a.d ? a.x : a.x.replace(/^/gm, '+ '),
     ins = cree(a.d ? 'span' : 'ins', '', '');
   pre.appendChild(ins);
-  // il s'écrit en 4 secondes au plus ; une page ouverte après coup le montre entier
-  if (!direct || s > 30 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    ins.textContent = t;
-    return;
-  }
-  let n = 0;
-  CH.frappe = setInterval(() => {
-    n += Math.max(2, Math.ceil(t.length / 80));
-    ins.textContent = t.slice(0, n);
-    pre.scrollTop = pre.scrollHeight;
-    if (n >= t.length) clearInterval(CH.frappe);
-  }, 50);
+  ins.textContent = t;
 }
 // la dernière note s'écrit comme au clavier, en 5 secondes au plus ; la fin, invisible, garde déjà sa place : rien ne saute.
 // Le texte agrandi montre aussi les notes d'avant, au-dessus
@@ -961,7 +954,8 @@ function majChantier() {
     // un chantier sans pièce 3D (une appli, 26/12) : sa dernière image reste à l'écran, au lieu d'un fond vide
     seule = !CH.P.length,
     s = (g && g.img) || (seule && CH.G.slice(0, k).reduce((x, y) => y.img || x, '')) || '';
-  if (s && im.src !== s) im.src = s;
+  // un film prend la suite de sa première image
+  if (s && im._s !== s) im.src = im._s = s;
   // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
   im.hidden = !s || (!seule && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }

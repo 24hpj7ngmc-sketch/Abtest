@@ -16,6 +16,8 @@
 # l'environnement, jamais dans le dépôt : il est public), ou --dossier pour un essai.
 # Le Direct ne gêne jamais la création : Blender écrit les pièces dans un fichier (le sac), et un petit programme à part, le facteur,
 # les envoie. Réseau coupé : rien n'attend, rien ne se perd, le facteur réessaie (et repart au lancement suivant).
+# Le plus simple, pour toute conversation qui crée quelque chose : « direct_blender.py --chantier "Mon titre" --page appli/index.html », dès le début.
+# Tout ce qui change dans le dépôt se voit alors tout seul. Ensuite, la même commande avec --note, --attend ou --en-ligne.
 import argparse, base64, datetime, fcntl, gzip, hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid
 
 LIMITE = 700000  # un document Firestore fait 1 Mo au plus
@@ -43,9 +45,23 @@ class Dossier:
         self.ecrire('fiche', fiche)
 
 
+def code_du_projet():
+    # dans une conversation du projet, le code secret est dans ses fichiers : rien à donner (il n'est jamais dans le dépôt)
+    if os.environ.get('DIRECT_CODE'):
+        return
+    try:
+        with open('/mnt/project-files/direct/regles-firestore.txt', encoding='utf-8') as f:
+            m = re.search(r'\b[A-Za-z0-9_-]{26}(?![A-Za-z0-9_-])', f.read())
+        if m:
+            os.environ['DIRECT_CODE'] = m.group(0)
+    except OSError:
+        pass
+
+
 class Firestore:
     def __init__(self):
         e = os.environ
+        code_du_projet()
         if not e.get('DIRECT_CODE'):
             sys.exit('Direct : il manque DIRECT_CODE, rien n’est envoyé (les pièces restent dans le sac).')
         self.nom = 'projects/%s/databases/(default)/documents' % e.get('DIRECT_PROJET', 'abtest-jeu')
@@ -210,8 +226,8 @@ class Chantier:
             subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_guetteur.py'), self.sac] + ([self.dossier] if self.dossier else []),
                              stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
 
-    def suivre_fichiers(self, chemins, page, avant):
-        ecrire_json(os.path.join(self.sac, 'suivi.json'), {'chemins': [os.path.abspath(c) for c in chemins], 'page': page, 'avant': avant})
+    def suivre_fichiers(self, chemins, page, avant, couche=False):
+        ecrire_json(os.path.join(self.sac, 'suivi.json'), {'chemins': [os.path.abspath(c) for c in chemins], 'page': page, 'avant': avant, 'couche': couche})
         with open(os.path.join(self.sac, 'journal'), 'a') as j:
             subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_guetteur.py'), self.sac, self.dossier or '', 'suivre'],
                              stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
@@ -431,11 +447,20 @@ if __name__ == '__main__':
     a.add_argument('--suivre', nargs='+', help='sans 3D (une appli, une page) : les fichiers ou dossiers dont chaque enregistrement se voit, code et images')
     a.add_argument('--page', help='avec --suivre : la page (fichier ou adresse) photographiée au format téléphone après chaque changement')
     a.add_argument('--avant', help='avec --page : du JavaScript joué avant la photo (ouvrir le bon écran)')
+    a.add_argument('--couche', action='store_true', help='avec --page : le téléphone est couché')
+    a.add_argument('--chantier', metavar='TITRE', help='tout en un : ce titre, et tout ce qui change dans le dépôt se voit')
     a.add_argument('--attend', help='le chantier attend sa réponse : la question, en une phrase')
     a.add_argument('--en-ligne', action='store_true', help='le chantier est fini et publié')
     a.add_argument('--fin', action='store_true', help='le travail est terminé')
     a.add_argument('--facteur', help=argparse.SUPPRESS)
     a = a.parse_args()
+    code_du_projet()
+    if a.chantier:
+        depot = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip() or os.getcwd()
+        a.titre, a.blend = a.chantier, a.blend or '/tmp/direct-%s.blend' % hashlib.sha1((depot + a.chantier).encode()).hexdigest()[:10]
+        # la suite d'un chantier déjà branché (une note, la fin) ne le rebranche pas
+        if not os.path.exists(a.blend + '.direct/suivi.json') or a.page or a.suivre:
+            a.suivre = a.suivre or [depot]
     if a.facteur:
         facteur(a.facteur, Dossier(a.dossier) if a.dossier else Firestore())
         sys.exit()
@@ -462,7 +487,7 @@ if __name__ == '__main__':
     if a.suivre:
         ch.fiche('encours')
         ch.garder()
-        ch.suivre_fichiers(a.suivre, a.page, a.avant)
+        ch.suivre_fichiers(a.suivre, a.page, a.avant, a.couche)
         ch.facteur()
     if a.note:
         ch.note(a.note)

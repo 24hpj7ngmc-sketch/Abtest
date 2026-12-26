@@ -11,7 +11,7 @@ from direct_blender import ajouter_ligne, ecrire_json, lancer_facteur, lire_json
 
 
 def lignes_changees(avant, apres):
-    # le plus gros morceau changé : ce qui part (m), ce qui arrive (x), et le nombre de lignes en tout
+    # ce qui part (m, le plus gros morceau), ce qui arrive (x, tous les morceaux), et le nombre de lignes en tout
     A, B = ([l for l in t.split('\n') if not l.lstrip().startswith('//:')] for t in (avant, apres))
     L = [c for c in difflib.SequenceMatcher(None, A, B, autojunk=False).get_opcodes() if c[0] != 'equal']
     if not L:
@@ -30,7 +30,10 @@ def lignes_changees(avant, apres):
     else:
         r = min((len(l) - len(l.lstrip()) for l in M + X if l.strip()), default=0)
         M, X = [l[r:] for l in M], [l[r:] for l in X]
-    return {'m': f(M[:12]), 'x': f(X[:60]), 'n': n}
+    if len(L) > 1:
+        # les autres morceaux aussi, dans l'ordre du fichier (la frappe à l'écran ne s'arrête pas après le plus gros)
+        X = [l for _, _, _, i, j in L for l in B[i:j]] or X
+    return {'m': f(M[:12]), 'x': f(X[:240]), 'n': n}
 
 
 def guetter(sac, dossier):
@@ -107,7 +110,13 @@ def fichiers(chemins):
     # les fichiers écrits à la main et les images (pas ce qui est fabriqué ou installé, ni un très gros fichier), avec leur date
     V = {}
     for c in chemins:
-        L = [c] if os.path.isfile(c) else [os.path.join(d, f) for d, S, F in os.walk(c) if not S.sort() and not S.__setitem__(slice(None), [x for x in S if x[0] != '.' and x != 'node_modules']) for f in F]
+        if os.path.isdir(os.path.join(c, '.git')) or os.path.isfile(os.path.join(c, '.git')):
+            # tout un dépôt (--chantier) : seulement ce qui y a changé, sans les pages fabriquées (celles qui ont un dossier src/ à côté)
+            q = subprocess.run(['git', '-C', c, 'status', '--porcelain', '-uall', '-z'], capture_output=True, text=True).stdout
+            L = [os.path.join(c, x[3:]) for x in q.split('\0') if len(x) > 3 and x[2] == ' ' and x[:2].strip() != 'D']
+            L = [f for f in L if not (f.endswith('.html') and os.path.isdir(os.path.join(os.path.dirname(f), 'src'))) and '/dessin/direct/' not in f]
+        else:
+            L = [c] if os.path.isfile(c) else [os.path.join(d, f) for d, S, F in os.walk(c) if not S.sort() and not S.__setitem__(slice(None), [x for x in S if x[0] != '.' and x != 'node_modules']) for f in F]
         for f in L:
             try:
                 q = os.stat(f)
@@ -120,21 +129,29 @@ def fichiers(chemins):
 
 class Photographe:
     # la page telle qu'on la verrait au téléphone, à chaque changement : on regarde ce que le code fait, pas seulement ses lignes
-    def __init__(self, page, avant):
+    def __init__(self, page, avant, couche=False):
+        self.couche = couche
         self.voulu, self.vue, self.p, self.page, self.avant = 0, '', None, page, avant
 
-    def prendre(self):
+    def prendre(self, film=False):
         try:
             if not self.p or self.p.poll() is not None:
                 env = dict(os.environ)
                 env['NODE_PATH'] = subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip()
                 env.pop('DIRECT_CODE', None)
-                self.p = subprocess.Popen(['nice', '-n', '10', 'node', os.path.join(ICI, 'direct_photo.js'), self.page] + ([self.avant] if self.avant else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
-            self.p.stdin.write('\n')
+                self.p = subprocess.Popen(['nice', '-n', '10', 'node', os.path.join(ICI, 'direct_photo.js'), self.page] + [self.avant or ''] + (['couche'] if self.couche else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
+            self.p.stdin.write('film\n' if film else '\n')
             self.p.stdin.flush()
             b = self.p.stdout.readline().strip()
         except OSError:
             return None
+        if film:
+            # la page qui bouge, trois secondes ; rien si elle ne bouge pas
+            pas, *L = b.split(' ')
+            if len(L) < 4:
+                return None
+            L = ['data:image/jpeg;base64,' + x for x in L]
+            return {'t': maintenant(), 'o': [{'o': 'img', 'src': L[0], 'film': L, 'pas': int(pas)}]}
         if not b or b == self.vue or len(b) > 690000:
             return None
         self.vue = b
@@ -143,6 +160,12 @@ class Photographe:
     def fermer(self):
         if self.p:
             self.p.stdin.close()
+
+
+def au_depart(f):
+    # le texte d'un fichier avant ce chantier : celui du dernier commit, ou rien s'il est nouveau
+    q = subprocess.run(['git', '-C', os.path.dirname(f), 'show', 'HEAD:./' + os.path.basename(f)], capture_output=True)
+    return q.stdout.decode('utf-8', 'replace') if q.returncode == 0 else ''
 
 
 def suivre(sac, dossier):
@@ -157,7 +180,7 @@ def suivre(sac, dossier):
         lire = lambda f: open(f, encoding='utf-8', errors='replace').read()
         T, vus, C = {}, None, None
         m = lire_json(etat, {})
-        photo = Photographe(m['page'], m.get('avant')) if m.get('page') else None
+        photo = Photographe(m['page'], m.get('avant'), m.get('couche')) if m.get('page') else None
         voulu = time.time() if photo else 0
         # la page elle-même, même fabriquée ou très grosse : refaite, elle se rephotographie
         page = re.sub(r'[?#].*$', '', m.get('page') or '')
@@ -188,7 +211,7 @@ def suivre(sac, dossier):
                         G.append({'t': maintenant(), 'o': [{'o': 'img', 'src': 'data:image/%s;base64,%s' % (f.lower().rsplit('.', 1)[1].replace('jpg', 'jpeg'), base64.b64encode(x.read()).decode())}]})
                     continue
                 neuf = lire(f)
-                c = lignes_changees(T.get(f, ''), neuf)
+                c = lignes_changees(T[f] if f in T else au_depart(f), neuf)
                 T[f] = neuf
                 if c:
                     G.append({'t': maintenant(), 'a': dict(c, s=os.path.basename(f)), 'o': []})
@@ -203,11 +226,12 @@ def suivre(sac, dossier):
             elif voulu and time.time() - voulu > 0.5:
                 # plus rien ne s'écrit depuis une demi-seconde : la photo du résultat
                 voulu = 0
-                g = photo.prendre()
-                if g:
-                    ajouter_ligne(sac, 'G', g)
-                    lancer_facteur(sac, {'dossier': dossier})
-            time.sleep(0.2)
+                for film in (False, True):
+                    g = photo.prendre(film)
+                    if g:
+                        ajouter_ligne(sac, 'G', g)
+                        lancer_facteur(sac, {'dossier': dossier})
+            time.sleep(0.5)
 
 
 if __name__ == '__main__':

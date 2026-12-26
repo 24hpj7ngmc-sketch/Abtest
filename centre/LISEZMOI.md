@@ -1,0 +1,10 @@
+# Centre de contrôle
+
+L'appli à part de Grand Dieu tout-puissant (26/12) : une sphère au milieu, un panneau par chantier à gauche et à droite, rien en bas. Pensée pour le téléphone couché, utilisable debout. En ligne : `/Abtest/centre/`.
+
+- **Indépendante** : elle ne charge rien de l'Atelier ni du jeu. Son code vient du Direct de l'Atelier (copié le 26/12) ; une correction du Direct se reporte ici à la main (`3-chantier`, `4-carte`, `5-mur`, `5-vivant`).
+- **Sources** `src/` ; fabriquer : `python3 centre/fabriquer.py` (→ `index.html`, ne pas le modifier à la main) ; tests : `timeout 60 node centre/test.js`.
+- **Un nouveau chantier y apparaît tout seul** : elle lit les mêmes fiches que l'onglet Direct (`dessin/LISEZMOI.md` § 12). Six au plus, des dernières 24 h ; ceux qui tournent passent d'abord.
+- **La sphère** (`6-sphere.js`) : tourne au doigt, le code qui s'écrit coule vers elle, ambre quand un chantier attend une réponse. Toucher : la voix du téléphone fait le point, puis lit chaque nouvelle ; retoucher : silence. Elle n'écoute pas et ne répond pas.
+- **Panneaux** : toucher ouvre en grand, glisser sur un autre échange leur place (gardé sur l'appareil).
+- **Le code du Direct** arrive par l'adresse (`#direct=…`) et y reste ; pas de manifeste, pour que l'icône de l'iPhone garde l'adresse entière. Sinon, la case « Relier » le demande une fois. Jamais ce code dans le dépôt.
