@@ -3,6 +3,11 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-26 — Hennebont vivante, la vraie ville en 3D
+- **Ce qui a changé** : demandé par Grand Dieu tout-puissant, mis en ligne au fur et à mesure avec son oui. Une page à part, `/dessin/hennebont/` : la ville d'après le plan OpenStreetMap et le vrai relief, voitures, habitants, bêtes, train, jour et nuit ; un doigt glisse la carte, un toucher s'approche. Inventés : couleurs, matières, enseignes, une partie des hauteurs. Aucun écran de l'Atelier ne change.
+- **Fichiers** : `dessin/hennebont/index.html` (fabriqué), `dessin/hennebont/source/`.
+- **Tests** : gestes, boutons, jour et nuit sur téléphone simulé, garde-fou. **Sautés** : séries de l'Atelier (pages non touchées) ; fluidité sur un vrai iPhone.
+
 ## 2026-12-25 — L'Atelier se met à jour tout seul
 - **Ce qui a changé** : demandé par Grand Dieu tout-puissant (« ça devrait se faire tout seul, j'en ai marre de redémarrer l'app »). L'Atelier ouvert passe tout seul à la version en ligne, sur le même écran, sans bouton ni message ; il attend qu'un travail en cours soit fini. Aucun changement d'apparence.
 - **Fichiers** : `dessin/src/js/12-a-jour.js`, `13-demarrage.js`, `dessin/src/planche/js/20-demarrage.js`, `dessin/fabriquer.py` (`dessin/a-jour.json`), `dessin/test-a-jour.js`, `dessin/LISEZMOI.md`, pages refaites.
