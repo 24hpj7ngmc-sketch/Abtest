@@ -894,6 +894,8 @@ function majChantier() {
     p = $('#direct');
   if (!f || !p || !CH.on) return;
   if (CC.on) return majTuile(CC.ici);
+  // un autre chantier se met à jour derrière celui qu'on regarde : il ne prend pas sa place à l'écran
+  if (CC.seul && CC.ici !== CC.seul) return;
   const N = CH.G.length,
     k = CH.kVu,
     g = CH.G[k - 1],
