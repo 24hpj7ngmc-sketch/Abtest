@@ -83,6 +83,26 @@ class Firestore:
         r = urllib.request.Request(self.url, json.dumps({'writes': [{'update': {'name': n, 'fields': champs(d)}} for n, d in L]}).encode(), {'Content-Type': 'application/json'})
         urllib.request.urlopen(r, timeout=60).read()
 
+    def panneaux(self):
+        # les fiches que le centre de contrôle montre (toutes, sauf les rangées)
+        u = '%s/%s/fiches?pageSize=300' % (self.url[:self.url.index('/v1/') + 3], self.doc)
+        L = json.loads(urllib.request.urlopen(u, timeout=20).read()).get('documents', [])
+        F = [{k: int(v['integerValue']) if 'integerValue' in v else v.get('stringValue', '') for k, v in d['fields'].items()} for d in L]
+        return [f for f in F if not f.get('range')]
+
+    def ranger(self, titre):
+        # hors de l'écran, rien d'effacé : son prochain envoi le fait revenir (l'heure change pour que l'appli ouverte le voie)
+        L = [f for f in self.panneaux() if meme(f.get('titre', '')) == meme(titre)]
+        champs = {'range': {'integerValue': '1'}, 'heure': {'stringValue': maintenant()}}
+        W = [{'update': {'name': '%s/fiches/%s' % (self.doc, f['session']), 'fields': champs}, 'updateMask': {'fieldPaths': list(champs)}, 'currentDocument': {'exists': True}} for f in L]
+        if W:
+            urllib.request.urlopen(urllib.request.Request(self.url, json.dumps({'writes': W}).encode(), {'Content-Type': 'application/json'}), timeout=60).read()
+        return len(W)
+
+
+def meme(titre):
+    return titre.strip().lower()
+
 
 def lire_json(p, defaut):
     try:
@@ -512,6 +532,8 @@ if __name__ == '__main__':
     a.add_argument('--ecran', nargs='+', metavar='BOUTON', help='avec --page : les boutons à toucher pour arriver à l’écran travaillé (« "#abiblio" »), ou « premier » ; à redonner seul quand on change d’écran')
     a.add_argument('--couche', action='store_true', help='avec --page : le téléphone est couché')
     a.add_argument('--chantier', metavar='TITRE', help='tout en un : ce titre, et tout ce qui change dans le dépôt se voit')
+    a.add_argument('--nouveau', action='store_true', help='avec --chantier : c’est vraiment un nouveau travail, il lui faut son panneau (sinon reprendre le titre d’un panneau existant)')
+    a.add_argument('--ranger', metavar='TITRE', help='sortir ce chantier de l’écran du centre de contrôle, sans rien effacer')
     a.add_argument('--ou', choices=['atelier', 'centre'], help='d’où vient le chantier (sinon deviné : un modèle 3D ou un fichier de dessin/ est à l’Atelier) ; le centre de contrôle montre tout')
     a.add_argument('--attend', help='le chantier attend sa réponse : la question, en une phrase')
     a.add_argument('--montrer', metavar='FICHIER', help='un croquis ou une vidéo, en grand dans le centre de contrôle (avec --attend : sous la question)')
@@ -522,9 +544,19 @@ if __name__ == '__main__':
     a.add_argument('--facteur', help=argparse.SUPPRESS)
     a = a.parse_args()
     code_du_projet()
+    if a.ranger:
+        sys.exit(print('Direct : %d chantier(s) rangé(s).' % Firestore().ranger(a.ranger)))
     if a.chantier:
         depot = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip() or os.getcwd()
         a.titre, a.blend = a.chantier, a.blend or '/tmp/direct-%s.blend' % hashlib.sha1((depot + a.chantier).encode()).hexdigest()[:10]
+        if not a.nouveau and not a.dossier and not os.path.exists(a.blend + '.direct/chantier.json'):
+            # un même travail garde son panneau : un titre inconnu est refusé, sauf --nouveau
+            try:
+                T = sorted({f.get('titre', '') for f in Firestore().panneaux()})
+            except (OSError, ValueError):
+                T = []
+            if T and meme(a.chantier) not in map(meme, T):
+                sys.exit('Direct : aucun panneau ne s’appelle « %s ». Un même travail garde son panneau : reprends un de ces titres (%s), ou ajoute --nouveau si c’est vraiment un nouveau travail. Rien n’est branché.' % (a.chantier, ' ; '.join('« %s »' % t for t in T)))
         # la suite d'un chantier déjà branché (une note, la fin) ne le rebranche pas
         if not os.path.exists(a.blend + '.direct/suivi.json') or a.page or a.suivre:
             a.suivre = a.suivre or [depot]

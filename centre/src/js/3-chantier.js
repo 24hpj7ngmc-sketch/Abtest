@@ -93,7 +93,7 @@ function sourceChantier() {
       const q = {
         from: [{ collectionId: 'fiches' }],
         orderBy: [{ field: { fieldPath: 'heure' }, direction: 'DESCENDING' }],
-        limit: 8
+        limit: 40
       };
       if (depuis) q.where = { fieldFilter: { field: { fieldPath: 'heure' }, op: 'GREATER_THAN', value: { stringValue: depuis } } };
       const x = await fetch(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });

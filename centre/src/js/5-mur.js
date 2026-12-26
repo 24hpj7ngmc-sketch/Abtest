@@ -78,12 +78,17 @@ function ordreGarde() {
     return [];
   }
 }
-// les chantiers montrés : ceux des dernières 24 heures (et toujours le dernier), le plus récent d'abord, sauf ceux qu'on a rangés à la main
+// un même travail (le même titre) = un seul panneau, celui de sa dernière conversation
+const memeTitre = f => String(f.titre || f.session).trim().toLowerCase();
+// les chantiers montrés : tous sauf les rangés (`--ranger`), le plus récent d'abord, sauf ceux qu'on a déplacés à la main
 function listeChantiers() {
   const F = [...CC.tous.keys()].map(s => champChantier(s, 'fiche')).sort((a, b) => (a.heure < b.heure ? 1 : -1)),
     tourne = f => !FINIS.includes(f.etat) && !ficheVieille(f),
     // s'il y en a trop, ceux qui tournent passent d'abord
-    L = F.filter((f, i) => !i || Date.now() - Date.parse(f.heure) < 864e5).sort((a, b) => tourne(b) - tourne(a)).slice(0, CC.max).map(f => f.session),
+    L = F.filter(f => !f.range)
+      .sort((a, b) => tourne(b) - tourne(a))
+      .filter((f, i, T) => T.findIndex(g => memeTitre(g) === memeTitre(f)) === i)
+      .slice(0, CC.max).map(f => f.session),
     O = ordreGarde(),
     r = s => (O.includes(s) ? O.indexOf(s) : -1);
   return L.sort((a, b) => r(a) - r(b) || (a < b ? 1 : -1));
