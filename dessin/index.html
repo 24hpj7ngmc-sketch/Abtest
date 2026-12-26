@@ -33924,7 +33924,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=191;
+const NUMERO_ATELIER=192;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -35915,7 +35915,7 @@ const jumeau = r => (PAS_PAREILS.includes(r) ? r : r.slice(r.indexOf('|') + 1));
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = 'c4e08364261cf8e1';
+const EMPREINTE_PAGE = 'cd7db21f07ec144c';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -37644,7 +37644,9 @@ cm.lookAt(v.tx, v.ty, v.tz);
 if (cm.updateMatrixWorld) cm.updateMatrixWorld(true);
 if (cm.matrixWorldInverse && cm.matrixWorldInverse.copy) cm.matrixWorldInverse.copy(cm.matrixWorld).invert();
 }
-// un doigt tourne, deux doigts zooment et déplacent (comme la vue de l'Atelier, 07-gestes.js) ; toucher arrête « Tourner tout seul »
+// un doigt tourne, deux doigts zooment et déplacent (comme la vue de l'Atelier, 07-gestes.js) ; toucher arrête « Tourner tout seul ».
+// Une très grande scène (une ville, 26/12) : deux doigts glissent le long du sol, zooment là où ils sont, jusqu'à la rue, et tournent en pivotant
+const grandDirect = () => CH.on && DI.vue.R > 120;
 function gestesDirect(c) {
 const P = new Map();
 let der = null;
@@ -37655,7 +37657,8 @@ return {
 n: p.length,
 cx: p.reduce((s, q) => s + q.x, 0) / p.length,
 cy: p.reduce((s, q) => s + q.y, 0) / p.length,
-dist: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0
+dist: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0,
+angle: p.length > 1 ? (Math.atan2(p[1].y - p[0].y, p[1].x - p[0].x) * 180) / Math.PI : 0
 };
 };
 const bouger = (dx, dy) => {
@@ -37669,12 +37672,34 @@ v.tx += (-dx * dr[0] + dy * up[0]) * k;
 v.ty += dy * up[1] * k;
 v.tz += (-dx * dr[2] + dy * up[2]) * k;
 };
+// le long du sol, sans sortir de la scène
+const glisserSol = (dx, dy) => {
+const v = DI.vue,
+k = (2 * v.d * Math.tan((45 * Math.PI) / 360)) / Math.max(1, c.clientHeight),
+az = (v.az * Math.PI) / 180,
+av = (dy * k) / Math.max(0.3, Math.sin((v.el * Math.PI) / 180)),
+B = CH.boite;
+v.tx += -dx * k * Math.cos(az) - av * Math.sin(az);
+v.tz += dx * k * Math.sin(az) - av * Math.cos(az);
+if (!B) return;
+v.tx = Math.max(B.min[0], Math.min(B.max[0], v.tx));
+v.tz = Math.max(B.min[2], Math.min(B.max[2], v.tz));
+};
+// le début du geste à deux doigts : on ne zoome (ni ne pivote) qu'une fois les doigts vraiment écartés (ou tournés)
+let deb = null;
+// un doigt dont la fin s'est perdue (l'iPhone en oublie) comptait encore : le doigt suivant ne faisait plus que zoomer
+const oublier = n => {
+for (const k of [...P.keys()].slice(0, Math.max(0, P.size - n))) P.delete(k);
+der = deb = mes();
+};
+for (const x of ['touchstart', 'touchend', 'touchcancel']) c.addEventListener(x, e => e.touches.length < P.size && oublier(e.touches.length), { passive: true });
 c.addEventListener('pointerdown', e => {
 try {
 c.setPointerCapture(e.pointerId);
 } catch (_) {}
+if (e.isPrimary) P.clear();
 P.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button });
-der = mes();
+der = deb = mes();
 if (DI.tourne) tournerDirect(false);
 });
 c.addEventListener('pointermove', e => {
@@ -37691,19 +37716,35 @@ dy = m.cy - der.cy;
 if (p.b === 2) bouger(dx, dy);
 else {
 v.az -= dx * 0.45;
-v.el = Math.max(DI.sol.visible ? -8 : -89, Math.min(DI.sol.visible ? 85 : 89, v.el + dy * 0.35));
+v.el = Math.max(DI.sol.visible ? -8 : grandDirect() ? 4 : -89, Math.min(DI.sol.visible ? 85 : 89, v.el + dy * 0.35));
 }
 } else if (der.n >= 2 && der.dist > 0) {
-v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, (v.d * der.dist) / Math.max(1, m.dist)));
-bouger(m.cx - der.cx, m.cy - der.cy);
+const grand = grandDirect(),
+tour = a => ((a + 540) % 360) - 180;
+if (!deb.zoome && Math.abs(m.dist - deb.dist) > 12) deb.zoome = true;
+if (grand && !deb.pivote && Math.abs(tour(m.angle - deb.angle)) > 12) deb.pivote = true;
+if (deb.zoome) {
+const d = v.d;
+v.d = Math.max(grand ? 8 : v.R * 0.08, Math.min(v.R * (grand ? 6 : 30), (v.d * der.dist) / Math.max(1, m.dist)));
+if (grand) {
+// ce qui est entre les doigts y reste
+const q = c.getBoundingClientRect(),
+u = d / v.d - 1;
+glisserSol(-(m.cx - q.left - q.width / 2 + CH.ox) * u, -(m.cy - q.top - q.height / 2 + CH.oy) * u);
+}
+}
+if (deb.pivote) v.az += tour(m.angle - der.angle);
+(grand ? glisserSol : bouger)(m.cx - der.cx, m.cy - der.cy);
 }
 der = m;
 DI.dirty = true;
 });
 const fin = e => {
-P.delete(e.pointerId);
-der = mes();
+if (!P.delete(e.pointerId)) return;
+der = deb = mes();
+if (!der && grandDirect()) CH.sol = solChantier();
 };
+c.addEventListener('lostpointercapture', fin);
 c.addEventListener('pointerup', fin);
 c.addEventListener('pointercancel', fin);
 c.addEventListener('contextmenu', e => e.preventDefault());
@@ -37712,7 +37753,7 @@ c.addEventListener(
 e => {
 e.preventDefault();
 const v = DI.vue;
-v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, v.d * Math.exp(e.deltaY * 0.0015)));
+v.d = Math.max(grandDirect() ? 8 : v.R * 0.08, Math.min(v.R * 30, v.d * Math.exp(e.deltaY * 0.0015)));
 DI.dirty = true;
 },
 { passive: false }
@@ -37928,6 +37969,7 @@ scenes: new Map(),
 scene: null,
 joue: null,
 ecrit: null,
+sol: null,
 // le plein écran : le décalage de l'image, vers la place laissée libre
 ox: 0,
 oy: 0,
@@ -38108,7 +38150,7 @@ if (CH.racine) while (CH.racine.children.length) CH.racine.remove(CH.racine.chil
 CH.parts.clear();
 CH.scenes.clear();
 CH.scene = CH.joue = null;
-Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, boite: null, neuf: true, cours: null, gVu: undefined, tImg: -1e9 });
+Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null, neuf: true, cours: null, gVu: undefined, tImg: -1e9 });
 }
 function ajouterGroupe(g) {
 const n = CH.G.length + 1;
@@ -38483,6 +38525,8 @@ v.az += e * (1 - Math.exp(-dt * 0.7));
 }
 Object.assign(v, b);
 if (CH.auto) for (const x in but) v[x] += (but[x] - v[x]) * f;
+// dans une ville, le regard reste posé sur le sol, même en pente
+else if (CH.sol !== null) v.ty += (CH.sol - v.ty) * (1 - Math.exp(-dt * 4));
 CH.suit = !!x;
 CH.cadre = true;
 } else {
@@ -38511,6 +38555,19 @@ m[9] -= (2 * CH.oy) / h;
 renderer.render(DI.scene, DI.cam);
 c.getContext('2d').drawImage(cv, 0, 0);
 CH.images = (CH.images || 0) + 1;
+}
+// la hauteur du sol sous le regard : les points les plus bas des pièces à moins de 12 m (sinon 40 m), sans le dessous de la scène
+function solChantier() {
+const v = DI.vue;
+for (const r of [12, 40]) {
+const Y = [];
+for (const p of CH.P) {
+if (!viePiece(p, CH.kVu) || p.min[0] > v.tx + r || p.max[0] < v.tx - r || p.min[2] > v.tz + r || p.max[2] < v.tz - r) continue;
+for (let i = 0; i < p.pos.length; i += 3) if (Math.abs(p.pos[i] - v.tx) < r && Math.abs(p.pos[i + 2] - v.tz) < r && p.pos[i + 1] > CH.boite.min[1] + 1 && p.nor[i + 1] > 0.3) Y.push(p.pos[i + 1]);
+}
+if (Y.length > 5) return Y.sort((a, b) => a - b)[Math.floor(Y.length * 0.2)];
+}
+return null;
 }
 // en plein écran, la 3D se met au milieu du plus grand espace que l'en-tête, les deux bulles et les boutons laissent libre ;
 // mesuré deux fois par seconde (null : rien d'assez grand, elle reste au milieu de l'écran)
@@ -38594,7 +38651,10 @@ im.id = 'dichimg';
 im.alt = 'Image de l’étape';
 im.hidden = true;
 $('#dicv').after(im);
-const touche = () => (CH.auto = false);
+const touche = () => {
+CH.auto = false;
+CH.sol = null;
+};
 $('#dicv').addEventListener('pointerdown', touche);
 $('#dicv').addEventListener('wheel', touche, { passive: true });
 $('#dicentre').addEventListener('click', () => (CH.auto = true));

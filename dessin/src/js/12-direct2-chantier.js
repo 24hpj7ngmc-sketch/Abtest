@@ -29,6 +29,7 @@ const CH = {
   scene: null,
   joue: null,
   ecrit: null,
+  sol: null,
   // le plein écran : le décalage de l'image, vers la place laissée libre
   ox: 0,
   oy: 0,
@@ -209,7 +210,7 @@ function viderChantier() {
   CH.parts.clear();
   CH.scenes.clear();
   CH.scene = CH.joue = null;
-  Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, boite: null, neuf: true, cours: null, gVu: undefined, tImg: -1e9 });
+  Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null, neuf: true, cours: null, gVu: undefined, tImg: -1e9 });
 }
 function ajouterGroupe(g) {
   const n = CH.G.length + 1;
@@ -584,6 +585,8 @@ function boucleChantier(now) {
     }
     Object.assign(v, b);
     if (CH.auto) for (const x in but) v[x] += (but[x] - v[x]) * f;
+    // dans une ville, le regard reste posé sur le sol, même en pente
+    else if (CH.sol !== null) v.ty += (CH.sol - v.ty) * (1 - Math.exp(-dt * 4));
     CH.suit = !!x;
     CH.cadre = true;
   } else {
@@ -612,6 +615,19 @@ function boucleChantier(now) {
   renderer.render(DI.scene, DI.cam);
   c.getContext('2d').drawImage(cv, 0, 0);
   CH.images = (CH.images || 0) + 1;
+}
+// la hauteur du sol sous le regard : les points les plus bas des pièces à moins de 12 m (sinon 40 m), sans le dessous de la scène
+function solChantier() {
+  const v = DI.vue;
+  for (const r of [12, 40]) {
+    const Y = [];
+    for (const p of CH.P) {
+      if (!viePiece(p, CH.kVu) || p.min[0] > v.tx + r || p.max[0] < v.tx - r || p.min[2] > v.tz + r || p.max[2] < v.tz - r) continue;
+      for (let i = 0; i < p.pos.length; i += 3) if (Math.abs(p.pos[i] - v.tx) < r && Math.abs(p.pos[i + 2] - v.tz) < r && p.pos[i + 1] > CH.boite.min[1] + 1 && p.nor[i + 1] > 0.3) Y.push(p.pos[i + 1]);
+    }
+    if (Y.length > 5) return Y.sort((a, b) => a - b)[Math.floor(Y.length * 0.2)];
+  }
+  return null;
 }
 // en plein écran, la 3D se met au milieu du plus grand espace que l'en-tête, les deux bulles et les boutons laissent libre ;
 // mesuré deux fois par seconde (null : rien d'assez grand, elle reste au milieu de l'écran)
@@ -695,7 +711,10 @@ function construireChantier() {
   im.alt = 'Image de l’étape';
   im.hidden = true;
   $('#dicv').after(im);
-  const touche = () => (CH.auto = false);
+  const touche = () => {
+    CH.auto = false;
+    CH.sol = null;
+  };
   $('#dicv').addEventListener('pointerdown', touche);
   $('#dicv').addEventListener('wheel', touche, { passive: true });
   $('#dicentre').addEventListener('click', () => (CH.auto = true));

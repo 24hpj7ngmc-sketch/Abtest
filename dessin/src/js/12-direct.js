@@ -588,7 +588,9 @@ function camDirect(aspect) {
   if (cm.updateMatrixWorld) cm.updateMatrixWorld(true);
   if (cm.matrixWorldInverse && cm.matrixWorldInverse.copy) cm.matrixWorldInverse.copy(cm.matrixWorld).invert();
 }
-// un doigt tourne, deux doigts zooment et déplacent (comme la vue de l'Atelier, 07-gestes.js) ; toucher arrête « Tourner tout seul »
+// un doigt tourne, deux doigts zooment et déplacent (comme la vue de l'Atelier, 07-gestes.js) ; toucher arrête « Tourner tout seul ».
+// Une très grande scène (une ville, 26/12) : deux doigts glissent le long du sol, zooment là où ils sont, jusqu'à la rue, et tournent en pivotant
+const grandDirect = () => CH.on && DI.vue.R > 120;
 function gestesDirect(c) {
   const P = new Map();
   let der = null;
@@ -599,7 +601,8 @@ function gestesDirect(c) {
       n: p.length,
       cx: p.reduce((s, q) => s + q.x, 0) / p.length,
       cy: p.reduce((s, q) => s + q.y, 0) / p.length,
-      dist: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0
+      dist: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0,
+      angle: p.length > 1 ? (Math.atan2(p[1].y - p[0].y, p[1].x - p[0].x) * 180) / Math.PI : 0
     };
   };
   const bouger = (dx, dy) => {
@@ -613,12 +616,34 @@ function gestesDirect(c) {
     v.ty += dy * up[1] * k;
     v.tz += (-dx * dr[2] + dy * up[2]) * k;
   };
+  // le long du sol, sans sortir de la scène
+  const glisserSol = (dx, dy) => {
+    const v = DI.vue,
+      k = (2 * v.d * Math.tan((45 * Math.PI) / 360)) / Math.max(1, c.clientHeight),
+      az = (v.az * Math.PI) / 180,
+      av = (dy * k) / Math.max(0.3, Math.sin((v.el * Math.PI) / 180)),
+      B = CH.boite;
+    v.tx += -dx * k * Math.cos(az) - av * Math.sin(az);
+    v.tz += dx * k * Math.sin(az) - av * Math.cos(az);
+    if (!B) return;
+    v.tx = Math.max(B.min[0], Math.min(B.max[0], v.tx));
+    v.tz = Math.max(B.min[2], Math.min(B.max[2], v.tz));
+  };
+  // le début du geste à deux doigts : on ne zoome (ni ne pivote) qu'une fois les doigts vraiment écartés (ou tournés)
+  let deb = null;
+  // un doigt dont la fin s'est perdue (l'iPhone en oublie) comptait encore : le doigt suivant ne faisait plus que zoomer
+  const oublier = n => {
+    for (const k of [...P.keys()].slice(0, Math.max(0, P.size - n))) P.delete(k);
+    der = deb = mes();
+  };
+  for (const x of ['touchstart', 'touchend', 'touchcancel']) c.addEventListener(x, e => e.touches.length < P.size && oublier(e.touches.length), { passive: true });
   c.addEventListener('pointerdown', e => {
     try {
       c.setPointerCapture(e.pointerId);
     } catch (_) {}
+    if (e.isPrimary) P.clear();
     P.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button });
-    der = mes();
+    der = deb = mes();
     if (DI.tourne) tournerDirect(false);
   });
   c.addEventListener('pointermove', e => {
@@ -635,19 +660,35 @@ function gestesDirect(c) {
       if (p.b === 2) bouger(dx, dy);
       else {
         v.az -= dx * 0.45;
-        v.el = Math.max(DI.sol.visible ? -8 : -89, Math.min(DI.sol.visible ? 85 : 89, v.el + dy * 0.35));
+        v.el = Math.max(DI.sol.visible ? -8 : grandDirect() ? 4 : -89, Math.min(DI.sol.visible ? 85 : 89, v.el + dy * 0.35));
       }
     } else if (der.n >= 2 && der.dist > 0) {
-      v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, (v.d * der.dist) / Math.max(1, m.dist)));
-      bouger(m.cx - der.cx, m.cy - der.cy);
+      const grand = grandDirect(),
+        tour = a => ((a + 540) % 360) - 180;
+      if (!deb.zoome && Math.abs(m.dist - deb.dist) > 12) deb.zoome = true;
+      if (grand && !deb.pivote && Math.abs(tour(m.angle - deb.angle)) > 12) deb.pivote = true;
+      if (deb.zoome) {
+        const d = v.d;
+        v.d = Math.max(grand ? 8 : v.R * 0.08, Math.min(v.R * (grand ? 6 : 30), (v.d * der.dist) / Math.max(1, m.dist)));
+        if (grand) {
+          // ce qui est entre les doigts y reste
+          const q = c.getBoundingClientRect(),
+            u = d / v.d - 1;
+          glisserSol(-(m.cx - q.left - q.width / 2 + CH.ox) * u, -(m.cy - q.top - q.height / 2 + CH.oy) * u);
+        }
+      }
+      if (deb.pivote) v.az += tour(m.angle - der.angle);
+      (grand ? glisserSol : bouger)(m.cx - der.cx, m.cy - der.cy);
     }
     der = m;
     DI.dirty = true;
   });
   const fin = e => {
-    P.delete(e.pointerId);
-    der = mes();
+    if (!P.delete(e.pointerId)) return;
+    der = deb = mes();
+    if (!der && grandDirect()) CH.sol = solChantier();
   };
+  c.addEventListener('lostpointercapture', fin);
   c.addEventListener('pointerup', fin);
   c.addEventListener('pointercancel', fin);
   c.addEventListener('contextmenu', e => e.preventDefault());
@@ -656,7 +697,7 @@ function gestesDirect(c) {
     e => {
       e.preventDefault();
       const v = DI.vue;
-      v.d = Math.max(v.R * 0.08, Math.min(v.R * 30, v.d * Math.exp(e.deltaY * 0.0015)));
+      v.d = Math.max(grandDirect() ? 8 : v.R * 0.08, Math.min(v.R * 30, v.d * Math.exp(e.deltaY * 0.0015)));
       DI.dirty = true;
     },
     { passive: false }

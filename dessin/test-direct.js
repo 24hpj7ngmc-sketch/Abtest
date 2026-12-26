@@ -143,6 +143,33 @@ async function essai(nav, url, appareil) {
   await attend('tourné, les places de départ', () => (document.querySelector('#dicode').getBoundingClientRect().top < document.querySelector('#dinote').getBoundingClientRect().top) === innerHeight > innerWidth);
   await p.setViewportSize({ width: m.W, height: m.H });
   await attend('redressé, celles qu’on a choisies', x => document.querySelector('#dinote').getBoundingClientRect().left === JSON.parse(localStorage.getItem('atelier.direct.bulles'))[innerWidth > innerHeight ? 'c' : 'd'].note.x);
+  // se déplacer (26/12) : un doigt perdu par l'iPhone ne compte plus, deux doigts déplacent sans zoomer, une grande scène se parcourt au sol
+  const g = await p.evaluate(() => {
+    const c = document.querySelector('#dicv'),
+      v = CHANTIER.DI.vue,
+      garde = { ...v },
+      ev = (t, id, x, y) => c.dispatchEvent(new PointerEvent(t, { pointerId: id, isPrimary: id % 2 === 1, clientX: x, clientY: y, pointerType: 'touch' })),
+      geste = (...L) => {
+        const a = { ...v };
+        L.forEach(([x, y], n) => ev('pointerdown', 51 + n, x, y));
+        for (let i = 1; i < 6; i++) L.forEach(([x, y, dx, dy], n) => ev('pointermove', 51 + n, x + (dx * i) / 5, y + (dy * i) / 5));
+        L.forEach((_, n) => ev('pointerup', 51 + n, 0, 0));
+        return { az: v.az - a.az, d: v.d / a.d, x: Math.hypot(v.tx - a.tx, v.tz - a.tz), y: v.ty - a.ty };
+      };
+    ev('pointerdown', 40, 90, 90);
+    const o = { perdu: geste([150, 200, 60, 0]), deux: geste([150, 200, 40, 30], [220, 200, 44, 30]), pince: geste([150, 200, -40, 0], [220, 200, 40, 0]) };
+    v.R = 500;
+    v.d = 400;
+    v.el = 30;
+    v.tx = v.tz = 0;
+    o.sol = geste([150, 200, 0, 3], [220, 200, 0, 3]);
+    o.rue = (geste([150, 200, -140, 0], [220, 200, 140, 0]), geste([150, 200, -140, 0], [220, 200, 140, 0]), v.d);
+    Object.assign(v, garde);
+    return o;
+  });
+  dit('un doigt tourne, même après un doigt perdu', Math.abs(g.perdu.az) > 10 && g.perdu.d === 1, g);
+  dit('deux doigts déplacent sans zoomer, et zooment en s’écartant', g.deux.d === 1 && Math.abs(g.deux.y) + g.deux.x > 0.01 && g.pince.d < 0.6, g);
+  dit('une grande scène : le long du sol, jusqu’à la rue', g.sol.x > 0.5 && g.sol.y === 0 && g.sol.d === 1 && g.rue < 40, g);
   // sortir du plein écran, revenir en arrière, revenir au direct
   await clic('#diplein');
   dit('le journal revient hors du plein écran', await p.evaluate(() => getComputedStyle(document.querySelector('#dinote')).display === 'none' && document.querySelector('.dichn').offsetHeight > 0 && document.querySelector('.dihisto #dicode').offsetHeight > 0));
