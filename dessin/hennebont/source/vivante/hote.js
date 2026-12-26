@@ -2,16 +2,10 @@
 // L'appli envoie la caméra, l'itinéraire et le scooter ; la ville les dessine et répond à chaque image, pour que les repères de l'appli restent collés au sol.
 // Repère de l'appli : mètres depuis le magasin, x vers l'est, y vers le nord.
 import * as THREE from 'three';
-const X0 = 21.6, Z0 = -37.5, RL = 2400, PAS = 10; // le magasin dans la ville ; l'étendue et le pas de la grille des hauteurs
+const X0 = 21.6, Z0 = -37.5, PAS = 20; // le magasin dans la ville ; le pas de la grille des hauteurs
 
-export function hote({ S, cam, V, PL, LOIN, vue, ciel, etoiles }) {
-  const { xs, zs, H } = LOIN, n = xs.length, rang = (L, v) => { let a = 0, b = L.length - 1; while (b - a > 1) { const m = (a + b) >> 1; L[m] <= v ? (a = m) : (b = m); } return a; };
-  // la hauteur du sol, en ville comme dans le paysage autour (mêmes triangles que le dessin)
-  const haut = (x, z) => {
-    if (x > PL.x0 && x < PL.x1 && z > PL.z0 && z < PL.z1) return V.haut(x, z);
-    const i = rang(xs, x), j = rang(zs, z), u = Math.min(1, Math.max(0, (x - xs[i]) / (xs[i + 1] - xs[i]))), v = Math.min(1, Math.max(0, (z - zs[j]) / (zs[j + 1] - zs[j]))), k = j * n + i, a = H[k], d = H[k + n + 1];
-    return (v > u ? a + (H[k + n] - a) * v + (d - H[k + n]) * u : a + (H[k + 1] - a) * u + (d - H[k + 1]) * v) / 10;
-  };
+export function hote({ S, cam, PAYS, vue, ciel, etoiles }) {
+  const { haut, bords } = PAYS; // la hauteur du sol, en ville comme dans tout le pays
 
   // l'itinéraire : un ruban posé sur le relief, un bord blanc dessous, et en transparence à travers les maisons
   const bleu = new THREE.BufferGeometry(), blanc = new THREE.BufferGeometry();
@@ -69,9 +63,9 @@ export function hote({ S, cam, V, PL, LOIN, vue, ciel, etoiles }) {
     get heure() { return etat && etat.heure !== undefined ? etat.heure : 12; },
     // la page est prête : l'appli reçoit les hauteurs du sol, pour poser ses noms et ses repères
     pret() {
-      const c = (2 * RL) / PAS + 1, g = new Float32Array(c * c);
-      for (let j = 0; j < c; j++) for (let i = 0; i < c; i++) g[j * c + i] = haut(i * PAS - RL, j * PAS - RL);
-      dire({ pret: 1, hauteurs: g, cote: c, pas: PAS, x0: -RL - X0, y0: RL + Z0 }, [g.buffer]);
+      const [x0, x1, z0, z1] = bords, c = Math.ceil(Math.max(x1 - x0, z1 - z0) / PAS) + 1, g = new Float32Array(c * c);
+      for (let j = 0; j < c; j++) for (let i = 0; i < c; i++) g[j * c + i] = haut(x0 + i * PAS, z0 + j * PAS);
+      dire({ pret: 1, hauteurs: g, cote: c, pas: PAS, x0: x0 - X0, y0: Z0 - z0 }, [g.buffer]);
     },
     // K : position de l'œil (x, y, z), cap (s, c), inclinaison (sp, cp), focale en points d'écran ; milieu : l'axe de la carte visible
     camera() {

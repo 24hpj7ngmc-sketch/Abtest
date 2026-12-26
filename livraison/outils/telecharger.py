@@ -7,7 +7,7 @@ kw={}
 p=os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
 if p: kw['proxy_options']=p
 S=fs.S3FileSystem(anonymous=True,region='us-west-2',**kw)
-b=(-3.315,47.785,-3.245,47.828)
+b=(-3.335,47.722,-3.19,47.872)  # la zone de livraison et sa marge
 F=lambda n:pc.field('bbox',n)
 flt=(F('xmin')<b[2])&(F('xmax')>b[0])&(F('ymin')<b[3])&(F('ymax')>b[1])
 def go(a):

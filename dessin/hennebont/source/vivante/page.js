@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import * as MA from './matieres.js';
 import * as B from './beaux.js';
 import { image as faireImage } from './image.js';
+import { pays as fairePays } from './pays.js'; // la zone de livraison autour, par morceaux
 import { hote as faireHote } from './hote.js'; // la ville dans l'appli de livraison
 // la brume : au loin, et dans les creux de la vallée (d'autant plus que fogNear est petit : 260 = pas de brume, 60 = matin)
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth, vFogH;\n#endif';
@@ -51,12 +52,12 @@ const nuages = { value: 1 }, NUAGE = 'uniform sampler2D gb; uniform float temps,
 function habit(nom, o = {}) {
   const T = o.toile === undefined ? MA.MATIERES[nom]() : o.toile || {}, m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: o.rug || 0.92, metalness: 0, ...T });
   if (T.normalMap) m.normalScale.set(o.relief || 1, o.relief || 1);
-  m.customProgramCacheKey = () => nom + JSON.stringify([o.sol, o.cour, o.vert, o.taches]); // sinon three réutilise le programme d'une autre matière (l'herbe des cours ne se voyait pas)
+  m.customProgramCacheKey = () => nom + JSON.stringify([o.sol, o.cour, o.vert, o.taches, o.hors]); // sinon three réutilise le programme d'une autre matière (l'herbe des cours ne se voyait pas)
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { gb: GB, omb: OMBRE, cz: { value: cadreZone }, temps, nuages });
     s.vertexShader = 'attribute float aH; varying vec3 vMonde; varying float vH;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMonde = position; vH = aH;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (o.sol ? ' if (objectNormal.y > .5) objectNormal = normalize(objectNormal * vec3(2.4, 1., 2.4));' : ''));
     if (o.cour) s.uniforms.herbe = { value: MA.MATIERES.herbe().map };
-    s.fragmentShader = NUAGE + 'uniform sampler2D omb, herbe; uniform vec4 cz; varying vec3 vMonde; varying float vH;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= ' + (T.map ? '1.55' : '1.0') + ';' + (o.sol && T.map ? ' diffuseColor.rgb *= mix(vec3(1.), texture2D(map, vMapUv.yx * .29 + .37).rgb / .62, .55);' : '') + ' { vec4 g = texture2D(gb, ' + (o.sol ? 'vMonde.xz / 210.' : 'vec2(vMonde.x + vMonde.z, vMonde.y * 1.6) / 34.') + '); float k = ' + (o.sol ? '(g.r - .5) * ' + (o.taches || '.7') : '(g.r - .5) * .26 + (g.g - .5) * .12') + '; diffuseColor.rgb *= 1. + k; ' + (o.cour ? '{ vec2 o2 = texture2D(omb, (vMonde.xz - cz.xy) * cz.zw).rg; vec4 v = texture2D(gb, vMonde.xz / 95.); float jar = smoothstep(.5, .25, o2.g) * smoothstep(.36, .44, v.r); vec3 h = texture2D(herbe, vMonde.xz / 5.5).rgb * vec3(.235, .3, .085) * 1.5 * (.7 + v.g * .7); vec3 gra = diffuseColor.rgb * vec3(.92, .84, .7); diffuseColor.rgb = mix(mix(diffuseColor.rgb, gra, smoothstep(.5, .25, o2.g)), h, jar); }' : '') + (o.vert ? 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.08, .55), clamp((g.g - .46) * 2.6, 0., .75));' : '') + (o.sol ? 'float a = texture2D(omb, (vMonde.xz - cz.xy) * cz.zw).r; diffuseColor.rgb *= 1. - .62 * smoothstep(.02, .75, a);' : 'diffuseColor.rgb *= mix(.7, 1., smoothstep(-.4, 2.6, vH)); diffuseColor.rgb = mix(diffuseColor.rgb * vec3(.72, .8, .66), diffuseColor.rgb, smoothstep(-.2, 1.1 + g.g * 1.3, vH));') + ' }').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directDiffuse *= nuage(vMonde.xz);');
+    s.fragmentShader = NUAGE + 'uniform sampler2D omb, herbe; uniform vec4 cz; varying vec3 vMonde; varying float vH;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= ' + (T.map ? '1.55' : '1.0') + ';' + (o.sol && T.map ? ' diffuseColor.rgb *= mix(vec3(1.), texture2D(map, vMapUv.yx * .29 + .37).rgb / .62, .55);' : '') + ' { vec4 g = texture2D(gb, ' + (o.sol ? 'vMonde.xz / 210.' : 'vec2(vMonde.x + vMonde.z, vMonde.y * 1.6) / 34.') + '); float k = ' + (o.sol ? '(g.r - .5) * ' + (o.taches || '.7') : '(g.r - .5) * .26 + (g.g - .5) * .12') + '; diffuseColor.rgb *= 1. + k; ' + (o.cour ? '{ vec2 o2 = texture2D(omb, (vMonde.xz - cz.xy) * cz.zw).rg; vec4 v = texture2D(gb, vMonde.xz / 95.); float jar = smoothstep(.5, .25, o2.g) * smoothstep(.36, .44, v.r); vec3 h = texture2D(herbe, vMonde.xz / 5.5).rgb * vec3(.235, .3, .085) * 1.5 * (.7 + v.g * .7); vec3 gra = diffuseColor.rgb * vec3(.92, .84, .7); diffuseColor.rgb = mix(mix(diffuseColor.rgb, gra, smoothstep(.5, .25, o2.g)), h, jar); }' : '') + (o.vert ? 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.08, .55), clamp((g.g - .46) * 2.6, 0., .75));' : '') + (o.hors && o.sol ? '' : o.sol ? 'float a = texture2D(omb, (vMonde.xz - cz.xy) * cz.zw).r; diffuseColor.rgb *= 1. - .62 * smoothstep(.02, .75, a);' : 'diffuseColor.rgb *= mix(.7, 1., smoothstep(-.4, 2.6, vH)); diffuseColor.rgb = mix(diffuseColor.rgb * vec3(.72, .8, .66), diffuseColor.rgb, smoothstep(-.2, 1.1 + g.g * 1.3, vH));') + ' }').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directDiffuse *= nuage(vMonde.xz);');
   };
   return m;
 }
@@ -191,26 +192,22 @@ const nappeEau = (p, y) => { const n = p.length / 3, U = new Float32Array(n * 2)
 nappeEau(paquets.get('eau').p, O.EAU);
 paquets.clear();
 
-// ---------------------------------------------------------------- le paysage : le vrai relief autour, une vue d'en haut peinte, 5 800 maisons
+// ---------------------------------------------------------------- le paysage : le vrai relief autour, puis la zone de livraison par morceaux (pays.js)
+const herbeN = HAB.s_herbe[0].map, matiereSol = map => {
+  const m = new THREE.MeshStandardMaterial({ map, roughness: 1 });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { det: { value: herbeN }, gb: GB, temps, nuages }); s.vertexShader = 'varying vec2 vD;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vD = position.xz;'); s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n objectNormal = normalize(objectNormal * vec3(2.6, 1., 2.6));'); s.fragmentShader = NUAGE + 'uniform sampler2D det; varying vec2 vD;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directDiffuse *= nuage(vD);').replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= 1.15 * (.55 + texture2D(det, vD / 6.).g * texture2D(det, vD / 71.).g * 1.1);'); };
+  return m;
+};
 {
-  const { R: RL, xs, zs, H, bat } = LOIN, nx = xs.length, nz = zs.length, P = new Float32Array(nx * nz * 3), U = new Float32Array(nx * nz * 2), I = [];
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; P[k * 3] = xs[i]; P[k * 3 + 1] = H[k] / 10; P[k * 3 + 2] = zs[j]; U[k * 2] = (xs[i] + RL) / (2 * RL); U[k * 2 + 1] = 1 - (zs[j] + RL) / (2 * RL); if (i + 1 < nx && j + 1 < nz && !(xs[i] >= PL.x0 - 0.1 && xs[i + 1] <= PL.x1 + 0.1 && zs[j] >= PL.z0 - 0.1 && zs[j + 1] <= PL.z1 + 0.1)) I.push(k, k + nx, k + nx + 1, k, k + nx + 1, k + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
-  const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; }; im.src = LOIN.vue;
-  const m = new THREE.MeshStandardMaterial({ map: t, roughness: 1 }), herbeN = HAB.s_herbe[0].map;
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { det: { value: herbeN }, gb: GB, temps, nuages }); s.vertexShader = 'varying vec2 vD;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vD = position.xz;'); s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n objectNormal = normalize(objectNormal * vec3(2.6, 1., 2.6));'); s.fragmentShader = NUAGE + 'uniform sampler2D det; varying vec2 vD;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directDiffuse *= nuage(vD);').replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= .82 * (.55 + texture2D(det, vD / 6.).g * texture2D(det, vD / 71.).g * 1.1);'); };
-  const sol = new THREE.Mesh(g, m); sol.receiveShadow = true; S.add(sol);
   const pe = new Float32Array(LOIN.eau.length / 2 * 3); for (let i = 0; i < LOIN.eau.length / 2; i++) { pe[i * 3] = LOIN.eau[i * 2]; pe[i * 3 + 2] = LOIN.eau[i * 2 + 1]; }
   for (let i = 0; i < pe.length; i += 9) { const cr = (pe[i + 3] - pe[i]) * (pe[i + 8] - pe[i + 2]) - (pe[i + 5] - pe[i + 2]) * (pe[i + 6] - pe[i]); if (cr > 0) for (let k = 0; k < 3; k++) { const v = pe[i + 3 + k]; pe[i + 3 + k] = pe[i + 6 + k]; pe[i + 6 + k] = v; } }
   nappeEau(pe, O.EAU - 0.04);
   // au-delà : la campagne qui se perd dans la brume
-  const loin = new THREE.Mesh(new THREE.RingGeometry(RL * 0.98, 14000, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x5d6b41 })); loin.position.y = 14; S.add(loin);
-  // les maisons au loin : murs et toits, en deux dessins
-  const n = bat.length / 7, mu = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), to = (() => { const f = new THREE.BufferGeometry(), a = [-0.5, 0, 0.53], b = [0.5, 0, 0.53], c = [0.5, 0, -0.53], d = [-0.5, 0, -0.53], e = [-0.5, 1, 0], h = [0.5, 1, 0]; f.setAttribute('position', new THREE.BufferAttribute(new Float32Array([a, b, h, a, h, e, c, d, e, c, e, h, b, c, h, d, a, e].flat()), 3)); f.computeVertexNormals(); return f; })(), rr = K.rng(8), Mu = new THREE.InstancedMesh(mu, new THREE.MeshStandardMaterial({ roughness: 0.95 }), n), To = new THREE.InstancedMesh(to, new THREE.MeshStandardMaterial({ roughness: 0.65 }), n), T = new THREE.Object3D(), k = new THREE.Color();
-  for (let i = 0; i < n; i++) { const [x, z, l, w, a, h, y] = bat.slice(i * 7, i * 7 + 7), plat = l * w > 60000 || w > 170; T.position.set(x, y / 10 - 1.5, z); T.rotation.set(0, -a / 100, 0); T.scale.set(l / 10, h / 10 + 1.5, w / 10); T.updateMatrix(); Mu.setMatrixAt(i, T.matrix); Mu.setColorAt(i, k.set(ENDS[Math.floor(rr() * 7)]).multiplyScalar(0.62)); T.position.y = y / 10 + h / 10; T.scale.y = plat ? 0.05 : (w / 20) * 0.9; T.updateMatrix(); To.setMatrixAt(i, T.matrix); To.setColorAt(i, k.set(plat ? 0x85837e : ARDS[Math.floor(rr() * 4)])); }
-  for (const q of [Mu, To]) { q.receiveShadow = true; S.add(q); }
+  const loin = new THREE.Mesh(new THREE.PlaneGeometry(60000, 60000).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x5d6b41 })); loin.position.y = -6; S.add(loin);
 }
+const hors = (nom, o) => { const m = habit(nom, { hors: 1, ...o }); if (o.sol) { m.polygonOffset = true; m.polygonOffsetFactor = -3; m.polygonOffsetUnits = -8; } return m; };
+const HORS = { enduit: hors('enduit', { rug: 0.95, relief: 0.5 }), granit: hors('granit', { rug: 0.93 }), ardoise: hors('ardoise', { rug: 0.58, relief: 0.9 }), gravier: hors('gravier', { rug: 1 }), route: hors('bitume', { sol: 1, rug: 0.88, taches: '.55' }), chemin: hors('gravier', { sol: 1, rug: 1 }), trait: hors('', { toile: null, sol: 1, rug: 0.8 }), fenetre };
+let arbresNeufs = false;
 
 // ---------------------------------------------------------------- ce qui bouge : un dessin par espèce, seulement les êtres assez proches
 const matVif = (batt, o = {}) => {
@@ -289,25 +286,22 @@ const ARB = [];
   const r = K.rng(91);
   for (const [X, Z, k] of PL.arb) { const x = X / 10, z = Z / 10, h = (k === 1 ? 10.5 : k ? 5 : 7.5) * (0.72 + r() * 0.62); ARB.push([x, V.sol(x, z) - 0.1, z, h, r() * TAU, 0.8 + r() * 0.34, Math.floor(r() * 3)]); }
   for (let x = PL.x0 + 5; x < PL.x1 - 5; x += 7.5) for (let z = PL.z0 + 5; z < PL.z1 - 5; z += 7.5) { const X = x + r() * 6 - 3, Z = z + r() * 6 - 3, p = r(); if (p < 0.62 && TOITS.cour(X, Z)) ARB.push([X, V.sol(X, Z) - 0.1, Z, p < 0.34 ? 2 + r() * 1.6 : 3.8 + r() * 3.4, r() * TAU, 0.78 + r() * 0.36, Math.floor(r() * 3)]); }
-  const near = ARB.length;
-  for (let i = 0; i < LOIN.arb.length; i += 2) ARB.push([LOIN.arb[i], 0, LOIN.arb[i + 1], 8 + r() * 6, r() * TAU, 0.78 + r() * 0.3, 0]);
-  // la hauteur du terrain lointain
-  const { xs, zs, H } = LOIN, ou = (L, v) => { let a = 0, b = L.length - 1; while (b - a > 1) { const m = (a + b) >> 1; L[m] <= v ? (a = m) : (b = m); } return a; };
-  for (let q = near; q < ARB.length; q++) { const a = ARB[q], i = ou(xs, a[0]), j = ou(zs, a[2]), n = xs.length; a[1] = Math.min(H[j * n + i], H[j * n + i + 1], H[(j + 1) * n + i], H[(j + 1) * n + i + 1]) / 10 - 0.4; }
 }
 const vent = m => { m.onBeforeCompile = s => { s.uniforms.temps = temps; s.vertexShader = 'uniform float temps;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n { vec4 o = instanceMatrix[3]; float w = sin(temps * 1.3 + o.x * .11 + o.z * .07) + .5 * sin(temps * 3.1 + position.x * 9. + o.x); transformed.x += w * .012 * position.y; transformed.z += w * .008 * position.y; }'); }; return m; };
 const matF = vent(new THREE.MeshLambertMaterial({ map: MA.bouquet(), vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide })), matI = new THREE.MeshLambertMaterial({ map: MA.silhouette(), alphaTest: 0.4, side: THREE.DoubleSide }), matB = new THREE.MeshLambertMaterial({ vertexColors: true });
 const ARBRES = [1, 2, 3].map(g => { const a = B.arbre(g), f = new THREE.InstancedMesh(a.feuilles, matF, 900), b = new THREE.InstancedMesh(a.bois, matB, 900); for (const m of [f, b]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; S.add(m); } return { f, b }; });
-const IMAGES = new THREE.InstancedMesh(B.croix(), matI, ARB.length); IMAGES.frustumCulled = false; IMAGES.castShadow = true; S.add(IMAGES);
+const IMAGES = new THREE.InstancedMesh(B.croix(), matI, 42000); IMAGES.frustumCulled = false; IMAGES.castShadow = true; S.add(IMAGES);
 const posA = new THREE.Vector3(1e9, 0, 0);
 function planter() { // refait quand la caméra a bougé
   const suit = suivi && vue.d < 130 && !vol; // un arbre devant ce qu'on suit s'efface
-  if (posA.distanceTo(cam.position) < (suit ? 0.8 : 12) && suit === planter.suit) return;
+  if (posA.distanceTo(cam.position) < (suit ? 0.8 : 12) && suit === planter.suit && !arbresNeufs) return;
+  arbresNeufs = false;
   planter.suit = suit;
   const sx = cam.position.x - vue.x, sz = cam.position.z - vue.z, sy = cam.position.y - vue.y, s2 = sx * sx + sz * sz || 1;
   posA.copy(cam.position);
   const n = [0, 0, 0]; let m = 0;
-  for (const [x, y, z, h, a, t, k] of ARB) {
+  for (const LA of [ARB, ...PAYS.arbres()]) for (const [x, y, z, h, a, t, k] of LA) {
+    if (m > 41990) break;
     const d2 = (x - posA.x) ** 2 + (y - posA.y) ** 2 + (z - posA.z) ** 2, pres = d2 < 150 * 150 && n[k] < 900;
     if (suit && pres) { const q = clamp(((x - vue.x) * sx + (z - vue.z) * sz) / s2, 0, 1.04); if (Math.hypot(x - vue.x - sx * q, z - vue.z - sz * q) < h * 0.4 + 0.6 && vue.y + sy * q < y + h && q > 0.06) continue; }
     T.position.set(x, y, z); T.rotation.set(0, a, 0, 'XYZ'); T.scale.set(h * (pres ? 1 : 0.86), h, h * (pres ? 1 : 0.86)); T.updateMatrix(); co.setRGB(t * (0.94 + (h % 1) * 0.16), t, t * 0.92);
@@ -413,7 +407,7 @@ function heureDuJour(h) {
 
 // ---------------------------------------------------------------- la caméra, à la « Clash » : on attrape la carte d'un doigt, on touche pour s'approcher
 const doux = matchMedia('(prefers-reduced-motion: reduce)').matches, portrait = () => innerWidth < innerHeight;
-const MIN = 26, MAX = 1150, BORD = [-430, 440, -430, 650];
+const MIN = 26, MAX = 1900, BORD = [LOIN.x0 + 900, LOIN.x0 + LOIN.ni * LOIN.c - 900, LOIN.z0 + 900, LOIN.z0 + LOIN.nj * LOIN.c - 900];
 const loinVille = () => (portrait() ? 560 : 430);
 const vue = { az: 0.5, el: 0.8, d: 430, x: 150, y: 18, z: -120 }, cible = { d: 430, x: 150, y: 18, z: -120 };
 const pente = d => 0.63 + 0.17 * lisse(3.6, 5.6, Math.log(d)) - 0.3 * lisse(6.1, 7, Math.log(d)); // 36° dans la rue, 46° au-dessus de la ville, 29° tout au loin pour voir la vallée
@@ -424,10 +418,11 @@ const viser = (x, y) => { cam.updateMatrixWorld(); rayon.setFromCamera(ecran.set
 // le point du sol sous le doigt (à la hauteur de ce qu'on regarde)
 const sousDoigt = (x, y) => { const r = viser(x, y), t = Math.min((vue.y - r.origin.y) / Math.min(r.direction.y, -0.05), vue.d * 4); return [r.origin.x + r.direction.x * t, r.origin.z + r.direction.z * t]; };
 // le premier toit ou bout de rue touché
-const touchePoint = (x, y) => { const r = viser(x, y); for (let t = 5; t < 2500; t += 1.5) { const X = r.origin.x + r.direction.x * t, Y = r.origin.y + r.direction.y * t, Z = r.origin.z + r.direction.z * t; if (X < PL.x0 || X > PL.x1 || Z < PL.z0 || Z > PL.z1) continue; if (Y <= Math.max(V.haut(X, Z), toit(X, Z))) return [X, Y, Z]; } return null; };
+const touchePoint = (x, y) => { const r = viser(x, y); for (let t = 5; t < 2500; t += 1.5) { const X = r.origin.x + r.direction.x * t, Y = r.origin.y + r.direction.y * t, Z = r.origin.z + r.direction.z * t; if (Y <= (PAYS.dansPlan(X, Z) ? Math.max(V.haut(X, Z), toit(X, Z)) : PAYS.haut(X, Z))) return [X, Y, Z]; } return null; };
 const borne = (v, a, b) => (v < a ? a - 90 * (1 - Math.exp((v - a) / 90)) : v > b ? b + 90 * (1 - Math.exp((b - v) / 90)) : v); // le bord résiste, puis ramène
 const ici = () => { vue.x = borne(vue.x, BORD[0], BORD[1]); vue.z = borne(vue.z, BORD[2], BORD[3]); cible.x = clamp(vue.x, BORD[0], BORD[1]); cible.z = clamp(vue.z, BORD[2], BORD[3]); };
-const hauteur = (x, z) => V.haut(clamp(x, -480, 480), clamp(z, -480, PL.z1 - 8)) + 4;
+const PAYS = fairePays({ S, V, PL, LOIN, vue, mats: HORS, matiereSol, ENDS, ARDS, K, change: () => { arbresNeufs = true; } });
+const hauteur = (x, z) => PAYS.haut(x, z) + 4;
 // un vol de caméra : départ et arrivée en douceur, avec un peu d'élan
 function voler(o, T = 1.1) {
   vx = vz = 0;
@@ -532,7 +527,7 @@ const ELAN = ['citadine', 'suv', 'utilitaire', 'bus', 'train', 'vedette', 'kayak
 function poserCam() {
   const el = vue.el + monte, ce = Math.cos(el), x = vue.x + Math.sin(vue.az) * ce * vue.d, z = vue.z + Math.cos(vue.az) * ce * vue.d;
   let y = vue.y + Math.sin(el) * vue.d;
-  if (Math.abs(x) < 480 && z > -480 && z < PL.z1 - 8) y = Math.max(y, V.haut(x, z) + 2);
+  y = Math.max(y, PAYS.haut(x, z) + 2);
   cam.position.set(x, y, z);
   cam.near = clamp(vue.d * 0.03, 0.4, 8);
   cam.lookAt(vue.x, vue.y, vue.z);
@@ -581,7 +576,7 @@ taille();
 cible.d = vue.d = loinVille();
 
 // ---------------------------------------------------------------- l'heure
-const finale = faireImage(R), hote = window.LIVRAISON ? faireHote({ S, cam, V, PL, LOIN, vue, ciel, etoiles }) : null;
+const finale = faireImage(R), hote = window.LIVRAISON ? faireHote({ S, cam, PAYS, vue, ciel, etoiles }) : null;
 let heure = 10, defile = true;
 const cur = $('#heure'), lire = $('#lire'), joue = $('#joue');
 const montreHeure = () => { const m = Math.floor(heure * 60) % 1440, t = Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); lire.textContent = t; cur.value = heure; cur.setAttribute('aria-valuetext', t); };
@@ -593,7 +588,7 @@ function monde(dt) {
   if (defile) heure = (heure + dt / 10) % 24; // une journée en 4 minutes
   temps.value += dt;
 }
-function image(dt) { if (hote) { heure = hote.heure; defile = false; } monde(dt); heureDuJour(heure); hote ? hote.camera() : camera(dt); planter(); placer(); eclairer(); finale.dessiner(S, cam, { net: vue.d, maquette: hote ? 0 : suivi ? 0.35 : 0.75 * lisse(4.2, 5.4, Math.log(vue.d)) * (1 - lisse(6.3, 6.9, Math.log(vue.d))), nuit: nuit.value, astre: uCiel.astre.value, coul: soleil.color }); }
+function image(dt) { if (hote) { heure = hote.heure; defile = false; } monde(dt); heureDuJour(heure); hote ? hote.camera() : camera(dt); PAYS.suivre(); planter(); placer(); eclairer(); finale.dessiner(S, cam, { net: vue.d, maquette: hote ? 0 : suivi ? 0.35 : 0.75 * lisse(4.2, 5.4, Math.log(vue.d)) * (1 - lisse(6.3, 6.9, Math.log(vue.d))), nuit: nuit.value, astre: uCiel.astre.value, coul: soleil.color }); }
 let der = 0, finesse = 1, lent = 0;
 function boucle(t) {
   requestAnimationFrame(boucle);
@@ -611,6 +606,6 @@ montreHeure();
 $('#charge').remove();
 { const b = $('#cams'), l = $('#liste'); b.addEventListener('click', () => { l.hidden = !l.hidden; b.setAttribute('aria-expanded', String(!l.hidden)); }); }
 document.body.classList.add('pret');
-if (essai) window.ESSAI = { formes, V, vue, cible, suivre, R, finale, image, S, infos: () => R.info.render, regle(o) { if (o.h !== undefined) heure = o.h; Object.assign(cible, o); Object.assign(vue, o); vol = null; if (o.el !== undefined) vue.fixe = true; }, touchePoint, sousDoigt, get heure() { return heure; }, tous };
+if (essai) window.ESSAI = { PAYS, formes, V, vue, cible, suivre, R, finale, image, S, infos: () => R.info.render, regle(o) { if (o.h !== undefined) heure = o.h; Object.assign(cible, o); Object.assign(vue, o); vol = null; if (o.el !== undefined) vue.fixe = true; }, touchePoint, sousDoigt, get heure() { return heure; }, tous };
 else if (hote) { finale.niveau = 1; finesse = 0.75; R.setPixelRatio(Math.min(devicePixelRatio, 2) * finesse); R.setSize(innerWidth, innerHeight, false); hote.pret(); requestAnimationFrame(boucle); }
 else { if (!doux && !navigator.webdriver) { Object.assign(vue, { d: 900, el: 0.34, az: -0.35, x: 60, z: 120 }); voler({ x: 150, z: -120, d: loinVille(), az: 0.5 }, 3.6); } requestAnimationFrame(boucle); } // (photographiée par le Direct : pas d’arrivée, son film de 3 s la rejouait en boucle) l’arrivée : on survole le Blavet, puis on plonge sur la ville

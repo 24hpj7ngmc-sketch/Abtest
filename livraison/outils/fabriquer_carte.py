@@ -2,7 +2,7 @@
 # Fabrique donnees/carte.json : les rues, bâtiments, eau et verdure de Hennebont, en décimètres autour du magasin.
 #   python3 fabriquer_carte.py <dossier des extraits>   (pip install shapely numpy ; extraits : telecharger.py)
 # Source : Overture Maps, © contributeurs OpenStreetMap (ODbL).
-import json, math, sys
+import glob, json, math, os, sys
 import numpy as np, shapely
 from shapely.geometry import shape, box
 from shapely.ops import substring
@@ -12,7 +12,11 @@ O = (-3.27821102, 47.80433772)  # le magasin, d'après Overture Maps
 KX, KY = 111320 * math.cos(math.radians(O[1])) * 10, 1111950
 CLASSES = ['trunk', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'service', 'unknown', 'pedestrian', 'footway', 'path', 'steps']
 ROULE = range(1, 7)  # là où un scooter de livraison peut passer
-ZONE = box(-26500, -21000, 24500, 26500)
+# la zone de livraison et sa marge : les morceaux de 800 m de la ville (dessin/hennebont/morceaux, repère de la ville : x est, z sud, depuis X0, Z0 ; le magasin y est en 21.6, -37.5)
+X0, Z0, COTE = -4000, -7200, 800
+CASES = [tuple(map(int, os.path.basename(f)[:-3].split('_'))) for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../dessin/hennebont/morceaux/*.js'))]
+ZONE = shapely.unary_union([box((X0 + i * COTE - 21.6) * 10, (-37.5 - Z0 - (j + 1) * COTE) * 10, (X0 + (i + 1) * COTE - 21.6) * 10, (-37.5 - Z0 - j * COTE) * 10) for i, j in CASES])
+shapely.prepare(ZONE)
 
 
 def lire(n):
@@ -64,6 +68,7 @@ def carrefour(i, c):
 
 
 for r in lire('segment'):
+    r['class'] = {'primary': 'secondary'}.get(r['class'], r['class'])  # même vitesse et même dessin
     if r['subtype'] != 'road' or r['class'] not in CLASSES:
         continue
     g, k = metres(r['geometry']), CLASSES.index(r['class'])
@@ -82,7 +87,7 @@ for r in lire('segment'):
 batiments = []
 for b in lire('building'):
     h = round((b.get('height') or (b.get('num_floors') or 0) * 3 or 6.5) * 10)
-    for p in polygones(metres(b['geometry']).simplify(3)):
+    for p in polygones(metres(b['geometry']).simplify(5)):
         if not p.intersects(ZONE):
             continue
         p = shapely.geometry.polygon.orient(shapely.Polygon(p.exterior))
@@ -96,5 +101,5 @@ VERT = ('grass', 'park', 'pitch', 'forest', 'wood', 'meadow', 'cemetery', 'garde
 carte = {'noms': noms, 'points': points, 'rues': rues, 'batiments': batiments, 'eau': aire(lire('water')),
          'vert': aire([r for r in lire('land_use') + lire('land') if r['class'] in VERT])}
 s = json.dumps(carte, ensure_ascii=False, separators=(',', ':'))
-open(__file__.replace('outils/fabriquer_carte.py', 'donnees/carte.json'), 'w').write(s)
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../donnees/carte.json'), 'w').write(s)
 print(len(s) // 1000, 'Ko', {k: len(v) for k, v in carte.items()})
