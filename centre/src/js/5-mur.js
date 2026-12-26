@@ -209,7 +209,7 @@ function tuileChantier(s) {
     im = cree('img'),
     n = cree('div', 'diccn'),
     c = cree('div', 'dicck'),
-    ouvrir = btnAcc('diccouvrir', () => performance.now() - (+el.dataset.glisse || -1e9) > 300 && allerChantier(s)),
+    ouvrir = btnAcc('diccouvrir', () => performance.now() - (+el.dataset.glisse || -1e9) > 300 && (ouvrirDemande(s) || allerChantier(s))),
     t = (e.tuile = { el, toile, im, n, c, ouvrir, vue: true, peint: 0 });
   im.alt = '';
   im.hidden = c.hidden = true;

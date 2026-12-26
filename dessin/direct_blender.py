@@ -370,11 +370,59 @@ class Chantier:
             return print('Direct : image trop lourde (500 Ko au plus) : ' + chemin)
         self.groupe([{'o': 'img', 'src': 'data:image/%s;base64,%s' % (ext, base64.b64encode(b).decode())}])
 
+    def montrer(self, chemin, question='', choix=(), conseil=0):
+        # un croquis ou une vidéo en grand dans le centre de contrôle, avec la question et les choix (« A · Titre : explication »)
+        ops, morceaux, ident = [], [], uuid.uuid4().hex[:8]
+        if chemin:
+            image, video = alleger(chemin)
+            if not image:
+                return False
+            ops.append({'o': 'img', 'src': 'data:image/jpeg;base64,' + base64.b64encode(image).decode()})
+            morceaux = [video[i:i + LIMITE * 3 // 4] for i in range(0, len(video), LIMITE * 3 // 4)]
+            for i, m in enumerate(morceaux):
+                self.groupe([{'o': 'vm', 'id': ident, 'i': i, 'd': base64.b64encode(m).decode()}])
+        coupe = [re.split(r'\s*:\s+', c, maxsplit=1) + [''] for c in choix]
+        ops.append({'o': 'dem', 'id': ident, 'n': len(morceaux), 'q': question, 'choix': [{'titre': c[0], 'texte': c[1]} for c in coupe], 'conseil': conseil})
+        self.groupe(ops)
+        return True
+
     def fin(self):
         self.suivre()
         self.suivre(tout=True)
         self.fiche('pense' if self.suite else 'fini')
         self.garder()
+
+
+def alleger(chemin):
+    # (l'image en JPEG, la vidéo en mp4 lu par l'iPhone ou vide) : 500 Ko au plus pour l'image, 2 Mo pour la vidéo, muette
+    if not os.path.exists(chemin):
+        print('Direct : fichier absent : ' + chemin)
+        return None, b''
+    film = os.path.splitext(chemin)[1].lower() in ('.mp4', '.mov', '.webm', '.gif')
+    with tempfile.TemporaryDirectory() as d:
+        def ff(sortie, *options):
+            r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', chemin, *options, os.path.join(d, sortie)], capture_output=True, text=True)
+            if r.returncode:
+                raise OSError(r.stderr[-200:])
+            with open(os.path.join(d, sortie), 'rb') as f:
+                return f.read()
+
+        def assez(sortie, essais, limite):
+            for o in essais:
+                b = ff(sortie, *o)
+                if len(b) <= limite:
+                    return b
+            raise OSError('trop lourd même allégé')
+
+        taille = lambda n: "scale='min(%d,iw)':'min(%d,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2" % (n, n)
+        try:
+            image = assez('i.jpg', [('-frames:v', '1', '-vf', taille(n), '-q:v', str(q)) for n, q in ((1800, 3), (1500, 6), (1100, 10))], LIMITE * 3 // 4)
+            video = assez('v.mp4', [('-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-vf', taille(n), '-crf', str(q)) for n, q in ((1280, 27), (1080, 31), (800, 35))], 2000000) if film else b''
+            return image, video
+        except OSError as x:
+            # (ffmpeg absent compris)
+            print('Direct : « %s » ne part pas : %s' % (chemin, x))
+            return None, b''
 
 
 def couleur(m):
@@ -459,6 +507,9 @@ if __name__ == '__main__':
     a.add_argument('--chantier', metavar='TITRE', help='tout en un : ce titre, et tout ce qui change dans le dépôt se voit')
     a.add_argument('--ou', choices=['atelier', 'centre'], help='d’où vient le chantier (sinon deviné : un modèle 3D ou un fichier de dessin/ est à l’Atelier) ; le centre de contrôle montre tout')
     a.add_argument('--attend', help='le chantier attend sa réponse : la question, en une phrase')
+    a.add_argument('--montrer', metavar='FICHIER', help='un croquis ou une vidéo, en grand dans le centre de contrôle (avec --attend : sous la question)')
+    a.add_argument('--choix', action='append', default=[], metavar='"A · Titre : explication"', help='avec --attend : un choix possible (à répéter)')
+    a.add_argument('--conseil', type=int, default=0, help='avec --choix : le numéro du choix conseillé (1, 2…)')
     a.add_argument('--en-ligne', action='store_true', help='le chantier est fini et publié')
     a.add_argument('--fin', action='store_true', help='le travail est terminé')
     a.add_argument('--facteur', help=argparse.SUPPRESS)
@@ -479,7 +530,7 @@ if __name__ == '__main__':
         sys.exit('Direct : --titre manque (le premier lancement d’un chantier).')
     a.fin = a.fin or a.en_ligne
     guet = bool(a.modele or a.niveau)
-    if not (a.script or a.pense or a.note or a.fin or a.image or guet or a.suivre or a.attend):
+    if not (a.script or a.pense or a.note or a.fin or a.image or guet or a.suivre or a.attend or a.montrer):
         sys.exit('Direct : donne un script, --modele, --image, --pense, --note ou --fin.')
     if (a.pense or a.fin or guet or a.suivre or a.attend) and not blend:
         sys.exit('Direct : --modele, --suivre, --niveau, --pense et --fin vont avec --blend.')
@@ -506,6 +557,8 @@ if __name__ == '__main__':
         ch.note(a.note)
     if a.image:
         ch.image(a.image)
+    if (a.montrer or a.choix) and not ch.montrer(a.montrer, a.attend or '', a.choix, a.conseil):
+        sys.exit(1)
     if a.script:
         ch.fiche('encours')
         ch.facteur()
@@ -523,7 +576,7 @@ if __name__ == '__main__':
             ch.facteur()
     if a.fin:
         ch.guet_fini()
-    if a.pense or a.fin or a.attend or ((a.note or a.image) and not a.script):
+    if a.pense or a.fin or a.attend or ((a.note or a.image or a.montrer) and not a.script):
         ch.fiche('enligne' if a.en_ligne else 'fini' if a.fin else 'attend' if a.attend else 'pense', a.attend or a.pense or '')
         ch.garder()
         ch.facteur()

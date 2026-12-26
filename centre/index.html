@@ -128,7 +128,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
   #direct.plein.chantier .dicode pre{font-size:13px}
 }
 #direct .dicentre,#direct .dictout{display:none}
-#direct.chantier.centre>:not(.dicentre){display:none}
+#direct.chantier.centre>:not(.dicentre,#demande){display:none}
 #direct.chantier.centre .dicentre{position:absolute;inset:0;display:flex;flex-direction:column}
 #direct .diccht{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 calc(6px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
 #direct.plein .diccht{padding-top:var(--sat)}
@@ -234,6 +234,45 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
   #direct .dicck{left:5px;right:5px;bottom:5px;padding:5px 8px 6px}
   #direct .dicentre .diccarte{max-height:250px;align-self:center;height:calc(100% - 8px)}
 }
+/* ce qu'un chantier demande : le croquis ou la vidéo en grand, la question et les choix (5-demande.js) */
+#direct.chantier>#demande{position:absolute;inset:0;z-index:70;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);background:var(--a-bg);animation:demarrive .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes demarrive{from{opacity:0;transform:scale(.985)}}
+#demande .demvue{position:relative;min-width:0;min-height:0;margin:max(10px,var(--sat)) 0 max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border-radius:16px;overflow:hidden;background:#000}
+#demande .demvue>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#demande .demtexte{min-width:0;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:max(10px,var(--sat)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) 16px}
+#demande .demtete{display:flex;justify-content:space-between;gap:8px;margin-left:-8px}
+#demande .demtete button{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;color:var(--a-tx2);font-size:14px;font-weight:600}
+#demande .demtitre{margin:6px 0 2px;color:#fcd34d;font-size:13.5px;font-weight:600}
+#demande h2{margin:0 0 12px;font-size:20px;line-height:1.25;font-weight:650;letter-spacing:-.01em;text-wrap:balance}
+#demande ul{list-style:none;margin:0;padding:0}
+#demande li{padding:10px 0;border-top:1px solid var(--a-bd)}
+#demande li b{display:block;font-size:16px;font-weight:650}
+#demande li span{display:block;margin-top:2px;color:#c5dccf;font-size:14.5px;line-height:1.4}
+#demande li em{margin-left:9px;color:var(--a-ac);font-size:13.5px;font-style:normal;font-weight:600}
+#demande .demvoix{margin:0;padding:12px 0 0;border-top:1px solid var(--a-bd);color:var(--a-tx2);font-size:14px}
+#direct.chantier>#demande.sansvue{grid-template-columns:minmax(0,1fr)}
+#demande.sansvue .demvue,#demande.grand .demtexte{display:none}
+#demande.sansvue .demtexte{width:min(620px,100%);margin:0 auto}
+#direct.chantier>#demande.grand{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#demande.grand .demvue{margin:0;border-radius:0}
+@media (orientation:portrait){
+  #direct.chantier>#demande{grid-template:minmax(0,46%) minmax(0,1fr)/minmax(0,1fr)}
+  #demande .demvue{margin:max(10px,var(--sat)) 10px 0}
+  #demande .demtexte{padding-top:6px}
+  #direct.chantier>#demande.sansvue{grid-template-rows:minmax(0,1fr)}
+  #demande.sansvue .demtexte{padding-top:max(10px,var(--sat))}
+}
+@media (orientation:landscape) and (max-height:620px){
+  #direct.chantier>#demande:not(.grand,.sansvue){grid-template-columns:minmax(0,1fr) minmax(280px,.92fr)}
+  #demande .demtete{height:38px;align-items:center}
+  #demande .demtitre{margin-top:0}
+  #demande h2{margin-bottom:8px;font-size:18px}
+  #demande li{padding:7px 0}
+  #demande li b{font-size:15px}
+  #demande li span{margin-top:0;font-size:13.5px;line-height:1.35}
+  #demande .demvoix{padding-top:7px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){#demande{animation:none}}
 </style>
 </head>
 <body>
@@ -1060,6 +1099,8 @@ function ajouterGroupe(g) {
       g.img = String(o.src).startsWith('data:image/') ? o.src : '';
       if (Array.isArray(o.film)) garderFilm(g, o.film, o.pas);
     }
+    if (o.o === 'vm') g.vm = { id: o.id, i: o.i, d: o.d };
+    if (o.o === 'dem') garderDemande(g, o);
     if (o.o === 'parts') poserParts(o.L);
     if (o.o === 'scene') {
       CH.scenes.set(o.id, o);
@@ -1995,6 +2036,132 @@ function moletteCarte(x, y, f) {
 }
 window.CHANTIER.carte = { CARTE, pas: pasCarte, sol: solSous };
 
+// Ce qu'un chantier demande ou montre (26/12, « tu devrais me le montrer dans le centre ») : le croquis ou la vidéo en grand, la question,
+// les choix et leur explication. Il répond à la voix, dans sa conversation : ici, rien à toucher pour choisir.
+// Envoyé par direct_blender.py : --attend "question" --montrer croquis.mp4 --choix "A · Titre : explication" --conseil 1
+const DEM = { s: null, cle: '', t: 0, el: null, vus: 'centre.demandes' };
+// un groupe porte une demande : sa vidéo est arrivée juste avant, en morceaux
+function garderDemande(g, o) {
+  const d = (g.dem = { q: String(o.q || ''), choix: Array.isArray(o.choix) ? o.choix : [], conseil: +o.conseil || 0, video: '' });
+  if (!o.n) return;
+  const M = CH.G.filter(x => x.vm && x.vm.id === o.id).map(x => x.vm).sort((a, b) => a.i - b.i);
+  try {
+    if (M.length === o.n) d.video = URL.createObjectURL(new Blob(M.map(m => octetsB64(m.d)), { type: 'video/mp4' }));
+  } catch (_) {}
+  for (const m of M) m.d = '';
+}
+// ce que ce chantier a à montrer maintenant (null : rien) ; une question répondue s'en va, un croquis reste jusqu'à l'image suivante
+function demandeDe(s) {
+  const f = champChantier(s, 'fiche'),
+    G = champChantier(s, 'G'),
+    attend = f.etat === 'attend',
+    g = G.filter(x => x.dem).pop(),
+    // un croquis montré sans question vaut jusqu'à l'image suivante
+    frais = g && !g.dem.q && !G.slice(G.indexOf(g) + 1).some(x => x.img),
+    bonne = g && (frais || (attend && g.dem.q === f.pense));
+  if (!attend && !bonne) return null;
+  const image = bonne ? g.img : G.reduce((x, y) => y.img || x, ''),
+    note = G.filter(x => x.no).pop();
+  return {
+    cle: [s, bonne ? g.t : '', attend ? f.pense : ''].join('|'),
+    riche: !!bonne,
+    attend,
+    titre: f.titre || 'Chantier',
+    q: attend ? f.pense : (note && note.no) || '',
+    choix: bonne ? g.dem.choix : [],
+    conseil: bonne ? g.dem.conseil : 0,
+    video: bonne ? g.dem.video : '',
+    image
+  };
+}
+// « A · Elle se range. Tu descends : … », pour la voix
+const choixDits = d => d.choix.map(c => c.titre.replace(' · ', ', ') + '. ' + c.texte).join(' ');
+function demandesVues() {
+  try {
+    return JSON.parse(localStorage.getItem(DEM.vus)) || [];
+  } catch (_) {
+    return [];
+  }
+}
+function ouvrirDemande(s) {
+  const d = demandeDe(s);
+  if (!d) return false;
+  fermerDemande();
+  const el = (DEM.el = cree('section')),
+    v = cree('div', 'demvue'),
+    t = cree('div', 'demtexte'),
+    h = cree('div', 'demtete');
+  el.id = 'demande';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', d.titre);
+  h.append(
+    btnAcc('', () => fermerDemande(), ico('gauche'), cree('span', '', 'Tout voir')),
+    btnAcc('', () => (fermerDemande(), CC.seul !== s && allerChantier(s)), cree('span', '', 'Voir le code'))
+  );
+  t.append(h, cree('p', 'demtitre', d.titre));
+  if (d.q) t.append(cree('h2', '', d.q));
+  if (d.choix.length) {
+    const l = cree('ul');
+    d.choix.forEach((c, i) => {
+      const x = cree('li', i + 1 === d.conseil ? 'conseil' : '');
+      const b = cree('b', '', c.titre);
+      if (i + 1 === d.conseil) b.append(cree('em', '', 'mon conseil'));
+      x.append(b);
+      if (c.texte) x.append(cree('span', '', c.texte));
+      l.append(x);
+    });
+    t.append(l);
+  }
+  if (d.attend) t.append(cree('p', 'demvoix', 'Réponds à la voix, dans la conversation.'));
+  if (d.video) {
+    const m = cree('video');
+    // muette et dans la page : l'iPhone la lance alors toute seule
+    for (const a of ['muted', 'playsinline', 'loop', 'autoplay']) m.setAttribute(a, '');
+    m.muted = true;
+    if (d.image) m.poster = d.image;
+    m.src = d.video;
+    v.append(m);
+    m.play().catch(() => {});
+  } else if (d.image) v.append(Object.assign(cree('img'), { src: d.image, alt: 'Ce que Claude te montre' }));
+  // toucher le croquis : il prend tout l'écran, ou revient (une vidéo arrêtée repart d'abord)
+  v.addEventListener('click', () => {
+    const m = v.querySelector('video');
+    if (m && m.paused) m.play().catch(() => {});
+    else el.classList.toggle('grand');
+  });
+  el.classList.toggle('sansvue', !v.firstChild);
+  el.append(v, t);
+  $('#direct').append(el);
+  DEM.s = s;
+  DEM.cle = d.cle;
+  try {
+    localStorage.setItem(DEM.vus, JSON.stringify([...demandesVues().filter(c => c !== d.cle), d.cle].slice(-20)));
+  } catch (_) {}
+  return true;
+}
+function fermerDemande() {
+  if (DEM.el) DEM.el.remove();
+  DEM.el = DEM.s = null;
+  DEM.cle = '';
+}
+// une nouvelle demande s'ouvre toute seule, une fois ; répondue, elle se ferme
+function vivreDemandes(now) {
+  if (now - DEM.t < 300) return;
+  DEM.t = now;
+  if (DEM.s) {
+    const d = demandeDe(DEM.s);
+    if (!d) fermerDemande();
+    else if (d.cle !== DEM.cle) ouvrirDemande(DEM.s);
+    return;
+  }
+  if (!CC.on || CC.prise) return;
+  for (const s of listeChantiers()) {
+    if (champChantier(s, 'lu') < champChantier(s, 'fiche').n) continue;
+    const d = demandeDe(s);
+    if (d && d.riche && !demandesVues().includes(d.cle)) return void ouvrirDemande(s);
+  }
+}
+
 // ---------------------------------------------------------------- le centre de contrôle du Direct (26/12, son croquis validé) : tous les chantiers
 // en même temps, chacun avec son visuel (sa 3D qui se construit, ou la photo de sa page), son code et où il en est ; en toucher un l'ouvre
 // en grand (la vue de 3-chantier.js), « Tout voir » revient. La poignée change l'ordre ; à partir de trois, la liste défile.
@@ -2206,7 +2373,7 @@ function tuileChantier(s) {
     im = cree('img'),
     n = cree('div', 'diccn'),
     c = cree('div', 'dicck'),
-    ouvrir = btnAcc('diccouvrir', () => performance.now() - (+el.dataset.glisse || -1e9) > 300 && allerChantier(s)),
+    ouvrir = btnAcc('diccouvrir', () => performance.now() - (+el.dataset.glisse || -1e9) > 300 && (ouvrirDemande(s) || allerChantier(s))),
     t = (e.tuile = { el, toile, im, n, c, ouvrir, vue: true, peint: 0 });
   im.alt = '';
   im.hidden = c.hidden = true;
@@ -2726,7 +2893,7 @@ function pluieSphere(now) {
 const phraseChantier = s => {
   const f = champChantier(s, 'fiche'),
     note = champChantier(s, 'G').filter(g => g.no).pop();
-  return f.etat === 'attend' ? 'J’attends ta réponse. ' + f.pense : (note && note.no) || f.pense || '';
+  return f.etat === 'attend' ? 'J’attends ta réponse. ' + f.pense + ' ' + choixDits(demandeDe(s)) : (note && note.no) || f.pense || '';
 };
 function nouvelles() {
   SPH.attend = listeChantiers().some(s => champChantier(s, 'fiche').etat === 'attend');
@@ -2746,7 +2913,7 @@ function nouvelles() {
     // à l'ouverture, seulement le dernier qui a bougé
     if (p && (avant || !SPH.montre || String(f.heure) > SPH.montre)) {
       SPH.montre = String(f.heure);
-      montrerPhrase(f.titre, p);
+      montrerPhrase(f.titre, f.etat === 'attend' ? 'J’attends ta réponse. ' + f.pense : p);
       if (avant && SPH.voix) dire(f.titre + '. ' + p);
     }
   }
@@ -2814,6 +2981,7 @@ function boucle(now) {
   if (CC.on) boucleSphere(now);
   if (!CH.on) return;
   vivreChantiers(now);
+  vivreDemandes(now);
   if (!renderer) return;
   if (CC.on) boucleCentre(now);
   else boucleChantier(now);

@@ -193,6 +193,8 @@ function ajouterGroupe(g) {
       g.img = String(o.src).startsWith('data:image/') ? o.src : '';
       if (Array.isArray(o.film)) garderFilm(g, o.film, o.pas);
     }
+    if (o.o === 'vm') g.vm = { id: o.id, i: o.i, d: o.d };
+    if (o.o === 'dem') garderDemande(g, o);
     if (o.o === 'parts') poserParts(o.L);
     if (o.o === 'scene') {
       CH.scenes.set(o.id, o);

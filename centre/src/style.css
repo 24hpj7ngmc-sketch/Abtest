@@ -112,7 +112,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
   #direct.plein.chantier .dicode pre{font-size:13px}
 }
 #direct .dicentre,#direct .dictout{display:none}
-#direct.chantier.centre>:not(.dicentre){display:none}
+#direct.chantier.centre>:not(.dicentre,#demande){display:none}
 #direct.chantier.centre .dicentre{position:absolute;inset:0;display:flex;flex-direction:column}
 #direct .diccht{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 calc(6px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
 #direct.plein .diccht{padding-top:var(--sat)}
@@ -218,3 +218,42 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
   #direct .dicck{left:5px;right:5px;bottom:5px;padding:5px 8px 6px}
   #direct .dicentre .diccarte{max-height:250px;align-self:center;height:calc(100% - 8px)}
 }
+/* ce qu'un chantier demande : le croquis ou la vidéo en grand, la question et les choix (5-demande.js) */
+#direct.chantier>#demande{position:absolute;inset:0;z-index:70;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);background:var(--a-bg);animation:demarrive .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes demarrive{from{opacity:0;transform:scale(.985)}}
+#demande .demvue{position:relative;min-width:0;min-height:0;margin:max(10px,var(--sat)) 0 max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border-radius:16px;overflow:hidden;background:#000}
+#demande .demvue>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#demande .demtexte{min-width:0;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:max(10px,var(--sat)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) 16px}
+#demande .demtete{display:flex;justify-content:space-between;gap:8px;margin-left:-8px}
+#demande .demtete button{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;color:var(--a-tx2);font-size:14px;font-weight:600}
+#demande .demtitre{margin:6px 0 2px;color:#fcd34d;font-size:13.5px;font-weight:600}
+#demande h2{margin:0 0 12px;font-size:20px;line-height:1.25;font-weight:650;letter-spacing:-.01em;text-wrap:balance}
+#demande ul{list-style:none;margin:0;padding:0}
+#demande li{padding:10px 0;border-top:1px solid var(--a-bd)}
+#demande li b{display:block;font-size:16px;font-weight:650}
+#demande li span{display:block;margin-top:2px;color:#c5dccf;font-size:14.5px;line-height:1.4}
+#demande li em{margin-left:9px;color:var(--a-ac);font-size:13.5px;font-style:normal;font-weight:600}
+#demande .demvoix{margin:0;padding:12px 0 0;border-top:1px solid var(--a-bd);color:var(--a-tx2);font-size:14px}
+#direct.chantier>#demande.sansvue{grid-template-columns:minmax(0,1fr)}
+#demande.sansvue .demvue,#demande.grand .demtexte{display:none}
+#demande.sansvue .demtexte{width:min(620px,100%);margin:0 auto}
+#direct.chantier>#demande.grand{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#demande.grand .demvue{margin:0;border-radius:0}
+@media (orientation:portrait){
+  #direct.chantier>#demande{grid-template:minmax(0,46%) minmax(0,1fr)/minmax(0,1fr)}
+  #demande .demvue{margin:max(10px,var(--sat)) 10px 0}
+  #demande .demtexte{padding-top:6px}
+  #direct.chantier>#demande.sansvue{grid-template-rows:minmax(0,1fr)}
+  #demande.sansvue .demtexte{padding-top:max(10px,var(--sat))}
+}
+@media (orientation:landscape) and (max-height:620px){
+  #direct.chantier>#demande:not(.grand,.sansvue){grid-template-columns:minmax(0,1fr) minmax(280px,.92fr)}
+  #demande .demtete{height:38px;align-items:center}
+  #demande .demtitre{margin-top:0}
+  #demande h2{margin-bottom:8px;font-size:18px}
+  #demande li{padding:7px 0}
+  #demande li b{font-size:15px}
+  #demande li span{margin-top:0;font-size:13.5px;line-height:1.35}
+  #demande .demvoix{padding-top:7px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){#demande{animation:none}}

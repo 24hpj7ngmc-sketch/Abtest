@@ -10,6 +10,7 @@ function boucle(now) {
   if (CC.on) boucleSphere(now);
   if (!CH.on) return;
   vivreChantiers(now);
+  vivreDemandes(now);
   if (!renderer) return;
   if (CC.on) boucleCentre(now);
   else boucleChantier(now);

@@ -261,7 +261,7 @@ function pluieSphere(now) {
 const phraseChantier = s => {
   const f = champChantier(s, 'fiche'),
     note = champChantier(s, 'G').filter(g => g.no).pop();
-  return f.etat === 'attend' ? 'J’attends ta réponse. ' + f.pense : (note && note.no) || f.pense || '';
+  return f.etat === 'attend' ? 'J’attends ta réponse. ' + f.pense + ' ' + choixDits(demandeDe(s)) : (note && note.no) || f.pense || '';
 };
 function nouvelles() {
   SPH.attend = listeChantiers().some(s => champChantier(s, 'fiche').etat === 'attend');
@@ -281,7 +281,7 @@ function nouvelles() {
     // à l'ouverture, seulement le dernier qui a bougé
     if (p && (avant || !SPH.montre || String(f.heure) > SPH.montre)) {
       SPH.montre = String(f.heure);
-      montrerPhrase(f.titre, p);
+      montrerPhrase(f.titre, f.etat === 'attend' ? 'J’attends ta réponse. ' + f.pense : p);
       if (avant && SPH.voix) dire(f.titre + '. ' + p);
     }
   }

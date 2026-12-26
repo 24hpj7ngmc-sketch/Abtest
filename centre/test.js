@@ -107,6 +107,22 @@ async function essai(nav, url, appareil) {
   F.push({ session: 'd', titre: 'Tout nouveau', qui: 'Claude', etat: 'encours', pense: '', n: 0, heure: ici() });
   L.d = [];
   await attend('un nouveau chantier apparaît tout seul', () => document.querySelectorAll('.diccarte').length === 4 && /Tout nouveau/.test(document.querySelector('#dicc').textContent));
+  // une question avec sa vidéo et ses choix : elle s'ouvre seule, une fois ; répondue, elle s'en va
+  L.d.push(lot(1, [0, 1].map(i => ({ t: ici(), o: [{ o: 'vm', id: 'z', i, d: 'AAAA' }] }))), lot(2, [{ t: ici(), o: [{ o: 'img', src: GIF('A') }, { o: 'dem', id: 'z', n: 2, q: 'A ou B ?', choix: [{ titre: 'A · Un', texte: 'Le premier.' }, { titre: 'B · Deux', texte: 'Le second.' }], conseil: 2 }] }]));
+  Object.assign(F[3], { etat: 'attend', pense: 'A ou B ?', n: 2, heure: ici() });
+  await attend('la question s’ouvre seule, avec sa vidéo et ses choix', () => ((d = document.querySelector('#demande')) => d && d.offsetHeight === innerHeight && /^blob:/.test(d.querySelector('video').src) && d.querySelector('video').poster && d.querySelector('h2').textContent === 'A ou B ?' && d.querySelectorAll('li').length === 2 && /Deux.*conseil.*second/.test(d.querySelectorAll('li')[1].textContent) && /voix/.test(d.textContent))());
+  await p.waitForTimeout(300);
+  await p.locator('#demande .demtete button').first().tap();
+  await p.waitForTimeout(800);
+  dit('« Tout voir » la ferme, elle ne revient pas seule', await p.evaluate(() => !document.querySelector('#demande') && document.querySelector('#direct').classList.contains('centre')));
+  await p.locator('.diccarte', { hasText: 'Tout nouveau' }).locator('.diccouvrir').tap();
+  await attend('toucher son panneau la rouvre', () => document.querySelector('#demande'));
+  Object.assign(F[3], { etat: 'pense', pense: '', heure: ici() });
+  await attend('répondue, elle s’en va', () => !document.querySelector('#demande'));
+  await p.locator('.diccarte', { hasText: 'Chantier b' }).locator('.diccouvrir').tap();
+  await attend('une question simple s’ouvre aussi en grand', () => ((d = document.querySelector('#demande')) => d && d.querySelector('h2').textContent === 'Je publie ?' && d.querySelector('img'))());
+  await p.locator('#demande .demtete button').last().tap();
+  await attend('« Voir le code » ouvre le chantier', () => !document.querySelector('#demande') && document.querySelector('#dinom').textContent === 'Chantier b');
   dit('aucune erreur', !erreurs.length, erreurs);
   await c.close();
 }
