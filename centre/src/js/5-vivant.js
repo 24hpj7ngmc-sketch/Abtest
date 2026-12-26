@@ -1,5 +1,15 @@
 // Ce qui vit dans un chantier (26/12, sa demande) : le code tapé lettre par lettre, sans s'arrêter tant qu'il en reste, et le petit film de la page.
-// Le code arrive par blocs (à chaque enregistrement) : ils font la queue ici, et la frappe accélère s'ils s'accumulent.
+// Le code arrive par blocs (à chaque enregistrement) : ils font la queue ici, et la frappe accélère s'ils s'accumulent. Elle s'étale sur 50 s
+// au plus : le texte commence dès qu'il arrive, et l'écran reste vivant pendant que Claude prépare la suite.
+// entre deux blocs, ce que fait un chantier en cours : il écrit, ou il réfléchit, et depuis quand
+function rythmeChantier(s) {
+  const e = CC.tous.get(s),
+    y = e.plume,
+    G = champChantier(s, 'G'),
+    d = G.length ? Math.max(0, (Date.now() - Date.parse(G[G.length - 1].t)) / 1000) : 0;
+  if (y && (y.file.length || (y.g && y.n < y.g.tx.length))) return 'Écrit le code';
+  return d < 8 ? 'En cours' : 'Réfléchit ' + (d < 60 ? Math.round(d) + ' s' : Math.round(d / 60) + ' min');
+}
 function plumeChantier(s, now) {
   const e = CC.tous.get(s),
     y = e.plume || (e.plume = { lu: 0, file: [], g: null, n: 0, t: now }),
@@ -23,7 +33,7 @@ function plumeChantier(s, now) {
     y.g = y.file.shift();
     y.n = 0;
   }
-  if (y.g && y.n < y.g.tx.length) y.n = Math.min(y.g.tx.length, y.n + dt * Math.max(45, (y.file.reduce((a, g) => a + g.tx.length, 0) + y.g.tx.length - y.n) / 22));
+  if (y.g && y.n < y.g.tx.length) y.n = Math.min(y.g.tx.length, y.n + dt * Math.max(30, (y.file.reduce((a, g) => a + g.tx.length, 0) + y.g.tx.length - y.n) / (FINIS.includes(champChantier(s, 'fiche').etat) ? 10 : 50)));
   return y;
 }
 // recopie dans la fenêtre les lettres nouvelles seulement

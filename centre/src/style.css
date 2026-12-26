@@ -257,3 +257,4 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
   #demande .demvoix{padding-top:7px;font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){#demande{animation:none}}
+#direct .diccetat{white-space:nowrap}

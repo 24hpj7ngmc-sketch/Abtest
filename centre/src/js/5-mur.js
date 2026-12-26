@@ -247,7 +247,7 @@ function majTuile(s) {
     img = CH.P.length ? (g && g.img && performance.now() - CH.tImg < 6000 ? g.img : '') : vus.reduce((x, y) => y.img || x, ''),
     mettre = (n, x) => n.textContent !== x && (n.textContent = x);
   t.el.dataset.etat = CH.reseau === 'horsligne' ? 'pause' : et;
-  mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : ETATS_CC[et]);
+  mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : et === 'encours' ? rythmeChantier(s) : ETATS_CC[et]);
   mettre(t.n.children[1], f.titre || 'Chantier');
   mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (k ? '' : 'Le travail commence…'));
   t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);

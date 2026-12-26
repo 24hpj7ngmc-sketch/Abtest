@@ -18,7 +18,7 @@ async function essai(nav, url, appareil) {
     p = await c.newPage(),
     erreurs = [],
     dehors = [],
-    attend = async (n, f, x) => dit(n, await p.waitForFunction(f, x, { timeout: 9000, polling: 60 }).then(() => true, () => false)),
+    attend = async (n, f, x, ms = 9000) => dit(n, await p.waitForFunction(f, x, { timeout: ms, polling: 60 }).then(() => true, () => false)),
     base = Date.now() - 5000,
     F = ['a', 'b', 'c'].map((s, i) => ({ session: s, titre: 'Chantier ' + s, qui: 'Claude', etat: ['pense', 'attend', 'enligne'][i], pense: ['', 'Je publie ?', ''][i], n: 1, heure: new Date(base - i * 1000).toISOString() })),
     L = { a: [lot(1, [{ t: ici(), no: 'Je commence la page.', a: { m: '', x: 'const debut = 1;', n: 1, s: 'page.js' }, o: [] }])], b: [lot(1, [{ t: '2026-01-01T00:00:00Z', a: { m: '', x: 'deja ecrit', n: 1, s: 'b.js' }, o: [{ o: 'img', src: GIF('A') }] }])], c: [lot(1, [{ t: '2026-01-01T00:00:00Z', no: 'Fini.', a: { m: '', x: 'c', n: 1, s: 'c.js' }, o: [] }])] };
@@ -65,6 +65,7 @@ async function essai(nav, url, appareil) {
     n.push((await pre.textContent()).length);
     await p.waitForTimeout(120);
   }
+  await attend('le panneau dit qu’il écrit', () => /Écrit le code/.test(document.querySelector('#dicc').textContent));
   dit('il s’écrit peu à peu', n[5] > n[0] && n[5] < suite.length && n.every((x, i) => !i || x - n[i - 1] < 60), n);
   await attend('le film arrive', () => [...document.querySelectorAll('.diccarte img')].some(i => /^blob:/.test(i.src)));
   const srcs = new Set();
@@ -73,6 +74,7 @@ async function essai(nav, url, appareil) {
     await p.waitForTimeout(60);
   }
   dit('le film tourne', srcs.size > 2, srcs.size);
+  await attend('puis qu’il réfléchit, et depuis quand', () => /Réfléchit \d+ s/.test(document.querySelector('#dicc').textContent), null, 26000);
   // la voix : un toucher la met, la nouvelle suivante est lue, un autre la coupe
   const cx = vw.width / 2,
     cy = vw.height * (l ? 0.72 : 0.6);
