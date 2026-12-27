@@ -375,6 +375,10 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct.plein.chantier .ditete,#direct.plein.chantier .ditete::before{pointer-events:none}
 #direct.plein.chantier .ditete :is(button,a){pointer-events:auto}
 #direct.nu:not(.centre)>*:not(.divue,#demande){opacity:0;pointer-events:none!important}
+/* validé : le compte à rebours avant qu'il quitte « En direct » */
+#direct .diccreste{display:table;margin-top:6px;color:var(--a-tx2);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#direct .diccreste:empty{display:none}
+@media (orientation:portrait){#direct .diccreste{font-size:12px;margin-top:4px}}
 </style>
 </head>
 <body>
@@ -2495,7 +2499,7 @@ function tuileChantier(s) {
     t = (e.tuile = { el, toile, im, n, c, ouvrir, vue: true, peint: 0 });
   im.alt = '';
   im.hidden = c.hidden = true;
-  n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''), cree('span', 'diccduree', ''));
+  n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''), cree('span', 'diccduree', ''), cree('span', 'diccreste', ''));
   c.append(cree('b', '', ''), cree('pre', '', ''));
   const coin = cree('span', 'dicccoin');
   el.append(cree('div', 'diccfond'), toile, im, n, c, ouvrir, coin);
@@ -2562,6 +2566,7 @@ function majTuile(s) {
   mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (CH.G.length || FINIS.includes(et) ? '' : 'Le travail commence…'));
   const tr = travailDe(f);
   mettre(t.n.children[3], dureeTravail(tr));
+  mettre(t.n.children[4], resteEnDirect(f));
   // celui qui a le plus travaillé ressort
   t.n.children[3].classList.toggle('plus', tr > 0 && listeChantiers().every(x => x === s || travailDe(champChantier(x, 'fiche')) < tr));
   t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);
@@ -2773,6 +2778,11 @@ function packDe(f) {
 function enDirect(s) {
   const f = champChantier(s, 'fiche');
   return f.etat === 'attend' || Date.now() - Date.parse(f.heure) < (FINIS.includes(f.etat) ? 10 : 20) * 6e4;
+}
+// ce qu'il reste à un chantier validé avant de quitter « En direct » : « 4:32 »
+function resteEnDirect(f) {
+  const r = Math.ceil((Date.parse(f.heure) + 6e5 - Date.now()) / 1000);
+  return CC.pack || !FINIS.includes(f.etat) || r <= 0 ? '' : 'Sort dans ' + Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0');
 }
 const listeDe = i => (i ? listeChantiers(i) : listeChantiers().filter(enDirect)),
   listePack = () => listeDe(CC.pack);
@@ -3761,7 +3771,7 @@ garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
-const VERSION = '92e377034495';
+const VERSION = '811211e88283';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || DEM.s) return;
   try {

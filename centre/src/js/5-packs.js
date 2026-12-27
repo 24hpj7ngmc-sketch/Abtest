@@ -17,6 +17,11 @@ function enDirect(s) {
   const f = champChantier(s, 'fiche');
   return f.etat === 'attend' || Date.now() - Date.parse(f.heure) < (FINIS.includes(f.etat) ? 10 : 20) * 6e4;
 }
+// ce qu'il reste à un chantier validé avant de quitter « En direct » : « 4:32 »
+function resteEnDirect(f) {
+  const r = Math.ceil((Date.parse(f.heure) + 6e5 - Date.now()) / 1000);
+  return CC.pack || !FINIS.includes(f.etat) || r <= 0 ? '' : 'Sort dans ' + Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0');
+}
 const listeDe = i => (i ? listeChantiers(i) : listeChantiers().filter(enDirect)),
   listePack = () => listeDe(CC.pack);
 function construirePacks() {

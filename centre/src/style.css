@@ -359,3 +359,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct.plein.chantier .ditete,#direct.plein.chantier .ditete::before{pointer-events:none}
 #direct.plein.chantier .ditete :is(button,a){pointer-events:auto}
 #direct.nu:not(.centre)>*:not(.divue,#demande){opacity:0;pointer-events:none!important}
+/* validé : le compte à rebours avant qu'il quitte « En direct » */
+#direct .diccreste{display:table;margin-top:6px;color:var(--a-tx2);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#direct .diccreste:empty{display:none}
+@media (orientation:portrait){#direct .diccreste{font-size:12px;margin-top:4px}}

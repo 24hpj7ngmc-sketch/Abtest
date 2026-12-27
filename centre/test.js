@@ -235,6 +235,11 @@ async function essai(nav, url, appareil) {
   const e2 = F.find(f => f.session === 'e');
   Object.assign(e2, { titre: 'Atelier C', etat: 'enligne', heure: ici() });
   await attend('tout juste validé : sa coche se voit', () => [...document.querySelectorAll('.diccarte[data-etat=enligne]')].some(e => /Atelier C/.test(e.textContent)));
+  const reste = () => p.evaluate(() => [...document.querySelectorAll('.diccarte')].find(e => /Atelier C/.test(e.textContent)).querySelector('.diccreste').textContent),
+    r9 = await reste();
+  let r8 = '';
+  await p.waitForTimeout(2100);
+  dit('son compte à rebours descend', /^Sort dans (10:00|9:5\d)$/.test(r9) && /^Sort dans 9:5\d$/.test((r8 = await reste())) && r8 !== r9, [r9, r8]);
   await p.evaluate(() => ((n = Date.now) => (Date.now = () => n() + 11 * 6e4))());
   await attend('dix minutes après, il sort de « En direct »', () => !/Atelier C/.test(document.querySelector('#dicc').textContent));
   await pack(1).tap();

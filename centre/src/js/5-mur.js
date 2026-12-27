@@ -216,7 +216,7 @@ function tuileChantier(s) {
     t = (e.tuile = { el, toile, im, n, c, ouvrir, vue: true, peint: 0 });
   im.alt = '';
   im.hidden = c.hidden = true;
-  n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''), cree('span', 'diccduree', ''));
+  n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''), cree('span', 'diccduree', ''), cree('span', 'diccreste', ''));
   c.append(cree('b', '', ''), cree('pre', '', ''));
   const coin = cree('span', 'dicccoin');
   el.append(cree('div', 'diccfond'), toile, im, n, c, ouvrir, coin);
@@ -283,6 +283,7 @@ function majTuile(s) {
   mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (CH.G.length || FINIS.includes(et) ? '' : 'Le travail commence…'));
   const tr = travailDe(f);
   mettre(t.n.children[3], dureeTravail(tr));
+  mettre(t.n.children[4], resteEnDirect(f));
   // celui qui a le plus travaillé ressort
   t.n.children[3].classList.toggle('plus', tr > 0 && listeChantiers().every(x => x === s || travailDe(champChantier(x, 'fiche')) < tr));
   t.ouvrir.setAttribute('aria-label', 'Ouvrir ' + (f.titre || 'ce chantier') + ', ' + ETATS_CC[et]);
