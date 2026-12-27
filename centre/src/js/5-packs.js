@@ -1,4 +1,4 @@
-// Les packs (27/12) : « En direct » est l'écran principal ; un pack ne montre que ses chantiers, avec sa couleur, et sa maquette de points à la place du cerveau.
+// Les packs (27/12) : « En direct » est l'écran principal, ce qui tourne en ce moment ; un pack ne montre que ses chantiers, avec sa couleur, et sa maquette de points à la place du cerveau.
 // Un chantier va dans un pack d'après son titre, ou parce qu'il vient de l'Atelier ; les autres (ce centre) ne sont que dans « En direct ».
 const PACKS = [
   { cle: 'tout', nom: 'En direct', ac: '#e6eeff' },
@@ -11,7 +11,14 @@ function packDe(f) {
     i = PACKS.findIndex(p => p.titres && p.titres.test(t));
   return i > 0 ? i : f.ou === 'atelier' ? 1 : 0;
 }
-const listePack = () => listeChantiers(CC.pack);
+// « En direct » (27/12, sa demande) : seulement ce qui tourne ou l'attend. Un chantier validé y montre sa coche dix minutes, puis n'est plus
+// que dans son pack ; un chantier sans nouvelles depuis vingt minutes sort aussi. Tout seul, à chaque seconde ; il revient dès qu'il reprend.
+function enDirect(s) {
+  const f = champChantier(s, 'fiche');
+  return f.etat === 'attend' || Date.now() - Date.parse(f.heure) < (FINIS.includes(f.etat) ? 10 : 20) * 6e4;
+}
+const listeDe = i => (i ? listeChantiers(i) : listeChantiers().filter(enDirect)),
+  listePack = () => listeDe(CC.pack);
 function construirePacks() {
   const n = cree('nav');
   n.id = 'packs';
@@ -26,7 +33,7 @@ function construirePacks() {
 function majPacks() {
   PACKS.forEach((p, i) => {
     const b = $('#packs').children[i],
-      L = listeChantiers(i),
+      L = listeDe(i),
       a = L.some(s => champChantier(s, 'fiche').etat === 'attend'),
       n = String(L.length);
     if (b.lastChild.textContent !== n) b.lastChild.textContent = n;

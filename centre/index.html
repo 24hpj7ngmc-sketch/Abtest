@@ -2518,7 +2518,7 @@ function majMur(L) {
     if (premier) entreePanneaux();
   }
   const A = listeChantiers().filter(s => champChantier(s, 'fiche').etat === 'attend').length;
-  $('#dicmur .diccht>span').textContent = nb(L.length) + (L.length > 1 ? ' chantiers' : ' chantier') + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
+  $('#dicmur .diccht>span').textContent = (L.length ? nb(L.length) + (L.length > 1 ? ' chantiers' : ' chantier') : 'Aucun chantier en cours') + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
   majPacks();
   for (const s of L) dansChantier(s, () => majTuile(s));
 }
@@ -2696,8 +2696,8 @@ const sessionDe = el => ([...CC.tous].find(([, e]) => e.tuile && e.tuile.el === 
 function poserTaille(el, n) {
   const debout = innerHeight > innerWidth,
     s = sessionDe(el),
-    // dans un pack il y en a peu : ils restent petits d'office, la place va à la maquette
-    t = (s && taillesGardees()[cleTaille(s)]) || (CC.pack && n === 1 && !debout ? { l: 0.94, h: 0.48 } : { l: 1, h: 1 }),
+    // seul de son côté, il reste petit d'office : la place va au cerveau ou à la maquette
+    t = (s && taillesGardees()[cleTaille(s)]) || (n === 1 && !debout ? { l: 0.94, h: 0.48 } : { l: 1, h: 1 }),
     haut = (($('#dicc').clientHeight - 20) / n) * t.h;
   el._n = n;
   el._t = t;
@@ -2755,7 +2755,7 @@ function ouvrirPage(f) {
   if (p) location.replace('ouvrir.html?p=' + encodeURIComponent(p) + '&t=' + encodeURIComponent(f.titre || ''));
 }
 
-// Les packs (27/12) : « En direct » est l'écran principal ; un pack ne montre que ses chantiers, avec sa couleur, et sa maquette de points à la place du cerveau.
+// Les packs (27/12) : « En direct » est l'écran principal, ce qui tourne en ce moment ; un pack ne montre que ses chantiers, avec sa couleur, et sa maquette de points à la place du cerveau.
 // Un chantier va dans un pack d'après son titre, ou parce qu'il vient de l'Atelier ; les autres (ce centre) ne sont que dans « En direct ».
 const PACKS = [
   { cle: 'tout', nom: 'En direct', ac: '#e6eeff' },
@@ -2768,7 +2768,14 @@ function packDe(f) {
     i = PACKS.findIndex(p => p.titres && p.titres.test(t));
   return i > 0 ? i : f.ou === 'atelier' ? 1 : 0;
 }
-const listePack = () => listeChantiers(CC.pack);
+// « En direct » (27/12, sa demande) : seulement ce qui tourne ou l'attend. Un chantier validé y montre sa coche dix minutes, puis n'est plus
+// que dans son pack ; un chantier sans nouvelles depuis vingt minutes sort aussi. Tout seul, à chaque seconde ; il revient dès qu'il reprend.
+function enDirect(s) {
+  const f = champChantier(s, 'fiche');
+  return f.etat === 'attend' || Date.now() - Date.parse(f.heure) < (FINIS.includes(f.etat) ? 10 : 20) * 6e4;
+}
+const listeDe = i => (i ? listeChantiers(i) : listeChantiers().filter(enDirect)),
+  listePack = () => listeDe(CC.pack);
 function construirePacks() {
   const n = cree('nav');
   n.id = 'packs';
@@ -2783,7 +2790,7 @@ function construirePacks() {
 function majPacks() {
   PACKS.forEach((p, i) => {
     const b = $('#packs').children[i],
-      L = listeChantiers(i),
+      L = listeDe(i),
       a = L.some(s => champChantier(s, 'fiche').etat === 'attend'),
       n = String(L.length);
     if (b.lastChild.textContent !== n) b.lastChild.textContent = n;
@@ -3116,7 +3123,8 @@ function majGrappes() {
     const e = CC.tous.get(s),
       el = V.includes(s) && e.tuile && e.tuile.el,
       debout = innerHeight > innerWidth;
-    g.vise = !!el;
+    // rien ne tourne : toutes les grappes sont là, endormies
+    g.vise = el ? 1 : V.length || CC.pack ? 0 : 0.4;
     g.actif = !!el && el.dataset.etat === 'encours';
     g.el = el;
     if (el && !CC.pack) {
@@ -3124,6 +3132,10 @@ function majGrappes() {
         y = (0.5 - (el.offsetTop + el.offsetHeight / 2) / $('#dicc').clientHeight) * 2,
         seul = [...$('#dicc').children].filter(x => x.dataset.cote === el.dataset.cote).length === 1;
       g.but = [c * (seul ? 0.6 : 0.9 - Math.abs(y) * 0.42) * (debout ? 0.8 : 1), seul ? c * 0.1 : Math.max(-0.56, Math.min(0.6, y * 1.05)), seul ? 0.15 : ((grainDe(titre) % 7) / 7 - 0.5) * 0.9];
+    }
+    if (!el && !CC.pack) {
+      const a = (T.indexOf(s) / T.length) * 6.28 + 0.6;
+      g.but = [Math.cos(a) * 0.68, Math.sin(a) * 0.55, 0];
     }
     g.but = g.but || [0.3, 0.5, 0];
   }
@@ -3237,7 +3249,7 @@ function dessinerLumiere(c, S, dt) {
   const P = [];
   for (const g of LUM.groupes.values()) {
     if (!g.but || S.t0 < 0.25 + retard++ * 0.13) continue;
-    g.vu += ((g.vise ? 1 : 0) - g.vu) * doux(3);
+    g.vu += (g.vise - g.vu) * doux(3);
     g.P.forEach((p, i) => {
       const k = doux(3.4 - (i / g.P.length) * 1.7);
       p.x += (g.but[0] + p.dx - p.x) * k;
@@ -3749,7 +3761,7 @@ garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
-const VERSION = 'fe4932ca0cbc';
+const VERSION = '92e377034495';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || DEM.s) return;
   try {

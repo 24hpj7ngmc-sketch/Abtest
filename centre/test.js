@@ -231,6 +231,15 @@ async function essai(nav, url, appareil) {
   delete F[3].range;
   F[3].heure = ici();
   await attend('il revient quand on y retravaille', () => /Tout nouveau/.test(document.querySelector('#dicc').textContent));
+  // « En direct » se trie seul : un chantier validé depuis plus de dix minutes n'est plus que dans son pack, et revient s'il reprend
+  const e2 = F.find(f => f.session === 'e');
+  Object.assign(e2, { titre: 'Atelier C', etat: 'enligne', heure: ici() });
+  await attend('tout juste validé : sa coche se voit', () => [...document.querySelectorAll('.diccarte[data-etat=enligne]')].some(e => /Atelier C/.test(e.textContent)));
+  await p.evaluate(() => ((n = Date.now) => (Date.now = () => n() + 11 * 6e4))());
+  await attend('dix minutes après, il sort de « En direct »', () => !/Atelier C/.test(document.querySelector('#dicc').textContent));
+  await pack(1).tap();
+  await attend('il est toujours dans son pack', () => /Atelier C/.test(document.querySelector('#dicc').textContent));
+  await pack(0).tap();
   dit('aucune erreur', !erreurs.length, erreurs);
   await c.close();
 }

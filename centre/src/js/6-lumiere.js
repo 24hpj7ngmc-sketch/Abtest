@@ -163,7 +163,8 @@ function majGrappes() {
     const e = CC.tous.get(s),
       el = V.includes(s) && e.tuile && e.tuile.el,
       debout = innerHeight > innerWidth;
-    g.vise = !!el;
+    // rien ne tourne : toutes les grappes sont là, endormies
+    g.vise = el ? 1 : V.length || CC.pack ? 0 : 0.4;
     g.actif = !!el && el.dataset.etat === 'encours';
     g.el = el;
     if (el && !CC.pack) {
@@ -171,6 +172,10 @@ function majGrappes() {
         y = (0.5 - (el.offsetTop + el.offsetHeight / 2) / $('#dicc').clientHeight) * 2,
         seul = [...$('#dicc').children].filter(x => x.dataset.cote === el.dataset.cote).length === 1;
       g.but = [c * (seul ? 0.6 : 0.9 - Math.abs(y) * 0.42) * (debout ? 0.8 : 1), seul ? c * 0.1 : Math.max(-0.56, Math.min(0.6, y * 1.05)), seul ? 0.15 : ((grainDe(titre) % 7) / 7 - 0.5) * 0.9];
+    }
+    if (!el && !CC.pack) {
+      const a = (T.indexOf(s) / T.length) * 6.28 + 0.6;
+      g.but = [Math.cos(a) * 0.68, Math.sin(a) * 0.55, 0];
     }
     g.but = g.but || [0.3, 0.5, 0];
   }
@@ -284,7 +289,7 @@ function dessinerLumiere(c, S, dt) {
   const P = [];
   for (const g of LUM.groupes.values()) {
     if (!g.but || S.t0 < 0.25 + retard++ * 0.13) continue;
-    g.vu += ((g.vise ? 1 : 0) - g.vu) * doux(3);
+    g.vu += (g.vise - g.vu) * doux(3);
     g.P.forEach((p, i) => {
       const k = doux(3.4 - (i / g.P.length) * 1.7);
       p.x += (g.but[0] + p.dx - p.x) * k;

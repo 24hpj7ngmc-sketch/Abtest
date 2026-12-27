@@ -239,7 +239,7 @@ function majMur(L) {
     if (premier) entreePanneaux();
   }
   const A = listeChantiers().filter(s => champChantier(s, 'fiche').etat === 'attend').length;
-  $('#dicmur .diccht>span').textContent = nb(L.length) + (L.length > 1 ? ' chantiers' : ' chantier') + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
+  $('#dicmur .diccht>span').textContent = (L.length ? nb(L.length) + (L.length > 1 ? ' chantiers' : ' chantier') : 'Aucun chantier en cours') + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
   majPacks();
   for (const s of L) dansChantier(s, () => majTuile(s));
 }
@@ -417,8 +417,8 @@ const sessionDe = el => ([...CC.tous].find(([, e]) => e.tuile && e.tuile.el === 
 function poserTaille(el, n) {
   const debout = innerHeight > innerWidth,
     s = sessionDe(el),
-    // dans un pack il y en a peu : ils restent petits d'office, la place va à la maquette
-    t = (s && taillesGardees()[cleTaille(s)]) || (CC.pack && n === 1 && !debout ? { l: 0.94, h: 0.48 } : { l: 1, h: 1 }),
+    // seul de son côté, il reste petit d'office : la place va au cerveau ou à la maquette
+    t = (s && taillesGardees()[cleTaille(s)]) || (n === 1 && !debout ? { l: 0.94, h: 0.48 } : { l: 1, h: 1 }),
     haut = (($('#dicc').clientHeight - 20) / n) * t.h;
   el._n = n;
   el._t = t;
