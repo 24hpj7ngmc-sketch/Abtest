@@ -397,6 +397,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct #dicmur.pres #dit{opacity:0}
 #direct .bulnom.fixe{z-index:1;max-width:200px;background:rgba(4,8,18,.62);font-weight:500}
 #direct .bulnom.fixe.dossier{font-weight:700;color:#fff;background:rgba(24,36,64,.86)}
+#direct .dicentre .diccarte.libre{position:absolute;margin:0;align-self:start;justify-self:start;z-index:1}
 </style>
 </head>
 <body>
@@ -2628,13 +2629,9 @@ function boucleCentre(now) {
   }
 }
 const listeVue = () => ($('#dicc') ? [...$('#dicc').children].map(el => [...CC.tous].find(([, e]) => e.tuile && e.tuile.el === el)).filter(Boolean).map(x => x[0]) : []);
-// un panneau se touche (il s'ouvre) ou se glisse : lâché sur un autre, ils échangent leur place ; l'ordre est gardé
+// un panneau se touche (il s'ouvre) ou se glisse : il reste là où on le lâche (28/12), dans ce pack et ce sens du téléphone
 function glisserCarteChantier(b, el) {
   let g = null;
-  const milieu = x => {
-    const q = x.getBoundingClientRect();
-    return [q.left + q.width / 2, q.top + q.height / 2];
-  };
   b.addEventListener('pointerdown', e => {
     if (!e.isPrimary) return;
     g = { id: e.pointerId, x: e.clientX, y: e.clientY, pris: false };
@@ -2644,7 +2641,7 @@ function glisserCarteChantier(b, el) {
     const dx = e.clientX - g.x,
       dy = e.clientY - g.y;
     if (!g.pris) {
-      if (Math.hypot(dx, dy) < 9 || $('#dicc').children.length < 2) return;
+      if (Math.hypot(dx, dy) < 9) return;
       g.pris = CC.prise = true;
       try {
         b.setPointerCapture(e.pointerId);
@@ -2659,29 +2656,17 @@ function glisserCarteChantier(b, el) {
     g = null;
     if (!pris) return;
     CC.prise = null;
-    const L = [...$('#dicc').children],
-      avant = new Map(L.map(x => [x, x.getBoundingClientRect()])),
-      [x, y] = [e.clientX, e.clientY],
-      autre = e.type === 'pointerup' && L.filter(z => z !== el).find(z => ((q = z.getBoundingClientRect()) => x > q.left && x < q.right && y > q.top && y < q.bottom)()),
-      // lâché de l'autre côté de la sphère, là où il n'y a personne : il change quand même de côté
-      cote = e.type === 'pointerup' && !autre && L.length > 1 && (x < innerWidth / 2) !== (L.indexOf(el) % 2 === 0) ? L.filter(z => z !== el && L.indexOf(z) % 2 !== L.indexOf(el) % 2).sort((a, b) => Math.abs(milieu(a)[1] - y) - Math.abs(milieu(b)[1] - y))[0] : null,
-      z = autre || cote;
+    const l = $('#dicc'),
+      m = new DOMMatrix(getComputedStyle(el).transform),
+      w = el.offsetWidth,
+      h = el.offsetHeight,
+      x = Math.max(0, Math.min(l.clientWidth - w, el.offsetLeft + m.e)),
+      y = Math.max(0, Math.min(l.clientHeight - h, el.offsetTop + m.f));
     el.classList.remove('tenue');
     el.style.transform = '';
-    if (z) {
-      const i = L.indexOf(el),
-        j = L.indexOf(z);
-      [L[i], L[j]] = [L[j], L[i]];
-      $('#dicc').replaceChildren(...L);
+    if (e.type === 'pointerup') {
+      garderTaille(el, { x: x / l.clientWidth, y: y / l.clientHeight, w: w / l.clientWidth, v: h / l.clientHeight });
       placerPanneaux();
-      try {
-        localStorage.setItem(CC.cle, JSON.stringify(ordreComplet(listeVue())));
-      } catch (_) {}
-    }
-    for (const k of L) {
-      const a = avant.get(k),
-        n = k.getBoundingClientRect();
-      if (Math.hypot(a.left - n.left, a.top - n.top) > 1) k.animate([{ transform: `translate(${a.left - n.left}px,${a.top - n.top}px)` }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
     // le toucher qui finit un glissé n'ouvre pas le panneau
     el.dataset.glisse = performance.now();
@@ -2689,12 +2674,7 @@ function glisserCarteChantier(b, el) {
   b.addEventListener('pointerup', fin);
   b.addEventListener('pointercancel', fin);
 }
-// l'ordre gardé de tous les chantiers, quand on n'en a déplacé que ceux d'un pack
-function ordreComplet(V) {
-  let i = 0;
-  return listeChantiers().map(s => (V.includes(s) ? V[i++] : s));
-}
-// à gauche, à droite, à gauche… ; de chaque côté, les panneaux se partagent la hauteur
+// d'office : à gauche, à droite, à gauche… ; de chaque côté, les panneaux se partagent la hauteur
 function placerPanneaux() {
   const L = [...$('#dicc').children];
   L.forEach((el, i) => {
@@ -2704,6 +2684,7 @@ function placerPanneaux() {
     el.style.gridArea = `${1 + k * h} / ${i % 2 ? 3 : 1} / span ${h}`;
     el.dataset.cote = i % 2 ? 'd' : 'g';
     poserTaille(el, n);
+    poserLibre(el);
   });
 }
 // ---------------------------------------------------------------- la taille d'un panneau (27/12) : son coin, côté cerveau, se tire. Elle est
@@ -2716,13 +2697,41 @@ function taillesGardees() {
     return {};
   }
 }
+function garderTaille(el, t) {
+  const T = taillesGardees(),
+    k = cleTaille(sessionDe(el));
+  T[k] = { ...T[k], ...t };
+  try {
+    localStorage.setItem(TAILLES.cle, JSON.stringify(T));
+  } catch (_) {}
+}
+// déplacé à la main : sa place à lui, hors de la grille ; la case d'où il vient reste vide, les autres ne bougent pas
+function poserLibre(el) {
+  const t = el._t,
+    S = el.style,
+    libre = t.x !== undefined;
+  el.classList.toggle('libre', libre);
+  S.left = S.top = '';
+  if (!libre) return;
+  const l = $('#dicc'),
+    w = t.w * l.clientWidth,
+    h = t.v * l.clientHeight;
+  S.gridArea = 'auto';
+  S.width = w + 'px';
+  S.height = h + 'px';
+  S.left = Math.max(0, Math.min(l.clientWidth - w, t.x * l.clientWidth)) + 'px';
+  S.top = Math.max(0, Math.min(l.clientHeight - h, t.y * l.clientHeight)) + 'px';
+  el.dataset.cote = t.x + t.w / 2 < 0.5 ? 'g' : 'd';
+  if (innerHeight < innerWidth) el.dataset.n = h > 235 ? 1 : h > 140 ? 2 : 3;
+}
 const cleTaille = s => (CC.pack ? 'p' : 't') + (innerHeight > innerWidth ? 'd ' : 'c ') + (champChantier(s, 'fiche').titre || s);
 const sessionDe = el => ([...CC.tous].find(([, e]) => e.tuile && e.tuile.el === el) || [])[0];
 function poserTaille(el, n) {
   const debout = innerHeight > innerWidth,
     s = sessionDe(el),
+    garde = s && taillesGardees()[cleTaille(s)],
     // seul de son côté, il reste petit d'office : la place va au cerveau ou à la maquette
-    t = (s && taillesGardees()[cleTaille(s)]) || (n === 1 && !debout ? { l: 0.94, h: 0.48 } : { l: 1, h: 1 }),
+    t = { ...(n === 1 && !debout ? { l: 0.94, h: 0.48 } : { l: 1, h: 1 }), ...garde },
     haut = (($('#dicc').clientHeight - 20) / n) * t.h;
   el._n = n;
   el._t = t;
@@ -2739,21 +2748,29 @@ function taillerPanneau(coin, el, s) {
     e.stopPropagation();
     coin.setPointerCapture(e.pointerId);
     CC.prise = true;
-    g = { id: e.pointerId, x: e.clientX, y: e.clientY, w: el.offsetWidth, h: el.offsetHeight, place: ($('#dicc').clientHeight - 20) / el._n };
+    g = { id: e.pointerId, x: e.clientX, y: e.clientY, w: el.offsetWidth, h: el.offsetHeight, t: el._t, place: ($('#dicc').clientHeight - 20) / el._n };
     el.classList.add('taille');
   });
   coin.addEventListener('pointermove', e => {
     if (!g || e.pointerId !== g.id) return;
-    const pan = parseFloat(getComputedStyle($('#dicc')).gridTemplateColumns),
+    const l = $('#dicc'),
+      gauche = el.dataset.cote === 'g',
+      libre = el.classList.contains('libre'),
+      w = Math.max(104, Math.min(innerWidth * 0.42, g.w + (e.clientX - g.x) * (gauche ? 1 : -1)));
+    if (libre) {
+      // son coin suit le doigt ; le bord d'en face ne bouge pas
+      const h = Math.max(84, Math.min(l.clientHeight - g.t.y * l.clientHeight, g.h + e.clientY - g.y));
+      garderTaille(el, { w: w / l.clientWidth, v: h / l.clientHeight, x: gauche ? g.t.x : g.t.x + (g.w - w) / l.clientWidth });
+    } else {
       // il est centré dans sa place : tirer d'un point en bas l'agrandit de deux
-      w = Math.max(104, Math.min(innerWidth * 0.42, g.w + (e.clientX - g.x) * (el.dataset.cote === 'g' ? 1 : -1))),
-      h = Math.max(84, Math.min(g.place - 8, g.h + (e.clientY - g.y) * 2)),
-      T = taillesGardees();
-    T[cleTaille(s)] = { l: w / pan, h: Math.min(1, (h + 8) / g.place) };
-    try {
-      localStorage.setItem(TAILLES.cle, JSON.stringify(T));
-    } catch (_) {}
+      const h = Math.max(84, Math.min(g.place - 8, g.h + (e.clientY - g.y) * 2));
+      garderTaille(el, { l: w / parseFloat(getComputedStyle(l).gridTemplateColumns), h: Math.min(1, (h + 8) / g.place) });
+    }
     poserTaille(el, el._n);
+    if (libre) {
+      poserLibre(el);
+      el.dataset.cote = gauche ? 'g' : 'd';
+    }
   });
   const fin = e => {
     if (!g || e.pointerId !== g.id) return;
@@ -3751,10 +3768,12 @@ function boucleSphere(now) {
 // la place entre les panneaux de gauche et de droite
 function largeurLibre() {
   const l = $('#dicc');
-  if (!l || !l.children.length) return innerWidth;
+  // ceux qu'on a déplacés ne poussent pas le cerveau
+  const P = l ? [...l.children].filter(e => !e.classList.contains('libre')) : [];
+  if (!P.length) return innerWidth;
   if (!SPH.large || performance.now() - SPH.large.t > 500) {
-    const Q = [...l.children].map(e => e.offsetLeft + (e.dataset.cote === 'g' ? e.offsetWidth : 0)),
-      g = l.children[0].offsetLeft + l.children[0].offsetWidth;
+    const Q = P.map(e => e.offsetLeft + (e.dataset.cote === 'g' ? e.offsetWidth : 0)),
+      g = P[0].offsetLeft + P[0].offsetWidth;
     SPH.large = { t: performance.now(), v: Math.max(120, 2 * (l.clientWidth / 2 - Math.max(g, ...Q.filter(x => x < l.clientWidth / 2)))) };
   }
   return SPH.large.v;
@@ -4134,7 +4153,7 @@ garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
-const VERSION = 'bb53d514da45';
+const VERSION = '6c37d32d0f86';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || SYN.micro || DEM.s) return;
   try {

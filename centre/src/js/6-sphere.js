@@ -213,10 +213,12 @@ function boucleSphere(now) {
 // la place entre les panneaux de gauche et de droite
 function largeurLibre() {
   const l = $('#dicc');
-  if (!l || !l.children.length) return innerWidth;
+  // ceux qu'on a déplacés ne poussent pas le cerveau
+  const P = l ? [...l.children].filter(e => !e.classList.contains('libre')) : [];
+  if (!P.length) return innerWidth;
   if (!SPH.large || performance.now() - SPH.large.t > 500) {
-    const Q = [...l.children].map(e => e.offsetLeft + (e.dataset.cote === 'g' ? e.offsetWidth : 0)),
-      g = l.children[0].offsetLeft + l.children[0].offsetWidth;
+    const Q = P.map(e => e.offsetLeft + (e.dataset.cote === 'g' ? e.offsetWidth : 0)),
+      g = P[0].offsetLeft + P[0].offsetWidth;
     SPH.large = { t: performance.now(), v: Math.max(120, 2 * (l.clientWidth / 2 - Math.max(g, ...Q.filter(x => x < l.clientWidth / 2)))) };
   }
   return SPH.large.v;

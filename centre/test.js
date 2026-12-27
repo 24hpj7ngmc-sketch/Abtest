@@ -168,18 +168,19 @@ async function essai(nav, url, appareil) {
   await attend('sans image encore : elle le dit, pas de fond vide', () => document.querySelector('#diattente').offsetHeight > 0 && document.querySelector('#dicv').hidden);
   await p.locator('#dictout').tap();
   await p.waitForTimeout(600);
-  // glisser un panneau de l'autre côté
-  const noms = () => p.evaluate(() => [...document.querySelectorAll('.diccarte')].map(e => e.querySelector('.diccn b').textContent + e.dataset.cote).join()),
-    n0 = await noms(),
-    [q, z] = await Promise.all([0, 1].map(i => p.locator('.diccarte').nth(i).boundingBox()));
-  await p.mouse.move(q.x + 30, q.y + 30);
+  // un panneau reste là où on le lâche, même après un rechargement ; les autres ne bougent pas
+  const places = () => p.evaluate(() => [...document.querySelectorAll('.diccarte')].map(e => ((q = e.getBoundingClientRect()) => [q.left, q.top].map(Math.round))())),
+    pres = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1]) < 4,
+    P0 = await places(),
+    but = [vw.width * 0.4, vw.height * 0.42];
+  await p.mouse.move(P0[0][0] + 30, P0[0][1] + 30);
   await p.mouse.down();
-  await p.mouse.move(z.x + z.width / 2, z.y + z.height / 2, { steps: 6 });
+  await p.mouse.move(but[0] + 30, but[1] + 30, { steps: 6 });
   await p.mouse.up();
-  const n1 = await noms();
-  dit('glisser change un panneau de côté', n0 !== n1, [n0, n1]);
+  const P1 = await places();
+  dit('un panneau reste là où on le lâche', pres(P1[0], but) && P1.slice(1).every((x, i) => pres(x, P0[i + 1])), [P0, P1, but]);
   await p.waitForTimeout(1300);
-  dit('il y reste, et rien ne s’est ouvert', (await noms()) === n1 && (await p.evaluate(() => document.querySelector('#direct').classList.contains('centre'))));
+  dit('il y reste, et rien ne s’est ouvert', pres((await places())[0], but) && (await p.evaluate(() => document.querySelector('#direct').classList.contains('centre'))));
   // une nouvelle version : elle se recharge seule, une fois, et retrouve ses chantiers
   await c.route('**/version.json*', r => r.fulfill({ json: { v: 'neuve' } }));
   const charges = [];
@@ -187,7 +188,8 @@ async function essai(nav, url, appareil) {
   const retour = () => p.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')));
   await retour();
   await attend('nouvelle version : elle se recharge', () => sessionStorage.getItem('centre.version') === 'neuve' && document.querySelectorAll('.diccarte').length === 3);
-  await p.waitForTimeout(500);
+  await p.waitForTimeout(1200);
+  dit('rechargée : le panneau déplacé est toujours là', (await places()).some(x => pres(x, but)), await places());
   await retour();
   await p.waitForTimeout(700);
   dit('une seule fois', charges.length === 1, charges.length);
