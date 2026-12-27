@@ -286,7 +286,7 @@ def suivre(sac, dossier):
         page = re.sub(r'[?#].*$', '', m.get('page') or '')
         datee = lambda: os.path.getmtime(page) if page and os.path.isfile(page) else 0
         faite = datee()
-        lectures, ou, veille = None, None, False
+        lectures, ou, veille, ne = None, None, False, os.stat(__file__).st_mtime_ns
         while time.time() < fin:
             m = lire_json(etat, {})
             if m.get('fini'):
@@ -314,8 +314,8 @@ def suivre(sac, dossier):
                         continue
                 time.sleep(1.5)
                 continue
-            if veille:
-                # rallumé par une commande : un guetteur neuf prend la suite
+            if veille or os.stat(__file__).st_mtime_ns != ne:
+                # rallumé, ou rebranché par une commande (l'outil vient d'être recopié) : un guetteur neuf prend la suite
                 return
             if m.get('page') and vue(m) != V:
                 # un autre écran à montrer : une photo tout de suite
