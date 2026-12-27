@@ -130,7 +130,7 @@ def fichiers(chemins):
 class Lectures:
     # où Claude va chercher (27/12) : les fichiers du dépôt qui s'ouvrent pendant qu'il travaille, par leur nom seulement (inotify). Rien n'est deviné :
     # un outil qui ouvre tout d'un coup (recherche, tests) donne ses dossiers ; ce qu'il lit sur internet ou hors du dépôt ne se voit pas ici
-    SAUF = ('direct_blender.py', 'direct_guetteur.py', 'chantier.py')
+    SAUF = ('direct_blender.py', 'direct_guetteur.py', 'direct_photo.js', 'direct.py', 'chantier.py')
 
     def __init__(self, chemins):
         import ctypes

@@ -170,7 +170,7 @@ function majGrappes() {
       const c = el.dataset.cote === 'g' ? -1 : 1,
         y = (0.5 - (el.offsetTop + el.offsetHeight / 2) / $('#dicc').clientHeight) * 2,
         seul = [...$('#dicc').children].filter(x => x.dataset.cote === el.dataset.cote).length === 1;
-      g.but = [c * (seul ? 0.6 : 0.9 - Math.abs(y) * 0.42) * (debout ? 0.8 : 1), seul ? c * 0.1 : Math.max(-0.72, Math.min(0.72, y * 1.15)), seul ? 0.15 : ((grainDe(titre) % 7) / 7 - 0.5) * 0.9];
+      g.but = [c * (seul ? 0.6 : 0.9 - Math.abs(y) * 0.42) * (debout ? 0.8 : 1), seul ? c * 0.1 : Math.max(-0.56, Math.min(0.6, y * 1.05)), seul ? 0.15 : ((grainDe(titre) % 7) / 7 - 0.5) * 0.9];
     }
     g.but = g.but || [0.3, 0.5, 0];
   }

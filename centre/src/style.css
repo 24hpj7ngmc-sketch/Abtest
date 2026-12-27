@@ -352,7 +352,6 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct .bulnom.vu{opacity:1}
 /* le coin d'un panneau de droite est à gauche : le temps de travail lui laisse la place */
 @media (orientation:landscape){#direct .diccarte[data-cote=d]:is([data-n="2"],[data-n="3"]):not(.sans) .diccduree{left:calc(-66.67% + 26px)}}
-#direct .diccarte .diccetat{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 /* un direct ouvert : l'écran travaillé remplit tout, le code et le texte sont posés dessus ; toucher l'image les cache (.nu) */
 #direct.plein.chantier:not(.centre) .divue{margin:0;border-radius:0}
 #direct .dichimg{pointer-events:auto;background:#04070f}
