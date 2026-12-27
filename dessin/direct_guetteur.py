@@ -146,12 +146,13 @@ def dossier_de(f, chemins):
 
 class Lectures:
     # où Claude va chercher (27/12) : les fichiers du dépôt qui s'ouvrent pendant qu'il travaille, par leur nom seulement (inotify). Rien n'est deviné :
-    # un outil qui ouvre tout d'un coup (recherche, tests) donne ses dossiers ; ce qu'il lit sur internet ou hors du dépôt ne se voit pas ici
+    # ce qu'il lit sur internet ou hors du dépôt ne se voit pas ici
     SAUF = ('direct_blender.py', 'direct_guetteur.py', 'direct_photo.js', 'direct.py', 'chantier.py')
 
     def __init__(self, chemins):
         import ctypes
         self.fd, self.w, self.vus, self.envoi, self.L = -1, {}, {}, 0, []
+        self.F, self.tF, self.rafale = {}, 0, 0
         racines = [c for c in chemins if os.path.isdir(c)]
         try:
             c = ctypes.CDLL(None)
@@ -187,13 +188,22 @@ class Lectures:
                 except OSError:
                     continue
                 F[f] = os.path.relpath(d, racine)
-        L = list(F) if len(F) <= 8 else sorted(set(F.values()), key=lambda d: -list(F.values()).count(d))[:4]
+        # un outil qui balaie le dépôt (contrôle, fabrication, git) n'est pas une lecture de Claude (28/12) : plus de huit fichiers à la suite, rien ne se montre
         t = time.time()
+        if F:
+            self.rafale = (self.rafale if t - self.tF < 2.5 else 0) + len(F)
+            self.tF = t
+            self.F.update(F)
+        if self.rafale > 8:
+            self.F = {}
+        if t - self.tF < 2.5:
+            return
+        L, self.F = self.F, {}
         for f in L:
-            x = os.path.basename(f) if f in F else f + '/'
+            x = os.path.basename(f)
             if t - self.vus.get(x, 0) > 12:
                 self.vus[x] = t
-                self.L.append([maintenant(), x, F.get(f, f)])
+                self.L.append([maintenant(), x, L[f]])
         self.L = self.L[-14:]
 
     def partir(self, sac):
