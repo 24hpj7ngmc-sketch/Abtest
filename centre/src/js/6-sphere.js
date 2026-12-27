@@ -84,8 +84,10 @@ function gestesSphere(b) {
   b.addEventListener('click', e => {
     if (+b.dataset.glisse) b.dataset.glisse = 0;
     else {
-      const s = bulleSous(e.clientX, e.clientY);
-      if (s) ouvrirDemande(s) || allerChantier(s);
+      const p = bulleSous(e.clientX, e.clientY),
+        s = p && p.g.s;
+      if (p && p.mem) ouvrirFeuille({ m: p.mem });
+      else if (s) ouvrirDemande(s) || allerChantier(s);
       else toucherSphere();
     }
   });

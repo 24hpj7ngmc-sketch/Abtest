@@ -35,6 +35,9 @@ function construirePacks() {
     b.style.setProperty('--c', p.ac);
     n.append(b);
   });
+  const s = btnAcc('suivi', () => ouvrirFeuille({}), cree('span', '', 'Suivi'));
+  s.style.setProperty('--c', '#fbbf24');
+  n.append(s);
   return n;
 }
 function majPacks() {

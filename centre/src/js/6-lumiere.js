@@ -50,7 +50,7 @@ function bulle(g, cle, nom, dossier, dos) {
   }
   if (g.infos.size >= MAX_BULLES) {
     // un dossier ne part qu'une fois vide
-    const [k, v] = [...g.infos].find(([, x]) => x !== D && !g.P.some(y => y.D === x)) || g.infos.entries().next().value;
+    const [k, v] = [...g.infos].find(([, x]) => x !== D && !x.mem && !g.P.some(y => y.D === x)) || g.infos.entries().next().value;
     oterBulle(g, k, v);
   }
   const h = g.h,
@@ -94,6 +94,12 @@ function informer(g, s, f) {
   try {
     L = JSON.parse(f.lus || '[]');
   } catch (_) {}
+  // sa mémoire : une bulle pleine, reliée à lui ; la toucher ouvre sa fiche
+  const M = memoiresDe(g.titre);
+  // celles qui n'ont pas de chantier ici tiennent à Synapse
+  if (g.moi) M.push(...MEM.L.filter(m => !M.includes(m) && ![...LUM.groupes.values()].some(x => simple(x.titre) === simple(nomChantier(m)))));
+  for (const m of M) Object.assign(bulle(g, 'mem' + m.titre, 'Mémoire · ' + m.titre), { mem: m, t: 1.2 });
+  for (const [k, p] of g.infos) if (p.mem && !M.some(m => 'mem' + m.titre === k)) oterBulle(g, k, p);
   for (const [t, nom, d] of L) {
     if (t <= g.vuLe) continue;
     g.vuLe = t;
@@ -148,14 +154,14 @@ function suivreNoms(c, dpr) {
     e.style.transform = `translate(${x}px,${Math.min(innerHeight - 24, (c.height - e._p.py) / dpr + 9)}px)`;
   }
 }
-// la bulle sous le doigt (x, y dans l'écran), pour ouvrir son direct
+// la bulle sous le doigt (x, y dans l'écran), pour ouvrir son direct ; sur le grand noyau, c'est toujours lui
 function bulleSous(x, y) {
   const c = $('#sphere canvas'),
     n = LUM.noyaux[0];
   if (CC.pack || !n) return null;
   const loin = p => Math.hypot(p.px / LUM.dpr - x, (c.height - p.py) / LUM.dpr - y),
-    P = [...LUM.groupes.values()].filter(g => g.vise).flatMap(g => g.P).sort((a, b) => loin(a) - loin(b));
-  return P[0] && loin(P[0]) < 24 * Math.sqrt(Math.max(1, VUE.z)) && loin(P[0]) < loin(n) ? P[0].g.s : null;
+    P = [...LUM.groupes.values()].filter(g => g.vise).flatMap(g => g.P).filter(p => p.a > 0.05).sort((a, b) => loin(a) - loin(b));
+  return P[0] && loin(P[0]) < 24 * Math.sqrt(Math.max(1, VUE.z)) && loin(n) > (LUM.rayon * 0.15) / LUM.dpr ? P[0] : null;
 }
 function oterBulle(g, k, v) {
   g.infos.delete(k);
@@ -185,8 +191,9 @@ function majGrappes() {
     const e = CC.tous.get(s),
       el = V.includes(s) && e.tuile && e.tuile.el,
       debout = innerHeight > innerWidth;
-    // rien ne tourne : toutes les grappes sont là, endormies
-    g.vise = el ? 1 : V.length || CC.pack ? 0 : 0.4;
+    // les autres dorment autour, toujours là ; quand un chantier tourne, il n'en reste que le cœur et la mémoire
+    g.vise = el ? 1 : CC.pack ? 0 : 0.45;
+    g.peu = !el && V.length > 0;
     g.actif = !!el && el.dataset.etat === 'encours';
     g.el = el;
     if (el && !CC.pack) {
@@ -200,6 +207,7 @@ function majGrappes() {
       g.but = [Math.cos(a) * 0.95, Math.sin(a) * 0.66, -0.2];
     }
     if (g.moi) {
+      g.peu = false;
       g.vise = CC.pack ? 0 : 1;
       g.actif = !FINIS.includes(f.etat) && Date.now() - Date.parse(f.heure) < 12e5;
       g.but = [0, 0, 0.1];
@@ -324,7 +332,7 @@ function dessinerLumiere(c, S, dt) {
       p.x += (g.but[0] + p.dx - p.x) * k;
       p.y += (g.but[1] + p.dy - p.y) * k;
       p.z += (g.but[2] + p.dz - p.z) * k;
-      placer(p, g.vu * S.vu);
+      placer(p, g.peu && i && !p.mem ? 0 : g.vu * S.vu);
       P.push(p);
     });
   }
@@ -373,7 +381,7 @@ function dessinerLumiere(c, S, dt) {
   for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.vo * 2 + S.en)), 0, [0.8, 0.87, 1], p.a * (0.42 + S.en * 0.2 + S.vo * 0.3));
   for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * (5.2 + p.eclat * 2.5)), 0, p.c, p.a * p.a * (0.42 + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
   // les plus loin d'abord
-  for (const p of [...P, ...LUM.noyaux].sort((x, y) => x.pz - y.pz)) som(p.px, p.py, T * p.t * p.f * (0.9 + p.eclat * 0.25 + (p.blanc ? S.vo * 0.22 + Math.sin(S.t * 1.6 + p.ph) * 0.025 : 0)), p.blanc ? 2 : 1, p.c, Math.min(1, p.a * 1.15));
+  for (const p of [...P, ...LUM.noyaux].sort((x, y) => x.pz - y.pz)) som(p.px, p.py, T * p.t * p.f * (0.9 + p.eclat * 0.25 + (p.blanc ? S.vo * 0.22 + Math.sin(S.t * 1.6 + p.ph) * 0.025 : 0)), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.45 + 0.55) : p.c, Math.min(1, p.a * 1.15));
   LUM.cometes = LUM.cometes.filter(o => (o.k += dt * o.v) < 1.25);
   for (const o of LUM.cometes)
     for (let i = 0; i < 7; i++) {

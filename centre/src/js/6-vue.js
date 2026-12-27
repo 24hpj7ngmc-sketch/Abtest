@@ -108,15 +108,15 @@ function choisirNoms(c, dpr) {
     bloc = e => e && !e.hidden && ((r = e.getBoundingClientRect()) => r.width && Q.push([r.left - 4, r.top - 2, r.width + 8, r.height + 4]))();
   let P = [];
   if (!CC.pack && LUM.intro > 1.5) {
-    for (const s of ['#synapse', '#packs', '#dit', '.bulnom.vu']) document.querySelectorAll('#direct ' + s).forEach(bloc);
+    for (const s of ['#synapse', '#packs', '.bulnom.vu', ...(VUE.z > 1.3 ? [] : ['#dit'])]) document.querySelectorAll('#direct ' + s).forEach(bloc);
     if (VUE.z <= 1.3) document.querySelectorAll('#dicc .diccarte').forEach(bloc);
     for (const g of LUM.groupes.values())
-      if (g.vise > 0.1) for (const p of g.P) if (p.nom && !pris.includes(p) && p.a > 0.12 && (p.dos ? VUE.z > 1.15 || g.vise === 1 : VUE.z > 1.7)) P.push(p);
-    P.sort((a, b) => !!b.dos - !!a.dos || b.pz - a.pz);
+      if (g.vise > 0.1) for (const p of g.P) if (p.nom && !pris.includes(p) && p.a > 0.12 && (p.dos || p.mem ? VUE.z > 1.15 || g.vise === 1 : VUE.z > 1.7)) P.push(p);
+    P.sort((a, b) => !!b.mem - !!a.mem || !!b.dos - !!a.dos || b.pz - a.pz);
   }
   const garde = [];
   for (const p of P) {
-    const l = Math.min(200, p.nom.length * 6.9 + 20),
+    const l = Math.min(p.mem ? 250 : 200, p.nom.length * 6.9 + 20),
       x = p.px / dpr - l / 2,
       y = (c.height - p.py) / dpr + p.ry;
     if (garde.length > 27 || x + l < 0 || x > innerWidth || y < 0 || y > innerHeight - 20 || !libre(x, y, l)) continue;
@@ -132,6 +132,7 @@ function choisirNoms(c, dpr) {
     e._p = p;
     e.textContent = p.nom;
     e.classList.toggle('dossier', !!p.dos);
+    e.classList.toggle('memoire', !!p.mem);
     e._l = e.offsetWidth;
   }
   for (const e of L) e.classList.toggle('vu', !!e._p);

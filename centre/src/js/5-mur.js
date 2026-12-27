@@ -170,6 +170,8 @@ function disposerCentre() {
     }
     DI.dirty = true;
   }
+  lireMemoire();
+  remplirFeuille();
   if (mur) majMur(listePack());
 }
 // d'une carte au plein cadre, et retour : le navigateur fond l'une dans l'autre (sans lui, on y est tout de suite)

@@ -127,7 +127,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
   #direct.plein.chantier .dicode pre{font-size:13px}
 }
 #direct .dicentre,#direct .dictout{display:none}
-#direct.chantier.centre>:not(.dicentre,#demande){display:none}
+#direct.chantier.centre>:not(.dicentre,#demande,#feuille){display:none}
 #direct.chantier.centre .dicentre{position:absolute;inset:0;display:flex;flex-direction:column}
 #direct .diccht{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 calc(6px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
 #direct.plein .diccht{padding-top:var(--sat)}
@@ -398,6 +398,30 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct .bulnom.fixe{z-index:1;max-width:200px;background:rgba(4,8,18,.62);font-weight:500}
 #direct .bulnom.fixe.dossier{font-weight:700;color:#fff;background:rgba(24,36,64,.86)}
 #direct .dicentre .diccarte.libre{position:absolute;margin:0;align-self:start;justify-self:start;z-index:1}
+#direct .bulnom.memoire{max-width:250px;font-weight:700;color:#0a1120;background:rgba(226,234,255,.9)}
+/* le suivi et les fiches de mémoire (5-suivi.js) */
+#feuille{position:absolute;inset:0;z-index:70;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#060a14;color:#eef3ff;animation:demarrive .24s cubic-bezier(.2,.8,.2,1)}
+#feuille .feucorps{width:min(680px,100%);box-sizing:border-box;margin:0 auto;padding:calc(max(10px,var(--sat)) + 4px) max(18px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+#feuille .feubarre{display:flex;justify-content:space-between}
+#feuille .feuretour{display:flex;align-items:center;gap:4px;height:44px;margin-left:-8px;padding:0 10px 0 2px;color:#b9c6e2;font-size:15px;font-weight:600}
+#feuille .feudirect{height:36px;margin:4px 0;padding:0 15px;border-radius:18px;background:#e6eeff;color:#0a1120;font-size:14px;font-weight:650}
+#feuille h2{margin:4px 0 14px;font-size:25px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
+#feuille ul{margin:0;padding:0;list-style:none}
+#feuille .feuligne{display:block;width:100%;min-height:56px;padding:13px 0;border-top:1px solid rgba(160,185,235,.17);text-align:left;color:inherit}
+#feuille .feutete{display:flex;align-items:center;gap:10px}
+#feuille .feutete::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:var(--c)}
+#feuille .feutete b{flex:1;min-width:0;font-size:17px;font-weight:650}
+#feuille .feuligne p{margin:5px 0 0 21px;color:#b9c6e2;font-size:15px;line-height:1.4;font-weight:400}
+#feuille .feuetat{flex:none;display:inline-block;padding:4px 10px;border-radius:12px;background:rgba(150,175,225,.16);color:#c6d2ec;font-size:13px;font-weight:650;font-style:normal;line-height:1.2}
+#feuille .feuetat[data-e=attend]{background:#fbbf24;color:#241800}
+#feuille .feuetat[data-e=encours]{background:#dbe6ff;color:#0a1120}
+#feuille .feuetat[data-e=fini]{background:rgba(52,224,127,.18);color:#7cf0b4}
+#feuille h3{margin:20px 0 4px;color:color-mix(in srgb,var(--c) 70%,#fff);font-size:14px;font-weight:650}
+#feuille .feucorps>p,#feuille .feupoints li{margin:0;font-size:16px;line-height:1.45}
+#feuille .feupoints li{position:relative;margin:5px 0;padding-left:16px}
+#feuille .feupoints li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#7f90b5}
+#feuille .feucorps>.feudate{margin-top:26px;color:#8c9bbd;font-size:13px}
+#direct #packs .suivi{color:#fde7b0}
 </style>
 </head>
 <body>
@@ -1095,6 +1119,7 @@ function sourceChantier() {
     };
     return {
       fiche: () => lire('fiche.json'),
+      memoire: () => lire('memoire.json'),
       fiches: async () => Promise.all((await lire('fiches.json')).map(n => lire('fiches/' + n + '.json'))),
       lots: async (s, de, a) => (await Promise.all(Array.from({ length: Math.min(20, a - de) }, (_, i) => lire(s + '/' + (de + 1 + i) + '.json')))).filter(Boolean)
     };
@@ -1110,6 +1135,11 @@ function sourceChantier() {
       if (x.status === 404) return null;
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return champs(await x.json());
+    },
+    // la mémoire du projet (5-suivi.js), un seul document
+    memoire: async () => {
+      const x = await fetch(doc + '/memoire/tout', { cache: 'no-store' });
+      return x.ok ? champs(await x.json()) : null;
     },
     // les fiches de tous les chantiers (direct4) : celles qui ont bougé depuis
     fiches: async depuis => {
@@ -2472,6 +2502,8 @@ function disposerCentre() {
     }
     DI.dirty = true;
   }
+  lireMemoire();
+  remplirFeuille();
   if (mur) majMur(listePack());
 }
 // d'une carte au plein cadre, et retour : le navigateur fond l'une dans l'autre (sans lui, on y est tout de suite)
@@ -2834,6 +2866,9 @@ function construirePacks() {
     b.style.setProperty('--c', p.ac);
     n.append(b);
   });
+  const s = btnAcc('suivi', () => ouvrirFeuille({}), cree('span', '', 'Suivi'));
+  s.style.setProperty('--c', '#fbbf24');
+  n.append(s);
   return n;
 }
 function majPacks() {
@@ -2864,6 +2899,113 @@ function entreePanneaux() {
     const d = el.dataset.cote === 'g' ? -1 : 1;
     el.animate([{ opacity: 0, transform: `perspective(1000px) translateX(${d * 90}px) rotateY(${d * -38}deg) scale(.94)` }], { duration: 620, delay: i * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
   });
+}
+
+// Le suivi (28/12) : tous les chantiers d'un coup d'œil, leur état et le prochain pas ; et les fiches de la mémoire du projet, lisibles.
+// Les deux viennent de dessin/memoire.py, par la base du Direct. L'état est celui du direct quand il tourne ; un prochain pas inconnu reste vide.
+const MEM = { L: [], t: -1e9, el: null, vue: null, sig: '' };
+async function lireMemoire() {
+  if (!CH.src || !CH.src.memoire || document.visibilityState !== 'visible' || performance.now() - MEM.t < 60000) return;
+  MEM.t = performance.now();
+  try {
+    const m = await CH.src.memoire();
+    if (!m || m.heure === MEM.heure) return;
+    MEM.heure = m.heure;
+    MEM.L = JSON.parse(m.d);
+  } catch (_) {}
+}
+const simple = t => String(t || '').trim().toLowerCase();
+const nomChantier = m => (simple(m.chantier) === 'centre de contrôle' ? MOI : m.chantier || m.titre);
+// sans chantier ici, la couleur de Synapse
+const teinteSuivi = t => (listeChantiers().some(s => simple(champChantier(s, 'fiche').titre) === simple(t)) ? couleurDe(t) : '#dbe6ff');
+const memoiresDe = titre => MEM.L.filter(m => simple(nomChantier(m)) === simple(titre));
+const ETATS_SUIVI = { attend: 'Attend ta décision', encours: 'En cours', pause: 'En pause', fini: 'Fini' };
+function lignesSuivi() {
+  const S = listeChantiers(),
+    L = S.map(s => {
+      const f = champChantier(s, 'fiche'),
+        m = memoiresDe(f.titre)[0],
+        vif = !FINIS.includes(f.etat) && !ficheVieille(f);
+      return { s, m, titre: f.titre || 'Chantier', etat: f.etat === 'attend' ? 'attend' : vif ? 'encours' : m ? (m.etat === 'encours' ? 'pause' : m.etat) : FINIS.includes(f.etat) ? 'fini' : 'pause', q: f.etat === 'attend' ? f.pense : '', heure: f.heure };
+    });
+  for (const m of MEM.L) if (!L.some(l => l.m === m)) L.push({ m, titre: m.titre, etat: m.etat === 'encours' ? 'pause' : m.etat, heure: m.maj });
+  const O = Object.keys(ETATS_SUIVI);
+  return L.sort((a, b) => O.indexOf(a.etat) - O.indexOf(b.etat) || (a.heure < b.heure ? 1 : -1));
+}
+const jourDit = h => new Date(h).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+function ouvrirFeuille(vue) {
+  fermerFeuille();
+  const el = (MEM.el = cree('section'));
+  el.id = 'feuille';
+  el.setAttribute('role', 'dialog');
+  $('#direct').append(el);
+  MEM.vue = vue;
+  MEM.sig = '';
+  remplirFeuille();
+}
+function fermerFeuille() {
+  if (MEM.el) MEM.el.remove();
+  MEM.el = MEM.vue = null;
+}
+// refaite seulement quand quelque chose a changé
+function remplirFeuille() {
+  if (!MEM.el) return;
+  const m = MEM.vue.m && (MEM.L.find(x => x.titre === MEM.vue.m.titre) || MEM.vue.m),
+    L = m ? null : lignesSuivi(),
+    sig = JSON.stringify(m || L.map(l => [l.titre, l.etat, l.q, l.m]));
+  if (sig === MEM.sig) return;
+  MEM.sig = sig;
+  const c = cree('div', 'feucorps');
+  if (m) corpsFiche(c, m);
+  else corpsSuivi(c, L);
+  const y = MEM.el.scrollTop;
+  MEM.el.setAttribute('aria-label', m ? m.titre : 'Suivi des chantiers');
+  MEM.el.replaceChildren(c);
+  MEM.el.scrollTop = y;
+}
+const retourFeuille = (nom, fn) => btnAcc('feuretour', fn, ico('gauche'), cree('span', '', nom));
+const pastille = e => {
+  const p = cree('em', 'feuetat', ETATS_SUIVI[e]);
+  p.dataset.e = e;
+  return p;
+};
+function corpsSuivi(c, L) {
+  c.append(retourFeuille('Retour', fermerFeuille), cree('h2', '', 'Suivi des chantiers'));
+  const u = cree('ul');
+  for (const l of L) {
+    const tete = cree('div', 'feutete'),
+      suite = l.q || (l.m && l.m.suite) || '',
+      b = btnAcc('feuligne', () => (l.m ? ouvrirFeuille({ m: l.m, suivi: true }) : (fermerFeuille(), ouvrirDemande(l.s) || allerChantier(l.s))), tete);
+    tete.append(cree('b', '', l.titre), pastille(l.etat));
+    if (suite) b.append(cree('p', '', (l.q ? 'Question : ' : 'Prochain pas : ') + suite));
+    b.style.setProperty('--c', teinteSuivi(l.s ? l.titre : nomChantier(l.m)));
+    const li = cree('li');
+    li.append(b);
+    u.append(li);
+  }
+  c.append(L.length ? u : cree('p', '', 'Aucun chantier pour l’instant.'));
+}
+function corpsFiche(c, m) {
+  const suivi = MEM.vue.suivi,
+    s = listeChantiers().find(s => simple(champChantier(s, 'fiche').titre) === simple(nomChantier(m))),
+    h = cree('div', 'feubarre');
+  h.append(retourFeuille(suivi ? 'Suivi' : 'Retour', () => (suivi ? ouvrirFeuille({}) : fermerFeuille())));
+  if (s) h.append(btnAcc('feudirect', () => (fermerFeuille(), ouvrirDemande(s) || allerChantier(s)), cree('span', '', 'Voir le direct')));
+  const l = lignesSuivi().find(l => l.m === m),
+    t = cree('h2', '', m.titre);
+  c.style.setProperty('--c', teinteSuivi(nomChantier(m)));
+  c.append(h, t, pastille(l ? l.etat : m.etat));
+  for (const [nom, v] of [['But', m.but], ['Où on en est', m.ou], ['Prochain pas', m.suite], ['Décidé', m.decide], ['Reste à faire', m.reste], ['Refusé', m.refuse], ['Pas vérifié', m.verifie]]) {
+    if (!v || !v.length) continue;
+    c.append(cree('h3', '', nom));
+    if (!Array.isArray(v)) c.append(cree('p', '', v));
+    else {
+      const u = cree('ul', 'feupoints');
+      for (const x of v) u.append(cree('li', '', x));
+      c.append(u);
+    }
+  }
+  c.append(cree('p', 'feudate', 'Mémoire mise à jour le ' + jourDit(m.maj)));
 }
 
 // Ce qui vit dans un chantier (26/12, sa demande) : le code tapé lettre par lettre, sans s'arrêter tant qu'il en reste, et le petit film de la page.
@@ -3060,7 +3202,7 @@ function bulle(g, cle, nom, dossier, dos) {
   }
   if (g.infos.size >= MAX_BULLES) {
     // un dossier ne part qu'une fois vide
-    const [k, v] = [...g.infos].find(([, x]) => x !== D && !g.P.some(y => y.D === x)) || g.infos.entries().next().value;
+    const [k, v] = [...g.infos].find(([, x]) => x !== D && !x.mem && !g.P.some(y => y.D === x)) || g.infos.entries().next().value;
     oterBulle(g, k, v);
   }
   const h = g.h,
@@ -3104,6 +3246,12 @@ function informer(g, s, f) {
   try {
     L = JSON.parse(f.lus || '[]');
   } catch (_) {}
+  // sa mémoire : une bulle pleine, reliée à lui ; la toucher ouvre sa fiche
+  const M = memoiresDe(g.titre);
+  // celles qui n'ont pas de chantier ici tiennent à Synapse
+  if (g.moi) M.push(...MEM.L.filter(m => !M.includes(m) && ![...LUM.groupes.values()].some(x => simple(x.titre) === simple(nomChantier(m)))));
+  for (const m of M) Object.assign(bulle(g, 'mem' + m.titre, 'Mémoire · ' + m.titre), { mem: m, t: 1.2 });
+  for (const [k, p] of g.infos) if (p.mem && !M.some(m => 'mem' + m.titre === k)) oterBulle(g, k, p);
   for (const [t, nom, d] of L) {
     if (t <= g.vuLe) continue;
     g.vuLe = t;
@@ -3158,14 +3306,14 @@ function suivreNoms(c, dpr) {
     e.style.transform = `translate(${x}px,${Math.min(innerHeight - 24, (c.height - e._p.py) / dpr + 9)}px)`;
   }
 }
-// la bulle sous le doigt (x, y dans l'écran), pour ouvrir son direct
+// la bulle sous le doigt (x, y dans l'écran), pour ouvrir son direct ; sur le grand noyau, c'est toujours lui
 function bulleSous(x, y) {
   const c = $('#sphere canvas'),
     n = LUM.noyaux[0];
   if (CC.pack || !n) return null;
   const loin = p => Math.hypot(p.px / LUM.dpr - x, (c.height - p.py) / LUM.dpr - y),
-    P = [...LUM.groupes.values()].filter(g => g.vise).flatMap(g => g.P).sort((a, b) => loin(a) - loin(b));
-  return P[0] && loin(P[0]) < 24 * Math.sqrt(Math.max(1, VUE.z)) && loin(P[0]) < loin(n) ? P[0].g.s : null;
+    P = [...LUM.groupes.values()].filter(g => g.vise).flatMap(g => g.P).filter(p => p.a > 0.05).sort((a, b) => loin(a) - loin(b));
+  return P[0] && loin(P[0]) < 24 * Math.sqrt(Math.max(1, VUE.z)) && loin(n) > (LUM.rayon * 0.15) / LUM.dpr ? P[0] : null;
 }
 function oterBulle(g, k, v) {
   g.infos.delete(k);
@@ -3195,8 +3343,9 @@ function majGrappes() {
     const e = CC.tous.get(s),
       el = V.includes(s) && e.tuile && e.tuile.el,
       debout = innerHeight > innerWidth;
-    // rien ne tourne : toutes les grappes sont là, endormies
-    g.vise = el ? 1 : V.length || CC.pack ? 0 : 0.4;
+    // les autres dorment autour, toujours là ; quand un chantier tourne, il n'en reste que le cœur et la mémoire
+    g.vise = el ? 1 : CC.pack ? 0 : 0.45;
+    g.peu = !el && V.length > 0;
     g.actif = !!el && el.dataset.etat === 'encours';
     g.el = el;
     if (el && !CC.pack) {
@@ -3210,6 +3359,7 @@ function majGrappes() {
       g.but = [Math.cos(a) * 0.95, Math.sin(a) * 0.66, -0.2];
     }
     if (g.moi) {
+      g.peu = false;
       g.vise = CC.pack ? 0 : 1;
       g.actif = !FINIS.includes(f.etat) && Date.now() - Date.parse(f.heure) < 12e5;
       g.but = [0, 0, 0.1];
@@ -3334,7 +3484,7 @@ function dessinerLumiere(c, S, dt) {
       p.x += (g.but[0] + p.dx - p.x) * k;
       p.y += (g.but[1] + p.dy - p.y) * k;
       p.z += (g.but[2] + p.dz - p.z) * k;
-      placer(p, g.vu * S.vu);
+      placer(p, g.peu && i && !p.mem ? 0 : g.vu * S.vu);
       P.push(p);
     });
   }
@@ -3383,7 +3533,7 @@ function dessinerLumiere(c, S, dt) {
   for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.vo * 2 + S.en)), 0, [0.8, 0.87, 1], p.a * (0.42 + S.en * 0.2 + S.vo * 0.3));
   for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * (5.2 + p.eclat * 2.5)), 0, p.c, p.a * p.a * (0.42 + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
   // les plus loin d'abord
-  for (const p of [...P, ...LUM.noyaux].sort((x, y) => x.pz - y.pz)) som(p.px, p.py, T * p.t * p.f * (0.9 + p.eclat * 0.25 + (p.blanc ? S.vo * 0.22 + Math.sin(S.t * 1.6 + p.ph) * 0.025 : 0)), p.blanc ? 2 : 1, p.c, Math.min(1, p.a * 1.15));
+  for (const p of [...P, ...LUM.noyaux].sort((x, y) => x.pz - y.pz)) som(p.px, p.py, T * p.t * p.f * (0.9 + p.eclat * 0.25 + (p.blanc ? S.vo * 0.22 + Math.sin(S.t * 1.6 + p.ph) * 0.025 : 0)), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.45 + 0.55) : p.c, Math.min(1, p.a * 1.15));
   LUM.cometes = LUM.cometes.filter(o => (o.k += dt * o.v) < 1.25);
   for (const o of LUM.cometes)
     for (let i = 0; i < 7; i++) {
@@ -3639,8 +3789,10 @@ function gestesSphere(b) {
   b.addEventListener('click', e => {
     if (+b.dataset.glisse) b.dataset.glisse = 0;
     else {
-      const s = bulleSous(e.clientX, e.clientY);
-      if (s) ouvrirDemande(s) || allerChantier(s);
+      const p = bulleSous(e.clientX, e.clientY),
+        s = p && p.g.s;
+      if (p && p.mem) ouvrirFeuille({ m: p.mem });
+      else if (s) ouvrirDemande(s) || allerChantier(s);
       else toucherSphere();
     }
   });
@@ -4087,15 +4239,15 @@ function choisirNoms(c, dpr) {
     bloc = e => e && !e.hidden && ((r = e.getBoundingClientRect()) => r.width && Q.push([r.left - 4, r.top - 2, r.width + 8, r.height + 4]))();
   let P = [];
   if (!CC.pack && LUM.intro > 1.5) {
-    for (const s of ['#synapse', '#packs', '#dit', '.bulnom.vu']) document.querySelectorAll('#direct ' + s).forEach(bloc);
+    for (const s of ['#synapse', '#packs', '.bulnom.vu', ...(VUE.z > 1.3 ? [] : ['#dit'])]) document.querySelectorAll('#direct ' + s).forEach(bloc);
     if (VUE.z <= 1.3) document.querySelectorAll('#dicc .diccarte').forEach(bloc);
     for (const g of LUM.groupes.values())
-      if (g.vise > 0.1) for (const p of g.P) if (p.nom && !pris.includes(p) && p.a > 0.12 && (p.dos ? VUE.z > 1.15 || g.vise === 1 : VUE.z > 1.7)) P.push(p);
-    P.sort((a, b) => !!b.dos - !!a.dos || b.pz - a.pz);
+      if (g.vise > 0.1) for (const p of g.P) if (p.nom && !pris.includes(p) && p.a > 0.12 && (p.dos || p.mem ? VUE.z > 1.15 || g.vise === 1 : VUE.z > 1.7)) P.push(p);
+    P.sort((a, b) => !!b.mem - !!a.mem || !!b.dos - !!a.dos || b.pz - a.pz);
   }
   const garde = [];
   for (const p of P) {
-    const l = Math.min(200, p.nom.length * 6.9 + 20),
+    const l = Math.min(p.mem ? 250 : 200, p.nom.length * 6.9 + 20),
       x = p.px / dpr - l / 2,
       y = (c.height - p.py) / dpr + p.ry;
     if (garde.length > 27 || x + l < 0 || x > innerWidth || y < 0 || y > innerHeight - 20 || !libre(x, y, l)) continue;
@@ -4111,6 +4263,7 @@ function choisirNoms(c, dpr) {
     e._p = p;
     e.textContent = p.nom;
     e.classList.toggle('dossier', !!p.dos);
+    e.classList.toggle('memoire', !!p.mem);
     e._l = e.offsetWidth;
   }
   for (const e of L) e.classList.toggle('vu', !!e._p);
@@ -4153,9 +4306,9 @@ garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
-const VERSION = '6c37d32d0f86';
+const VERSION = 'a663aa6fad52';
 async function passerALaNouvelle() {
-  if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || SYN.micro || DEM.s) return;
+  if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || SYN.micro || DEM.s || MEM.el) return;
   try {
     const v = (await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json()).v;
     if (!v || v === VERSION || sessionStorage.getItem('centre.version') === v) return;

@@ -72,6 +72,7 @@ function sourceChantier() {
     };
     return {
       fiche: () => lire('fiche.json'),
+      memoire: () => lire('memoire.json'),
       fiches: async () => Promise.all((await lire('fiches.json')).map(n => lire('fiches/' + n + '.json'))),
       lots: async (s, de, a) => (await Promise.all(Array.from({ length: Math.min(20, a - de) }, (_, i) => lire(s + '/' + (de + 1 + i) + '.json')))).filter(Boolean)
     };
@@ -87,6 +88,11 @@ function sourceChantier() {
       if (x.status === 404) return null;
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return champs(await x.json());
+    },
+    // la mémoire du projet (5-suivi.js), un seul document
+    memoire: async () => {
+      const x = await fetch(doc + '/memoire/tout', { cache: 'no-store' });
+      return x.ok ? champs(await x.json()) : null;
     },
     // les fiches de tous les chantiers (direct4) : celles qui ont bougé depuis
     fiches: async depuis => {

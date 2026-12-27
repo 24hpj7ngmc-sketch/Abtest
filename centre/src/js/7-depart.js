@@ -30,7 +30,7 @@ requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
 const VERSION = '@VERSION@';
 async function passerALaNouvelle() {
-  if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || SYN.micro || DEM.s) return;
+  if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || SYN.micro || DEM.s || MEM.el) return;
   try {
     const v = (await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json()).v;
     if (!v || v === VERSION || sessionStorage.getItem('centre.version') === v) return;

@@ -20,8 +20,8 @@ async function essai(nav, url, appareil) {
     dehors = [],
     attend = async (n, f, x, ms = 9000) => dit(n, await p.waitForFunction(f, x, { timeout: ms, polling: 60 }).then(() => true, () => false)),
     base = Date.now() - 5000,
-    F = ['a', 'b', 'c'].map((s, i) => ({ session: s, titre: 'Chantier ' + s, ou: s === 'c' ? 'atelier' : 'centre', qui: 'Claude', etat: ['pense', 'attend', 'enligne'][i], pense: ['', 'Je publie ?', ''][i], n: 1, heure: new Date(base - i * 1000).toISOString() })),
-    L = { a: [lot(1, [{ t: ici(), no: 'Je commence la page.', a: { m: '', x: 'const debut = 1;', n: 1, s: 'page.js' }, o: [] }])], b: [lot(1, [{ t: '2026-01-01T00:00:00Z', a: { m: '', x: 'deja ecrit', n: 1, s: 'b.js' }, o: [{ o: 'img', src: GIF('A') }] }])], c: [lot(1, [{ t: '2026-01-01T00:00:00Z', no: 'Fini.', a: { m: '', x: 'c', n: 1, s: 'c.js' }, o: [] }])] };
+    F = ['a', 'b', 'c'].map((s, i) => ({ session: s, titre: 'Chantier ' + s, ou: s === 'c' ? 'atelier' : 'centre', qui: 'Claude', etat: ['pense', 'attend', 'enligne'][i], pense: ['', 'Je publie ?', ''][i], n: 1, heure: new Date(base - i * 1000).toISOString() })).concat({ session: 'moi', titre: 'Centre de contrôle', qui: 'Claude', etat: 'enligne', pense: '', n: 0, heure: new Date(base - 9000).toISOString() }),
+    L = { moi: [], a: [lot(1, [{ t: ici(), no: 'Je commence la page.', a: { m: '', x: 'const debut = 1;', n: 1, s: 'page.js' }, o: [] }])], b: [lot(1, [{ t: '2026-01-01T00:00:00Z', a: { m: '', x: 'deja ecrit', n: 1, s: 'b.js' }, o: [{ o: 'img', src: GIF('A') }] }])], c: [lot(1, [{ t: '2026-01-01T00:00:00Z', no: 'Fini.', a: { m: '', x: 'c', n: 1, s: 'c.js' }, o: [] }])] };
   p.on('pageerror', e => erreurs.push(e.message));
   p.on('request', r => !/\/centre\/|essai\/|^data:|^blob:/.test(r.url()) && dehors.push(r.url()));
   await p.addInitScript(() => {
@@ -32,7 +32,7 @@ async function essai(nav, url, appareil) {
   await c.route('**/essai/**', r => {
     const u = r.request().url().split('?')[0].split('/essai/')[1],
       m = /^(\w+)\/(\d+)\.json$/.exec(u),
-      j = u === 'fiche.json' ? [...F].sort((a, b) => (a.heure < b.heure ? 1 : -1))[0] : u === 'fiches.json' ? F.map(f => f.session) : /^fiches\//.test(u) ? F.find(f => u === 'fiches/' + f.session + '.json') : m && L[m[1]][m[2] - 1];
+      j = u === 'memoire.json' ? { heure: ici(), d: JSON.stringify([{ titre: 'Fiche de A', chantier: 'Chantier a', etat: 'fini', ou: 'La porte est peinte.', suite: 'Peindre le toit.', refuse: ['Le vert.'], maj: ici() }, { titre: 'Projet rangé', etat: 'attend', ou: 'Prêt.', maj: ici() }]) } : u === 'fiche.json' ? [...F].sort((a, b) => (a.heure < b.heure ? 1 : -1))[0] : u === 'fiches.json' ? F.map(f => f.session) : /^fiches\//.test(u) ? F.find(f => u === 'fiches/' + f.session + '.json') : m && L[m[1]][m[2] - 1];
     return j ? r.fulfill({ json: j }) : r.fulfill({ status: 404 });
   });
   await p.goto(url, { waitUntil: 'commit' });
@@ -67,22 +67,31 @@ async function essai(nav, url, appareil) {
   const cdp = await p.context().newCDPSession(p),
     doigts = (type, ...P) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: P.map(([x, y], id) => ({ x, y, id })) }),
     [mx, my] = ou,
-    nomsVus = () => p.evaluate(() => [...document.querySelectorAll('.bulnom.vu')].map(e => e.textContent + '|' + Math.round(e.getBoundingClientRect().left)));
+    coeur = () => p.evaluate(() => Math.round(document.querySelector('#synapse').getBoundingClientRect().left));
   await doigts('touchStart', [mx, my - 25], [mx, my + 25]);
   for (let i = 1; i < 9; i++) await doigts('touchMove', [mx, my - 25 - i * 4], [mx, my + 25 + i * 4]);
   await doigts('touchEnd');
   dit('deux doigts : on zoome, les panneaux s’effacent', await p.evaluate(() => document.querySelector('#dicmur').classList.contains('pres')));
   await attend('un nom de dossier se lit', () => [...document.querySelectorAll('.bulnom.dossier.vu')].some(e => e.textContent.endsWith('/')));
   await attend('un nom de fichier se lit', () => [...document.querySelectorAll('.bulnom.fixe.vu:not(.dossier)')].some(e => /\.js$/.test(e.textContent)), null, 9000);
-  const avantGlisse = await nomsVus();
+  const avantGlisse = await coeur();
   await doigts('touchStart', [mx, my]);
   for (let i = 1; i < 5; i++) await doigts('touchMove', [mx - i * 12, my]);
   await p.waitForTimeout(150);
-  const apresGlisse = await nomsVus();
+  const apresGlisse = await coeur();
   await doigts('touchEnd');
-  dit('un doigt déplace', avantGlisse.some(a => apresGlisse.some(b => a.split('|')[0] === b.split('|')[0] && a.split('|')[1] - b.split('|')[1] > 25)), [avantGlisse, apresGlisse]);
+  dit('un doigt déplace', avantGlisse - apresGlisse > 40 && avantGlisse - apresGlisse < 56, [avantGlisse, apresGlisse]);
   await p.locator('#packs button').first().tap();
   await attend('« En direct » recadre', () => !document.querySelector('#dicmur').classList.contains('pres'));
+  const mil = [vw.width / 2, vw.height / 2 + 30];
+  await p.waitForTimeout(700);
+  await doigts('touchStart', [mil[0], mil[1] - 40], [mil[0], mil[1] + 40]);
+  for (let i = 1; i < 6; i++) await doigts('touchMove', [mil[0], mil[1] - 40 - i * 5], [mil[0], mil[1] + 40 + i * 5]);
+  await doigts('touchEnd');
+  await attend('sa mémoire est une bulle, avec son nom', () => [...document.querySelectorAll('.bulnom.memoire.vu')].some(e => /Fiche de A|Projet rangé/.test(e.textContent)));
+  await p.waitForTimeout(400);
+  await p.locator('#packs button').first().tap();
+  await p.waitForFunction(() => !document.querySelector('#dicmur').classList.contains('pres'));
   await p.waitForTimeout(500);
   const pa = p.locator('.diccarte', { hasText: 'Chantier a' }),
     r0 = await pa.boundingBox(),
@@ -104,6 +113,16 @@ async function essai(nav, url, appareil) {
   await pack(0).tap();
   dit('« En direct » les ramène tous', (await titres()).length === 3, await titres());
   await p.waitForTimeout(900);
+  // le suivi : tous les chantiers, leur état, le prochain pas (vide s'il n'est pas connu) ; une fiche de mémoire se lit
+  await p.locator('.suivi').tap();
+  await p.waitForSelector('#feuille');
+  const suivi = await p.evaluate(() => [...document.querySelectorAll('.feuligne')].map(e => e.innerText.replace(/\n+/g, ' | ')));
+  dit('le suivi : chacun son état et son prochain pas', suivi.length === 5 && suivi.includes('Chantier a | En cours | Prochain pas : Peindre le toit.') && suivi.includes('Chantier b | Attend ta décision | Question : Je publie ?') && suivi.includes('Projet rangé | Attend ta décision') && suivi.includes('Chantier c | Fini'), suivi);
+  await p.locator('.feuligne', { hasText: 'Chantier a' }).tap();
+  dit('la fiche se lit', /La porte est peinte\.[\s\S]*Refusé[\s\S]*Le vert\./.test(await p.locator('#feuille').innerText()));
+  await p.locator('.feuretour').tap();
+  await p.locator('.feuretour').tap();
+  dit('retour au cerveau', !(await p.locator('#feuille').count()));
   // du code et un film arrivent : lettre par lettre, et l'image bouge
   const suite = Array.from({ length: 30 }, (_, i) => 'ligne' + i + ' = ' + i + ';').join('\n');
   L.a.push(lot(2, [{ t: ici(), a: { m: '', x: suite, n: 30, s: 'suite.js' }, o: [] }, { t: ici(), no: 'La page bouge.', o: [{ o: 'img', src: GIF('A'), film: [GIF('A'), GIF('B'), GIF('C'), GIF('D')], pas: 80 }] }]));
@@ -199,7 +218,7 @@ async function essai(nav, url, appareil) {
   await attend('un nouveau chantier apparaît tout seul', () => document.querySelectorAll('.diccarte').length === 4 && /Tout nouveau/.test(document.querySelector('#dicc').textContent));
   // une question avec sa vidéo et ses choix : elle s'ouvre seule, une fois ; répondue, elle s'en va
   L.d.push(lot(1, [0, 1].map(i => ({ t: ici(), o: [{ o: 'vm', id: 'z', i, d: 'AAAA' }] }))), lot(2, [{ t: ici(), o: [{ o: 'img', src: GIF('A') }, { o: 'dem', id: 'z', n: 2, q: 'A ou B ?', choix: [{ titre: 'A · Un', texte: 'Le premier.' }, { titre: 'B · Deux', texte: 'Le second.' }], conseil: 2 }] }]));
-  Object.assign(F[3], { etat: 'attend', pense: 'A ou B ?', n: 2, heure: ici() });
+  Object.assign(F[4], { etat: 'attend', pense: 'A ou B ?', n: 2, heure: ici() });
   await attend('la question s’ouvre seule, avec sa vidéo et ses choix', () => ((d = document.querySelector('#demande')) => d && d.offsetHeight === innerHeight && /^blob:/.test(d.querySelector('video').src) && d.querySelector('video').poster && d.querySelector('h2').textContent === 'A ou B ?' && d.querySelectorAll('li').length === 2 && /Deux.*conseil.*second/.test(d.querySelectorAll('li')[1].textContent) && /voix/.test(d.textContent))());
   await p.waitForTimeout(300);
   await p.locator('#demande .demtete button').first().tap();
@@ -207,7 +226,7 @@ async function essai(nav, url, appareil) {
   dit('« Tout voir » la ferme, elle ne revient pas seule', await p.evaluate(() => !document.querySelector('#demande') && document.querySelector('#direct').classList.contains('centre')));
   await p.locator('.diccarte', { hasText: 'Tout nouveau' }).locator('.diccouvrir').tap();
   await attend('toucher son panneau la rouvre', () => document.querySelector('#demande'));
-  Object.assign(F[3], { etat: 'pense', pense: '', heure: ici() });
+  Object.assign(F[4], { etat: 'pense', pense: '', heure: ici() });
   await attend('répondue, elle s’en va', () => !document.querySelector('#demande'));
   await p.locator('.diccarte', { hasText: 'Chantier b' }).locator('.diccouvrir').tap();
   await attend('une question simple s’ouvre aussi en grand', () => ((d = document.querySelector('#demande')) => d && d.querySelector('h2').textContent === 'Je publie ?' && d.querySelector('img'))());
@@ -249,12 +268,12 @@ async function essai(nav, url, appareil) {
   F.push({ session: 'e', titre: 'chantier C ', qui: 'Claude', etat: 'encours', pense: '', n: 0, heure: ici() });
   L.e = [];
   await attend('le même travail garde un seul panneau', () => ((T = [...document.querySelectorAll('.diccarte')].map(e => e.textContent)) => T.length === 4 && T.some(t => /chantier C/.test(t)) && !T.some(t => /Chantier c/.test(t)))());
-  Object.assign(F[3], { range: 1, heure: ici() });
+  Object.assign(F[4], { range: 1, heure: ici() });
   await p.waitForTimeout(1100);
   F.find(f => f.session === 'e').heure = ici();
   await attend('un chantier rangé quitte l’écran', () => document.querySelectorAll('.diccarte').length === 3 && !/Tout nouveau/.test(document.querySelector('#dicc').textContent));
-  delete F[3].range;
-  F[3].heure = ici();
+  delete F[4].range;
+  F[4].heure = ici();
   await attend('il revient quand on y retravaille', () => /Tout nouveau/.test(document.querySelector('#dicc').textContent));
   // « En direct » se trie seul : un chantier validé depuis plus de dix minutes n'est plus que dans son pack, et revient s'il reprend
   const e2 = F.find(f => f.session === 'e');
@@ -268,8 +287,7 @@ async function essai(nav, url, appareil) {
   await p.evaluate(() => ((n = Date.now) => (Date.now = () => n() + 11 * 6e4))());
   await attend('dix minutes après, il sort de « En direct »', () => !/Atelier C/.test(document.querySelector('#dicc').textContent));
   // Synapse : toujours là, sans panneau ; il réagit au micro, seulement après un toucher ; son nom ouvre son direct
-  F.push({ session: 'moi', titre: 'Centre de contrôle', qui: 'Claude', etat: 'enligne', pense: '', n: 0, heure: new Date(Date.now() + 1000).toISOString() });
-  L.moi = [];
+  F.find(f => f.session === 'moi').heure = new Date(Date.now() + 1000).toISOString();
   await attend('Synapse est là, au repos, sans panneau', () => /Synapse\s*Au repos/.test((document.querySelector('#synapse:not([hidden])') || {}).innerText) && !/Synapse|Centre de/.test(document.querySelector('#dicc').textContent));
   await p.locator('.synoreille').tap();
   await attend('l’oreille : il écoute', () => /T’écoute/.test(document.querySelector('#synapse').textContent));
