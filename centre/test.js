@@ -53,7 +53,26 @@ async function essai(nav, url, appareil) {
     v1 = await vive();
   await p.waitForTimeout(200);
   dit('la sphère vit', v1 !== (await vive()));
-  // les packs : « Jeu » ne garde que ce qui vient de l'Atelier, « Tout » ramène tout le monde, un pack vide ne se montre pas
+  // le cerveau : un fichier lu devient une bulle et son nom s'affiche ; toucher la bulle ouvre le direct de son chantier ; un panneau se rétrécit et reste ainsi
+  F[0].lus = JSON.stringify([[ici(), 'carte.js']]);
+  F[0].heure = ici();
+  await attend('ce que Claude lit se voit, par son nom', () => [...document.querySelectorAll('.bulnom.vu')].some(e => e.textContent === 'lit carte.js'), null, 12000);
+  const ou = await p.evaluate(() => ((r = [...document.querySelectorAll('.bulnom.vu')].find(e => e.textContent === 'lit carte.js').getBoundingClientRect()) => [r.left + r.width / 2, r.top - 9])());
+  await p.touchscreen.tap(...ou);
+  await attend('toucher la bulle ouvre son direct', () => !document.querySelector('#direct').classList.contains('centre') && /Chantier a/.test(document.querySelector('.ditete').textContent));
+  await p.locator('#dictout').tap();
+  await p.waitForTimeout(500);
+  const pa = p.locator('.diccarte', { hasText: 'Chantier a' }),
+    r0 = await pa.boundingBox(),
+    coin = await pa.locator('.dicccoin').boundingBox(),
+    sg = (await pa.getAttribute('data-cote')) === 'g' ? 1 : -1;
+  await p.mouse.move(coin.x + 22, coin.y + 22);
+  await p.mouse.down();
+  await p.mouse.move(coin.x + 22 - sg * 6, coin.y + 2, { steps: 4 });
+  await p.mouse.up();
+  const r1 = await pa.boundingBox();
+  dit('le coin rétrécit le panneau, et c’est gardé', r1.width < r0.width - 3 && r1.height < r0.height - 20 && (await p.evaluate(() => Object.keys(JSON.parse(localStorage['centre.tailles'])).length === 1)), [r0, r1]);
+  // les packs : « Jeu » ne garde que ce qui vient de l'Atelier, « En direct » ramène tout le monde, un pack vide ne se montre pas
   const pack = i => p.locator('#packs button').nth(i),
     titres = () => p.evaluate(() => [...document.querySelectorAll('.diccarte .diccn b')].map(b => b.textContent));
   dit('un bouton par pack rempli', (await pack(1).isVisible()) && !(await pack(2).isVisible()));
@@ -61,7 +80,7 @@ async function essai(nav, url, appareil) {
   dit('le pack Jeu : son seul chantier', (await titres()).join() === 'Chantier c', await titres());
   await p.waitForTimeout(700);
   await pack(0).tap();
-  dit('« Tout » les ramène tous', (await titres()).length === 3, await titres());
+  dit('« En direct » les ramène tous', (await titres()).length === 3, await titres());
   await p.waitForTimeout(900);
   // du code et un film arrivent : lettre par lettre, et l'image bouge
   const suite = Array.from({ length: 30 }, (_, i) => 'ligne' + i + ' = ' + i + ';').join('\n');
@@ -116,11 +135,10 @@ async function essai(nav, url, appareil) {
   await p.waitForTimeout(600);
   await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('.diccouvrir').tap();
   await attend('rouvert : le direct, à la dernière étape, avec son image', () => document.querySelector('#dichdir').classList.contains('on') && +document.querySelector('#dichk').value === 4 && !document.querySelector('#dichimg').hidden && document.querySelector('#diattente').hidden);
-  dit('le code et le texte ne cachent pas l’image', await p.evaluate(() => {
-    const R = s => document.querySelector(s).getBoundingClientRect(),
-      i = R('#dichimg');
-    return i.width > 100 && i.height > 100 && ['#dicode', '#dinote', '#dictout'].every(s => ((r = R(s)) => !r.width || i.right <= r.left || r.right <= i.left || i.bottom <= r.top || r.bottom <= i.top)());
-  }));
+  dit('l’image remplit l’écran', await p.evaluate(() => ((i = document.querySelector('#dichimg').getBoundingClientRect()) => i.width >= innerWidth - 1 && i.height >= innerHeight - 1)()));
+  await p.touchscreen.tap(l ? 200 : 195, vw.height * 0.55);
+  await attend('toucher l’image : elle seule', () => +getComputedStyle(document.querySelector('#dictout')).opacity === 0);
+  await p.touchscreen.tap(l ? 200 : 195, vw.height * 0.55);
   await p.locator('#dictout').tap();
   await p.waitForTimeout(600);
   await p.locator('.diccarte', { hasText: 'Chantier c' }).locator('.diccouvrir').tap();

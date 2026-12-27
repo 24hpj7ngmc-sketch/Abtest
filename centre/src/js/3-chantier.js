@@ -703,6 +703,8 @@ function construireChantier() {
   const im = cree('img', 'dichimg');
   im.id = 'dichimg';
   im.alt = 'Image de l’étape';
+  // toucher l'image : elle seule, sans texte ni boutons ; retoucher les ramène
+  im.addEventListener('click', () => $('#direct').classList.toggle('nu'));
   im.hidden = true;
   // rien à montrer encore : on le dit, au lieu d'un fond vide
   const at = cree('p', '', 'La première image arrive…');
@@ -719,7 +721,7 @@ function construireChantier() {
 // le code et le texte, deux bulles en plein écran (25/12, sa demande) : on les déplace au doigt (le code par son titre), leur coin
 // change leur taille ; places et tailles gardées à part debout (d) et couché (c). Hors du plein écran, le code reprend sa place dans l'onglet
 function bullesChantier() {
-  const cle = 'centre.direct.bulles',
+  const cle = 'centre.direct.bulles2',
     p = $('#direct'),
     B = { code: $('#dicode'), note: $('#dinote') },
     coin = {},
@@ -737,8 +739,9 @@ function bullesChantier() {
     },
     depart = (n, E) => {
       if (sens() === 'c') {
-        const x = innerWidth / 2;
-        return n === 'note' ? { x, y: E.h + 10, w: E.d - x - 10, h: 92 } : { x, y: E.h + 108, w: E.d - x - 10, h: E.o - E.h - 116 };
+        // l'écran travaillé remplit tout : elles restent petites, posées dans les coins de droite
+        const w = Math.min(290, (E.d - E.g) * 0.36);
+        return n === 'note' ? { x: E.d - w - 10, y: E.h + 10, w, h: 62 } : { x: E.d - w - 10, y: E.o - 128, w, h: 118 };
       }
       const w = E.d - E.g - 20;
       return n === 'note' ? { x: E.g + 10, y: E.o - 91, w, h: 83 } : { x: E.g + 10, y: E.h + 66, w, h: 134 };

@@ -96,17 +96,12 @@ function filmerDans(im, s, now) {
   const u = imageFilm(g, now);
   if (im.src !== u) im.src = u;
 }
-// la page photographiée se met dans l'espace que le code et le texte laissent libre : rien ne la cache
+// la page photographiée remplit l'écran (27/12, « il reste tout petit ») ; tenue dans l'autre sens que le téléphone, elle se montre entière
 function rangerImage() {
-  const z = CH.P.length ? null : placeLibre(),
-    cle = z ? [z.x - z.w / 2 + 6, z.y - z.h / 2 + 4, z.w - 12, z.h - 8].map(Math.round).join() : '';
-  for (const s of ['#dichimg', '#diattente']) {
-    const e = $(s);
-    if (e._place === cle) continue;
-    e._place = cle;
-    const [x, y, w, h] = cle.split(',');
-    Object.assign(e.style, cle ? { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto' } : { left: '', top: '', width: '', height: '', right: '', bottom: '' });
-  }
+  const im = $('#dichimg'),
+    r = im.naturalWidth / im.naturalHeight / (innerWidth / innerHeight),
+    f = r > 0.75 && r < 1.33 ? 'cover' : 'contain';
+  if (im.style.objectFit !== f) im.style.objectFit = f;
 }
 let filmDe = null;
 function vivreChantiers(now) {

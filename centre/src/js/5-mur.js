@@ -152,6 +152,7 @@ function disposerCentre() {
   p.classList.add('plusieurs');
   if (mur !== CC.on || (s && s !== CC.ici)) {
     CC.on = mur;
+    p.classList.remove('nu');
     p.classList.toggle('centre', mur);
     clearInterval(CH.plume);
     if (s) {
@@ -217,8 +218,10 @@ function tuileChantier(s) {
   im.hidden = c.hidden = true;
   n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''), cree('span', 'diccduree', ''));
   c.append(cree('b', '', ''), cree('pre', '', ''));
-  el.append(cree('div', 'diccfond'), toile, im, n, c, ouvrir);
+  const coin = cree('span', 'dicccoin');
+  el.append(cree('div', 'diccfond'), toile, im, n, c, ouvrir, coin);
   glisserCarteChantier(ouvrir, el);
+  taillerPanneau(coin, el, s);
   CC.vues.observe(el);
   return t;
 }
@@ -273,6 +276,7 @@ function majTuile(s) {
     // sans 3D, la dernière photo reste ; avec, elle laisse la 3D revenir
     img = CH.P.length ? (g && g.img && performance.now() - CH.tImg < 6000 ? g.img : '') : vus.reduce((x, y) => y.img || x, ''),
     mettre = (n, x) => n.textContent !== x && (n.textContent = x);
+  t.el.style.setProperty('--c', couleurDe(f.titre || 'Chantier'));
   t.el.dataset.etat = CH.reseau === 'horsligne' ? 'pause' : et;
   mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : et === 'encours' ? rythmeChantier(s) : et === 'enligne' ? valideLe(f) : ETATS_CC[et]);
   mettre(t.n.children[1], f.titre || 'Chantier');
@@ -394,7 +398,67 @@ function placerPanneaux() {
       h = 6 / n,
       k = i >> 1;
     el.style.gridArea = `${1 + k * h} / ${i % 2 ? 3 : 1} / span ${h}`;
-    el.dataset.n = n;
     el.dataset.cote = i % 2 ? 'd' : 'g';
+    poserTaille(el, n);
   });
 }
+// ---------------------------------------------------------------- la taille d'un panneau (27/12) : son coin, côté cerveau, se tire. Elle est
+// gardée par chantier, à part dans un pack et téléphone debout. l : sa largeur (1 = celle prévue) ; h : la part de sa place en hauteur.
+const TAILLES = { cle: 'centre.tailles' };
+function taillesGardees() {
+  try {
+    return JSON.parse(localStorage.getItem(TAILLES.cle)) || {};
+  } catch (_) {
+    return {};
+  }
+}
+const cleTaille = s => (CC.pack ? 'p' : 't') + (innerHeight > innerWidth ? 'd ' : 'c ') + (champChantier(s, 'fiche').titre || s);
+const sessionDe = el => ([...CC.tous].find(([, e]) => e.tuile && e.tuile.el === el) || [])[0];
+function poserTaille(el, n) {
+  const debout = innerHeight > innerWidth,
+    s = sessionDe(el),
+    // dans un pack il y en a peu : ils restent petits d'office, la place va à la maquette
+    t = (s && taillesGardees()[cleTaille(s)]) || (CC.pack && n === 1 && !debout ? { l: 0.94, h: 0.48 } : { l: 1, h: 1 }),
+    haut = (($('#dicc').clientHeight - 20) / n) * t.h;
+  el._n = n;
+  el._t = t;
+  el.style.width = t.l === 1 ? '' : `calc(var(--pan)*${t.l.toFixed(3)})`;
+  el.style.height = t.h === 1 ? '' : `calc(${(t.h * 100).toFixed(1)}% - 8px)`;
+  // petit : l'image à gauche, le texte à droite ; grand : le texte par-dessus l'image
+  el.dataset.n = debout ? n : haut > 235 ? 1 : haut > 140 ? 2 : 3;
+  SPH.large = null;
+}
+function taillerPanneau(coin, el, s) {
+  let g = null;
+  coin.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) return;
+    e.stopPropagation();
+    coin.setPointerCapture(e.pointerId);
+    CC.prise = true;
+    g = { id: e.pointerId, x: e.clientX, y: e.clientY, w: el.offsetWidth, h: el.offsetHeight, place: ($('#dicc').clientHeight - 20) / el._n };
+    el.classList.add('taille');
+  });
+  coin.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    const pan = parseFloat(getComputedStyle($('#dicc')).gridTemplateColumns),
+      // il est centré dans sa place : tirer d'un point en bas l'agrandit de deux
+      w = Math.max(104, Math.min(innerWidth * 0.42, g.w + (e.clientX - g.x) * (el.dataset.cote === 'g' ? 1 : -1))),
+      h = Math.max(84, Math.min(g.place - 8, g.h + (e.clientY - g.y) * 2)),
+      T = taillesGardees();
+    T[cleTaille(s)] = { l: w / pan, h: Math.min(1, (h + 8) / g.place) };
+    try {
+      localStorage.setItem(TAILLES.cle, JSON.stringify(T));
+    } catch (_) {}
+    poserTaille(el, el._n);
+  });
+  const fin = e => {
+    if (!g || e.pointerId !== g.id) return;
+    g = null;
+    CC.prise = null;
+    el.classList.remove('taille');
+  };
+  coin.addEventListener('pointerup', fin);
+  coin.addEventListener('pointercancel', fin);
+}
+// téléphone tourné : chaque sens a ses tailles
+addEventListener('resize', () => $('#dicc') && placerPanneaux());

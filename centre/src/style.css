@@ -1,5 +1,5 @@
 /* Centre de contrôle. Le bas de la feuille vient du Direct de l'Atelier (26/12) ; la sphère et le mur sont ici. */
-:root{color-scheme:dark;--sat:env(safe-area-inset-top);--a-bg:#030806;--a-s1:#0a1410;--a-s2:#11201a;--a-s3:#1a3127;--a-bd:#1b3529;--a-tx:#e9f7ef;--a-tx2:#96b5a5;--a-tx3:#66877a;--a-ac:#34e07f}
+:root{color-scheme:dark;--sat:env(safe-area-inset-top);--a-bg:#04070f;--a-s1:#0a1120;--a-s2:#121b2e;--a-s3:#1c2942;--a-bd:#1f2d47;--a-tx:#eef3ff;--a-tx2:#9fb0cc;--a-tx3:#6d7f9e;--a-ac:#e6eeff}
 html.appli{--sat:calc(env(safe-area-inset-top) + min(20px, env(safe-area-inset-top)))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--a-bg);overflow:hidden;overscroll-behavior:none}
@@ -71,7 +71,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct .dicode pre{grid-column:1/3;min-height:36px;max-height:96px;margin:0;padding:2px 0 8px;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;color:var(--a-tx2);font:11.5px/1.55 ui-monospace,Menlo,monospace}
 #direct .dicode del,#direct .dicode ins{display:block;width:max-content;min-width:100%;box-sizing:border-box;padding:0 12px;text-decoration:none}
 #direct .dicode del{background:rgba(239,68,68,.16);color:#fca5a5}
-#direct .dicode ins{background:rgba(34,197,94,.13);color:#a7f3c0}
+#direct .dicode ins{background:rgba(34,197,94,.13);color:#cfe0ff}
 #direct .dichl{display:flex;gap:8px}
 #direct .dichl button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;font-weight:600}
 #direct .dichl button.on{border-color:var(--a-ac);color:var(--a-tx)}
@@ -138,14 +138,14 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct [data-etat=enligne] .diccetat::before{background:#34d399}
 #direct .dicck{position:absolute;left:8px;right:8px;bottom:8px;padding:7px 12px 8px;border-radius:13px;background:rgba(14,16,20,.86)}
 #direct .dicck b{display:block;font-size:12px;font-weight:650;line-height:18px}
-#direct .dicck pre{max-height:36px;margin:0;overflow:hidden;color:#a7f3c0;font:11.5px/18px ui-monospace,Menlo,monospace}
+#direct .dicck pre{max-height:36px;margin:0;overflow:hidden;color:#cfe0ff;font:11.5px/18px ui-monospace,Menlo,monospace}
 #direct .diccarte.sans .dicck pre{max-height:126px}
 /* le code tapé sous les yeux : les longues lignes reviennent à la ligne, pour voir chaque lettre arriver */
 #direct .dicode :is(ins,del,pre>span:not(.divient)){width:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 #direct .dicck pre{white-space:pre-wrap;overflow-wrap:anywhere}
 #direct .dicck ins{text-decoration:none}
 #direct .dicck del{color:#fca5a5;text-decoration:none}
-#direct pre.tape>:last-child::after{content:"";display:inline-block;width:.55em;height:1.15em;margin-left:1px;background:#a7f3c0;vertical-align:-.22em}
+#direct pre.tape>:last-child::after{content:"";display:inline-block;width:.55em;height:1.15em;margin-left:1px;background:#cfe0ff;vertical-align:-.22em}
 #direct .diccouvrir{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;touch-action:pan-y}
 #direct .diccprise{position:absolute;right:4px;top:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#d6dae3;touch-action:none;cursor:grab}
 #direct.chantier.plusieurs:not(.centre) .dictout{position:absolute;z-index:7;right:calc(10px + env(safe-area-inset-right));top:6px;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:14px;background:rgba(38,43,54,.92);color:var(--a-tx);font-size:13.5px;font-weight:600}
@@ -168,7 +168,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 /* le centre : la sphère au milieu, un panneau par chantier à gauche et à droite, rien en bas. Pensé couché, utilisable debout. */
 #direct .dicentre #sphere{position:absolute;inset:0;width:100%;height:100%;border-radius:0;overflow:hidden;background:none}
 #sphere canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#direct #sphere .diccht{position:absolute;left:50%;top:max(10px,var(--sat));transform:translateX(-50%);display:block;width:calc(100% - 2*var(--pan) - 36px - env(safe-area-inset-left) - env(safe-area-inset-right));min-height:0;padding:0;text-align:center;text-shadow:0 0 10px #030806,0 0 4px #030806}
+#direct #sphere .diccht{position:absolute;left:50%;top:max(10px,var(--sat));transform:translateX(-50%);display:block;width:calc(100% - 2*var(--pan) - 36px - env(safe-area-inset-left) - env(safe-area-inset-right));min-height:0;padding:0;text-align:center;text-shadow:0 0 10px #04070f,0 0 4px #04070f}
 #direct #sphere .diccht>b{display:block;font-size:16px;font-weight:650}
 #direct #sphere .diccht>span{display:block;font-size:13px}
 #direct #sphere{touch-action:none}
@@ -177,16 +177,16 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct #dit span{color:var(--a-tx);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #direct .dicentre{--pan:clamp(200px,29vw,360px)}
 #direct .dicentre .dicc{position:absolute;inset:0;display:grid;grid-template-columns:var(--pan) minmax(0,1fr) var(--pan);grid-template-rows:repeat(6,minmax(0,1fr));gap:0;margin:0;padding:max(10px,var(--sat)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:visible;pointer-events:none;touch-action:none}
-#direct .dicentre .diccarte{min-height:0;margin:4px 0;border-radius:18px;background:rgba(9,20,15,.86);box-shadow:inset 0 0 0 1px rgba(52,224,127,.22);pointer-events:auto}
+#direct .dicentre .diccarte{min-height:0;margin:4px 0;border-radius:18px;background:rgba(9,15,28,.86);box-shadow:inset 0 0 0 1px rgba(140,170,230,.22);pointer-events:auto}
 #direct .dicentre .diccarte.tenue{box-shadow:0 0 0 2px var(--a-ac),0 18px 40px rgba(0,0,0,.6)}
 #direct .dicentre .diccarte[data-etat=attend]{box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.75)}
 #direct .diccouvrir{touch-action:none}
-#direct .diccn{padding-right:14px;padding-bottom:22px;background:linear-gradient(rgba(3,10,7,.94),rgba(3,10,7,.8) 70%,rgba(3,10,7,0))}
+#direct .diccn{padding-right:14px;padding-bottom:22px;background:linear-gradient(rgba(4,8,18,.94),rgba(4,8,18,.8) 70%,rgba(4,8,18,0))}
 #direct .diccn b{font-size:15.5px}
-#direct .dicck{background:rgba(3,10,7,.86)}
+#direct .dicck{background:rgba(4,8,18,.86)}
 #direct .dicck pre{max-height:54px}
 #direct .dicck b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#direct .dicentre .diccarte[data-etat=encours]{box-shadow:inset 0 0 0 1.5px var(--a-ac),0 0 22px rgba(52,224,127,.28)}
+#direct .dicentre .diccarte[data-etat=encours]{box-shadow:inset 0 0 0 1.5px var(--a-ac),0 0 22px rgba(140,170,230,.28)}
 #direct .diccarte.sans .dicck pre{max-height:90px}
 @media (orientation:landscape) and (max-height:620px){
   /* à deux ou trois du même côté : le visuel à gauche, le texte et le code à droite */
@@ -228,7 +228,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #demande ul{list-style:none;margin:0;padding:0}
 #demande li{padding:10px 0;border-top:1px solid var(--a-bd)}
 #demande li b{display:block;font-size:16px;font-weight:650}
-#demande li span{display:block;margin-top:2px;color:#c5dccf;font-size:14.5px;line-height:1.4}
+#demande li span{display:block;margin-top:2px;color:#c3d0e6;font-size:14.5px;line-height:1.4}
 #demande li em{margin-left:9px;color:var(--a-ac);font-size:13.5px;font-style:normal;font-weight:600}
 #demande .demvoix{margin:0;padding:12px 0 0;border-top:1px solid var(--a-bd);color:var(--a-tx2);font-size:14px}
 #direct.chantier>#demande.sansvue{grid-template-columns:minmax(0,1fr)}
@@ -274,46 +274,46 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct .dioutils #diouvrir[hidden]{display:none}
 
 /* le temps de travail (26/12) : sous le titre debout, au bas de l'image couché ; plein pour celui qui a le plus tourné */
-#direct .diccduree{display:table;margin-top:4px;padding:2px 8px;border-radius:9px;background:rgba(3,20,11,.82);color:#a7f3c0;font-size:12px;font-weight:700;line-height:16px;white-space:nowrap}
+#direct .diccduree{display:table;margin-top:4px;padding:2px 8px;border-radius:9px;background:rgba(3,20,11,.82);color:#cfe0ff;font-size:12px;font-weight:700;line-height:16px;white-space:nowrap}
 #direct .diccduree:empty{display:none}
-#direct .diccduree.plus{background:#a7f3c0;color:#052e16}
+#direct .diccduree.plus{background:#cfe0ff;color:#052e16}
 @media (orientation:landscape){#direct .diccarte:not(.sans) .diccn{bottom:0}#direct .diccarte:not(.sans) .diccduree{position:absolute;left:calc(-66.67% + 7px);bottom:6px;margin:0}#direct .diccarte[data-n="3"][data-etat=enligne]:not(.sans)::after{top:40%}}
 @media (orientation:portrait){#direct .diccarte[data-n="3"][data-etat=enligne]::after{top:calc(100% - 34px);width:50px;height:50px;margin:-25px}}
 @media (orientation:landscape){#direct .diccarte.sans .diccduree{position:absolute;right:8px;top:8px;margin:0}#direct .diccarte.sans[data-etat=enligne]::after{top:64%}}
 
 /* le nouveau visage (27/12) : panneaux penchés vers la sphère (en 2D : la vraie perspective rendait le texte flou), packs, lumière qui court autour de ce qui travaille */
-@property --a-ac{syntax:"<color>";inherits:true;initial-value:#34e07f}
-#direct .dicentre{--pan:clamp(200px,calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right))*.29),360px);background:#020605;transition:--a-ac .9s}
+@property --a-ac{syntax:"<color>";inherits:true;initial-value:#e6eeff}
+#direct .dicentre{--pan:clamp(200px,calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right))*.29),360px);background:#04070f;transition:--a-ac .9s}
 #direct #sphere .diccht{z-index:1}
 #direct #sphere .diccht>b,#direct #sphere .diccht>span{display:inline;font-size:14px;letter-spacing:-.005em}
 #direct #sphere .diccht>span::before{content:"· ";margin-left:3px}
 #direct #dit{margin-top:45px}
 #direct #dit b{transition:color .6s}
-#direct #packs{position:absolute;z-index:3;left:50%;top:calc(max(10px,var(--sat)) + 18px);transform:translateX(-50%);display:flex;gap:3px;filter:drop-shadow(0 2px 8px #020605)}
-#direct #packs button{position:relative;display:flex;align-items:center;gap:5px;height:44px;padding:0 11px;color:#c9dcd2;font-size:14px;font-weight:600;white-space:nowrap;transition:color .3s}
-#direct #packs button::before{content:"";position:absolute;z-index:-1;inset:7px 0;border-radius:15px;background:rgba(6,16,13,.82);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 34%,transparent);transition:background .35s,box-shadow .35s}
+#direct #packs{position:absolute;z-index:3;left:50%;top:calc(max(10px,var(--sat)) + 18px);transform:translateX(-50%);display:flex;gap:3px;filter:drop-shadow(0 2px 8px #04070f)}
+#direct #packs button{position:relative;display:flex;align-items:center;gap:5px;height:44px;padding:0 11px;color:#cbd8ef;font-size:14px;font-weight:600;white-space:nowrap;transition:color .3s}
+#direct #packs button::before{content:"";position:absolute;z-index:-1;inset:7px 0;border-radius:15px;background:rgba(8,14,27,.82);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 34%,transparent);transition:background .35s,box-shadow .35s}
 #direct #packs i{color:var(--c);font-style:normal;font-size:12.5px;font-variant-numeric:tabular-nums}
 #direct #packs [aria-pressed=true]{color:#04100b}
 #direct #packs [aria-pressed=true]::before{background:var(--c);box-shadow:0 0 22px color-mix(in srgb,var(--c) 55%,transparent)}
 #direct #packs [aria-pressed=true] i{color:rgba(4,16,11,.66)}
-#direct #packs .attend::after{content:"";position:absolute;right:3px;top:7px;width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 2px #020605}
+#direct #packs .attend::after{content:"";position:absolute;right:3px;top:7px;width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 2px #04070f}
 #direct .dicentre .diccarte,#direct .dicentre .diccarte[data-etat]{background:none;box-shadow:0 14px 34px rgba(0,0,0,.45);border-radius:20px}
 #direct .dicentre .diccarte[data-cote=g]{transform:skewY(1.5deg)}
 #direct .dicentre .diccarte[data-cote=d]{transform:skewY(-1.5deg)}
 #direct .dicentre .diccarte.tenue{box-shadow:0 0 0 2px var(--a-ac),0 22px 46px rgba(0,0,0,.65)}
 /* le liseré est le fond, qui dépasse de 1,5 px ; en travail, une lumière en fait le tour (elle tourne, rien n'est redessiné) */
-#direct .dicentre .diccarte::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:760px;height:760px;margin:-380px;background:color-mix(in srgb,var(--a-ac) 34%,#0b1a15)}
-#direct .dicentre .diccarte[data-etat=encours]::before{background:conic-gradient(from 0deg,color-mix(in srgb,var(--a-ac) 22%,#08130f) 0 52%,var(--a-ac) 82%,#fff 90%,color-mix(in srgb,var(--a-ac) 22%,#08130f) 91%);animation:cctour 5s linear infinite}
+#direct .dicentre .diccarte::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:760px;height:760px;margin:-380px;background:color-mix(in srgb,var(--c) 42%,#0c1424)}
+#direct .dicentre .diccarte[data-etat=encours]::before{background:conic-gradient(from 0deg,color-mix(in srgb,var(--c) 26%,#0a1120) 0 52%,var(--c) 82%,#fff 90%,color-mix(in srgb,var(--c) 26%,#0a1120) 91%);animation:cctour 5s linear infinite}
 #direct .dicentre .diccarte[data-etat=attend]::before{background:#fbbf24}
-#direct .dicentre .diccarte[data-etat=enligne]::before{background:#34e07f}
+#direct .dicentre .diccarte[data-etat=enligne]::before{background:color-mix(in srgb,var(--c) 72%,#0c1424)}
 @keyframes cctour{to{transform:rotate(1turn)}}
-#direct .dicentre .diccfond{position:absolute;inset:1.5px;border-radius:18.5px;background:linear-gradient(150deg,#0d1f19,#050d0a 70%)}
-#direct .dicentre [data-etat=enligne] .diccfond{background:linear-gradient(150deg,#0f4a2c,#07281a 75%)}
+#direct .dicentre .diccfond{position:absolute;inset:1.5px;border-radius:18.5px;background:linear-gradient(150deg,#101a2e,#070c18 70%)}
+#direct .dicentre [data-etat=enligne] .diccfond{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 20%,#0c1424),#070c18 80%)}
 #direct .dicentre .diccarte>:is(img,canvas){inset:1.5px;width:calc(100% - 3px);height:calc(100% - 3px);border-radius:18.5px}
-#direct .dicentre .diccarte .dicck pre{color:color-mix(in srgb,var(--a-ac) 55%,#fff)}
-#direct .dicentre .diccarte .diccduree{background:rgba(3,12,9,.86);color:#dcefe5}
-#direct .dicentre .diccarte .diccduree.plus{background:#e9f7ef;color:#052e16}
-#direct .dicentre .diccarte[data-n="1"] .diccn{padding:14px 16px 0;border-radius:20px;background:linear-gradient(rgba(2,8,6,.95),rgba(2,8,6,.84) 74px,rgba(2,8,6,0) 142px)}
+#direct .dicentre .diccarte .dicck pre{color:color-mix(in srgb,var(--c) 50%,#fff)}
+#direct .dicentre .diccarte .diccduree{background:rgba(4,8,18,.86);color:#dfe8fa}
+#direct .dicentre .diccarte .diccduree.plus{background:#eef3ff;color:#0a1120}
+#direct .dicentre .diccarte[data-n="1"] .diccn{padding:14px 16px 0;border-radius:20px;background:linear-gradient(rgba(3,6,14,.95),rgba(3,6,14,.84) 74px,rgba(3,6,14,0) 142px)}
 #direct .dicentre .diccarte[data-n="1"] .diccn b{font-size:18px;letter-spacing:-.01em}
 #direct .dicentre .diccarte[data-n="1"] .dicck{left:9px;right:9px;bottom:9px;border-radius:13px}
 @media (orientation:landscape){
@@ -330,3 +330,33 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 @media (prefers-reduced-motion:reduce){#direct .dicentre .diccarte::before{animation:none!important}}
 @media (orientation:landscape) and (max-height:620px){#direct .dicentre .diccarte[data-n="3"][data-etat=enligne] .diccn b{-webkit-line-clamp:2}}
 @media (orientation:portrait){#direct .dicentre .diccarte[data-n="3"] .dicck b{display:none}#direct .dicentre .diccarte[data-n="3"] .dicck pre{max-height:36px}}
+/* couché, la place va au cerveau : les boutons disent déjà combien de chantiers */
+@media (orientation:landscape) and (max-height:620px){
+  #direct #packs{top:max(4px,calc(var(--sat) - 6px))}
+  #direct #sphere .diccht>:is(b,span){position:absolute;opacity:0}
+  #direct #dit{margin-top:36px}
+  #direct #dit span{font-size:14px}
+}
+/* régler la taille d'un panneau : son coin côté cerveau */
+#direct .dicentre .diccarte{align-self:center}
+#direct .dicentre .diccarte:not([style*="height"]){height:calc(100% - 8px)}
+#direct .dicentre .diccarte[data-cote=d]{justify-self:end}
+#direct .dicentre .diccarte:not([style*="width"]){width:var(--pan)}
+#direct .dicccoin{position:absolute;z-index:4;bottom:0;width:44px;height:44px;touch-action:none;cursor:nwse-resize}
+#direct [data-cote=g]>.dicccoin{right:0}
+#direct [data-cote=d]>.dicccoin{left:0;transform:scaleX(-1)}
+#direct .dicccoin::after{content:"";position:absolute;right:7px;bottom:7px;width:13px;height:13px;border:solid color-mix(in srgb,var(--c) 45%,#fff);border-width:0 2.5px 2.5px 0;border-radius:0 0 12px 0;opacity:.75}
+#direct .diccarte.taille{box-shadow:0 0 0 2px var(--c),0 18px 40px rgba(0,0,0,.6)}
+/* ce que Claude lit ou écrit, à côté de sa bulle */
+#direct .bulnom{position:absolute;left:0;top:0;z-index:2;max-width:190px;padding:2px 8px;border-radius:9px;background:rgba(4,8,18,.8);color:#eef3ff;font-size:12px;font-weight:600;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .35s}
+#direct .bulnom.vu{opacity:1}
+/* le coin d'un panneau de droite est à gauche : le temps de travail lui laisse la place */
+@media (orientation:landscape){#direct .diccarte[data-cote=d]:is([data-n="2"],[data-n="3"]):not(.sans) .diccduree{left:calc(-66.67% + 26px)}}
+#direct .diccarte .diccetat{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* un direct ouvert : l'écran travaillé remplit tout, le code et le texte sont posés dessus ; toucher l'image les cache (.nu) */
+#direct.plein.chantier:not(.centre) .divue{margin:0;border-radius:0}
+#direct .dichimg{pointer-events:auto;background:#04070f}
+#direct.plein.chantier :is(.dinote,.dicode){background-color:rgba(6,10,20,.88)}
+#direct.plein.chantier .ditete,#direct.plein.chantier .ditete::before{pointer-events:none}
+#direct.plein.chantier .ditete :is(button,a){pointer-events:auto}
+#direct.nu:not(.centre)>*:not(.divue,#demande){opacity:0;pointer-events:none!important}

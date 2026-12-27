@@ -127,6 +127,76 @@ def fichiers(chemins):
     return V
 
 
+class Lectures:
+    # où Claude va chercher (27/12) : les fichiers du dépôt qui s'ouvrent pendant qu'il travaille, par leur nom seulement (inotify). Rien n'est deviné :
+    # un outil qui ouvre tout d'un coup (recherche, tests) donne ses dossiers ; ce qu'il lit sur internet ou hors du dépôt ne se voit pas ici
+    SAUF = ('direct_blender.py', 'direct_guetteur.py', 'chantier.py')
+
+    def __init__(self, chemins):
+        import ctypes
+        self.fd, self.w, self.vus, self.envoi, self.L = -1, {}, {}, 0, []
+        racines = [c for c in chemins if os.path.isdir(c)]
+        try:
+            c = ctypes.CDLL(None)
+            self.fd = c.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
+            for racine in racines if self.fd >= 0 else []:
+                for d, S, _ in os.walk(racine):
+                    S[:] = [x for x in S if x[0] != '.' and x not in ('node_modules', '__pycache__', 'direct')]
+                    self.w[c.inotify_add_watch(self.fd, os.fsencode(d), 0x10)] = (d, racine)  # fermé après une simple lecture
+        except (OSError, AttributeError):
+            self.fd = -1
+
+    def nouvelles(self):
+        import struct
+        F = {}
+        while self.fd >= 0:
+            try:
+                b = os.read(self.fd, 65536)
+            except OSError:
+                break
+            i = 0
+            while i < len(b):
+                w, m, _, n = struct.unpack_from('iIII', b, i)
+                nom = b[i + 16:i + 16 + n].rstrip(b'\0').decode('utf-8', 'replace')
+                i += 16 + n
+                d, racine = self.w.get(w, ('', ''))
+                f = os.path.join(d, nom)
+                if not d or not nom.lower().endswith(TEXTE) or nom in self.SAUF or (nom.endswith('.html') and os.path.isdir(os.path.join(d, 'src'))):
+                    continue
+                try:
+                    # ce qu'il vient d'écrire part déjà comme une écriture
+                    if time.time() - os.path.getmtime(f) < 6:
+                        continue
+                except OSError:
+                    continue
+                F[f] = os.path.relpath(d, racine)
+        L = list(F) if len(F) <= 8 else sorted(set(F.values()), key=lambda d: -list(F.values()).count(d))[:4]
+        t = time.time()
+        for f in L:
+            x = os.path.basename(f) if f in F else f + '/'
+            if t - self.vus.get(x, 0) > 12:
+                self.vus[x] = t
+                self.L.append([maintenant(), x])
+        self.L = self.L[-14:]
+
+    def partir(self, sac):
+        # dans la fiche, pas dans les lots : l'historique garde le code et les images, et la base n'est écrite que toutes les 4 s au plus
+        if not self.L or time.time() - self.envoi < 4 or (self.envoi and self.L[-1][0] == self.dernier):
+            return False
+        with open(os.path.join(sac, 'lignes'), 'rb') as f:
+            f.seek(max(0, os.path.getsize(os.path.join(sac, 'lignes')) - 3000000))
+            F = [l for l in f.read().splitlines() if l[:1] == b'F']
+        try:
+            fiche = json.loads(F[-1][1:])
+        except (IndexError, ValueError):
+            return False
+        self.envoi, self.dernier = time.time(), self.L[-1][0]
+        if fiche.get('etat') not in ('encours', 'pense'):
+            return False
+        ajouter_ligne(sac, 'F', dict(fiche, heure=maintenant(), lus=json.dumps(self.L, ensure_ascii=False)))
+        return True
+
+
 class Photographe:
     # la page telle qu'on la verrait au téléphone, à chaque changement : on regarde ce que le code fait, pas seulement ses lignes
     def __init__(self, page, avant, couche=False):
@@ -188,6 +258,7 @@ def suivre(sac, dossier):
         page = re.sub(r'[?#].*$', '', m.get('page') or '')
         datee = lambda: os.path.getmtime(page) if page and os.path.isfile(page) else 0
         faite = datee()
+        lectures, ou = None, None
         while time.time() < fin:
             m = lire_json(etat, {})
             if m.get('fini'):
@@ -205,11 +276,19 @@ def suivre(sac, dossier):
                 V = vue(m)
                 photo, voulu, page = Photographe(*V), time.time(), re.sub(r'[?#].*$', '', m['page'])
                 faite = datee()
+            if ou != m['chemins']:
+                ou, lectures = m['chemins'], Lectures(m['chemins'])
+            lectures.nouvelles()
+            if lectures.partir(sac):
+                lancer_facteur(sac, {'dossier': dossier})
             la = fichiers(m['chemins'])
             if C != m['chemins']:
                 # ce qui est déjà là ne part pas : seulement ce qui change ensuite
                 C, vus = m['chemins'], dict(la, **(vus or {}))
                 T.update({f: lire(f) for f in la if f not in T and f.lower().endswith(TEXTE)})
+                # ce que le guetteur vient de relire lui-même n'est pas une lecture de Claude
+                lectures.nouvelles()
+                lectures.L, lectures.vus = [], {}
             G = []
             for f in sorted(la, key=lambda f: (f.lower().endswith(IMAGE), la[f])):
                 if vus.get(f) == la[f]:

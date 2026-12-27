@@ -1,4 +1,4 @@
-// La sphère : elle vit au milieu de l'écran, dessinée par 6-lumiere.js, bouge avec les chantiers et lit les nouvelles à voix haute.
+// Le cerveau (« sphère » dans le code, il a pris sa place) : il vit au milieu de l'écran, dessiné par 6-lumiere.js, bouge avec les chantiers et lit les nouvelles à voix haute.
 // La voix est celle du téléphone (speechSynthesis) ; elle lit, elle n'écoute pas et ne répond pas.
 const SPH = {
   // de 0 (calme) à 1 : ce qui vient d'arriver la réveille, la voix la fait onduler
@@ -12,14 +12,13 @@ const SPH = {
   t: 0,
   // sa rotation (a, e), l'élan donné par le doigt (va, ve)
   a: 0,
-  e: 0.42,
+  e: 0,
   va: 0,
   ve: 0,
   attend: false,
   tPrec: 0,
   tNouvelles: 0
 };
-const SIGNES = '01<>{}[]()=+-*/;:#&%$?!abcdefxyz';
 function construireSphere(tete) {
   const b = btnAcc('', null, cree('canvas')),
     d = cree('p');
@@ -33,7 +32,7 @@ function construireSphere(tete) {
   gestesSphere(b);
   return b;
 }
-// un doigt la fait tourner (elle garde son élan) ; un simple toucher la fait parler
+// un doigt la fait tourner (elle garde son élan) ; toucher une bulle ouvre le direct de son chantier, toucher ailleurs le fait parler
 function gestesSphere(b) {
   let g = null;
   b.addEventListener('pointerdown', e => {
@@ -59,9 +58,13 @@ function gestesSphere(b) {
   };
   b.addEventListener('pointerup', fin);
   b.addEventListener('pointercancel', fin);
-  b.addEventListener('click', () => {
+  b.addEventListener('click', e => {
     if (+b.dataset.glisse) b.dataset.glisse = 0;
-    else toucherSphere();
+    else {
+      const s = bulleSous(e.clientX, e.clientY);
+      if (s) ouvrirDemande(s) || allerChantier(s);
+      else toucherSphere();
+    }
   });
 }
 const mesureToile = (c, dpr) => {
@@ -74,18 +77,16 @@ const mesureToile = (c, dpr) => {
   }
   return false;
 };
-// un autre pack : les points quittent leur forme et vont prendre la nouvelle (6-lumiere.js)
-function changerForme(i) {
-  LUM.de = LUM.k < 0.5 ? LUM.de : LUM.vers;
-  LUM.vers = i;
-  LUM.k = 0;
+// un autre pack : les grappes changent de place, une onde part du milieu (6-lumiere.js)
+function changerForme() {
+  LUM.bouge = 1.6;
   LUM.onde = 0;
   SPH.energie = 1;
+  majGrappes();
 }
-const rvb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 function boucleSphere(now) {
   // 30 images par seconde suffisent et chauffent deux fois moins ; 60 le temps d'un doigt, de l'arrivée ou d'un changement de pack
-  const vif = LUM.k < 1 || LUM.intro < 1 || Math.abs(SPH.va) > 0.3,
+  const vif = LUM.bouge > 0 || LUM.intro < 2.5 || Math.abs(SPH.va) > 0.3,
     ecart = now - SPH.tPrec;
   if (ecart < (vif ? 14 : 30)) return;
   const dt = Math.min(0.05, ecart / 1000);
@@ -93,6 +94,7 @@ function boucleSphere(now) {
   if (now - SPH.tNouvelles > 400) {
     SPH.tNouvelles = now;
     nouvelles();
+    majGrappes();
   }
   // un téléphone qui peine (images à plus de 45 ms) reçoit une image plus légère
   if (ecart < 400) LUM.lent = LUM.lent * 0.96 + (ecart > 45 ? 0.04 : 0);
@@ -111,15 +113,14 @@ function boucleSphere(now) {
     but = SPH.parle ? 0.55 : 0.12;
   SPH.energie += (but - SPH.energie) * Math.min(1, dt * 1.4);
   SPH.syllabe *= Math.exp(-dt * 7);
-  const vie = calme ? 0 : dt * (0.14 + SPH.energie * 0.4);
   SPH.t += calme ? 0 : dt * (0.6 + SPH.energie * 0.5);
-  // l'élan du doigt s'éteint, elle reprend sa rotation à elle
-  SPH.a += vie + SPH.va * dt;
-  SPH.e += SPH.ve * dt + (0.42 - SPH.e) * dt * 0.25;
+  // l'élan du doigt s'éteint, puis il revient doucement de face
+  SPH.a += SPH.va * dt - SPH.a * dt * 0.3;
+  SPH.e += SPH.ve * dt - SPH.e * dt * 0.3;
   SPH.va *= Math.exp(-dt * 2.2);
   SPH.ve *= Math.exp(-dt * 4);
-  LUM.k = calme ? 1 : Math.min(1, LUM.k + dt / 1.5);
-  LUM.intro = calme ? 1 : Math.min(1, LUM.intro + dt / 2.2);
+  LUM.bouge -= dt;
+  LUM.intro += dt;
   LUM.onde += dt;
   // la couleur du pack ; ambre quand un chantier attend sa réponse
   const cible = SPH.attend && !CC.pack ? [0.98, 0.75, 0.14] : rvb(PACKS[CC.pack].ac);
@@ -129,46 +130,50 @@ function boucleSphere(now) {
     libre = h - haut - 6 * dpr,
     // debout, elle passe un peu derrière les panneaux
     entre = (innerHeight > innerWidth ? innerWidth * 0.78 : largeurLibre()) * dpr,
-    // toujours une vraie boule : elle respire en entier, elle ne se cabosse pas
-    R = Math.min(entre * 0.4, libre * 0.4) * (1 + Math.sin(SPH.t * 1.7) * 0.01 + SPH.syllabe * 0.05 + SPH.energie * 0.02),
-    maquette = (LUM.de ? 1 - LUM.k : 0) + (LUM.vers ? LUM.k : 0);
-  dessinerLumiere(c, {
-    cen: [w / 2, h - haut - libre * 0.47],
-    R,
-    t: SPH.t % 2000,
-    en: SPH.energie,
-    vo: SPH.syllabe,
-    on: LUM.onde,
-    dp: dpr,
-    ma: Math.min(1, maquette),
-    ac: LUM.coul,
-    k: LUM.k,
-    de: LUM.de,
-    vers: LUM.vers,
-    ra: SPH.a,
-    re: SPH.e,
-    intro: LUM.intro,
-    pan: courants(dt, h, dpr)
-  });
-}
-// un courant de signes va de chaque chantier qui travaille à la sphère ; il accélère quand son code s'écrit
-function courants(dt, h, dpr) {
-  const P = (SPH.pan = SPH.pan || new Float32Array(24)),
-    L = listeVue();
-  for (let i = 0; i < 6; i++) {
-    const e = L[i] && CC.tous.get(L[i]),
-      el = e && e.tuile.el,
-      ecrit = e && e.plume && e.plume.g && e.plume.n < e.plume.g.tx.length,
-      va = (b, k) => (P[i * 4 + k] += (b - P[i * 4 + k]) * Math.min(1, dt * 3));
-    if (el) {
-      P[i * 4] = (el.offsetLeft + (el.dataset.cote === 'g' ? el.offsetWidth - 4 : 4)) * dpr;
-      P[i * 4 + 1] = h - (el.offsetTop + el.offsetHeight / 2) * dpr;
+    rx = Math.min(entre * 0.45, libre * 0.95),
+    ry = Math.min(libre * 0.46, rx * 1.15),
+    R = Math.sqrt(rx * ry);
+  for (const g of LUM.groupes.values()) if (!CC.pack && LUM.intro > 2) voyager(g, dt);
+  for (const g of LUM.groupes.values()) {
+    const e = g.actif && CC.tous.get(g.s);
+    if (!e || calme || !e.plume || !e.plume.g || e.plume.n >= e.plume.g.tx.length) continue;
+    SPH.energie = Math.min(0.75, SPH.energie + dt * 0.35);
+    if ((g.tEnvoi = (g.tEnvoi || 0) - dt) < 0) {
+      g.tEnvoi = 0.35;
+      envoyer(g, dpr, h);
     }
-    va(el && el.dataset.etat === 'encours' ? (ecrit ? 1 : 0.5) : 0, 2);
-    P[i * 4 + 3] = ecrit ? 1 : 0;
-    if (ecrit) SPH.energie = Math.min(0.75, SPH.energie + dt * 0.35);
   }
-  return P;
+  // le cerveau s'éteint et la maquette du pack se forme, ou l'inverse
+  const doux = (v, b) => (calme ? b : v + (b - v) * Math.min(1, dt * 3)),
+    cen = [w / 2, h - haut - libre * 0.5];
+  LUM.vu = doux(LUM.vu, CC.pack ? 0 : 1);
+  LUM.maq = calme ? +!!CC.pack : Math.max(0, Math.min(1, LUM.maq + (CC.pack ? dt : -dt) / 1.4));
+  // d'une maquette à l'autre, les points volent ; depuis « En direct », c'est tout de suite la bonne
+  if (CC.pack) LUM.forme = LUM.maq < 0.05 || calme ? CC.pack - 1 : Math.max(0, Math.min(1, LUM.forme + (CC.pack === 2 ? dt : -dt) / 1.5));
+  LUM.centre = { px: cen[0], py: cen[1], f: 1, a: 1 };
+  suivreNoms(c, dpr);
+  dessinerLumiere(
+    c,
+    {
+      cen,
+      vu: LUM.vu,
+      ma: LUM.maq,
+      k: LUM.forme,
+      tour: SPH.t * 0.28 + SPH.a,
+      R,
+      rx,
+      ry,
+      t: SPH.t % 5000,
+      t0: calme ? 99 : LUM.intro,
+      en: SPH.energie,
+      vo: SPH.syllabe,
+      on: LUM.onde,
+      dp: dpr,
+      ra: SPH.a + (calme ? 0 : Math.sin(SPH.t * 0.23) * 0.42),
+      re: SPH.e + (calme ? 0 : Math.sin(SPH.t * 0.17 + 1) * 0.16)
+    },
+    dt
+  );
 }
 // la place entre les panneaux de gauche et de droite
 function largeurLibre() {

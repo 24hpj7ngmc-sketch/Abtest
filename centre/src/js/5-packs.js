@@ -1,9 +1,9 @@
-// Les packs (27/12) : « Tout » est l'écran principal ; un pack ne montre que ses chantiers, avec sa couleur et sa maquette dans la sphère.
-// Un chantier va dans un pack d'après son titre, ou parce qu'il vient de l'Atelier ; les autres (ce centre) ne sont que dans « Tout ».
+// Les packs (27/12) : « En direct » est l'écran principal ; un pack ne montre que ses chantiers, avec sa couleur, et sa maquette de points à la place du cerveau.
+// Un chantier va dans un pack d'après son titre, ou parce qu'il vient de l'Atelier ; les autres (ce centre) ne sont que dans « En direct ».
 const PACKS = [
-  { cle: 'tout', nom: 'Tout', ac: '#34e07f' },
-  { cle: 'jeu', nom: 'Jeu', ac: '#b79bff', titres: /\b(ile|iles|atelier|jeu|toit|lobby|hall|dragon|horloge|studio|bibliotheque)\b/ },
-  { cle: 'livraison', nom: 'Livraison', ac: '#52c4ff', titres: /\b(cd test|livraison|livreur|hennebont|ville)\b/ }
+  { cle: 'tout', nom: 'En direct', ac: '#e6eeff' },
+  { cle: 'jeu', nom: 'Jeu', ac: '#c58bff', titres: /\b(ile|iles|atelier|jeu|toit|lobby|hall|dragon|horloge|studio|bibliotheque)\b/ },
+  { cle: 'livraison', nom: 'Livraison', ac: '#5eeaf5', titres: /\b(cd test|livraison|livreur|hennebont|ville)\b/ }
 ];
 CC.pack = 0;
 function packDe(f) {
@@ -39,8 +39,8 @@ function choisirPack(i) {
   if (i === CC.pack || CC.prise) return;
   CC.pack = i;
   $('#dicmur').style.setProperty('--a-ac', PACKS[i].ac);
-  changerForme(i);
   majMur(listePack());
+  changerForme();
   entreePanneaux();
 }
 // les panneaux arrivent de leur côté, l'un après l'autre
