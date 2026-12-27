@@ -363,3 +363,21 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct .diccreste{display:table;margin-top:6px;color:var(--a-tx2);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 #direct .diccreste:empty{display:none}
 @media (orientation:portrait){#direct .diccreste{font-size:12px;margin-top:4px}}
+/* Synapse : son nom sous le noyau, et l'oreille (6-synapse.js) */
+#direct .synapse{position:absolute;left:0;top:0;z-index:3;display:flex;align-items:center;height:32px;border-radius:16px;background:rgba(8,14,27,.84);box-shadow:inset 0 0 0 1px rgba(219,230,255,.3);will-change:transform}
+#direct .synnom{position:relative;display:flex;align-items:center;gap:7px;height:32px;min-height:0;padding:0 4px 0 13px;white-space:nowrap;font-size:14px}
+#direct .synnom b{font-weight:650}
+#direct .synnom span{color:var(--a-tx2);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+#direct .synapse.attend{box-shadow:inset 0 0 0 1.5px #fbbf24}
+#direct .synapse.attend .synnom span{color:#fcd34d}
+#direct .synoreille{position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:32px;min-height:0;border-radius:16px;color:var(--a-tx2)}
+#direct .synoreille .ico{width:17px;height:17px}
+#direct .synoreille[aria-pressed=true]{background:#eef3ff;color:#0a1120}
+#direct .synapse button::after{content:"";position:absolute;inset:-7px 0}
+/* de près dans le cerveau : les panneaux s'effacent (sauf celui qui attend), les noms se lisent (6-vue.js) */
+#direct .diccarte{transition:opacity .3s}
+#direct #dicmur.pres .diccarte:not([data-etat=attend]){opacity:0;pointer-events:none}
+#direct #dit{transition:opacity .3s}
+#direct #dicmur.pres #dit{opacity:0}
+#direct .bulnom.fixe{z-index:1;max-width:200px;background:rgba(4,8,18,.62);font-weight:500}
+#direct .bulnom.fixe.dossier{font-weight:700;color:#fff;background:rgba(24,36,64,.86)}

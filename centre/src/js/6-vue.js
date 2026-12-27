@@ -1,0 +1,145 @@
+// Se promener dans le cerveau (28/12, « zoomer, dézoomer librement… voir les dossiers ») : un doigt déplace, deux doigts zooment (et tournent), comme sur
+// une carte ; changer de pack ou retoucher « En direct » remet tout en place. De loin, le nom des dossiers ouverts ; de près, celui des fichiers.
+const VUE = { z: 1, x: 0, y: 0, vx: 0, vy: 0, doigts: new Map(), base: [0, 0], tour: 0, tNoms: 0, tDoigt: 0, tPince: -1e9, pince: false, noms: [], large: 1, haute: 1, dossiers: new Map() };
+const recadrer = () => Object.assign(VUE, { retour: 1, vx: 0, vy: 0 });
+// zoomer en gardant sous les doigts ce qui y est
+function zoomer(k, x, y) {
+  const z = Math.max(0.5, Math.min(8, VUE.z * k));
+  k = z / VUE.z;
+  VUE.z = z;
+  VUE.x = x - VUE.base[0] - (x - VUE.base[0] - VUE.x) * k;
+  VUE.y = y - VUE.base[1] - (y - VUE.base[1] - VUE.y) * k;
+}
+const pince = () => {
+  const [a, b = a] = VUE.doigts.values();
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y), an: Math.atan2(b.y - a.y, b.x - a.x) };
+};
+function bougerVue(e, dt) {
+  const d = VUE.doigts.get(e.pointerId),
+    a = pince();
+  d.x = e.clientX;
+  d.y = e.clientY;
+  const b = pince();
+  VUE.retour = 0;
+  VUE.x += b.x - a.x;
+  VUE.y += b.y - a.y;
+  VUE.vx = VUE.vx * 0.6 + ((b.x - a.x) / dt) * 0.4;
+  VUE.vy = VUE.vy * 0.6 + ((b.y - a.y) / dt) * 0.4;
+  if (VUE.doigts.size > 1 && a.d > 20) {
+    zoomer(b.d / a.d, b.x, b.y);
+    SPH.a += Math.atan2(Math.sin(b.an - a.an), Math.cos(b.an - a.an));
+    VUE.vx = VUE.vy = 0;
+  }
+}
+// deux doigts zooment partout, même posés sur un panneau : le mur les prend avant lui
+function pincerPartout(m) {
+  const T = new Map();
+  m.addEventListener('pointerdown', e => {
+    if (e.isPrimary) {
+      T.clear();
+      VUE.pince = false;
+    }
+    T.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (T.size < 2 || CC.pack || CC.prise) return;
+    VUE.pince = true;
+    VUE.doigts = new Map(T);
+    e.stopPropagation();
+  }, true);
+  m.addEventListener('pointermove', e => {
+    if (!T.has(e.pointerId)) return;
+    if (VUE.pince && VUE.doigts.has(e.pointerId)) {
+      bougerVue(e, Math.max(0.008, (e.timeStamp - VUE.tDoigt) / 1000));
+      VUE.tDoigt = e.timeStamp;
+      e.stopPropagation();
+    }
+    Object.assign(T.get(e.pointerId), { x: e.clientX, y: e.clientY });
+  }, true);
+  const fin = e => {
+    T.delete(e.pointerId);
+    if (!VUE.pince) return;
+    VUE.doigts.delete(e.pointerId);
+    VUE.tPince = performance.now();
+    if (!T.size) VUE.pince = false;
+  };
+  m.addEventListener('pointerup', fin, true);
+  m.addEventListener('pointercancel', fin, true);
+  // le toucher qui finit un zoom n'ouvre rien
+  m.addEventListener('click', e => performance.now() - VUE.tPince < 300 && (e.stopPropagation(), e.preventDefault()), true);
+}
+// l'élan, les bords (le cerveau ne se perd jamais), les panneaux qui s'effacent de près
+function suivreVue(dt) {
+  if (!VUE.doigts.size) {
+    VUE.x += VUE.vx * dt;
+    VUE.y += VUE.vy * dt;
+    VUE.vx *= Math.exp(-dt * 4);
+    VUE.vy *= Math.exp(-dt * 4);
+  }
+  if (VUE.retour || CC.pack) {
+    const k = Math.exp(-dt * 7);
+    VUE.z = 1 + (VUE.z - 1) * k;
+    VUE.x *= k;
+    VUE.y *= k;
+    if (Math.abs(VUE.z - 1) + Math.abs(VUE.x) + Math.abs(VUE.y) < 0.01) VUE.retour = 0;
+  }
+  const mx = VUE.large * VUE.z * 1.15,
+    my = VUE.haute * VUE.z * 1.05;
+  VUE.x = Math.max(-mx, Math.min(mx, VUE.x));
+  VUE.y = Math.max(-my, Math.min(my, VUE.y));
+  $('#dicmur').classList.toggle('pres', VUE.z > 1.3 && !CC.pack);
+}
+// ---------------------------------------------------------------- les dossiers
+// un envoi récent dit son dossier ; pour les plus anciens, la liste des fichiers du dépôt (dossiers.json) le donne quand le nom n'y est qu'une fois
+fetch('dossiers.json')
+  .then(r => r.json())
+  .then(D => {
+    for (const d in D) for (const n of D[d]) VUE.dossiers.set(n, d);
+    // les bulles déjà nées sans leur dossier renaissent dedans
+    for (const [k, g] of [...LUM.groupes]) oublierGrappe(k, g);
+  })
+  .catch(() => {});
+const dossierDe = (nom, d) => (d === undefined ? VUE.dossiers.get(nom) : d);
+const nomDossier = d => (d === '.' || d === '' ? 'racine' : d.split('/').slice(-3).join('/')) + '/';
+// quels noms montrer : les dossiers d'abord, puis les fichiers, jamais l'un sur l'autre
+function choisirNoms(c, dpr) {
+  const m = $('#dicmur'),
+    Q = [],
+    pris = (LUM.noms || []).filter(e => e.classList.contains('vu')).map(e => e._p),
+    libre = (x, y, l) => Q.every(q => x + l < q[0] || x > q[0] + q[2] || y + 23 < q[1] || y > q[1] + q[3]),
+    bloc = e => e && !e.hidden && ((r = e.getBoundingClientRect()) => r.width && Q.push([r.left - 4, r.top - 2, r.width + 8, r.height + 4]))();
+  let P = [];
+  if (!CC.pack && LUM.intro > 1.5) {
+    for (const s of ['#synapse', '#packs', '#dit', '.bulnom.vu']) document.querySelectorAll('#direct ' + s).forEach(bloc);
+    if (VUE.z <= 1.3) document.querySelectorAll('#dicc .diccarte').forEach(bloc);
+    for (const g of LUM.groupes.values())
+      if (g.vise > 0.1) for (const p of g.P) if (p.nom && !pris.includes(p) && p.a > 0.12 && (p.dos ? VUE.z > 1.15 || g.vise === 1 : VUE.z > 1.7)) P.push(p);
+    P.sort((a, b) => !!b.dos - !!a.dos || b.pz - a.pz);
+  }
+  const garde = [];
+  for (const p of P) {
+    const l = Math.min(200, p.nom.length * 6.9 + 20),
+      x = p.px / dpr - l / 2,
+      y = (c.height - p.py) / dpr + p.ry;
+    if (garde.length > 27 || x + l < 0 || x > innerWidth || y < 0 || y > innerHeight - 20 || !libre(x, y, l)) continue;
+    Q.push([x, y, l, 23]);
+    garde.push(p);
+  }
+  // un nom déjà là garde son étiquette
+  const L = VUE.noms;
+  for (const e of L) if (e._p && !garde.includes(e._p)) e._p = null;
+  for (const p of garde) {
+    if (L.some(e => e._p === p)) continue;
+    const e = L.find(e => !e._p) || (L.push(m.appendChild(cree('span', 'bulnom fixe'))), L[L.length - 1]);
+    e._p = p;
+    e.textContent = p.nom;
+    e.classList.toggle('dossier', !!p.dos);
+    e._l = e.offsetWidth;
+  }
+  for (const e of L) e.classList.toggle('vu', !!e._p);
+}
+function poserNoms(c, dpr, now) {
+  if (now - VUE.tNoms > 250) {
+    VUE.tNoms = now;
+    choisirNoms(c, dpr);
+  }
+  for (const e of VUE.noms) if (e._p) e.style.transform = `translate(${(e._p.px / dpr - e._l / 2).toFixed(1)}px,${((c.height - e._p.py) / dpr + e._p.ry).toFixed(1)}px)`;
+}

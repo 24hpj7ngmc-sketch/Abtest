@@ -66,6 +66,7 @@ const ficheVieille = f => !(Date.now() - Date.parse(f.heure) < DI.perime);
 // la fiche d'un chantier est arrivée (la même, plus vieille, ne change rien)
 function garderFiche(f) {
   if (!f || !f.session) return;
+  if (f.titre === 'Centre de contrôle') f.titre = MOI;
   const e = CC.tous.get(f.session);
   if (!e) return void CC.tous.set(f.session, chantierNeuf(f));
   if (String(f.heure) < String(champChantier(f.session, 'fiche').heure)) return;
@@ -88,7 +89,7 @@ function listeChantiers(pack) {
     tourne = f => !FINIS.includes(f.etat) && !ficheVieille(f),
     // s'il y en a trop, ceux qui tournent passent d'abord
     L = F.filter(f => !f.range && (!pack || packDe(f) === pack))
-      .sort((a, b) => tourne(b) - tourne(a))
+      .sort((a, b) => (b.titre === MOI) - (a.titre === MOI) || tourne(b) - tourne(a))
       .filter((f, i, T) => T.findIndex(g => memeTitre(g) === memeTitre(f)) === i)
       .slice(0, CC.max).map(f => f.session),
     O = ordreGarde(),
@@ -193,7 +194,8 @@ function construireCentre() {
   l.id = 'dicc';
   tout.id = 'dictout';
   h.append(cree('b', '', 'Centre de contrôle'), cree('span', '', ''));
-  m.append(construireSphere(h), l, construirePacks());
+  m.append(construireSphere(h), l, construirePacks(), construireSynapse());
+  pincerPartout(m);
   $('#direct').append(m, tout);
   CC.vues = new IntersectionObserver(L => L.forEach(x => {
     const e = [...CC.tous.values()].find(e => e.tuile && e.tuile.el === x.target);

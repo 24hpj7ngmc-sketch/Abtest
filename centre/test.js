@@ -61,6 +61,28 @@ async function essai(nav, url, appareil) {
   await p.touchscreen.tap(...ou);
   await attend('toucher la bulle ouvre son direct', () => !document.querySelector('#direct').classList.contains('centre') && /Chantier a/.test(document.querySelector('.ditete').textContent));
   await p.locator('#dictout').tap();
+  // se promener : deux doigts zooment, les noms des dossiers puis des fichiers se lisent, un doigt déplace, « En direct » recadre
+  F[0].lus = JSON.stringify([[ici(), 'carte.js', 'jeux/ile/src'], [ici(), 'mer.js', 'jeux/ile/src']]);
+  F[0].heure = ici();
+  const cdp = await p.context().newCDPSession(p),
+    doigts = (type, ...P) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: P.map(([x, y], id) => ({ x, y, id })) }),
+    [mx, my] = ou,
+    nomsVus = () => p.evaluate(() => [...document.querySelectorAll('.bulnom.vu')].map(e => e.textContent + '|' + Math.round(e.getBoundingClientRect().left)));
+  await doigts('touchStart', [mx, my - 25], [mx, my + 25]);
+  for (let i = 1; i < 9; i++) await doigts('touchMove', [mx, my - 25 - i * 4], [mx, my + 25 + i * 4]);
+  await doigts('touchEnd');
+  dit('deux doigts : on zoome, les panneaux s’effacent', await p.evaluate(() => document.querySelector('#dicmur').classList.contains('pres')));
+  await attend('un nom de dossier se lit', () => [...document.querySelectorAll('.bulnom.dossier.vu')].some(e => e.textContent.endsWith('/')));
+  await attend('un nom de fichier se lit', () => [...document.querySelectorAll('.bulnom.fixe.vu:not(.dossier)')].some(e => /\.js$/.test(e.textContent)), null, 9000);
+  const avantGlisse = await nomsVus();
+  await doigts('touchStart', [mx, my]);
+  for (let i = 1; i < 5; i++) await doigts('touchMove', [mx - i * 12, my]);
+  await p.waitForTimeout(150);
+  const apresGlisse = await nomsVus();
+  await doigts('touchEnd');
+  dit('un doigt déplace', avantGlisse.some(a => apresGlisse.some(b => a.split('|')[0] === b.split('|')[0] && a.split('|')[1] - b.split('|')[1] > 25)), [avantGlisse, apresGlisse]);
+  await p.locator('#packs button').first().tap();
+  await attend('« En direct » recadre', () => !document.querySelector('#dicmur').classList.contains('pres'));
   await p.waitForTimeout(500);
   const pa = p.locator('.diccarte', { hasText: 'Chantier a' }),
     r0 = await pa.boundingBox(),
@@ -110,7 +132,8 @@ async function essai(nav, url, appareil) {
   await attend('puis qu’il réfléchit, et depuis quand', () => /Réfléchit \d+ s/.test(document.querySelector('#dicc').textContent), null, 26000);
   // la voix : un toucher la met, la nouvelle suivante est lue, un autre la coupe
   const cx = vw.width / 2,
-    cy = vw.height * (l ? 0.72 : 0.6);
+    // le grand noyau, au milieu : jamais une bulle
+    cy = (vw.height + (await p.evaluate(() => document.querySelector('.diccht').getBoundingClientRect().bottom))) / 2;
   await p.touchscreen.tap(cx, cy);
   await attend('toucher la sphère : elle fait le point', () => DITS.length === 1 && /chantier/.test(DITS[0]));
   L.a.push(lot(3, [{ t: ici(), no: 'Je peins la porte.', o: [] }]));
@@ -242,6 +265,17 @@ async function essai(nav, url, appareil) {
   dit('son compte à rebours descend', /^Sort dans (10:00|9:5\d)$/.test(r9) && /^Sort dans 9:5\d$/.test((r8 = await reste())) && r8 !== r9, [r9, r8]);
   await p.evaluate(() => ((n = Date.now) => (Date.now = () => n() + 11 * 6e4))());
   await attend('dix minutes après, il sort de « En direct »', () => !/Atelier C/.test(document.querySelector('#dicc').textContent));
+  // Synapse : toujours là, sans panneau ; il réagit au micro, seulement après un toucher ; son nom ouvre son direct
+  F.push({ session: 'moi', titre: 'Centre de contrôle', qui: 'Claude', etat: 'enligne', pense: '', n: 0, heure: new Date(Date.now() + 1000).toISOString() });
+  L.moi = [];
+  await attend('Synapse est là, au repos, sans panneau', () => /Synapse\s*Au repos/.test((document.querySelector('#synapse:not([hidden])') || {}).innerText) && !/Synapse|Centre de/.test(document.querySelector('#dicc').textContent));
+  await p.locator('.synoreille').tap();
+  await attend('l’oreille : il écoute', () => /T’écoute/.test(document.querySelector('#synapse').textContent));
+  await p.locator('.synoreille').tap();
+  await attend('retoucher : il n’écoute plus', () => /Au repos/.test(document.querySelector('#synapse').textContent));
+  await p.locator('.synnom').tap();
+  await attend('son nom ouvre son direct', () => !document.querySelector('#direct').classList.contains('centre') && /Synapse/.test(document.querySelector('.ditete').textContent));
+  await p.locator('#dictout').tap();
   await pack(1).tap();
   await attend('il est toujours dans son pack', () => /Atelier C/.test(document.querySelector('#dicc').textContent));
   await pack(0).tap();
@@ -256,7 +290,7 @@ async function essai(nav, url, appareil) {
     fs.createReadStream(f).pipe(r);
   });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
-  const nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   await Promise.all(['iPhone 13 landscape', 'iPhone 13'].map(a => essai(nav, 'http://127.0.0.1:' + srv.address().port + '/centre/', a)));
   await nav.close();
   srv.close();

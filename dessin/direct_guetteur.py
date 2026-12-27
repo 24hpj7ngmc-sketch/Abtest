@@ -127,6 +127,23 @@ def fichiers(chemins):
     return V
 
 
+def derniere_fiche(sac):
+    try:
+        with open(os.path.join(sac, 'lignes'), 'rb') as f:
+            f.seek(max(0, os.path.getsize(os.path.join(sac, 'lignes')) - 3000000))
+            return json.loads([l for l in f.read().splitlines() if l[:1] == b'F'][-1][1:])
+    except (OSError, IndexError, ValueError):
+        return None
+
+
+def dossier_de(f, chemins):
+    # le dossier d'un fichier, vu du dépôt suivi : le centre de contrôle range les fichiers par dossier
+    for c in chemins:
+        if os.path.isdir(c) and not os.path.relpath(f, c).startswith('..'):
+            return os.path.dirname(os.path.relpath(f, c)) or '.'
+    return '.'
+
+
 class Lectures:
     # où Claude va chercher (27/12) : les fichiers du dépôt qui s'ouvrent pendant qu'il travaille, par leur nom seulement (inotify). Rien n'est deviné :
     # un outil qui ouvre tout d'un coup (recherche, tests) donne ses dossiers ; ce qu'il lit sur internet ou hors du dépôt ne se voit pas ici
@@ -176,19 +193,15 @@ class Lectures:
             x = os.path.basename(f) if f in F else f + '/'
             if t - self.vus.get(x, 0) > 12:
                 self.vus[x] = t
-                self.L.append([maintenant(), x])
+                self.L.append([maintenant(), x, F.get(f, f)])
         self.L = self.L[-14:]
 
     def partir(self, sac):
         # dans la fiche, pas dans les lots : l'historique garde le code et les images, et la base n'est écrite que toutes les 4 s au plus
         if not self.L or time.time() - self.envoi < 4 or (self.envoi and self.L[-1][0] == self.dernier):
             return False
-        with open(os.path.join(sac, 'lignes'), 'rb') as f:
-            f.seek(max(0, os.path.getsize(os.path.join(sac, 'lignes')) - 3000000))
-            F = [l for l in f.read().splitlines() if l[:1] == b'F']
-        try:
-            fiche = json.loads(F[-1][1:])
-        except (IndexError, ValueError):
+        fiche = derniere_fiche(sac)
+        if not fiche:
             return False
         self.envoi, self.dernier = time.time(), self.L[-1][0]
         if fiche.get('etat') not in ('encours', 'pense'):
@@ -243,9 +256,14 @@ def suivre(sac, dossier):
     import base64
     etat, fin = os.path.join(sac, 'suivi.json'), time.time() + 3 * 3600
     with open(os.path.join(sac, 'suivi.verrou'), 'w') as v:
-        try:
-            fcntl.flock(v, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
+        # celui d'avant, en veille, s'efface en trois secondes
+        for i in range(8):
+            try:
+                fcntl.flock(v, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                time.sleep(0.7)
+        else:
             return
         lire = lambda f: open(f, encoding='utf-8', errors='replace').read()
         T, vus, C = {}, None, None
@@ -258,7 +276,7 @@ def suivre(sac, dossier):
         page = re.sub(r'[?#].*$', '', m.get('page') or '')
         datee = lambda: os.path.getmtime(page) if page and os.path.isfile(page) else 0
         faite = datee()
-        lectures, ou = None, None
+        lectures, ou, veille = None, None, False
         while time.time() < fin:
             m = lire_json(etat, {})
             if m.get('fini'):
@@ -268,6 +286,26 @@ def suivre(sac, dossier):
                         ajouter_ligne(sac, 'G', g)
                         lancer_facteur(sac, {'dossier': dossier})
                     photo.fermer()
+                    photo = None
+                # fini, mais il veille (28/12, « je vois le direct terminé ») : si le travail reprend sans le dire, le panneau se rallume seul
+                la = fichiers(m['chemins'])
+                neufs = [f for f in la if (vus or {}).get(f) != la[f] and f.lower().endswith(TEXTE)]
+                if not veille or vus is None:
+                    veille, vus, V, voulu = True, dict(vus or {}, **la), [None] * 3, 0
+                    fin = time.time() + 3 * 3600
+                elif neufs:
+                    f = derniere_fiche(sac)
+                    if f:
+                        f.pop('lus', None)
+                        ecrire_json(etat, {k: x for k, x in lire_json(etat, {}).items() if k != 'fini'})
+                        ajouter_ligne(sac, 'F', dict(f, etat='encours', pense='J’ai repris le travail.', heure=maintenant()))
+                        lancer_facteur(sac, {'dossier': dossier})
+                        veille = False
+                        continue
+                time.sleep(1.5)
+                continue
+            if veille:
+                # rallumé par une commande : un guetteur neuf prend la suite
                 return
             if m.get('page') and vue(m) != V:
                 # un autre écran à montrer : une photo tout de suite
@@ -302,7 +340,7 @@ def suivre(sac, dossier):
                 c = lignes_changees(T[f] if f in T else au_depart(f), neuf)
                 T[f] = neuf
                 if c:
-                    G.append({'t': maintenant(), 'a': dict(c, s=os.path.basename(f)), 'o': []})
+                    G.append({'t': maintenant(), 'a': dict(c, s=os.path.basename(f), d=dossier_de(f, m['chemins'])), 'o': []})
             if G:
                 fin = time.time() + 3 * 3600
                 for g in G:

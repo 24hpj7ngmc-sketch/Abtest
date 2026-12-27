@@ -6,6 +6,8 @@ const PACKS = [
   { cle: 'livraison', nom: 'Livraison', ac: '#5eeaf5', titres: /\b(cd test|livraison|livreur|hennebont|ville)\b/ }
 ];
 CC.pack = 0;
+// le chantier « Centre de contrôle » est Claude lui-même : Synapse, au cœur du cerveau (6-synapse.js), sans panneau
+const MOI = 'Synapse';
 function packDe(f) {
   const t = String(f.titre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
     i = PACKS.findIndex(p => p.titres && p.titres.test(t));
@@ -15,7 +17,7 @@ function packDe(f) {
 // que dans son pack ; un chantier sans nouvelles depuis vingt minutes sort aussi. Tout seul, à chaque seconde ; il revient dès qu'il reprend.
 function enDirect(s) {
   const f = champChantier(s, 'fiche');
-  return f.etat === 'attend' || Date.now() - Date.parse(f.heure) < (FINIS.includes(f.etat) ? 10 : 20) * 6e4;
+  return f.titre !== MOI && (f.etat === 'attend' || Date.now() - Date.parse(f.heure) < (FINIS.includes(f.etat) ? 10 : 20) * 6e4);
 }
 // ce qu'il reste à un chantier validé avant de quitter « En direct » : « 4:32 »
 function resteEnDirect(f) {
@@ -48,6 +50,7 @@ function majPacks() {
   });
 }
 function choisirPack(i) {
+  recadrer();
   if (i === CC.pack || CC.prise) return;
   CC.pack = i;
   $('#dicmur').style.setProperty('--a-ac', PACKS[i].ac);

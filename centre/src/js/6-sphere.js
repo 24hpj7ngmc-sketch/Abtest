@@ -32,15 +32,29 @@ function construireSphere(tete) {
   gestesSphere(b);
   return b;
 }
-// un doigt la fait tourner (elle garde son élan) ; toucher une bulle ouvre le direct de son chantier, toucher ailleurs le fait parler
+// dans le cerveau, on se promène (6-vue.js) ; dans un pack, un doigt fait tourner la maquette (elle garde son élan) ; toucher une bulle ouvre le direct de son chantier, toucher ailleurs le fait parler
 function gestesSphere(b) {
   let g = null;
   b.addEventListener('pointerdown', e => {
-    if (!e.isPrimary) return;
+    b.dataset.glisse = 0;
+    // un doigt perdu ne compte plus
+    if (e.isPrimary) VUE.doigts.clear();
+    VUE.doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    VUE.vx = VUE.vy = 0;
+    VUE.tDoigt = e.timeStamp;
+    if (!e.isPrimary) return void (g && (g.loin = 99));
     g = { id: e.pointerId, x: e.clientX, y: e.clientY, loin: 0 };
     SPH.energie = Math.min(1, SPH.energie + 0.25);
   });
   b.addEventListener('pointermove', e => {
+    if (!VUE.doigts.has(e.pointerId)) return;
+    if (!CC.pack) {
+      const d = VUE.doigts.get(e.pointerId);
+      if (g) g.loin += Math.hypot(e.clientX - d.x, e.clientY - d.y);
+      bougerVue(e, Math.max(0.008, (e.timeStamp - VUE.tDoigt) / 1000));
+      VUE.tDoigt = e.timeStamp;
+      return;
+    }
     if (!g || e.pointerId !== g.id) return;
     const dx = e.clientX - g.x,
       dy = e.clientY - g.y;
@@ -53,11 +67,20 @@ function gestesSphere(b) {
     SPH.e = Math.max(-1.2, Math.min(1.2, SPH.e + dy * 0.009));
   });
   const fin = e => {
+    VUE.doigts.delete(e.pointerId);
+    // le doigt s'est arrêté avant de partir : pas d'élan
+    if (e.timeStamp - VUE.tDoigt > 90) VUE.vx = VUE.vy = 0;
     if (g && e.pointerId === g.id) b.dataset.glisse = g.loin > 10 ? 1 : 0;
     g = null;
   };
   b.addEventListener('pointerup', fin);
   b.addEventListener('pointercancel', fin);
+  b.addEventListener('wheel', e => {
+    if (CC.pack) return;
+    e.preventDefault();
+    VUE.retour = 0;
+    zoomer(Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY);
+  }, { passive: false });
   b.addEventListener('click', e => {
     if (+b.dataset.glisse) b.dataset.glisse = 0;
     else {
@@ -86,7 +109,7 @@ function changerForme() {
 }
 function boucleSphere(now) {
   // 30 images par seconde suffisent et chauffent deux fois moins ; 60 le temps d'un doigt, de l'arrivée ou d'un changement de pack
-  const vif = LUM.bouge > 0 || LUM.intro < 2.5 || Math.abs(SPH.va) > 0.3,
+  const vif = LUM.bouge > 0 || LUM.intro < 2.5 || Math.abs(SPH.va) > 0.3 || VUE.doigts.size > 0 || VUE.retour || Math.hypot(VUE.vx, VUE.vy) > 8,
     ecart = now - SPH.tPrec;
   if (ecart < (vif ? 14 : 30)) return;
   const dt = Math.min(0.05, ecart / 1000);
@@ -136,7 +159,7 @@ function boucleSphere(now) {
   for (const g of LUM.groupes.values()) if (!CC.pack && LUM.intro > 2) voyager(g, dt);
   for (const g of LUM.groupes.values()) {
     const e = g.actif && CC.tous.get(g.s);
-    if (!e || calme || !e.plume || !e.plume.g || e.plume.n >= e.plume.g.tx.length) continue;
+    if (!e || !g.el || calme || !e.plume || !e.plume.g || e.plume.n >= e.plume.g.tx.length) continue;
     SPH.energie = Math.min(0.75, SPH.energie + dt * 0.35);
     if ((g.tEnvoi = (g.tEnvoi || 0) - dt) < 0) {
       g.tEnvoi = 0.35;
@@ -151,7 +174,16 @@ function boucleSphere(now) {
   // d'une maquette à l'autre, les points volent ; depuis « En direct », c'est tout de suite la bonne
   if (CC.pack) LUM.forme = LUM.maq < 0.05 || calme ? CC.pack - 1 : Math.max(0, Math.min(1, LUM.forme + (CC.pack === 2 ? dt : -dt) / 1.5));
   LUM.centre = { px: cen[0], py: cen[1], f: 1, a: 1 };
-  suivreNoms(c, dpr);
+  VUE.base = [cen[0] / dpr, (h - cen[1]) / dpr];
+  VUE.large = rx / dpr;
+  VUE.haute = ry / dpr;
+  suivreVue(dt);
+  cen[0] += VUE.x * dpr;
+  cen[1] -= VUE.y * dpr;
+  // les bulles grossissent moins vite que l'espace entre elles : de près, tout s'écarte et se lit
+  const gros = Math.pow(VUE.z, 0.55),
+    calmeVue = 1 / Math.max(1, VUE.z * VUE.z);
+  LUM.rayon = R * gros;
   dessinerLumiere(
     c,
     {
@@ -160,20 +192,23 @@ function boucleSphere(now) {
       ma: LUM.maq,
       k: LUM.forme,
       tour: SPH.t * 0.28 + SPH.a,
-      R,
-      rx,
-      ry,
+      R: R * gros,
+      rx: rx * VUE.z,
+      ry: ry * VUE.z,
       t: SPH.t % 5000,
       t0: calme ? 99 : LUM.intro,
       en: SPH.energie,
-      vo: SPH.syllabe,
+      vo: entendre(dt, SPH.t),
       on: LUM.onde,
       dp: dpr,
-      ra: SPH.a + (calme ? 0 : Math.sin(SPH.t * 0.23) * 0.42),
-      re: SPH.e + (calme ? 0 : Math.sin(SPH.t * 0.17 + 1) * 0.16)
+      ra: SPH.a + (calme ? 0 : Math.sin(SPH.t * 0.23) * 0.42 * calmeVue),
+      re: SPH.e + (calme ? 0 : Math.sin(SPH.t * 0.17 + 1) * 0.16 * calmeVue)
     },
     dt
   );
+  suivreNoms(c, dpr);
+  if (LUM.noyaux[0]) suivreSynapse(c, dpr);
+  poserNoms(c, dpr, now);
 }
 // la place entre les panneaux de gauche et de droite
 function largeurLibre() {
