@@ -1,7 +1,6 @@
-// La sphère : elle vit au milieu de l'écran, faite de signes, bouge avec les chantiers et lit les nouvelles à voix haute.
+// La sphère : elle vit au milieu de l'écran, dessinée par 6-lumiere.js, bouge avec les chantiers et lit les nouvelles à voix haute.
 // La voix est celle du téléphone (speechSynthesis) ; elle lit, elle n'écoute pas et ne répond pas.
 const SPH = {
-  points: [],
   // de 0 (calme) à 1 : ce qui vient d'arriver la réveille, la voix la fait onduler
   energie: 0.6,
   voix: false,
@@ -16,39 +15,23 @@ const SPH = {
   e: 0.42,
   va: 0,
   ve: 0,
-  flux: [],
-  tFlux: 0,
   attend: false,
   tPrec: 0,
-  tNouvelles: 0,
-  signes: null,
-  pluie: null
+  tNouvelles: 0
 };
 const SIGNES = '01<>{}[]()=+-*/;:#&%$?!abcdefxyz';
 function construireSphere(tete) {
   const b = btnAcc('', null, cree('canvas')),
-    f = document.createDocumentFragment(),
-    p = cree('canvas'),
     d = cree('p');
   b.id = 'sphere';
-  p.id = 'pluie';
   d.id = 'dit';
   d.setAttribute('aria-live', 'polite');
   d.append(cree('b', '', 'Touche-moi pour m’entendre'), cree('span', '', ''));
   // ce qu'elle dit est au-dessus d'elle : rien en bas
   tete.append(d);
   b.prepend(tete);
-  // des points répartis régulièrement sur la boule ; un sur six est un signe de code
-  const n = 1080;
-  for (let i = 0; i < n; i++) {
-    const y = 1 - (2 * (i + 0.5)) / n,
-      r = Math.sqrt(1 - y * y),
-      a = i * 2.39996;
-    SPH.points.push({ x: Math.cos(a) * r, y, z: Math.sin(a) * r, s: i % 6 ? -1 : (i / 6) % SIGNES.length | 0, h: Math.random() * 6.28 });
-  }
   gestesSphere(b);
-  f.append(p, b);
-  return f;
+  return b;
 }
 // un doigt la fait tourner (elle garde son élan) ; un simple toucher la fait parler
 function gestesSphere(b) {
@@ -81,26 +64,6 @@ function gestesSphere(b) {
     else toucherSphere();
   });
 }
-// chaque signe dessiné une fois ; l'image est ensuite recopiée, bien moins chère que du texte
-function planchesSignes() {
-  const T = 28,
-    c = cree('canvas'),
-    x = c.getContext('2d');
-  c.width = T * (SIGNES.length + 1);
-  c.height = T * 2;
-  x.font = '600 20px ui-monospace,Menlo,monospace';
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
-  ['#34e07f', '#eafff2'].forEach((coul, l) => {
-    x.fillStyle = coul;
-    [...SIGNES].forEach((s, i) => x.fillText(s, T * (i + 0.5), T * (l + 0.5)));
-    // et un point de lumière
-    x.beginPath();
-    x.arc(T * (SIGNES.length + 0.5), T * (l + 0.5), T * 0.36, 0, 7);
-    x.fill();
-  });
-  SPH.signes = { c, T };
-}
 const mesureToile = (c, dpr) => {
   const w = Math.round(c.clientWidth * dpr),
     h = Math.round(c.clientHeight * dpr);
@@ -111,121 +74,101 @@ const mesureToile = (c, dpr) => {
   }
   return false;
 };
+// un autre pack : les points quittent leur forme et vont prendre la nouvelle (6-lumiere.js)
+function changerForme(i) {
+  LUM.de = LUM.k < 0.5 ? LUM.de : LUM.vers;
+  LUM.vers = i;
+  LUM.k = 0;
+  LUM.onde = 0;
+  SPH.energie = 1;
+}
+const rvb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 function boucleSphere(now) {
-  const dt = Math.min(0.05, (now - SPH.tPrec) / 1000);
-  // 30 images par seconde suffisent, et le téléphone chauffe deux fois moins
-  if (now - SPH.tPrec < 30) return;
+  // 30 images par seconde suffisent et chauffent deux fois moins ; 60 le temps d'un doigt, de l'arrivée ou d'un changement de pack
+  const vif = LUM.k < 1 || LUM.intro < 1 || Math.abs(SPH.va) > 0.3,
+    ecart = now - SPH.tPrec;
+  if (ecart < (vif ? 14 : 30)) return;
+  const dt = Math.min(0.05, ecart / 1000);
   SPH.tPrec = now;
-  if (!SPH.signes) planchesSignes();
   if (now - SPH.tNouvelles > 400) {
     SPH.tNouvelles = now;
     nouvelles();
   }
-  pluieSphere(now);
+  // un téléphone qui peine (images à plus de 45 ms) reçoit une image plus légère
+  if (ecart < 400) LUM.lent = LUM.lent * 0.96 + (ecart > 45 ? 0.04 : 0);
+  if (!LUM.dpr) LUM.dpr = Math.min(2, devicePixelRatio || 1);
+  if (LUM.lent > 0.6 && LUM.dpr > 0.8) {
+    LUM.dpr *= 0.75;
+    LUM.lent = 0;
+  }
   const c = $('#sphere canvas'),
-    dpr = Math.min(1.5, devicePixelRatio || 1);
+    dpr = LUM.dpr;
   mesureToile(c, dpr);
   const w = c.width,
-    h = c.height,
-    x = c.getContext('2d');
+    h = c.height;
   if (!w || !h) return;
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches,
     but = SPH.parle ? 0.55 : 0.12;
   SPH.energie += (but - SPH.energie) * Math.min(1, dt * 1.4);
   SPH.syllabe *= Math.exp(-dt * 7);
-  const vie = calme ? 0 : dt * (0.16 + SPH.energie * 0.5);
-  SPH.t += calme ? 0 : dt * (0.5 + SPH.energie);
+  const vie = calme ? 0 : dt * (0.14 + SPH.energie * 0.4);
+  SPH.t += calme ? 0 : dt * (0.6 + SPH.energie * 0.5);
   // l'élan du doigt s'éteint, elle reprend sa rotation à elle
   SPH.a += vie + SPH.va * dt;
   SPH.e += SPH.ve * dt + (0.42 - SPH.e) * dt * 0.25;
   SPH.va *= Math.exp(-dt * 2.2);
   SPH.ve *= Math.exp(-dt * 4);
-  const t = SPH.t,
-    haut = ($('.diccht').offsetTop + $('.diccht').offsetHeight + 4) * dpr,
-    libre = h - haut - 10 * dpr,
+  LUM.k = calme ? 1 : Math.min(1, LUM.k + dt / 1.5);
+  LUM.intro = calme ? 1 : Math.min(1, LUM.intro + dt / 2.2);
+  LUM.onde += dt;
+  // la couleur du pack ; ambre quand un chantier attend sa réponse
+  const cible = SPH.attend && !CC.pack ? [0.98, 0.75, 0.14] : rvb(PACKS[CC.pack].ac);
+  LUM.coul = LUM.coul.map((v, i) => v + (cible[i] - v) * Math.min(1, dt * 3.5));
+  const t = $('.diccht'),
+    haut = (t.offsetTop + t.offsetHeight) * dpr,
+    libre = h - haut - 6 * dpr,
     // debout, elle passe un peu derrière les panneaux
     entre = (innerHeight > innerWidth ? innerWidth * 0.78 : largeurLibre()) * dpr,
     // toujours une vraie boule : elle respire en entier, elle ne se cabosse pas
-    R = Math.min(entre * 0.4, libre * 0.41) * (1 + Math.sin(t * 1.7) * 0.012 + SPH.syllabe * 0.06 + SPH.energie * 0.03),
-    cx = w / 2,
-    cy = haut + libre / 2,
-    // ambre quand un chantier attend sa réponse
-    attend = SPH.attend,
-    rvb = attend ? '251,191,36' : '52,224,127';
-  x.clearRect(0, 0, w, h);
-  const g = x.createRadialGradient(cx, cy, 0, cx, cy, R * 1.55);
-  g.addColorStop(0, `rgba(190,255,216,${0.3 + SPH.energie * 0.25 + SPH.syllabe * 0.3})`);
-  g.addColorStop(0.22, `rgba(52,224,127,${0.2 + SPH.energie * 0.14})`);
-  g.addColorStop(0.62, 'rgba(8,60,36,.34)');
-  g.addColorStop(0.68, `rgba(52,224,127,${0.16 + SPH.energie * 0.16})`);
-  g.addColorStop(1, 'rgba(3,8,6,0)');
-  x.fillStyle = g;
-  x.fillRect(cx - R * 1.55, cy - R * 1.55, R * 3.1, R * 3.1);
-  fluxSphere(x, dt, cx, cy, R, dpr);
-  const ca = Math.cos(SPH.a),
-    sa = Math.sin(SPH.a),
-    ci = Math.cos(SPH.e),
-    si = Math.sin(SPH.e),
-    { c: planche, T } = SPH.signes,
-    balai = Math.sin(t * 0.9);
-  for (const p of SPH.points) {
-    const X = p.x * ca + p.z * sa,
-      Z0 = p.z * ca - p.x * sa,
-      Y = p.y * ci - Z0 * si,
-      Z = Z0 * ci + p.y * si,
-      a = (Z + 1) / 2,
-      // une bande de lumière qui la parcourt, et l'éclat de ce qui arrive des chantiers
-      bande = Math.max(0, 1 - Math.abs(p.y - balai) * 5) * 0.7,
-      vif = Math.min(1, bande + Math.max(0, Math.sin(t * 5 + p.h) - 0.94) * 14 * (0.3 + SPH.energie)),
-      signe = p.s >= 0,
-      l = R * (signe ? 0.07 + a * 0.075 : 0.022 + a * 0.03 + vif * 0.018);
-    x.globalAlpha = Math.min(1, 0.07 + a * a * (signe ? 0.95 : 0.6) + vif * a * 0.5);
-    if (signe && vif > 0.8 && Math.random() < 0.1) p.s = (Math.random() * SIGNES.length) | 0;
-    x.drawImage(planche, (signe ? p.s : SIGNES.length) * T, vif > 0.55 ? T : 0, T, T, cx + X * R - l / 2, cy + Y * R - l / 2, l, l);
-  }
-  // deux anneaux penchés, et un point qui court sur chacun
-  x.lineWidth = 1.4 * dpr;
-  for (let i = 0; i < 2; i++) {
-    const de = t * (i ? -1.1 : 0.8) + i * 2,
-      rx = R * (1.2 + i * 0.13),
-      ry = R * (0.3 + i * 0.12),
-      pe = i ? 0.5 : -0.35;
-    x.strokeStyle = x.fillStyle = `rgb(${rvb})`;
-    x.globalAlpha = 0.35 + SPH.energie * 0.4;
-    x.beginPath();
-    x.ellipse(cx, cy, rx, ry, pe, de, de + 3.9);
-    x.stroke();
-    x.globalAlpha = 1;
-    const u = de + 3.9;
-    x.beginPath();
-    x.arc(cx + Math.cos(u) * rx * Math.cos(pe) - Math.sin(u) * ry * Math.sin(pe), cy + Math.cos(u) * rx * Math.sin(pe) + Math.sin(u) * ry * Math.cos(pe), 2.6 * dpr, 0, 7);
-    x.fill();
-  }
-  x.globalAlpha = 1;
+    R = Math.min(entre * 0.4, libre * 0.4) * (1 + Math.sin(SPH.t * 1.7) * 0.01 + SPH.syllabe * 0.05 + SPH.energie * 0.02),
+    maquette = (LUM.de ? 1 - LUM.k : 0) + (LUM.vers ? LUM.k : 0);
+  dessinerLumiere(c, {
+    cen: [w / 2, h - haut - libre * 0.47],
+    R,
+    t: SPH.t % 2000,
+    en: SPH.energie,
+    vo: SPH.syllabe,
+    on: LUM.onde,
+    dp: dpr,
+    ma: Math.min(1, maquette),
+    ac: LUM.coul,
+    k: LUM.k,
+    de: LUM.de,
+    vers: LUM.vers,
+    ra: SPH.a,
+    re: SPH.e,
+    intro: LUM.intro,
+    pan: courants(dt, h, dpr)
+  });
 }
-// le code qui s'écrit dans un panneau coule vers la sphère, signe par signe
-function fluxSphere(x, dt, cx, cy, R, dpr) {
-  const { c: planche, T } = SPH.signes;
-  SPH.tFlux += dt;
-  if (SPH.tFlux > 0.055) {
-    SPH.tFlux = 0;
-    for (const s of listeVue()) {
-      const e = CC.tous.get(s);
-      if (!e.plume || !e.plume.g || e.plume.n >= e.plume.g.tx.length || SPH.flux.length > 90) continue;
-      const el = e.tuile.el,
-        g = el.dataset.cote === 'g';
-      SPH.flux.push({ x: (el.offsetLeft + (g ? el.offsetWidth : 0)) * dpr, y: (el.offsetTop + el.offsetHeight * (0.25 + Math.random() * 0.5)) * dpr, k: 0, s: (Math.random() * SIGNES.length) | 0, c: Math.random() - 0.5 });
-      SPH.energie = Math.min(0.75, SPH.energie + 0.02);
+// un courant de signes va de chaque chantier qui travaille à la sphère ; il accélère quand son code s'écrit
+function courants(dt, h, dpr) {
+  const P = (SPH.pan = SPH.pan || new Float32Array(24)),
+    L = listeVue();
+  for (let i = 0; i < 6; i++) {
+    const e = L[i] && CC.tous.get(L[i]),
+      el = e && e.tuile.el,
+      ecrit = e && e.plume && e.plume.g && e.plume.n < e.plume.g.tx.length,
+      va = (b, k) => (P[i * 4 + k] += (b - P[i * 4 + k]) * Math.min(1, dt * 3));
+    if (el) {
+      P[i * 4] = (el.offsetLeft + (el.dataset.cote === 'g' ? el.offsetWidth - 4 : 4)) * dpr;
+      P[i * 4 + 1] = h - (el.offsetTop + el.offsetHeight / 2) * dpr;
     }
+    va(el && el.dataset.etat === 'encours' ? (ecrit ? 1 : 0.5) : 0, 2);
+    P[i * 4 + 3] = ecrit ? 1 : 0;
+    if (ecrit) SPH.energie = Math.min(0.75, SPH.energie + dt * 0.35);
   }
-  SPH.flux = SPH.flux.filter(f => (f.k += dt * 0.95) < 1);
-  for (const f of SPH.flux) {
-    const k = f.k * f.k * (3 - 2 * f.k),
-      l = R * 0.15 * (1 - k * 0.5);
-    x.globalAlpha = Math.min(1, f.k * 6) * (1 - k * 0.6);
-    x.drawImage(planche, f.s * T, f.k > 0.7 ? T : 0, T, T, f.x + (cx - f.x) * k - l / 2, f.y + (cy - f.y) * k + Math.sin(k * 3.14) * f.c * R - l / 2, l, l);
-  }
-  x.globalAlpha = 1;
+  return P;
 }
 // la place entre les panneaux de gauche et de droite
 function largeurLibre() {
@@ -237,26 +180,6 @@ function largeurLibre() {
     SPH.large = { t: performance.now(), v: Math.max(120, 2 * (l.clientWidth / 2 - Math.max(g, ...Q.filter(x => x < l.clientWidth / 2)))) };
   }
   return SPH.large.v;
-}
-// la pluie de signes derrière tout : 14 images par seconde suffisent
-function pluieSphere(now) {
-  const c = $('#pluie');
-  let P = SPH.pluie;
-  if (P && now - P.t < 70) return;
-  if (mesureToile(c, 1) || !P) P = SPH.pluie = { t: 0, y: Array.from({ length: Math.ceil(c.width / 16) }, () => Math.random() * -40), v: [] };
-  if (P.t && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  P.t = now;
-  const x = c.getContext('2d'),
-    { c: planche, T } = SPH.signes;
-  x.fillStyle = 'rgba(3,8,6,.1)';
-  x.fillRect(0, 0, c.width, c.height);
-  P.y.forEach((y, i) => {
-    const n = (Math.random() * SIGNES.length) | 0;
-    x.globalAlpha = 0.35 + (i % 5) * 0.12;
-    x.drawImage(planche, n * T, 0, T, T, i * 16, y * 16, 16, 16);
-    P.y[i] = y * 16 > c.height && Math.random() > 0.96 ? 0 : y + 0.6 + (i % 3) * 0.2;
-  });
-  x.globalAlpha = 1;
 }
 // ---------------------------------------------------------------- ce qu'elle dit
 const phraseChantier = s => {
@@ -291,6 +214,7 @@ function montrerPhrase(titre, p) {
   const [b, s] = $('#dit').children;
   SPH.titre = titre;
   SPH.energie = 1;
+  LUM.onde = 0;
   if (SPH.voix) b.textContent = titre;
   clearInterval(SPH.frappe);
   let n = 0;

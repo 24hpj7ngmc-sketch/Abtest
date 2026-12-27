@@ -1,7 +1,7 @@
 // Le départ, et la boucle qui dessine tout.
 function majDirect() {
   if (!CH.on) return;
-  if (CC.on) majMur(listeChantiers());
+  if (CC.on) majMur(listePack());
   else majChantier();
 }
 function boucle(now) {

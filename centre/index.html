@@ -182,7 +182,6 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
   #direct .dihtitre{padding:0 calc(14px + env(safe-area-inset-right)) 6px 14px}
           }
 /* le centre : la sphère au milieu, un panneau par chantier à gauche et à droite, rien en bas. Pensé couché, utilisable debout. */
-#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
 #direct .dicentre #sphere{position:absolute;inset:0;width:100%;height:100%;border-radius:0;overflow:hidden;background:none}
 #sphere canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #direct #sphere .diccht{position:absolute;left:50%;top:max(10px,var(--sat));transform:translateX(-50%);display:block;width:calc(100% - 2*var(--pan) - 36px - env(safe-area-inset-left) - env(safe-area-inset-right));min-height:0;padding:0;text-align:center;text-shadow:0 0 10px #030806,0 0 4px #030806}
@@ -297,6 +296,56 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 @media (orientation:landscape){#direct .diccarte:not(.sans) .diccn{bottom:0}#direct .diccarte:not(.sans) .diccduree{position:absolute;left:calc(-66.67% + 7px);bottom:6px;margin:0}#direct .diccarte[data-n="3"][data-etat=enligne]:not(.sans)::after{top:40%}}
 @media (orientation:portrait){#direct .diccarte[data-n="3"][data-etat=enligne]::after{top:calc(100% - 34px);width:50px;height:50px;margin:-25px}}
 @media (orientation:landscape){#direct .diccarte.sans .diccduree{position:absolute;right:8px;top:8px;margin:0}#direct .diccarte.sans[data-etat=enligne]::after{top:64%}}
+
+/* le nouveau visage (27/12) : panneaux penchés vers la sphère (en 2D : la vraie perspective rendait le texte flou), packs, lumière qui court autour de ce qui travaille */
+@property --a-ac{syntax:"<color>";inherits:true;initial-value:#34e07f}
+#direct .dicentre{--pan:clamp(200px,calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right))*.29),360px);background:#020605;transition:--a-ac .9s}
+#direct #sphere .diccht{z-index:1}
+#direct #sphere .diccht>b,#direct #sphere .diccht>span{display:inline;font-size:14px;letter-spacing:-.005em}
+#direct #sphere .diccht>span::before{content:"· ";margin-left:3px}
+#direct #dit{margin-top:45px}
+#direct #dit b{transition:color .6s}
+#direct #packs{position:absolute;z-index:3;left:50%;top:calc(max(10px,var(--sat)) + 18px);transform:translateX(-50%);display:flex;gap:3px;filter:drop-shadow(0 2px 8px #020605)}
+#direct #packs button{position:relative;display:flex;align-items:center;gap:5px;height:44px;padding:0 11px;color:#c9dcd2;font-size:14px;font-weight:600;white-space:nowrap;transition:color .3s}
+#direct #packs button::before{content:"";position:absolute;z-index:-1;inset:7px 0;border-radius:15px;background:rgba(6,16,13,.82);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 34%,transparent);transition:background .35s,box-shadow .35s}
+#direct #packs i{color:var(--c);font-style:normal;font-size:12.5px;font-variant-numeric:tabular-nums}
+#direct #packs [aria-pressed=true]{color:#04100b}
+#direct #packs [aria-pressed=true]::before{background:var(--c);box-shadow:0 0 22px color-mix(in srgb,var(--c) 55%,transparent)}
+#direct #packs [aria-pressed=true] i{color:rgba(4,16,11,.66)}
+#direct #packs .attend::after{content:"";position:absolute;right:3px;top:7px;width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 2px #020605}
+#direct .dicentre .diccarte,#direct .dicentre .diccarte[data-etat]{background:none;box-shadow:0 14px 34px rgba(0,0,0,.45);border-radius:20px}
+#direct .dicentre .diccarte[data-cote=g]{transform:skewY(1.5deg)}
+#direct .dicentre .diccarte[data-cote=d]{transform:skewY(-1.5deg)}
+#direct .dicentre .diccarte.tenue{box-shadow:0 0 0 2px var(--a-ac),0 22px 46px rgba(0,0,0,.65)}
+/* le liseré est le fond, qui dépasse de 1,5 px ; en travail, une lumière en fait le tour (elle tourne, rien n'est redessiné) */
+#direct .dicentre .diccarte::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:760px;height:760px;margin:-380px;background:color-mix(in srgb,var(--a-ac) 34%,#0b1a15)}
+#direct .dicentre .diccarte[data-etat=encours]::before{background:conic-gradient(from 0deg,color-mix(in srgb,var(--a-ac) 22%,#08130f) 0 52%,var(--a-ac) 82%,#fff 90%,color-mix(in srgb,var(--a-ac) 22%,#08130f) 91%);animation:cctour 5s linear infinite}
+#direct .dicentre .diccarte[data-etat=attend]::before{background:#fbbf24}
+#direct .dicentre .diccarte[data-etat=enligne]::before{background:#34e07f}
+@keyframes cctour{to{transform:rotate(1turn)}}
+#direct .dicentre .diccfond{position:absolute;inset:1.5px;border-radius:18.5px;background:linear-gradient(150deg,#0d1f19,#050d0a 70%)}
+#direct .dicentre [data-etat=enligne] .diccfond{background:linear-gradient(150deg,#0f4a2c,#07281a 75%)}
+#direct .dicentre .diccarte>:is(img,canvas){inset:1.5px;width:calc(100% - 3px);height:calc(100% - 3px);border-radius:18.5px}
+#direct .dicentre .diccarte .dicck pre{color:color-mix(in srgb,var(--a-ac) 55%,#fff)}
+#direct .dicentre .diccarte .diccduree{background:rgba(3,12,9,.86);color:#dcefe5}
+#direct .dicentre .diccarte .diccduree.plus{background:#e9f7ef;color:#052e16}
+#direct .dicentre .diccarte[data-n="1"] .diccn{padding:14px 16px 0;border-radius:20px;background:linear-gradient(rgba(2,8,6,.95),rgba(2,8,6,.84) 74px,rgba(2,8,6,0) 142px)}
+#direct .dicentre .diccarte[data-n="1"] .diccn b{font-size:18px;letter-spacing:-.01em}
+#direct .dicentre .diccarte[data-n="1"] .dicck{left:9px;right:9px;bottom:9px;border-radius:13px}
+@media (orientation:landscape){
+  #direct .dicentre .diccarte:is([data-n="2"],[data-n="3"]):not(.sans)>:is(canvas,img){inset:1.5px auto 1.5px 1.5px;width:40%;height:calc(100% - 3px);border-radius:18.5px 0 0 18.5px}
+  #direct .dicentre .diccarte[data-n="1"]:not(.sans) .diccduree{position:static}
+  #direct .dicentre .diccarte[data-n="1"][data-etat=enligne]:not(.sans)::after{left:50%;top:62%;width:76px;height:76px;margin:-38px}
+}
+@media (orientation:portrait){
+  #direct .dicentre{--pan:112px}
+  #direct .dicentre .dicc{padding-top:calc(172px + var(--sat))}
+  #direct .dicentre .diccarte[data-n="1"] .diccn{padding:10px 11px 0}
+  #direct .dicentre .diccarte[data-n="1"] .diccn b{font-size:14.5px}
+}
+@media (prefers-reduced-motion:reduce){#direct .dicentre .diccarte::before{animation:none!important}}
+@media (orientation:landscape) and (max-height:620px){#direct .dicentre .diccarte[data-n="3"][data-etat=enligne] .diccn b{-webkit-line-clamp:2}}
+@media (orientation:portrait){#direct .dicentre .diccarte[data-n="3"] .dicck b{display:none}#direct .dicentre .diccarte[data-n="3"] .dicck pre{max-height:36px}}
 </style>
 </head>
 <body>
@@ -1035,7 +1084,13 @@ function sourceChantier() {
     }
   };
 }
-const octetsB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+// une boucle simple : trois fois plus vite que Uint8Array.from sur un film
+function octetsB64(b) {
+  const s = atob(b),
+    o = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) o[i] = s.charCodeAt(i);
+  return o;
+}
 async function ouvrirLot(d) {
   const f = new Blob([octetsB64(d)]).stream().pipeThrough(new DecompressionStream('gzip'));
   return JSON.parse(await new Response(f).text());
@@ -2274,11 +2329,12 @@ function ordreGarde() {
 // un même travail (le même titre) = un seul panneau, celui de sa dernière conversation
 const memeTitre = f => String(f.titre || f.session).trim().toLowerCase();
 // les chantiers montrés : tous sauf les rangés (`--ranger`), le plus récent d'abord, sauf ceux qu'on a déplacés à la main
-function listeChantiers() {
+// pack : seulement ceux de ce pack (5-packs.js)
+function listeChantiers(pack) {
   const F = [...CC.tous.keys()].map(s => champChantier(s, 'fiche')).sort((a, b) => (a.heure < b.heure ? 1 : -1)),
     tourne = f => !FINIS.includes(f.etat) && !ficheVieille(f),
     // s'il y en a trop, ceux qui tournent passent d'abord
-    L = F.filter(f => !f.range)
+    L = F.filter(f => !f.range && (!pack || packDe(f) === pack))
       .sort((a, b) => tourne(b) - tourne(a))
       .filter((f, i, T) => T.findIndex(g => memeTitre(g) === memeTitre(f)) === i)
       .slice(0, CC.max).map(f => f.session),
@@ -2359,7 +2415,7 @@ function disposerCentre() {
     }
     DI.dirty = true;
   }
-  if (mur) majMur(L);
+  if (mur) majMur(listePack());
 }
 // d'une carte au plein cadre, et retour : le navigateur fond l'une dans l'autre (sans lui, on y est tout de suite)
 function allerChantier(s) {
@@ -2383,7 +2439,7 @@ function construireCentre() {
   l.id = 'dicc';
   tout.id = 'dictout';
   h.append(cree('b', '', 'Centre de contrôle'), cree('span', '', ''));
-  m.append(construireSphere(h), l);
+  m.append(construireSphere(h), l, construirePacks());
   $('#direct').append(m, tout);
   CC.vues = new IntersectionObserver(L => L.forEach(x => {
     const e = [...CC.tous.values()].find(e => e.tuile && e.tuile.el === x.target);
@@ -2408,7 +2464,7 @@ function tuileChantier(s) {
   im.hidden = c.hidden = true;
   n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''), cree('span', 'diccduree', ''));
   c.append(cree('b', '', ''), cree('pre', '', ''));
-  el.append(toile, im, n, c, ouvrir);
+  el.append(cree('div', 'diccfond'), toile, im, n, c, ouvrir);
   glisserCarteChantier(ouvrir, el);
   CC.vues.observe(el);
   return t;
@@ -2417,13 +2473,18 @@ function tuileChantier(s) {
 function majMur(L) {
   const l = $('#dicc');
   if (!l || CC.prise) return;
+  // le pack s'est vidé (chantiers rangés) : retour à « Tout »
+  if (!L.length && CC.pack) return choisirPack(0);
   const T = L.map(s => tuileChantier(s).el);
   if (T.some((x, i) => l.children[i] !== x) || l.children.length !== T.length) {
+    const premier = !l.children.length;
     l.replaceChildren(...T);
     placerPanneaux();
+    if (premier) entreePanneaux();
   }
-  const A = L.filter(s => champChantier(s, 'fiche').etat === 'attend').length;
+  const A = listeChantiers().filter(s => champChantier(s, 'fiche').etat === 'attend').length;
   $('#dicmur .diccht>span').textContent = nb(L.length) + (L.length > 1 ? ' chantiers' : ' chantier') + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
+  majPacks();
   for (const s of L) dansChantier(s, () => majTuile(s));
 }
 const ETATS_CC = { attend: 'T’attend', enligne: 'Validé', fini: 'Terminé', pause: 'En pause', encours: 'En cours' };
@@ -2553,19 +2614,24 @@ function glisserCarteChantier(b, el) {
       $('#dicc').replaceChildren(...L);
       placerPanneaux();
       try {
-        localStorage.setItem(CC.cle, JSON.stringify(listeVue()));
+        localStorage.setItem(CC.cle, JSON.stringify(ordreComplet(listeVue())));
       } catch (_) {}
     }
     for (const k of L) {
       const a = avant.get(k),
         n = k.getBoundingClientRect();
-      if (Math.hypot(a.left - n.left, a.top - n.top) > 1) k.animate([{ transform: `translate(${a.left - n.left}px,${a.top - n.top}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      if (Math.hypot(a.left - n.left, a.top - n.top) > 1) k.animate([{ transform: `translate(${a.left - n.left}px,${a.top - n.top}px)` }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
     // le toucher qui finit un glissé n'ouvre pas le panneau
     el.dataset.glisse = performance.now();
   };
   b.addEventListener('pointerup', fin);
   b.addEventListener('pointercancel', fin);
+}
+// l'ordre gardé de tous les chantiers, quand on n'en a déplacé que ceux d'un pack
+function ordreComplet(V) {
+  let i = 0;
+  return listeChantiers().map(s => (V.includes(s) ? V[i++] : s));
 }
 // à gauche, à droite, à gauche… ; de chaque côté, les panneaux se partagent la hauteur
 function placerPanneaux() {
@@ -2591,6 +2657,60 @@ function pageDe(f) {
 function ouvrirPage(f) {
   const p = pageDe(f);
   if (p) location.replace('ouvrir.html?p=' + encodeURIComponent(p) + '&t=' + encodeURIComponent(f.titre || ''));
+}
+
+// Les packs (27/12) : « Tout » est l'écran principal ; un pack ne montre que ses chantiers, avec sa couleur et sa maquette dans la sphère.
+// Un chantier va dans un pack d'après son titre, ou parce qu'il vient de l'Atelier ; les autres (ce centre) ne sont que dans « Tout ».
+const PACKS = [
+  { cle: 'tout', nom: 'Tout', ac: '#34e07f' },
+  { cle: 'jeu', nom: 'Jeu', ac: '#b79bff', titres: /\b(ile|iles|atelier|jeu|toit|lobby|hall|dragon|horloge|studio|bibliotheque)\b/ },
+  { cle: 'livraison', nom: 'Livraison', ac: '#52c4ff', titres: /\b(cd test|livraison|livreur|hennebont|ville)\b/ }
+];
+CC.pack = 0;
+function packDe(f) {
+  const t = String(f.titre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
+    i = PACKS.findIndex(p => p.titres && p.titres.test(t));
+  return i > 0 ? i : f.ou === 'atelier' ? 1 : 0;
+}
+const listePack = () => listeChantiers(CC.pack);
+function construirePacks() {
+  const n = cree('nav');
+  n.id = 'packs';
+  n.setAttribute('aria-label', 'Packs');
+  PACKS.forEach((p, i) => {
+    const b = btnAcc('', () => choisirPack(i), cree('span', '', p.nom), cree('i', '', ''));
+    b.style.setProperty('--c', p.ac);
+    n.append(b);
+  });
+  return n;
+}
+function majPacks() {
+  PACKS.forEach((p, i) => {
+    const b = $('#packs').children[i],
+      L = listeChantiers(i),
+      a = L.some(s => champChantier(s, 'fiche').etat === 'attend'),
+      n = String(L.length);
+    if (b.lastChild.textContent !== n) b.lastChild.textContent = n;
+    b.hidden = i > 0 && !L.length;
+    b.setAttribute('aria-pressed', i === CC.pack);
+    b.classList.toggle('attend', a && i > 0);
+  });
+}
+function choisirPack(i) {
+  if (i === CC.pack || CC.prise) return;
+  CC.pack = i;
+  $('#dicmur').style.setProperty('--a-ac', PACKS[i].ac);
+  changerForme(i);
+  majMur(listePack());
+  entreePanneaux();
+}
+// les panneaux arrivent de leur côté, l'un après l'autre
+function entreePanneaux() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  [...$('#dicc').children].forEach((el, i) => {
+    const d = el.dataset.cote === 'g' ? -1 : 1;
+    el.animate([{ opacity: 0, transform: `perspective(1000px) translateX(${d * 90}px) rotateY(${d * -38}deg) scale(.94)` }], { duration: 620, delay: i * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+  });
 }
 
 // Ce qui vit dans un chantier (26/12, sa demande) : le code tapé lettre par lettre, sans s'arrêter tant qu'il en reste, et le petit film de la page.
@@ -2740,10 +2860,310 @@ function vivreChantiers(now) {
   }
 }
 
-// La sphère : elle vit au milieu de l'écran, faite de signes, bouge avec les chantiers et lit les nouvelles à voix haute.
+// Ce que la carte graphique dessine derrière et entre les panneaux (27/12) : la pluie de signes, la sphère, ses anneaux, et les courants
+// qui partent des chantiers actifs. Un seul contexte WebGL, deux dessins par image (un fond, un nuage de points) : rien à calculer pour le
+// téléphone, tout est dans les deux programmes ci-dessous. La sphère garde ses points ; dans un pack, une partie d'eux se rassemble en
+// maquette au milieu d'elle (l'île, la ville), puis reprend sa place.
+const LUM = { gl: null, k: 1, de: 0, vers: 0, intro: 0, onde: 9, dpr: 0, lent: 0, vifJusqua: 0, coul: [0.2, 0.88, 0.5] };
+const N_COQUE = 3400,
+  N_FORME = 5200,
+  N_ANNEAU = 420,
+  N_COURANT = 80;
+const FOND_V = 'attribute vec2 q;void main(){gl_Position=vec4(q,0.,1.);}';
+const FOND_F = `precision highp float;
+uniform vec2 res,cen;uniform float R,t,en,vo,on,dp,ma;uniform vec3 ac;uniform sampler2D sig;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float pluie(vec2 p,float T,float g){vec2 c=floor(p/T),f=fract(p/T);float a=h(vec2(c.x,g)),y=c.y+t*(3.+a*7.)+a*90.,L=26.+a*22.,q=fract(y/L),v=pow(q,5.);
+ float s=floor(h(c+floor(t*(1.+a*2.))*.37)*32.);return texture2D(sig,vec2((s+f.x)/33.,1.-f.y)).a*v*(.35+.65*step(.45,a))+0.;}
+void main(){
+ vec2 p=gl_FragCoord.xy,d=(p-cen)/R;float r=length(d);
+ vec3 c=vec3(.006,.016,.014)+ac*.055*exp(-r*.75);
+ float loin=smoothstep(1.05,2.1,r);
+ c+=ac*(pluie(p,15.*dp,1.)*.62+pluie(p+7.,9.*dp,2.)*.3)*loin;
+ // le socle : des cercles de lumière posés sous elle
+ vec2 b=vec2(d.x,(d.y+1.2)*4.6);float br=length(b),an=atan(b.y,b.x);
+ float so=exp(-pow((br-.62)*34.,2.))+.6*exp(-pow((br-.98)*42.,2.))*step(.32,fract(an*3.82+t*.12))+.35*exp(-pow((br-1.3)*50.,2.))*step(.6,fract(an*9.55-t*.2));
+ c+=ac*so*(.34+en*.3)*step(1.,r)+ac*.12*exp(-br*2.2)*smoothstep(-.9,-1.15,d.y);
+ // la boule de verre : le bord brille, un nuage lent bouge dedans
+ if(r<1.){float z=sqrt(1.-r*r),bord=pow(1.-z,2.6);vec2 u=d*2.2+vec2(t*.1,-t*.06);float f=n(u+n(u*1.7+t*.2)*1.6)*.65+n(u*3.1-t*.15)*.35;
+  c=mix(c,vec3(.004,.02,.016),.75);
+  c+=ac*(bord*(.5+en*.5+vo*.5)+pow(f,3.)*(.5+en*.35)*(1.-ma*.8)+exp(-r*r*7.)*(.13+vo*.6+en*.12)*(1.-ma*.6));
+  c+=vec3(1.)*pow(max(0.,dot(vec3(d,z),normalize(vec3(-.55,.72,.62)))),38.)*.16;}
+ c+=ac*exp(-abs(r-1.)*(r>1.?9.:26.))*(.24+en*.22);
+ // une onde part d'elle à chaque nouvelle
+ c+=ac*exp(-pow((r-1.-on*1.7)*7.,2.))*.4*max(0.,1.-on*.8);
+ vec2 e=p/res-.5;c*=1.-dot(e,e)*.7;
+ gl_FragColor=vec4(c+(h(p+t)-.5)*.012,1.);}`;
+const PTS_V = `precision highp float;
+attribute vec3 a,b,c,cb,cc;attribute vec4 s;
+uniform vec2 res,cen;uniform float R,t,en,vo,on,dp,k,de,vers,ra,re,intro,ma;uniform vec3 ac;uniform vec4 pan[6];
+varying vec4 co;varying float si;
+vec3 ici(float i){return i<.5?a:i<1.5?b:c;}
+vec3 cou(float i,vec3 x){return i<.5?x:i<1.5?cb:cc;}
+void main(){
+ vec3 p;float al=1.,ta=1.;si=-1.;vec3 x=ac;
+ if(s.w>2.5){ // un courant : d'un panneau à la sphère
+  vec4 q=pan[int(s.z)];float u=fract(s.x+t*(.16+q.w*.22)*(.7+s.y*.6)),e=u*u*(3.-2.*u);
+  vec2 v=normalize(cen-q.xy),f=cen-v*R*.98,m=vec2(mix(q.x,f.x,.55),q.y);
+  vec2 g=mix(mix(q.xy,m,e),mix(m,f,e),e);g.y+=sin(u*9.+s.y*6.28+t)*R*.035*sin(u*3.14)*(1.+s.y);
+  gl_Position=vec4(g/res*2.-1.,0.,1.);
+  si=s.y>.6?floor(fract(s.y*77.)*32.):-1.;
+  gl_PointSize=(si<0.?2.6+s.y*2.4:9.)*dp;
+  co=vec4(mix(ac,vec3(1.),u*u*.7),q.z*sin(u*3.14)*(si<0.?.95:.8)*intro);return;}
+ if(s.w>1.5){ // un anneau, avec sa tête brillante
+  float an=s.x*6.2832,r=1.22+s.z*.13+(s.y-.5)*.02;p=vec3(cos(an)*r,(s.y-.5)*.015,sin(an)*r);
+  float i=s.z<.5?.5:s.z<1.5?-.85:1.25,ci=cos(i),sn=sin(i);p=vec3(p.x*ci-p.y*sn,p.x*sn+p.y*ci,p.z);
+  float q=fract(s.x-t*(.05+s.z*.022)*(s.z>.5&&s.z<1.5?-1.:1.));if(s.z>.5&&s.z<1.5)q=1.-q;
+  al=.26+pow(q,5.)*1.1;ta=.7+pow(q,14.)*1.7;x=mix(ac,vec3(1.),pow(q,20.));
+ }else{
+  float d=s.w>.5?s.y*.55:0.,g=smoothstep(0.,1.,clamp(k*1.55-d,0.,1.)),z=sin(g*3.1416);
+  if(s.w>.5){p=mix(ici(de),ici(vers),g);p*=1.+z*(.25+s.x*.45);float w=z*(1.6+s.y*2.);p.xz=mat2(cos(w),-sin(w),sin(w),cos(w))*p.xz;
+   x=mix(cou(de,ac),cou(vers,ac),g);}
+  else{p=a*(1.+z*.05);if(s.z>=0.)si=floor(mod(s.z+floor(t*.5+s.x*9.),32.));}
+  p*=1.+vo*.05*sin(a.y*14.-t*9.)+en*.015;
+  float ba=exp(-pow((a.y-sin(t*.8)*1.15)*9.,2.)),sc=step(.985,fract(s.x*7.+t*(.15+en*.35)));
+  float fo=s.w*ma;
+  al=mix(si<0.?.42:.8,.95,fo)+(ba*.8+sc)*(1.-fo)*.8;ta=mix(si<0.?.85+ba*.6+sc*1.1:4.3,.95,fo);
+  // dans un pack, la coque s'efface pour laisser voir la maquette
+  if(s.w<.5)al*=1.-ma*.72;else ta+=ma*.35;
+  x=mix(x,vec3(.92,1.,.96),(1.-fo)*min(1.,ba*.5+sc*.8+(si<0.?0.:.18)));
+ }
+ // l'arrivée : les points viennent de loin
+ float ar=1.-pow(1.-clamp(intro*1.5-s.y*.5,0.,1.),3.);p*=1.+(1.-ar)*(2.+s.x*5.);al*=ar;
+ float A=ra*(s.w>1.5?.25:1.),ca=cos(A),sa=sin(A),ce=cos(re),se=sin(re);
+ p=vec3(p.x*ca+p.z*sa,p.y,p.z*ca-p.x*sa);p=vec3(p.x,p.y*ce-p.z*se,p.z*ce+p.y*se);
+ float f=3.8/(3.8-p.z);
+ al*=mix(.13,1.,smoothstep(-.85,.75,p.z));
+ gl_Position=vec4((cen+p.xy*R*f)/res*2.-1.,0.,1.);
+ gl_PointSize=max(1.,ta*R*.0215*f);co=vec4(x,al);}`;
+const PTS_F = `precision mediump float;varying vec4 co;varying float si;uniform sampler2D sig;
+void main(){vec2 q=gl_PointCoord;float a;if(si<0.){float d=length(q-.5)*2.;a=smoothstep(1.,.25,d);}else a=texture2D(sig,vec2((si+q.x)/33.,q.y)).a;
+gl_FragColor=vec4(co.rgb,co.a*a);}`;
+// ---------------------------------------------------------------- les deux maquettes de points, dans une boule de rayon 1
+const auHasard = (() => {
+  let g = 7;
+  return () => ((g = (g * 16807) % 2147483647) - 1) / 2147483646;
+})();
+// une île qui flotte : l'herbe et sa colline, la roche dessous, la tour, les arbres, la cascade et quatre îlots
+function formeIle(n) {
+  const h = auHasard,
+    P = [],
+    sol = (x, z) => 0.05 + 0.2 * Math.exp(-((x + 0.18) ** 2 + (z + 0.16) ** 2) * 14) + 0.025 * Math.sin(x * 11) * Math.cos(z * 9),
+    bord = a => 0.6 + 0.045 * Math.sin(a * 3 + 1) + 0.03 * Math.sin(a * 7),
+    A = Array.from({ length: 15 }, () => {
+      const a = h() * 6.28,
+        r = 0.24 + h() * 0.28;
+      return [Math.cos(a) * r, Math.sin(a) * r, 0.09 + h() * 0.06];
+    }),
+    ILOTS = [[0.74, 0.12, 0.22], [-0.72, -0.1, 0.3], [0.2, 0.2, -0.78], [-0.3, -0.12, 0.74]];
+  while (P.length < n) {
+    const u = h(),
+      a = h() * 6.2832;
+    if (u < 0.27) {
+      const r = Math.sqrt(h()) * bord(a),
+        x = Math.cos(a) * r,
+        z = Math.sin(a) * r;
+      P.push([x, sol(x, z), z, 0.25 + h() * 0.15, 0.85, 0.42]);
+    } else if (u < 0.33) {
+      const r = bord(a);
+      P.push([Math.cos(a) * r, 0.045, Math.sin(a) * r, 0.9, 1, 0.75]);
+    } else if (u < 0.58) {
+      const v = Math.pow(h(), 0.8),
+        r = bord(a) * Math.pow(1 - v, 0.62) * (0.9 + 0.12 * Math.sin(a * 9 + v * 8));
+      P.push([Math.cos(a) * r, 0.03 - v * 0.62, Math.sin(a) * r, 0.62, 0.42 + v * 0.1, 0.95]);
+    } else if (u < 0.74) {
+      const [x, z, t] = A[(h() * A.length) | 0],
+        v = h(),
+        r = (1 - v) * t * 0.42;
+      P.push([x + Math.cos(a) * r, sol(x, z) + 0.03 + v * t * 1.3, z + Math.sin(a) * r, 0.15, 0.95, 0.55]);
+    } else if (u < 0.86) {
+      // la tour sur la colline, son toit et ses créneaux
+      const v = h(),
+        toit = v > 0.72,
+        r = toit ? 0.085 * (1 - (v - 0.72) / 0.28) : 0.055;
+      P.push([-0.18 + Math.cos(a) * r, 0.23 + v * 0.42, -0.16 + Math.sin(a) * r, 1, toit ? 0.5 : 0.86, toit ? 0.75 : 0.6]);
+    } else if (u < 0.91) {
+      const v = h();
+      P.push([0.5 + v * 0.05 + h() * 0.02, 0.05 - v * v * 0.6, 0.3 + (h() - 0.5) * 0.08, 0.6, 0.9, 1]);
+    } else {
+      const [x, y, z] = ILOTS[(h() * 4) | 0],
+        haut = h() < 0.5,
+        v = h(),
+        r = 0.095 * (haut ? Math.sqrt(h()) : Math.sqrt(1 - v));
+      P.push([x + Math.cos(a) * r, y - (haut ? 0 : v * 0.13), z + Math.sin(a) * r, haut ? 0.35 : 0.65, haut ? 0.95 : 0.45, haut ? 0.5 : 0.95]);
+    }
+  }
+  return P;
+}
+// une ville : les immeubles et leurs fenêtres, les rues, la route du livreur et son repère
+function formeVille(n) {
+  const h = auHasard,
+    P = [],
+    B = [],
+    pas = 0.17;
+  for (let i = -4; i <= 4; i++)
+    for (let j = -4; j <= 4; j++) {
+      const x = i * pas,
+        z = j * pas,
+        d = Math.hypot(x, z);
+      if (d > 0.72 || (i === 1 && j > -3) || (j === -2 && i < 2 && i > -4)) continue;
+      B.push([x, z, 0.07 + 0.62 * Math.exp(-d * d * 8) * (0.45 + h()) + h() * 0.09]);
+    }
+  const R = [[-0.51, -0.34], [0.17, -0.34], [0.17, 0.66]];
+  while (P.length < n) {
+    const u = h();
+    if (u < 0.7) {
+      const [x, z, t] = B[(h() * B.length) | 0],
+        c = 0.058,
+        toit = h() < 0.2,
+        // des étages réguliers : c'est ce qui fait lire des fenêtres
+        y = toit ? t : Math.ceil(h() * (t / 0.034)) * 0.034,
+        q = (Math.round(h() * 5) / 5) * 2 - 1,
+        f = (h() * 4) | 0,
+        v = h() < 0.22;
+      if (y > t + 0.01) continue;
+      const [dx, dz] = toit ? (h() < 0.5 ? [q, h() < 0.5 ? 1 : -1] : [h() < 0.5 ? 1 : -1, q]) : f < 2 ? [q, f ? 1 : -1] : [f > 2 ? 1 : -1, q];
+      P.push([x + dx * c, y - 0.2, z + dz * c, v ? 1 : 0.35, v ? 0.82 : 0.72, v ? 0.45 : 1]);
+    } else if (u < 0.82) {
+      const l = (((h() * 10) | 0) - 4.5) * pas,
+        m = Math.sqrt(Math.max(0, 0.6 - l * l)),
+        v = (h() * 2 - 1) * m,
+        w = h() < 0.5;
+      P.push([w ? l : v, -0.2, w ? v : l, 0.2, 0.42, 0.85]);
+    } else if (u < 0.92) {
+      const v = h() * 1.68,
+        a = v < 0.68;
+      P.push([a ? R[0][0] + v : 0.17, -0.185 + h() * 0.012, a ? -0.34 : -0.34 + (v - 0.68), 1, 0.35, 0.38]);
+    } else {
+      // le repère, planté au bout de la route
+      const a = h() * 6.2832,
+        v = h(),
+        g = v > 0.35,
+        b = Math.acos(2 * h() - 1),
+        r = g ? 0.095 * Math.sin(b) : (v / 0.35) * 0.07;
+      P.push([0.17 + Math.cos(a) * r, g ? 0.12 + 0.095 * Math.cos(b) : -0.17 + (v / 0.35) * 0.23, 0.6 + Math.sin(a) * r, 1, 0.45, 0.48]);
+    }
+  }
+  return P;
+}
+function nuagePoints() {
+  const D = [],
+    h = auHasard,
+    n = N_COQUE + N_FORME,
+    I = formeIle(N_FORME),
+    V = formeVille(N_FORME);
+  let f = 0;
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (2 * (i + 0.5)) / n,
+      r = Math.sqrt(1 - y * y),
+      a = i * 2.39996,
+      p = [Math.cos(a) * r, y, Math.sin(a) * r],
+      forme = Math.floor(((i + 1) * N_FORME) / n) > f && f < N_FORME;
+    if (forme) {
+      D.push(...p, ...I[f].slice(0, 3), ...V[f].slice(0, 3), ...I[f].slice(3), ...V[f].slice(3), h(), h(), -1, 1);
+      f++;
+    } else D.push(...p, ...p, ...p, 0, 0, 0, 0, 0, 0, h(), h(), i % 7 ? -1 : (h() * 32) | 0, 0);
+  }
+  const vide = Array(15).fill(0);
+  for (let k = 0; k < 3; k++) for (let i = 0; i < N_ANNEAU; i++) D.push(...vide, i / N_ANNEAU, h(), k, 2);
+  for (let k = 0; k < 6; k++) for (let i = 0; i < N_COURANT; i++) D.push(...vide, h(), h(), k, 3);
+  return new Float32Array(D);
+}
+// ---------------------------------------------------------------- la mise en place, refaite si le téléphone reprend la carte graphique
+function allumerLumiere(c) {
+  const gl = c.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+  if (!gl) return null;
+  const prog = (v, f, A) => {
+    const p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) {
+      const o = gl.createShader(t);
+      gl.shaderSource(o, s);
+      gl.compileShader(o);
+      if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error('lumière : ' + gl.getShaderInfoLog(o));
+      gl.attachShader(p, o);
+    }
+    A.forEach((n, i) => gl.bindAttribLocation(p, i, n));
+    gl.linkProgram(p);
+    const u = {};
+    for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) {
+      const x = gl.getActiveUniform(p, i).name.replace('[0]', '');
+      u[x] = gl.getUniformLocation(p, x);
+    }
+    return { p, u };
+  };
+  const fond = prog(FOND_V, FOND_F, ['q']),
+    pts = prog(PTS_V, PTS_F, ['a', 'b', 'c', 'cb', 'cc', 's']),
+    tampon = d => {
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
+      return b;
+    },
+    q = tampon(new Float32Array([-1, -1, 3, -1, -1, 3])),
+    d = (LUM.nuage = LUM.nuage || nuagePoints()),
+    n = tampon(d);
+  // les signes, dessinés une fois dans une image
+  const T = 32,
+    im = cree('canvas'),
+    x = im.getContext('2d');
+  im.width = T * 33;
+  im.height = T;
+  x.font = '600 25px ui-monospace,Menlo,monospace';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillStyle = '#fff';
+  [...SIGNES].forEach((s, i) => x.fillText(s, T * (i + 0.5), T * 0.54));
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+  for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+  return { gl, fond, pts, q, n, total: d.length / 19 };
+}
+// S : où elle est et comment elle va (6-sphere.js)
+function dessinerLumiere(c, S) {
+  if (!LUM.gl) {
+    if (LUM.rate) return;
+    if (!(LUM.gl = allumerLumiere(c))) return void (LUM.rate = true);
+    if (!LUM.ecoute) {
+      LUM.ecoute = true;
+      c.addEventListener('webglcontextlost', e => (e.preventDefault(), (LUM.gl = null), (LUM.rate = true)));
+      c.addEventListener('webglcontextrestored', () => (LUM.rate = false));
+    }
+  }
+  const { gl, fond, pts, q, n, total } = LUM.gl;
+  gl.viewport(0, 0, c.width, c.height);
+  const poser = o => {
+    gl.useProgram(o.p);
+    for (const k in o.u) {
+      const v = k === 'res' ? [c.width, c.height] : k === 'sig' ? null : S[k];
+      if (v == null) continue;
+      if (k === 'pan') gl.uniform4fv(o.u[k], v);
+      else if (v.length === 2) gl.uniform2fv(o.u[k], v);
+      else if (v.length === 3) gl.uniform3fv(o.u[k], v);
+      else gl.uniform1f(o.u[k], v);
+    }
+  };
+  gl.disable(gl.BLEND);
+  poser(fond);
+  gl.bindBuffer(gl.ARRAY_BUFFER, q);
+  for (let i = 1; i < 6; i++) gl.disableVertexAttribArray(i);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.BLEND);
+  poser(pts);
+  gl.bindBuffer(gl.ARRAY_BUFFER, n);
+  [3, 3, 3, 3, 3, 4].forEach((l, i) => {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, l, gl.FLOAT, false, 76, i * 12);
+  });
+  gl.drawArrays(gl.POINTS, 0, total);
+}
+
+// La sphère : elle vit au milieu de l'écran, dessinée par 6-lumiere.js, bouge avec les chantiers et lit les nouvelles à voix haute.
 // La voix est celle du téléphone (speechSynthesis) ; elle lit, elle n'écoute pas et ne répond pas.
 const SPH = {
-  points: [],
   // de 0 (calme) à 1 : ce qui vient d'arriver la réveille, la voix la fait onduler
   energie: 0.6,
   voix: false,
@@ -2758,39 +3178,23 @@ const SPH = {
   e: 0.42,
   va: 0,
   ve: 0,
-  flux: [],
-  tFlux: 0,
   attend: false,
   tPrec: 0,
-  tNouvelles: 0,
-  signes: null,
-  pluie: null
+  tNouvelles: 0
 };
 const SIGNES = '01<>{}[]()=+-*/;:#&%$?!abcdefxyz';
 function construireSphere(tete) {
   const b = btnAcc('', null, cree('canvas')),
-    f = document.createDocumentFragment(),
-    p = cree('canvas'),
     d = cree('p');
   b.id = 'sphere';
-  p.id = 'pluie';
   d.id = 'dit';
   d.setAttribute('aria-live', 'polite');
   d.append(cree('b', '', 'Touche-moi pour m’entendre'), cree('span', '', ''));
   // ce qu'elle dit est au-dessus d'elle : rien en bas
   tete.append(d);
   b.prepend(tete);
-  // des points répartis régulièrement sur la boule ; un sur six est un signe de code
-  const n = 1080;
-  for (let i = 0; i < n; i++) {
-    const y = 1 - (2 * (i + 0.5)) / n,
-      r = Math.sqrt(1 - y * y),
-      a = i * 2.39996;
-    SPH.points.push({ x: Math.cos(a) * r, y, z: Math.sin(a) * r, s: i % 6 ? -1 : (i / 6) % SIGNES.length | 0, h: Math.random() * 6.28 });
-  }
   gestesSphere(b);
-  f.append(p, b);
-  return f;
+  return b;
 }
 // un doigt la fait tourner (elle garde son élan) ; un simple toucher la fait parler
 function gestesSphere(b) {
@@ -2823,26 +3227,6 @@ function gestesSphere(b) {
     else toucherSphere();
   });
 }
-// chaque signe dessiné une fois ; l'image est ensuite recopiée, bien moins chère que du texte
-function planchesSignes() {
-  const T = 28,
-    c = cree('canvas'),
-    x = c.getContext('2d');
-  c.width = T * (SIGNES.length + 1);
-  c.height = T * 2;
-  x.font = '600 20px ui-monospace,Menlo,monospace';
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
-  ['#34e07f', '#eafff2'].forEach((coul, l) => {
-    x.fillStyle = coul;
-    [...SIGNES].forEach((s, i) => x.fillText(s, T * (i + 0.5), T * (l + 0.5)));
-    // et un point de lumière
-    x.beginPath();
-    x.arc(T * (SIGNES.length + 0.5), T * (l + 0.5), T * 0.36, 0, 7);
-    x.fill();
-  });
-  SPH.signes = { c, T };
-}
 const mesureToile = (c, dpr) => {
   const w = Math.round(c.clientWidth * dpr),
     h = Math.round(c.clientHeight * dpr);
@@ -2853,121 +3237,101 @@ const mesureToile = (c, dpr) => {
   }
   return false;
 };
+// un autre pack : les points quittent leur forme et vont prendre la nouvelle (6-lumiere.js)
+function changerForme(i) {
+  LUM.de = LUM.k < 0.5 ? LUM.de : LUM.vers;
+  LUM.vers = i;
+  LUM.k = 0;
+  LUM.onde = 0;
+  SPH.energie = 1;
+}
+const rvb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 function boucleSphere(now) {
-  const dt = Math.min(0.05, (now - SPH.tPrec) / 1000);
-  // 30 images par seconde suffisent, et le téléphone chauffe deux fois moins
-  if (now - SPH.tPrec < 30) return;
+  // 30 images par seconde suffisent et chauffent deux fois moins ; 60 le temps d'un doigt, de l'arrivée ou d'un changement de pack
+  const vif = LUM.k < 1 || LUM.intro < 1 || Math.abs(SPH.va) > 0.3,
+    ecart = now - SPH.tPrec;
+  if (ecart < (vif ? 14 : 30)) return;
+  const dt = Math.min(0.05, ecart / 1000);
   SPH.tPrec = now;
-  if (!SPH.signes) planchesSignes();
   if (now - SPH.tNouvelles > 400) {
     SPH.tNouvelles = now;
     nouvelles();
   }
-  pluieSphere(now);
+  // un téléphone qui peine (images à plus de 45 ms) reçoit une image plus légère
+  if (ecart < 400) LUM.lent = LUM.lent * 0.96 + (ecart > 45 ? 0.04 : 0);
+  if (!LUM.dpr) LUM.dpr = Math.min(2, devicePixelRatio || 1);
+  if (LUM.lent > 0.6 && LUM.dpr > 0.8) {
+    LUM.dpr *= 0.75;
+    LUM.lent = 0;
+  }
   const c = $('#sphere canvas'),
-    dpr = Math.min(1.5, devicePixelRatio || 1);
+    dpr = LUM.dpr;
   mesureToile(c, dpr);
   const w = c.width,
-    h = c.height,
-    x = c.getContext('2d');
+    h = c.height;
   if (!w || !h) return;
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches,
     but = SPH.parle ? 0.55 : 0.12;
   SPH.energie += (but - SPH.energie) * Math.min(1, dt * 1.4);
   SPH.syllabe *= Math.exp(-dt * 7);
-  const vie = calme ? 0 : dt * (0.16 + SPH.energie * 0.5);
-  SPH.t += calme ? 0 : dt * (0.5 + SPH.energie);
+  const vie = calme ? 0 : dt * (0.14 + SPH.energie * 0.4);
+  SPH.t += calme ? 0 : dt * (0.6 + SPH.energie * 0.5);
   // l'élan du doigt s'éteint, elle reprend sa rotation à elle
   SPH.a += vie + SPH.va * dt;
   SPH.e += SPH.ve * dt + (0.42 - SPH.e) * dt * 0.25;
   SPH.va *= Math.exp(-dt * 2.2);
   SPH.ve *= Math.exp(-dt * 4);
-  const t = SPH.t,
-    haut = ($('.diccht').offsetTop + $('.diccht').offsetHeight + 4) * dpr,
-    libre = h - haut - 10 * dpr,
+  LUM.k = calme ? 1 : Math.min(1, LUM.k + dt / 1.5);
+  LUM.intro = calme ? 1 : Math.min(1, LUM.intro + dt / 2.2);
+  LUM.onde += dt;
+  // la couleur du pack ; ambre quand un chantier attend sa réponse
+  const cible = SPH.attend && !CC.pack ? [0.98, 0.75, 0.14] : rvb(PACKS[CC.pack].ac);
+  LUM.coul = LUM.coul.map((v, i) => v + (cible[i] - v) * Math.min(1, dt * 3.5));
+  const t = $('.diccht'),
+    haut = (t.offsetTop + t.offsetHeight) * dpr,
+    libre = h - haut - 6 * dpr,
     // debout, elle passe un peu derrière les panneaux
     entre = (innerHeight > innerWidth ? innerWidth * 0.78 : largeurLibre()) * dpr,
     // toujours une vraie boule : elle respire en entier, elle ne se cabosse pas
-    R = Math.min(entre * 0.4, libre * 0.41) * (1 + Math.sin(t * 1.7) * 0.012 + SPH.syllabe * 0.06 + SPH.energie * 0.03),
-    cx = w / 2,
-    cy = haut + libre / 2,
-    // ambre quand un chantier attend sa réponse
-    attend = SPH.attend,
-    rvb = attend ? '251,191,36' : '52,224,127';
-  x.clearRect(0, 0, w, h);
-  const g = x.createRadialGradient(cx, cy, 0, cx, cy, R * 1.55);
-  g.addColorStop(0, `rgba(190,255,216,${0.3 + SPH.energie * 0.25 + SPH.syllabe * 0.3})`);
-  g.addColorStop(0.22, `rgba(52,224,127,${0.2 + SPH.energie * 0.14})`);
-  g.addColorStop(0.62, 'rgba(8,60,36,.34)');
-  g.addColorStop(0.68, `rgba(52,224,127,${0.16 + SPH.energie * 0.16})`);
-  g.addColorStop(1, 'rgba(3,8,6,0)');
-  x.fillStyle = g;
-  x.fillRect(cx - R * 1.55, cy - R * 1.55, R * 3.1, R * 3.1);
-  fluxSphere(x, dt, cx, cy, R, dpr);
-  const ca = Math.cos(SPH.a),
-    sa = Math.sin(SPH.a),
-    ci = Math.cos(SPH.e),
-    si = Math.sin(SPH.e),
-    { c: planche, T } = SPH.signes,
-    balai = Math.sin(t * 0.9);
-  for (const p of SPH.points) {
-    const X = p.x * ca + p.z * sa,
-      Z0 = p.z * ca - p.x * sa,
-      Y = p.y * ci - Z0 * si,
-      Z = Z0 * ci + p.y * si,
-      a = (Z + 1) / 2,
-      // une bande de lumière qui la parcourt, et l'éclat de ce qui arrive des chantiers
-      bande = Math.max(0, 1 - Math.abs(p.y - balai) * 5) * 0.7,
-      vif = Math.min(1, bande + Math.max(0, Math.sin(t * 5 + p.h) - 0.94) * 14 * (0.3 + SPH.energie)),
-      signe = p.s >= 0,
-      l = R * (signe ? 0.07 + a * 0.075 : 0.022 + a * 0.03 + vif * 0.018);
-    x.globalAlpha = Math.min(1, 0.07 + a * a * (signe ? 0.95 : 0.6) + vif * a * 0.5);
-    if (signe && vif > 0.8 && Math.random() < 0.1) p.s = (Math.random() * SIGNES.length) | 0;
-    x.drawImage(planche, (signe ? p.s : SIGNES.length) * T, vif > 0.55 ? T : 0, T, T, cx + X * R - l / 2, cy + Y * R - l / 2, l, l);
-  }
-  // deux anneaux penchés, et un point qui court sur chacun
-  x.lineWidth = 1.4 * dpr;
-  for (let i = 0; i < 2; i++) {
-    const de = t * (i ? -1.1 : 0.8) + i * 2,
-      rx = R * (1.2 + i * 0.13),
-      ry = R * (0.3 + i * 0.12),
-      pe = i ? 0.5 : -0.35;
-    x.strokeStyle = x.fillStyle = `rgb(${rvb})`;
-    x.globalAlpha = 0.35 + SPH.energie * 0.4;
-    x.beginPath();
-    x.ellipse(cx, cy, rx, ry, pe, de, de + 3.9);
-    x.stroke();
-    x.globalAlpha = 1;
-    const u = de + 3.9;
-    x.beginPath();
-    x.arc(cx + Math.cos(u) * rx * Math.cos(pe) - Math.sin(u) * ry * Math.sin(pe), cy + Math.cos(u) * rx * Math.sin(pe) + Math.sin(u) * ry * Math.cos(pe), 2.6 * dpr, 0, 7);
-    x.fill();
-  }
-  x.globalAlpha = 1;
+    R = Math.min(entre * 0.4, libre * 0.4) * (1 + Math.sin(SPH.t * 1.7) * 0.01 + SPH.syllabe * 0.05 + SPH.energie * 0.02),
+    maquette = (LUM.de ? 1 - LUM.k : 0) + (LUM.vers ? LUM.k : 0);
+  dessinerLumiere(c, {
+    cen: [w / 2, h - haut - libre * 0.47],
+    R,
+    t: SPH.t % 2000,
+    en: SPH.energie,
+    vo: SPH.syllabe,
+    on: LUM.onde,
+    dp: dpr,
+    ma: Math.min(1, maquette),
+    ac: LUM.coul,
+    k: LUM.k,
+    de: LUM.de,
+    vers: LUM.vers,
+    ra: SPH.a,
+    re: SPH.e,
+    intro: LUM.intro,
+    pan: courants(dt, h, dpr)
+  });
 }
-// le code qui s'écrit dans un panneau coule vers la sphère, signe par signe
-function fluxSphere(x, dt, cx, cy, R, dpr) {
-  const { c: planche, T } = SPH.signes;
-  SPH.tFlux += dt;
-  if (SPH.tFlux > 0.055) {
-    SPH.tFlux = 0;
-    for (const s of listeVue()) {
-      const e = CC.tous.get(s);
-      if (!e.plume || !e.plume.g || e.plume.n >= e.plume.g.tx.length || SPH.flux.length > 90) continue;
-      const el = e.tuile.el,
-        g = el.dataset.cote === 'g';
-      SPH.flux.push({ x: (el.offsetLeft + (g ? el.offsetWidth : 0)) * dpr, y: (el.offsetTop + el.offsetHeight * (0.25 + Math.random() * 0.5)) * dpr, k: 0, s: (Math.random() * SIGNES.length) | 0, c: Math.random() - 0.5 });
-      SPH.energie = Math.min(0.75, SPH.energie + 0.02);
+// un courant de signes va de chaque chantier qui travaille à la sphère ; il accélère quand son code s'écrit
+function courants(dt, h, dpr) {
+  const P = (SPH.pan = SPH.pan || new Float32Array(24)),
+    L = listeVue();
+  for (let i = 0; i < 6; i++) {
+    const e = L[i] && CC.tous.get(L[i]),
+      el = e && e.tuile.el,
+      ecrit = e && e.plume && e.plume.g && e.plume.n < e.plume.g.tx.length,
+      va = (b, k) => (P[i * 4 + k] += (b - P[i * 4 + k]) * Math.min(1, dt * 3));
+    if (el) {
+      P[i * 4] = (el.offsetLeft + (el.dataset.cote === 'g' ? el.offsetWidth - 4 : 4)) * dpr;
+      P[i * 4 + 1] = h - (el.offsetTop + el.offsetHeight / 2) * dpr;
     }
+    va(el && el.dataset.etat === 'encours' ? (ecrit ? 1 : 0.5) : 0, 2);
+    P[i * 4 + 3] = ecrit ? 1 : 0;
+    if (ecrit) SPH.energie = Math.min(0.75, SPH.energie + dt * 0.35);
   }
-  SPH.flux = SPH.flux.filter(f => (f.k += dt * 0.95) < 1);
-  for (const f of SPH.flux) {
-    const k = f.k * f.k * (3 - 2 * f.k),
-      l = R * 0.15 * (1 - k * 0.5);
-    x.globalAlpha = Math.min(1, f.k * 6) * (1 - k * 0.6);
-    x.drawImage(planche, f.s * T, f.k > 0.7 ? T : 0, T, T, f.x + (cx - f.x) * k - l / 2, f.y + (cy - f.y) * k + Math.sin(k * 3.14) * f.c * R - l / 2, l, l);
-  }
-  x.globalAlpha = 1;
+  return P;
 }
 // la place entre les panneaux de gauche et de droite
 function largeurLibre() {
@@ -2979,26 +3343,6 @@ function largeurLibre() {
     SPH.large = { t: performance.now(), v: Math.max(120, 2 * (l.clientWidth / 2 - Math.max(g, ...Q.filter(x => x < l.clientWidth / 2)))) };
   }
   return SPH.large.v;
-}
-// la pluie de signes derrière tout : 14 images par seconde suffisent
-function pluieSphere(now) {
-  const c = $('#pluie');
-  let P = SPH.pluie;
-  if (P && now - P.t < 70) return;
-  if (mesureToile(c, 1) || !P) P = SPH.pluie = { t: 0, y: Array.from({ length: Math.ceil(c.width / 16) }, () => Math.random() * -40), v: [] };
-  if (P.t && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  P.t = now;
-  const x = c.getContext('2d'),
-    { c: planche, T } = SPH.signes;
-  x.fillStyle = 'rgba(3,8,6,.1)';
-  x.fillRect(0, 0, c.width, c.height);
-  P.y.forEach((y, i) => {
-    const n = (Math.random() * SIGNES.length) | 0;
-    x.globalAlpha = 0.35 + (i % 5) * 0.12;
-    x.drawImage(planche, n * T, 0, T, T, i * 16, y * 16, 16, 16);
-    P.y[i] = y * 16 > c.height && Math.random() > 0.96 ? 0 : y + 0.6 + (i % 3) * 0.2;
-  });
-  x.globalAlpha = 1;
 }
 // ---------------------------------------------------------------- ce qu'elle dit
 const phraseChantier = s => {
@@ -3033,6 +3377,7 @@ function montrerPhrase(titre, p) {
   const [b, s] = $('#dit').children;
   SPH.titre = titre;
   SPH.energie = 1;
+  LUM.onde = 0;
   if (SPH.voix) b.textContent = titre;
   clearInterval(SPH.frappe);
   let n = 0;
@@ -3083,7 +3428,7 @@ function toucherSphere() {
 // Le départ, et la boucle qui dessine tout.
 function majDirect() {
   if (!CH.on) return;
-  if (CC.on) majMur(listeChantiers());
+  if (CC.on) majMur(listePack());
   else majChantier();
 }
 function boucle(now) {
@@ -3110,7 +3455,7 @@ garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
-const VERSION = '77f1ffd58bcf';
+const VERSION = '10d2cd58b7ce';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || DEM.s) return;
   try {

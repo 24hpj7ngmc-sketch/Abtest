@@ -82,11 +82,12 @@ function ordreGarde() {
 // un même travail (le même titre) = un seul panneau, celui de sa dernière conversation
 const memeTitre = f => String(f.titre || f.session).trim().toLowerCase();
 // les chantiers montrés : tous sauf les rangés (`--ranger`), le plus récent d'abord, sauf ceux qu'on a déplacés à la main
-function listeChantiers() {
+// pack : seulement ceux de ce pack (5-packs.js)
+function listeChantiers(pack) {
   const F = [...CC.tous.keys()].map(s => champChantier(s, 'fiche')).sort((a, b) => (a.heure < b.heure ? 1 : -1)),
     tourne = f => !FINIS.includes(f.etat) && !ficheVieille(f),
     // s'il y en a trop, ceux qui tournent passent d'abord
-    L = F.filter(f => !f.range)
+    L = F.filter(f => !f.range && (!pack || packDe(f) === pack))
       .sort((a, b) => tourne(b) - tourne(a))
       .filter((f, i, T) => T.findIndex(g => memeTitre(g) === memeTitre(f)) === i)
       .slice(0, CC.max).map(f => f.session),
@@ -167,7 +168,7 @@ function disposerCentre() {
     }
     DI.dirty = true;
   }
-  if (mur) majMur(L);
+  if (mur) majMur(listePack());
 }
 // d'une carte au plein cadre, et retour : le navigateur fond l'une dans l'autre (sans lui, on y est tout de suite)
 function allerChantier(s) {
@@ -191,7 +192,7 @@ function construireCentre() {
   l.id = 'dicc';
   tout.id = 'dictout';
   h.append(cree('b', '', 'Centre de contrôle'), cree('span', '', ''));
-  m.append(construireSphere(h), l);
+  m.append(construireSphere(h), l, construirePacks());
   $('#direct').append(m, tout);
   CC.vues = new IntersectionObserver(L => L.forEach(x => {
     const e = [...CC.tous.values()].find(e => e.tuile && e.tuile.el === x.target);
@@ -216,7 +217,7 @@ function tuileChantier(s) {
   im.hidden = c.hidden = true;
   n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''), cree('span', 'diccduree', ''));
   c.append(cree('b', '', ''), cree('pre', '', ''));
-  el.append(toile, im, n, c, ouvrir);
+  el.append(cree('div', 'diccfond'), toile, im, n, c, ouvrir);
   glisserCarteChantier(ouvrir, el);
   CC.vues.observe(el);
   return t;
@@ -225,13 +226,18 @@ function tuileChantier(s) {
 function majMur(L) {
   const l = $('#dicc');
   if (!l || CC.prise) return;
+  // le pack s'est vidé (chantiers rangés) : retour à « Tout »
+  if (!L.length && CC.pack) return choisirPack(0);
   const T = L.map(s => tuileChantier(s).el);
   if (T.some((x, i) => l.children[i] !== x) || l.children.length !== T.length) {
+    const premier = !l.children.length;
     l.replaceChildren(...T);
     placerPanneaux();
+    if (premier) entreePanneaux();
   }
-  const A = L.filter(s => champChantier(s, 'fiche').etat === 'attend').length;
+  const A = listeChantiers().filter(s => champChantier(s, 'fiche').etat === 'attend').length;
   $('#dicmur .diccht>span').textContent = nb(L.length) + (L.length > 1 ? ' chantiers' : ' chantier') + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
+  majPacks();
   for (const s of L) dansChantier(s, () => majTuile(s));
 }
 const ETATS_CC = { attend: 'T’attend', enligne: 'Validé', fini: 'Terminé', pause: 'En pause', encours: 'En cours' };
@@ -361,19 +367,24 @@ function glisserCarteChantier(b, el) {
       $('#dicc').replaceChildren(...L);
       placerPanneaux();
       try {
-        localStorage.setItem(CC.cle, JSON.stringify(listeVue()));
+        localStorage.setItem(CC.cle, JSON.stringify(ordreComplet(listeVue())));
       } catch (_) {}
     }
     for (const k of L) {
       const a = avant.get(k),
         n = k.getBoundingClientRect();
-      if (Math.hypot(a.left - n.left, a.top - n.top) > 1) k.animate([{ transform: `translate(${a.left - n.left}px,${a.top - n.top}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      if (Math.hypot(a.left - n.left, a.top - n.top) > 1) k.animate([{ transform: `translate(${a.left - n.left}px,${a.top - n.top}px)` }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
     // le toucher qui finit un glissé n'ouvre pas le panneau
     el.dataset.glisse = performance.now();
   };
   b.addEventListener('pointerup', fin);
   b.addEventListener('pointercancel', fin);
+}
+// l'ordre gardé de tous les chantiers, quand on n'en a déplacé que ceux d'un pack
+function ordreComplet(V) {
+  let i = 0;
+  return listeChantiers().map(s => (V.includes(s) ? V[i++] : s));
 }
 // à gauche, à droite, à gauche… ; de chaque côté, les panneaux se partagent la hauteur
 function placerPanneaux() {

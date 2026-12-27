@@ -20,7 +20,7 @@ async function essai(nav, url, appareil) {
     dehors = [],
     attend = async (n, f, x, ms = 9000) => dit(n, await p.waitForFunction(f, x, { timeout: ms, polling: 60 }).then(() => true, () => false)),
     base = Date.now() - 5000,
-    F = ['a', 'b', 'c'].map((s, i) => ({ session: s, titre: 'Chantier ' + s, qui: 'Claude', etat: ['pense', 'attend', 'enligne'][i], pense: ['', 'Je publie ?', ''][i], n: 1, heure: new Date(base - i * 1000).toISOString() })),
+    F = ['a', 'b', 'c'].map((s, i) => ({ session: s, titre: 'Chantier ' + s, ou: s === 'c' ? 'atelier' : 'centre', qui: 'Claude', etat: ['pense', 'attend', 'enligne'][i], pense: ['', 'Je publie ?', ''][i], n: 1, heure: new Date(base - i * 1000).toISOString() })),
     L = { a: [lot(1, [{ t: ici(), no: 'Je commence la page.', a: { m: '', x: 'const debut = 1;', n: 1, s: 'page.js' }, o: [] }])], b: [lot(1, [{ t: '2026-01-01T00:00:00Z', a: { m: '', x: 'deja ecrit', n: 1, s: 'b.js' }, o: [{ o: 'img', src: GIF('A') }] }])], c: [lot(1, [{ t: '2026-01-01T00:00:00Z', no: 'Fini.', a: { m: '', x: 'c', n: 1, s: 'c.js' }, o: [] }])] };
   p.on('pageerror', e => erreurs.push(e.message));
   p.on('request', r => !/\/centre\/|essai\/|^data:|^blob:/.test(r.url()) && dehors.push(r.url()));
@@ -49,10 +49,20 @@ async function essai(nav, url, appareil) {
   dit('rien de l’Atelier n’est chargé', !dehors.length, dehors);
   dit('elle garde le code dans son adresse', await p.evaluate(() => location.hash === '#direct=dossier:/essai' && document.title === 'Centre de contrôle' && !document.querySelector('link[rel=manifest]')));
   await attend('celui qui attend le dit', () => /T’attend/.test(document.querySelector('[data-etat=attend]').textContent) && /1 t’attend/.test(document.querySelector('.diccht').textContent));
-  const vive = () => p.evaluate(() => ((c = document.querySelector('#sphere canvas')) => c.toDataURL().length + c.toDataURL().slice(-3000))()),
+  const vive = async () => (await p.screenshot({ clip: { x: vw.width / 2 - 40, y: vw.height / 2, width: 80, height: 80 } })).toString('base64'),
     v1 = await vive();
   await p.waitForTimeout(200);
   dit('la sphère vit', v1 !== (await vive()));
+  // les packs : « Jeu » ne garde que ce qui vient de l'Atelier, « Tout » ramène tout le monde, un pack vide ne se montre pas
+  const pack = i => p.locator('#packs button').nth(i),
+    titres = () => p.evaluate(() => [...document.querySelectorAll('.diccarte .diccn b')].map(b => b.textContent));
+  dit('un bouton par pack rempli', (await pack(1).isVisible()) && !(await pack(2).isVisible()));
+  await pack(1).tap();
+  dit('le pack Jeu : son seul chantier', (await titres()).join() === 'Chantier c', await titres());
+  await p.waitForTimeout(700);
+  await pack(0).tap();
+  dit('« Tout » les ramène tous', (await titres()).length === 3, await titres());
+  await p.waitForTimeout(900);
   // du code et un film arrivent : lettre par lettre, et l'image bouge
   const suite = Array.from({ length: 30 }, (_, i) => 'ligne' + i + ' = ' + i + ';').join('\n');
   L.a.push(lot(2, [{ t: ici(), a: { m: '', x: suite, n: 30, s: 'suite.js' }, o: [] }, { t: ici(), no: 'La page bouge.', o: [{ o: 'img', src: GIF('A'), film: [GIF('A'), GIF('B'), GIF('C'), GIF('D')], pas: 80 }] }]));

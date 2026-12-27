@@ -1,0 +1,53 @@
+// Les packs (27/12) : « Tout » est l'écran principal ; un pack ne montre que ses chantiers, avec sa couleur et sa maquette dans la sphère.
+// Un chantier va dans un pack d'après son titre, ou parce qu'il vient de l'Atelier ; les autres (ce centre) ne sont que dans « Tout ».
+const PACKS = [
+  { cle: 'tout', nom: 'Tout', ac: '#34e07f' },
+  { cle: 'jeu', nom: 'Jeu', ac: '#b79bff', titres: /\b(ile|iles|atelier|jeu|toit|lobby|hall|dragon|horloge|studio|bibliotheque)\b/ },
+  { cle: 'livraison', nom: 'Livraison', ac: '#52c4ff', titres: /\b(cd test|livraison|livreur|hennebont|ville)\b/ }
+];
+CC.pack = 0;
+function packDe(f) {
+  const t = String(f.titre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
+    i = PACKS.findIndex(p => p.titres && p.titres.test(t));
+  return i > 0 ? i : f.ou === 'atelier' ? 1 : 0;
+}
+const listePack = () => listeChantiers(CC.pack);
+function construirePacks() {
+  const n = cree('nav');
+  n.id = 'packs';
+  n.setAttribute('aria-label', 'Packs');
+  PACKS.forEach((p, i) => {
+    const b = btnAcc('', () => choisirPack(i), cree('span', '', p.nom), cree('i', '', ''));
+    b.style.setProperty('--c', p.ac);
+    n.append(b);
+  });
+  return n;
+}
+function majPacks() {
+  PACKS.forEach((p, i) => {
+    const b = $('#packs').children[i],
+      L = listeChantiers(i),
+      a = L.some(s => champChantier(s, 'fiche').etat === 'attend'),
+      n = String(L.length);
+    if (b.lastChild.textContent !== n) b.lastChild.textContent = n;
+    b.hidden = i > 0 && !L.length;
+    b.setAttribute('aria-pressed', i === CC.pack);
+    b.classList.toggle('attend', a && i > 0);
+  });
+}
+function choisirPack(i) {
+  if (i === CC.pack || CC.prise) return;
+  CC.pack = i;
+  $('#dicmur').style.setProperty('--a-ac', PACKS[i].ac);
+  changerForme(i);
+  majMur(listePack());
+  entreePanneaux();
+}
+// les panneaux arrivent de leur côté, l'un après l'autre
+function entreePanneaux() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  [...$('#dicc').children].forEach((el, i) => {
+    const d = el.dataset.cote === 'g' ? -1 : 1;
+    el.animate([{ opacity: 0, transform: `perspective(1000px) translateX(${d * 90}px) rotateY(${d * -38}deg) scale(.94)` }], { duration: 620, delay: i * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+  });
+}
