@@ -71,6 +71,7 @@ def guetter(sac, dossier):
                 bat = time.time()
                 with open(os.path.join(sac, 'modele.vie'), 'w') as x:
                     x.write(str(bat))
+                battre(sac, dossier)
                 if version() != ne:
                     os.execv(sys.executable, [sys.executable, os.path.abspath(__file__), sac] + ([dossier] if dossier else []))
                 if os.path.getsize(os.path.join(sac, 'lignes')) > lire_json(os.path.join(sac, 'poste.json'), {}).get('de', 0):
@@ -177,6 +178,33 @@ def dire_panne(sac, dossier, oui):
     f = derniere_fiche(sac)
     if f and bool(f.get('panne')) != bool(oui):
         ajouter_ligne(sac, 'F', dict(f, panne=int(bool(oui)), heure=maintenant()))
+        lancer_facteur(sac, {'dossier': dossier})
+
+
+def claude_travaille():
+    # chaque commande qu'il lance touche le dossier « tasks » de sa conversation, ou son journal (leur date seulement, jamais ce qu'ils contiennent).
+    # Rien depuis dix minutes, ou introuvable : non
+    import glob
+    racine = os.environ.get('CLAUDE_CONFIG_DIR') or os.path.expanduser('~/.claude')
+    try:
+        F = glob.glob(os.path.join(racine, 'projects', '*', '*.jsonl')) + glob.glob('/tmp/claude-*/*/*/tasks')
+        return time.time() - max(os.stat(f).st_mtime for f in F) < 600
+    except (OSError, ValueError):
+        return False
+
+
+def battre(sac, dossier):
+    # une longue étape sans fichier ni phrase (28/12, « il est pas en pause, on travaille dessus ») : le panneau reste en direct tant que Claude travaille
+    f = derniere_fiche(sac)
+    if not f or f.get('etat') not in ('encours', 'pense'):
+        return
+    try:
+        muet = time.time() - os.stat(os.path.join(sac, 'lignes')).st_mtime
+    except OSError:
+        return
+    if muet > 300 and claude_travaille():
+        f.pop('lus', None)
+        ajouter_ligne(sac, 'F', dict(f, heure=maintenant()))
         lancer_facteur(sac, {'dossier': dossier})
 
 
@@ -371,6 +399,8 @@ def suivre(sac, dossier):
             if time.time() - relance > 20:
                 # toutes les 20 secondes, le lien avec la base se vérifie : ce qui attend encore part
                 relance = time.time()
+                if not lire_json(etat, {}).get('fini'):
+                    battre(sac, dossier)
                 if reste_a_partir(sac):
                     lancer_facteur(sac, {'dossier': dossier})
                 elif not repris:
