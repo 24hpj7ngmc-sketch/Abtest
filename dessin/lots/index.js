@@ -31838,6 +31838,24 @@ try{(()=>{
       for (let i = 0; i < 6; i++) cristal(B.corps, [(i % 2 ? 1 : -1) * 0.16, 2.92 - i * 0.24, -0.62 - Math.sin(i * 0.6) * 0.16], [-1 - i * 0.12, 0, (i % 2 ? -1 : 1) * 0.3], 0.62 - i * 0.06, 0xff5a2e, 0xffd36b);
     }
   );
+  MODELS['mars.meute'] = () => ({
+    parts: [
+      ['rodeur', -3.4, 1.6],
+      ['coureur', -1.2, 2.2],
+      ['cracheur', 1.1, 2.2],
+      ['gonfleur', 3.4, 1.6],
+      ['fouisseur', -4.6, -1],
+      ['volant', 0, 0.2],
+      ['brute', 4.4, -1.2],
+      ['geant', 0, -2.4]
+    ].map(([n, x, z]) => {
+      const b = K.make(90);
+      for (const p of MODELS['mars.' + n]().parts) b.use(p.b, { p: [x, 0, z] });
+      return { name: n, b };
+    }),
+    bake: { ground: 0, jit: 0.03 }
+  });
+  Object.assign(MODELS['mars.meute'], { nom: 'Les huit bêtes de Mars', categorie: 'Bestiaire de Mars', origine: { de: 'claude' } });
 }
 })();}catch(e){PROPOS_ERR.push("modeles/lobby/mars-betes.js"+' : '+e.message);}
 try{(()=>{

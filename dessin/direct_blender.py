@@ -282,6 +282,36 @@ class Chantier:
             subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_guetteur.py'), self.sac] + ([self.dossier] if self.dossier else []),
                              stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
 
+    def sante(self, delai=2):
+        # le modèle suivi se voit-il vraiment ? Un guetteur arrêté est relancé ; un modèle illisible ou un envoi bloqué se dit tout de suite à Claude
+        q, t, relance = os.path.join(self.sac, 'modele.json'), time.time(), False
+        if lire_json(q, {}).get('fini', not os.path.exists(q)):
+            return True
+        while True:
+            m = lire_json(q, {})
+            try:
+                vie = time.time() - os.stat(os.path.join(self.sac, 'modele.vie')).st_mtime
+            except OSError:
+                vie = 1e9
+            if vie > 75 and not relance:
+                relance = True
+                self.guetter(None, None, None)
+            try:
+                jour = m.get('fait', [0, 0, 0])[:3] == [os.stat(m['fichier']).st_mtime_ns, m['niveau'], m['cle']]
+            except (OSError, KeyError):
+                jour = False
+            p = lire_json(os.path.join(self.sac, 'poste.json'), {})
+            parti = p.get('de', 0) >= os.path.getsize(self.lignes)
+            if jour and not m.get('panne') and parti:
+                print('Direct : « %s » est affiché (%d pièces).' % (m['cle'], len(m.get('envoyes', {}))))
+                return True
+            if (jour and m.get('panne')) or p.get('refus') or time.time() - t > delai:
+                break
+            time.sleep(0.2)
+        pb = m.get('panne') and m['panne'][1] or p.get('refus') and 'envoi refusé : %s' % str(p['refus'])[:160] or (not jour and 'le modèle n’est pas encore lu') or 'l’envoi n’est pas fini'
+        print('DIRECT EN PANNE, à réparer avant de continuer (l’écran reste sur l’ancienne image) : ' + pb, file=sys.stderr)
+        return False
+
     def suivre_fichiers(self, chemins, page, avant, couche=False):
         ecrire_json(os.path.join(self.sac, 'suivi.json'), {'chemins': [os.path.abspath(c) for c in chemins], 'page': page, 'avant': avant, 'couche': couche})
         # les outils recopiés dans le sac : si on les modifie pendant le chantier, le direct ne s'arrête pas
@@ -679,3 +709,5 @@ if __name__ == '__main__':
         ch.facteur()
     if a.fin or not blend:
         ch.arrive()
+    elif not ch.sante(45 if guet else 20):
+        sys.exit(3)

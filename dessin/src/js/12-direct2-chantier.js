@@ -65,7 +65,7 @@ function sourceChantier() {
     const base = new URL(r.slice(8).replace(/\/*$/, '/'), location.href);
     if (base.origin !== location.origin) return null;
     const lire = async f => {
-      const x = await fetch(base + f + '?t=' + Date.now(), { cache: 'no-store' });
+      const x = await chercher(base + f + '?t=' + Date.now(), { cache: 'no-store' });
       if (x.status === 404) return null;
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return x.json();
@@ -83,7 +83,7 @@ function sourceChantier() {
   return {
     // le dernier chantier de l'Atelier (26/12 : les autres ne se voient que dans l'appli centre/)
     fiche: async () => {
-      const x = await fetch(doc + '/atelier/derniere', { cache: 'no-store' });
+      const x = await chercher(doc + '/atelier/derniere', { cache: 'no-store' });
       if (x.status === 404) return null;
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return champs(await x.json());
@@ -95,11 +95,21 @@ function sourceChantier() {
         orderBy: [{ field: { fieldPath: 'n' } }],
         limit: 20
       };
-      const x = await fetch(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
+      const x = await chercher(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return (await x.json()).filter(r => r.document).map(r => champs(r.document));
     }
   };
+}
+// une lecture qui ne répond pas est coupée (12 s ; 40 s pour les gros envois) et refaite : une coupure de réseau ne fige jamais le Direct
+function chercher(url, o) {
+  const c = new AbortController(),
+    t = setTimeout(() => c.abort(), o.method ? 40000 : 12000);
+  return fetch(url, { ...o, signal: c.signal }).then(async r => {
+    const texte = await r.text();
+    clearTimeout(t);
+    return { ok: r.ok, status: r.status, json: async () => JSON.parse(texte), text: async () => texte };
+  });
 }
 const octetsB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function ouvrirLot(d) {
@@ -132,7 +142,12 @@ async function verifierChantier() {
         for (const l of L.sort((a, b) => a.n - b.n)) {
           if (l.n !== CH.lu + 1) break;
           const L = await ouvrirLot(l.d);
-          for (const g of L) ajouterGroupe(g);
+          for (const g of L)
+            try {
+              ajouterGroupe(g);
+            } catch (e) {
+              console.warn('Direct : un envoi illisible est passé', e);
+            }
           CH.lu = l.n;
           suite = true;
         }
