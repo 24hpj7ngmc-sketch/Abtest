@@ -3,6 +3,9 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-28 — Mars : sept postes et trente-trois objets (Claude de Frédéric)
+- `dessin/modeles/lobby/mars-base.js` : établi, coffre, réchaud, forge, extracteur, couture, infirmerie (`mars.sept` : ensemble). `mars-objets.js` : `objet.<nom>`. Déjà dans le jeu de Mars.
+
 ## 2026-12-28 — Mars : les huit monstres en finition « triple A »
 - `dessin/modeles/lobby/mars-betes.js` : mêmes formes, peaux cuites (couleur, relief, brillance, lueur), paupières, yeux mouillés, dents courbes.
 - `mars.requin` et `mars.dragon` : refaits de la même façon, copies pour Mars seulement ; `requin.eau.lisse` et `cel.dragon` ne changent pas.

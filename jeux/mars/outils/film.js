@@ -72,10 +72,18 @@ const A = process.argv.slice(2),
           but = S.buts[S.but],
           pres = S.betes.filter(e => e.ter < 0.4 && Math.hypot(e.x - S.j.x, e.z - S.j.z) < 14);
         const L = [
-          pres.length && ['combat' + S.phase, G.BETES[pres[0].k].nom ? 'Il affronte le ' + G.BETES[pres[0].k].nom + '.' : 'Il se bat.', 4],
+          pres.length && [
+            'combat' + S.phase,
+            G.BETES[pres[0].k].nom ? 'Il affronte le ' + G.BETES[pres[0].k].nom + '.' : 'Il se bat.',
+            4
+          ],
           S.phase === 'nuit' && ['nuit', 'La nuit est tombée, il défend la base.', 3],
           etabli && ['fait' + etabli.type, 'Il fabrique : ' + G.BATS[etabli.type].nom.toLowerCase() + '.', 2],
-          B > (vus.B ?? B) && ['pose' + S.bats[B - 1].type, 'Il pose : ' + G.BATS[S.bats[B - 1].type].nom.toLowerCase() + '.', 1],
+          B > (vus.B ?? B) && [
+            'pose' + S.bats[B - 1].type,
+            'Il pose : ' + G.BATS[S.bats[B - 1].type].nom.toLowerCase() + '.',
+            1
+          ],
           c.creuse && ['creuse', 'Il creuse la roche à la pioche.', 2],
           ['but' + but.id, 'Son but : ' + but.t(S) + '.', 1]
         ];
@@ -142,7 +150,13 @@ const A = process.argv.slice(2),
       );
       return S.jour;
     },
-    [robot.toString().replace('function robot', 'async function robot').replace(/\n    avance\(/, '\n    await avance('), IMAGES]
+    [
+      robot
+        .toString()
+        .replace('function robot', 'async function robot')
+        .replace(/\n    avance\(/, '\n    await avance('),
+      IMAGES
+    ]
   );
   await Promise.race([fin, joue]).catch(e => console.log('ERREUR', e.message.slice(0, 300)));
   joue.catch(() => {});

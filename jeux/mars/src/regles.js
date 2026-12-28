@@ -1,10 +1,11 @@
-// [regles.js] Les règles de Premier jour sur Mars, sans écran : survie (oxygène, eau, faim), minerais, bâtiments, bêtes, nuit. Tout est pur : le test les joue dans node.
+// [regles.js] Les règles de Premier jour sur Mars, sans écran : survie (oxygène, eau, faim), sac, établis, bâtiments, bêtes, nuit. Les objets et les recettes sont dans survie.js. Tout est pur : le test les joue dans node.
 // REGLES.creer({ map, heros, armes, mode }) rend l'état S ; REGLES.pas(S, dt, cmd) avance ; REGLES.demain(S) passe au jour d'après ; garde / reprend : la sauvegarde d'une aube ; S.evt reçoit ce que l'écran doit montrer (vidé par l'écran).
 // Tous les chiffres à régler sont dans B (équilibre), ARMES, BATS, BETES, RODEURS et KITS.
 const REGLES = (() => {
-  const { sin, cos, hypot, min, max, floor, atan2, PI } = Math;
+  const { sin, cos, hypot, min, max, floor, atan2, PI } = Math,
+    V = SURVIE;
   const B = {
-    jour: 420, // secondes de jour avant la nuit
+    jour: 600, // secondes de jour avant la nuit
     air: 100 / 165, // oxygène perdu par seconde dehors (plein : 2 min 45)
     airSprint: 1.35,
     airRend: 26, // rendu par seconde près de l'abri ou d'une machine à oxygène
@@ -19,7 +20,7 @@ const REGLES = (() => {
     retour: 5,
     pelle: 0.42, // un coup de pioche toutes les … secondes
     trou: 4, // coups de pelle pour trouver la glace
-    glace: 14, // l'eau qu'elle donne
+    glace: 2, // les morceaux trouvés
     coups: 5, // coups pour vider un filon
     repousse: 130,
     zone: 30, // on bâtit à moins de … m du milieu de la base
@@ -27,9 +28,9 @@ const REGLES = (() => {
     rodeursNuit: 10, // des rôdeurs passent toutes les … secondes environ, la nuit (un peu plus vite chaque jour)
     rodeursJour: 50, // … et le jour
     aveugle: 15, // une bête te voit à moins de … m, le jour
-    jourSuite: 330, // les jours d'après sont plus courts
+    jourSuite: 480, // les jours d'après sont plus courts
     rover: {
-      prix: 15,
+      prix: { lingot: 3, clou: 4, cristal: 2 },
       v: 16,
       recul: 6,
       braque: 1.75,
@@ -38,6 +39,12 @@ const REGLES = (() => {
       air: 0.42,
       choc: 8
     }, // vitesses en m/s ; choc : dégâts par m/s
+    glane: 1.5, // on ramasse ce qui traîne en passant à moins de … m
+    repousseGlane: 150,
+    coffres: 18, // les coffres à moins de … m comptent avec le sac pour fabriquer et bâtir
+    butin: 240, // ce qui tombe par terre reste … secondes (sauf ton sac, à la mort)
+    poison: 1.6, // l'acide brûle : vie perdue par seconde
+    poisonT: 7,
     largage: 35, // le ravitaillement tombe à … s du début du jour
     laboX: 200 // le labo est loin de la map : tout ce qui a x > 120 est dedans
   };
@@ -109,46 +116,102 @@ const REGLES = (() => {
     elec: 'eau'
   };
   const contre = (a, d) => (BAT[a] === d ? 1.5 : BAT[d] === a ? 0.75 : 1);
-  // Ce qu'on bâtit : prix en minerais, vie, rayon (murs et porte : une boîte de 3 m)
+  // Ce qu'on bâtit : prix en objets, `poste` : on y fabrique (SURVIE.RECETTES), vie, rayon (murs et porte : une boîte de 3 m)
   const BATS = {
     oxygene: {
       nom: 'Oxygène',
-      prix: 20,
+      prix: { fer: 5, cristal: 2 },
       vie: 220,
       r: 1.6,
       d: 'Tu respires tout autour.'
     },
     mur: {
       nom: 'Mur',
-      prix: 6,
+      prix: { pierre: 4 },
       vie: 170,
       mur: true,
       d: 'Il arrête les bêtes tant qu’il tient.'
     },
     porte: {
       nom: 'Porte',
-      prix: 10,
+      prix: { pierre: 3, fer: 2 },
       vie: 200,
       mur: true,
       d: 'Tu passes, les bêtes non.'
     },
+    coffre: {
+      nom: 'Coffre',
+      prix: { pierre: 4, fer: 2 },
+      vie: 160,
+      r: 0.8,
+      d: 'Il garde tes affaires, même si tu tombes.'
+    },
+    etabli: {
+      nom: 'Établi',
+      prix: { pierre: 6, fer: 2 },
+      vie: 180,
+      r: 1.2,
+      poste: true,
+      d: 'Des outils solides et un sac à dos.'
+    },
+    rechaud: {
+      nom: 'Réchaud',
+      prix: { pierre: 6, fer: 1 },
+      vie: 140,
+      r: 0.8,
+      poste: true,
+      d: 'Il cuit la viande et fond la glace.'
+    },
+    forge: {
+      nom: 'Forge',
+      prix: { pierre: 10, charbon: 3 },
+      vie: 240,
+      r: 1.4,
+      poste: true,
+      d: 'Lingots, plaques et clous.'
+    },
+    extracteur: {
+      nom: 'Extracteur',
+      prix: { lingot: 2, cristal: 3 },
+      vie: 180,
+      r: 1.1,
+      poste: true,
+      d: 'Il remplit des bouteilles d’oxygène.'
+    },
+    couture: {
+      nom: 'Couture',
+      prix: { lingot: 2, clou: 4, fibre: 6 },
+      vie: 150,
+      r: 1.2,
+      poste: true,
+      d: 'Combinaisons et grand sac.'
+    },
+    infirmerie: {
+      nom: 'Infirmerie',
+      prix: { lingot: 2, clou: 4, fibre: 4 },
+      vie: 150,
+      r: 1.2,
+      poste: true,
+      d: 'Bandages et antidotes.'
+    },
     serre: {
       nom: 'Serre',
-      prix: 25,
+      prix: { fer: 4, fibre: 6, cristal: 2 },
       vie: 200,
       r: 3,
-      d: 'Elle fait pousser de quoi manger.'
+      poste: true,
+      d: 'Légumes et fibres y poussent, et on y respire.'
     },
     tourelle: {
       nom: 'Tourelle',
-      prix: 30,
+      prix: { lingot: 4, clou: 4, cristal: 2 },
       vie: 240,
       r: 1.8,
       d: 'Elle tire toute seule sur les bêtes.'
     },
     mortier: {
       nom: 'Mortier',
-      prix: 45,
+      prix: { plaque: 3, lingot: 3, cristal: 4 },
       vie: 260,
       r: 1.9,
       plan: true,
@@ -157,7 +220,7 @@ const REGLES = (() => {
   };
   // Les bêtes. s : vitesse, a : portée de l'attaque, cd : repos, r : rayon, h : hauteur du corps
   const BETES = {
-    b: { vie: 42, d: 7, s: 5.2, a: 1.5, cd: 1.1, r: 0.6, h: 1.5, or: 1 },
+    b: { vie: 42, d: 7, s: 5.2, a: 1.5, cd: 1.1, r: 0.6, h: 1.5 },
     air: {
       vie: 34,
       d: 8,
@@ -166,8 +229,7 @@ const REGLES = (() => {
       cd: 1.7,
       r: 0.7,
       h: 1.2,
-      vole: true,
-      or: 1
+      vole: true
     },
     dig: {
       vie: 70,
@@ -177,17 +239,16 @@ const REGLES = (() => {
       cd: 1.3,
       r: 0.8,
       h: 1.7,
-      creuse: true,
-      or: 2
+      creuse: true
     },
     // le cracheur s'arrête à distance et envoie de l'acide, qu'on esquive ; le gonfleur vient tout près et éclate
-    rng: { vie: 60, d: 13, s: 3.8, a: 12, cd: 2.6, r: 0.8, h: 1.5, elan: 0.6, crache: true, or: 2 },
-    boum: { vie: 75, d: 36, s: 3.4, a: 1.6, cd: 9, r: 0.8, h: 1.9, elan: 0.95, eclate: 4.2, or: 2 },
-    tank: { vie: 260, d: 24, s: 2.9, a: 2.2, cd: 1.7, r: 1.2, h: 2.5, or: 4 },
+    rng: { vie: 60, d: 13, s: 3.8, a: 12, cd: 2.6, r: 0.8, h: 1.5, elan: 0.6, crache: true },
+    boum: { vie: 75, d: 36, s: 3.4, a: 1.6, cd: 9, r: 0.8, h: 1.9, elan: 0.95, eclate: 4.2 },
+    tank: { vie: 260, d: 24, s: 2.9, a: 2.2, cd: 1.7, r: 1.2, h: 2.5 },
     // le requin nage sous le sable, l'aileron dehors, et sort pour mordre ; le dragon tourne autour de sa proie et crache du feu (28/12)
-    req: { vie: 150, d: 20, s: 5.8, a: 1.9, cd: 1.5, r: 0.9, h: 2.45, creuse: true, nage: 0.5, or: 5 },
-    dra: { vie: 220, d: 16, s: 6.5, a: 17, cd: 3.2, r: 1.1, h: 1.6, elan: 0.8, vole: true, orbite: 8.5, crache: 'feu', or: 12 },
-    ste: { vie: 130, d: 15, s: 5.6, a: 1.7, cd: 1.2, r: 0.9, h: 2, or: 3 }, // à partir du jour 2
+    req: { vie: 150, d: 20, s: 5.8, a: 1.9, cd: 1.5, r: 0.9, h: 2.45, creuse: true, nage: 0.5 },
+    dra: { vie: 220, d: 16, s: 6.5, a: 17, cd: 3.2, r: 1.1, h: 1.6, elan: 0.8, vole: true, orbite: 8.5, crache: 'feu' },
+    ste: { vie: 130, d: 15, s: 5.6, a: 1.7, cd: 1.2, r: 0.9, h: 2 }, // à partir du jour 2
     boss: {
       nom: 'Géant',
       vie: 1500,
@@ -197,7 +258,6 @@ const REGLES = (() => {
       cd: 2,
       r: 2.2,
       h: 5,
-      or: 25,
       boss: true
     },
     boss1: {
@@ -209,7 +269,6 @@ const REGLES = (() => {
       cd: 1.6,
       r: 2,
       h: 4.8,
-      or: 30,
       boss: true
     },
     boss3: {
@@ -221,7 +280,6 @@ const REGLES = (() => {
       cd: 2.3,
       r: 2.4,
       h: 5.6,
-      or: 40,
       boss: true
     }
   };
@@ -266,6 +324,20 @@ const REGLES = (() => {
         vide: c > 0 && (i === 2 || i === 3)
       });
 
+  const debout = (S, type) => S.bats.find(b => b.type === type);
+  // où trouver de la viande, si on n'en a pas (ni au feu)
+  const viandeOu = S => {
+    const f = debout(S, 'rechaud');
+    if (combien(S, 'viande') || (f && f.file)) return null;
+    return (
+      S.caisses.find(c => !c.vide && !dedans(c.x) && c.L.some(q => q[0] === 'viande')) ||
+      S.sacs.find(c => c.L.some(p => p.k === 'viande')) ||
+      prochain(
+        S,
+        S.betes.filter(e => (e.k === 'b' || e.k === 'ste') && !e.mort && dedans(e.x) === dedans(S.j.x))
+      )
+    );
+  };
   // Les étapes du jour : ce que dit le bandeau, et quand c'est fait
   const BUTS = [
     {
@@ -285,6 +357,18 @@ const REGLES = (() => {
       ou: () => ({ x: 4, z: 3 })
     },
     {
+      id: 'etabli',
+      t: () => 'Ramasse des pierres et pose un établi',
+      ok: S => debout(S, 'etabli'),
+      ou: S =>
+        combien(S, 'pierre') < 6
+          ? prochain(
+              S,
+              S.glane.filter(g => g.k === 'pierre' && g.t <= 0)
+            )
+          : { x: 0, z: 0 }
+    },
+    {
       id: 'creuse',
       t: S => 'Prends la Pioche : creuse des filons ' + min(4, S.st.filons) + '/4',
       ok: S => S.st.filons >= 4,
@@ -295,16 +379,36 @@ const REGLES = (() => {
         )
     },
     {
+      id: 'coffre',
+      t: S => (S.bats.some(b => b.L) ? 'Range tes matières dans le coffre' : 'Pose un coffre dans ta base'),
+      ok: S => S.bats.some(b => b.L && b.L.length),
+      ou: S => S.bats.find(b => b.L) || { x: 0, z: 0 }
+    },
+    {
       id: 'bois',
       t: () => 'Va boire au glacier',
       ok: S => S.st.bu >= 15,
       ou: S => S.eauXZ
     },
     {
-      id: 'serre',
-      t: () => 'Pose une serre, puis mange',
-      ok: S => S.st.mange > 0,
-      ou: () => ({ x: 0, z: 0 })
+      id: 'repas',
+      t: S =>
+        !debout(S, 'rechaud')
+          ? 'Pose un réchaud dans ta base'
+          : viandeOu(S)
+            ? 'Trouve de la viande : la caisse verte, ou un rôdeur'
+            : 'Cuis ta viande au réchaud',
+      ok: S => S.st.fait.repas > 0,
+      ou: S => (debout(S, 'rechaud') && viandeOu(S)) || debout(S, 'rechaud') || { x: 0, z: 0 }
+    },
+    {
+      id: 'forge',
+      t: S =>
+        debout(S, 'forge')
+          ? 'Fonds des lingots à la forge ' + min(2, S.st.fait.lingot || 0) + '/2'
+          : 'Pose une forge dans ta base',
+      ok: S => S.st.fait.lingot >= 2,
+      ou: S => debout(S, 'forge') || { x: 0, z: 0 }
     },
     {
       id: 'murs',
@@ -362,6 +466,12 @@ const REGLES = (() => {
         t: () => 'Pose un mortier dans ta base',
         ok: S => S.bats.some(b => b.type === 'mortier'),
         ou: () => ({ x: 0, z: 0 })
+      },
+      {
+        id: 'combi',
+        t: S => (debout(S, 'couture') ? 'Couds une combinaison, puis enfile-la' : 'Pose un établi de couture'),
+        ok: S => !!S.j.tenue.corps,
+        ou: S => debout(S, 'couture') || { x: 0, z: 0 }
       },
       mursBut,
       nuitBut
@@ -443,7 +553,16 @@ const REGLES = (() => {
         air: 72,
         eau: 78,
         faim: 80,
-        minerai: 0,
+        // ce qu'on porte : des piles (survie.js) ; tenue : ce qu'on a sur soi
+        sac: [
+          { k: 'pioche', n: 1, u: 24 },
+          { k: 'pelle', n: 1, u: 16 },
+          { k: 'marteau', n: 1, u: 40 },
+          { k: 'gourde', n: 1 },
+          { k: 'bandage', n: 1 }
+        ],
+        tenue: { corps: null, dos: null },
+        poison: 0, // secondes de brûlure d'acide
         auSol: true,
         airOk: false,
         boit: false,
@@ -466,7 +585,11 @@ const REGLES = (() => {
           a: 0.5,
           c: 'orange',
           fusee: true,
-          or: 14
+          L: [
+            ['fer', 6],
+            ['pierre', 8],
+            ['fibre', 4]
+          ]
         },
         {
           x: F[0] + 6.4,
@@ -474,12 +597,28 @@ const REGLES = (() => {
           a: -0.4,
           c: 'cyan',
           fusee: true,
-          or: 12,
+          L: [
+            ['fer', 4],
+            ['cristal', 3],
+            ['bouteille', 1]
+          ],
           air: 60
         },
-        { x: -6.2, z: 5.6, a: 0, c: 'vert', or: 6, faim: 35 }
+        {
+          x: -6.2,
+          z: 5.6,
+          a: 0,
+          c: 'vert',
+          L: [
+            ['viande', 2],
+            ['legume', 2],
+            ['graine', 3],
+            ['bandage', 2]
+          ]
+        }
       ],
-      sacs: [],
+      sacs: [], // ce qui est par terre : { id, x, z, L (des piles), sorte: 'mort' | 'butin' | 'trop', t }
+      glane: semis(map),
       orbes: [],
       sansOrbe: 0,
       betes: [],
@@ -541,7 +680,8 @@ const REGLES = (() => {
     boss: 0,
     morts: 0,
     poses: 0,
-    minerai: 0,
+    minerai: 0, // les matières ramassées
+    fait: {}, // ce qui a été fabriqué, par objet
     largages: 0,
     coeur: 0,
     roule: 0
@@ -586,9 +726,41 @@ const REGLES = (() => {
     bete(S, 'tank', X, -20).gardien = true;
     S.caisses = S.caisses.filter(c => !dedans(c.x));
     S.caisses.push(
-      { x: X - 12, z: -5.4, a: 0.4, c: 'cyan', or: 16, air: 100 },
-      { x: X + 13, z: -8.4, a: -0.3, c: 'vert', or: 16, faim: 60, eau: 50 },
-      { x: X + 8, z: -30, a: 0.6, c: 'orange', or: 30 }
+      {
+        x: X - 12,
+        z: -5.4,
+        a: 0.4,
+        c: 'cyan',
+        L: [
+          ['cristal', 6],
+          ['gaz', 3],
+          ['bouteille', 2]
+        ],
+        air: 100
+      },
+      {
+        x: X + 13,
+        z: -8.4,
+        a: -0.3,
+        c: 'vert',
+        L: [
+          ['repas', 2],
+          ['gourde', 2],
+          ['antidote', 1],
+          ['graine', 4]
+        ]
+      },
+      {
+        x: X + 8,
+        z: -30,
+        a: 0.6,
+        c: 'orange',
+        L: [
+          ['lingot', 6],
+          ['plaque', 3],
+          ['clou', 8]
+        ]
+      }
     );
   }
   // ---- le jour d'après : tout ce qu'on a bâti reste, les bêtes reviennent plus fortes
@@ -616,6 +788,11 @@ const REGLES = (() => {
     S.abri.vie = min(S.abri.max, S.abri.vie + S.abri.max * 0.5);
     S.creux = [];
     for (const f of S.filons) Object.assign(f, { n: B.coups, t: 0 });
+    for (const g of S.glane) g.t = 0;
+    S.sacs = S.sacs.filter(c => c.sorte === 'mort' && !dedans(c.x));
+    // la nuit a laissé le temps de tout finir
+    for (const b of S.bats) if (b.file) avanceFile(S, b, 1e6, true);
+    S.st.fait = {};
     const j = S.j;
     if (dedans(j.x) || j.mort > 0) aLAbri(S);
     Object.assign(j, {
@@ -623,7 +800,8 @@ const REGLES = (() => {
       vie: vieMax(S),
       air: 100,
       eau: max(60, j.eau),
-      faim: max(60, j.faim)
+      faim: max(60, j.faim),
+      poison: 0
     });
     S.rover.air = 100;
     peuple(S);
@@ -635,10 +813,11 @@ const REGLES = (() => {
   // la sauvegarde d'une aube : du texte simple, sans la map ; `reprend` refait l'état au début de ce jour-là
   function garde(S) {
     return {
-      v: 1,
+      v: 2,
       jour: S.jour,
       mode: S.mode,
-      j: { minerai: S.j.minerai, eau: S.j.eau, faim: S.j.faim, ult: S.j.ult },
+      sacs: S.sacs.filter(c => c.sorte === 'mort' && !dedans(c.x)).map(c => ({ x: c.x, z: c.z, L: c.L })),
+      j: { sac: S.j.sac, tenue: S.j.tenue, eau: S.j.eau, faim: S.j.faim, ult: S.j.ult },
       plans: Object.assign({}, S.plans),
       abri: S.abri.vie,
       rover: { x: S.rover.x, z: S.rover.z, cap: S.rover.cap, ok: S.rover.ok },
@@ -652,12 +831,15 @@ const REGLES = (() => {
           a: b.a,
           p: b.place ? PLACES.indexOf(b.place) : -1,
           vie: b.vie,
-          max: b.max
+          max: b.max,
+          L: b.L,
+          file: b.file,
+          pret: b.pret
         }))
     };
   }
   function reprend(o, g) {
-    if (!g || g.v !== 1 || !(g.jour > 1) || !Array.isArray(g.bats)) return null;
+    if (!g || (g.v !== 1 && g.v !== 2) || !(g.jour > 1) || !Array.isArray(g.bats)) return null;
     const S = creer(Object.assign({}, o, { mode: g.mode }));
     S.jour = floor(g.jour) - 1;
     S.bats = [S.abri];
@@ -675,14 +857,33 @@ const REGLES = (() => {
           max: b.max,
           cd: 0,
           cap: 0,
-          mur: 20
+          L: b.type === 'coffre' ? V.propre(b.L, V.COFFRE) : undefined,
+          file: b.file && b.file.n > 0 && (V.RECETTES[b.type] || [])[b.file.i] ? b.file : null,
+          pret: V.propre(b.pret, 40)
         });
     S.caisses = [];
     S.carte = true;
     S.plans = Object.assign({}, g.plans);
     Object.assign(S.rover, g.rover);
     S.rover.y = o.map.haut(S.rover.x, S.rover.z);
-    Object.assign(S.j, g.j);
+    const q = g.j || {},
+      T = q.tenue || {};
+    Object.assign(S.j, { eau: q.eau, faim: q.faim, ult: q.ult || 0 });
+    if (g.v === 2) {
+      S.j.tenue = { corps: V.propre([T.corps], 1)[0] || null, dos: V.propre([T.dos], 1)[0] || null };
+      S.j.sac = V.propre(q.sac, casesDe(S));
+      S.sacs = (g.sacs || []).map(c => ({ id: S.id++, x: c.x, z: c.z, L: V.propre(c.L, 60), sorte: 'mort' }));
+    } else {
+      // une base d'avant le sac (V1.6 et moins) : ses minerais deviennent des matières
+      const n = max(0, q.minerai || 0);
+      for (const [k, part, plein] of [
+        ['pierre', 0.4, 40],
+        ['fer', 0.3, 30],
+        ['charbon', 0.15, 15],
+        ['cristal', 0.15, 15]
+      ])
+        donne(S, k, min(plein, floor(n * part)), true);
+    }
     aLAbri(S);
     demain(S);
     S.abri.vie = g.abri;
@@ -690,7 +891,16 @@ const REGLES = (() => {
     return S;
   }
   // l'élément de chaque espèce (sa faiblesse se devine à son allure)
-  const ELB = { b: 'terre', ste: 'elec', rng: 'bois', dig: 'terre', air: 'vent', tank: 'terre', req: 'eau', dra: 'feu' };
+  const ELB = {
+    b: 'terre',
+    ste: 'elec',
+    rng: 'bois',
+    dig: 'terre',
+    air: 'vent',
+    tank: 'terre',
+    req: 'eau',
+    dra: 'feu'
+  };
   function bete(S, k, x, z, nuit) {
     const T = BETES[k],
       v = T.vie * S.kV * (1 + 0.16 * (S.jour - 1)),
@@ -816,6 +1026,15 @@ const REGLES = (() => {
     const j = S.j;
     if (j.mort > 0 || S.phase === 'fin') return;
     n *= 1 - S.mods.peau;
+    const C = j.tenue.corps;
+    if (C && de) {
+      C.u -= min(n, 50);
+      n *= 1 - V.OBJETS[C.k].peau;
+      if (C.u <= 0) {
+        j.tenue.corps = null;
+        S.evt.push({ e: 'use', k: C.k });
+      }
+    }
     if (j.garde > 0) n *= 0.35;
     if (j.rover && de) n *= 0.5; // la tôle encaisse
     j.vie -= n;
@@ -828,19 +1047,245 @@ const REGLES = (() => {
       j.mort = B.retour;
       descend(S);
       S.st.morts++;
-      const p = floor(j.minerai / 2);
-      if (p > 0) {
-        S.sacs.push({ id: S.id++, x: j.x, z: j.z, n: p });
-        j.minerai -= p;
-      }
-      S.evt.push({ e: 'mort', perdu: p });
+      j.poison = 0;
+      // les outils restent à la ceinture, tout le reste du sac tombe là
+      const L = j.sac.filter(p => !V.OBJETS[p.k].outil);
+      j.sac = j.sac.filter(p => V.OBJETS[p.k].outil);
+      tombeLa(S, j.x, j.z, L, 'mort');
+      S.evt.push({ e: 'mort', perdu: L.length });
     }
   }
-  function gagneOr(S, n) {
-    n = Math.round(n * (1 + S.mods.mineur));
-    S.j.minerai += n;
-    S.st.minerai += n;
-    return n;
+  // ---- le sac
+  const casesDe = S => V.CASES + (S.j.tenue.dos ? V.OBJETS[S.j.tenue.dos.k].cases : 0);
+  // ce qu'on peut dépenser ici : le sac, et les coffres tout près
+  const reserves = S => [
+    S.j.sac,
+    ...S.bats.filter(b => b.L && !dedans(S.j.x) && hypot(b.x - S.j.x, b.z - S.j.z) < B.coffres).map(b => b.L)
+  ];
+  const combien = (S, k) => V.total(reserves(S), k);
+  const refuse = (S, t) => (S.evt.push({ e: 'refus', t }), false);
+  // des objets par terre, en un seul tas s'il y en a déjà un du même genre tout près
+  function tombeLa(S, x, z, L, sorte) {
+    if (!L.length) return;
+    let c = sorte !== 'mort' && S.sacs.find(c => c.sorte === sorte && hypot(c.x - x, c.z - z) < 2);
+    if (!c) S.sacs.push((c = { id: S.id++, x, z, L: [], sorte }));
+    c.t = B.butin;
+    for (const p of L) V.range(c.L, 60, p.k, p.n, p.u);
+  }
+  // n objets de plus dans le sac ; ce qui ne tient pas tombe aux pieds
+  function donne(S, k, n, muet) {
+    const reste = V.range(S.j.sac, casesDe(S), k, n);
+    if (V.OBJETS[k].sorte === 'brut' && !muet) S.st.minerai += n;
+    if (!reste) return;
+    tombeLa(S, S.j.x, S.j.z, [{ k, n: reste }], 'trop');
+    S.evt.push({ e: 'plein' });
+  }
+  // « Bon mineur » : le bonus est compté juste, au hasard pour les restes
+  function plus(S, n) {
+    const v = n * (1 + S.mods.mineur),
+      q = floor(v);
+    return q + (v > q && S.rnd() < v - q ? 1 : 0);
+  }
+  // prend dans un tas autant que le sac en tient ; rend ce qui a été pris : [[objet, combien], …]
+  function ramasse(S, L) {
+    const pris = [];
+    for (const p of L) {
+      const n = p.n;
+      p.n = V.range(S.j.sac, casesDe(S), p.k, p.n, p.u);
+      if (n > p.n) pris.push([p.k, n - p.n]);
+    }
+    return pris;
+  }
+  // l'outil qu'on a pour ça : le meilleur, puis le plus usé
+  const vite = p => V.OBJETS[p.k].vite || 1;
+  const outilDe = (S, sorte) =>
+    S.j.sac.filter(p => V.OBJETS[p.k].outil === sorte).sort((a, b) => vite(b) - vite(a) || a.u - b.u)[0] || null;
+  function use(S, p) {
+    p.u--;
+    if (p.u > 0) return;
+    S.j.sac.splice(S.j.sac.indexOf(p), 1);
+    S.evt.push({ e: 'use', k: p.k, outil: V.OBJETS[p.k].outil });
+  }
+  // se servir d'une case du sac : manger, boire, respirer, soigner, enfiler. Rend faux si ça ne sert à rien maintenant
+  function utilise(S, i) {
+    const j = S.j,
+      p = j.sac[i],
+      O = p && V.OBJETS[p.k];
+    if (!O || j.mort > 0) return false;
+    if (O.place) {
+      const avant = j.tenue[O.place];
+      // un sac plus petit : seulement si tout y tient encore
+      if (O.place === 'dos' && j.sac.length - 1 + (avant ? 1 : 0) > V.CASES + O.cases)
+        return refuse(S, 'Ce sac est trop petit pour tes affaires');
+      j.sac.splice(i, 1);
+      if (avant) j.sac.push(avant);
+      j.tenue[O.place] = p;
+      S.evt.push({ e: 'enfile', k: p.k });
+      return true;
+    }
+    if (!(O.faim || O.eau || O.air || O.vie || O.sain)) return false;
+    if (!(
+      (O.faim && j.faim < 97) ||
+      (O.eau && j.eau < 97) ||
+      (O.air && j.air < 97) ||
+      (O.vie && j.vie < vieMax(S) - 1) ||
+      (O.sain && j.poison > 0)
+    ))
+      return refuse(S, 'Tu n’en as pas besoin');
+    for (const q of ['faim', 'eau', 'air']) if (O[q]) j[q] = min(100, j[q] + O[q]);
+    if (O.vie) j.vie = min(vieMax(S), j.vie + O.vie);
+    if (O.sain) j.poison = 0;
+    if (O.faim) S.st.mange++;
+    if (!--p.n) j.sac.splice(i, 1);
+    S.evt.push({ e: 'avale', k: p.k });
+    return true;
+  }
+  // enlever une tenue : elle revient dans le sac
+  function retire(S, place) {
+    const j = S.j,
+      p = j.tenue[place];
+    if (!p) return false;
+    if (j.sac.length + 1 > (place === 'dos' ? V.CASES : casesDe(S))) return refuse(S, 'Pas de place dans le sac');
+    j.tenue[place] = null;
+    j.sac.push(p);
+    return true;
+  }
+  // poser une pile par terre, un peu devant : on ne la reprend pas aussitôt
+  function jette(S, i) {
+    const j = S.j,
+      p = j.sac[i];
+    if (!p) return false;
+    j.sac.splice(i, 1);
+    tombeLa(S, j.x - sin(j.yaw) * 2.6, j.z - cos(j.yaw) * 2.6, [p], 'trop');
+    return true;
+  }
+
+  // ---- les coffres et les établis
+  // celui qu'on a sous la main (le plus proche)
+  function presPoste(S) {
+    const j = S.j;
+    if (j.rover || j.mort > 0 || dedans(j.x)) return null;
+    let m = null,
+      dm = 1.9;
+    for (const b of S.bats) {
+      const T = BATS[b.type];
+      if (!T || !(b.L || T.poste)) continue;
+      const d = hypot(b.x - j.x, b.z - j.z) - T.r;
+      if (d < dm) {
+        dm = d;
+        m = b;
+      }
+    }
+    return m;
+  }
+  // une pile du sac vers le coffre (sens 1), ou du coffre vers le sac (−1)
+  function deplace(S, b, i, sens) {
+    const [A, C, cases] = sens > 0 ? [S.j.sac, b.L, V.COFFRE] : [b.L, S.j.sac, casesDe(S)],
+      p = A[i];
+    if (!p) return false;
+    const n = p.n;
+    p.n = V.range(C, cases, p.k, p.n, p.u);
+    if (p.n === n) return refuse(S, sens > 0 ? 'Le coffre est plein' : 'Ton sac est plein');
+    if (!p.n) A.splice(i, 1);
+    return true;
+  }
+  // toutes les matières vont au coffre ; outils, soins et tenues restent sur soi
+  function toutRanger(S, b) {
+    let n = 0;
+    for (let i = S.j.sac.length - 1; i >= 0; i--) {
+      const p = S.j.sac[i],
+        q = p.n;
+      if (!/brut|fait/.test(V.OBJETS[p.k].sorte)) continue;
+      p.n = V.range(b.L, V.COFFRE, p.k, p.n);
+      n += q - p.n;
+      if (!p.n) S.j.sac.splice(i, 1);
+    }
+    return n > 0 || refuse(S, 'Rien à ranger');
+  }
+  // fabriquer : à la main, tout de suite (b null) ; à un établi, n fois de suite, au rythme de la recette
+  function fabrique(S, b, i, n = 1) {
+    const r = V.RECETTES[b ? b.type : 'main'][i];
+    if (!r || S.j.mort > 0) return false;
+    if (b && b.file && b.file.i !== i) return refuse(S, 'Déjà au travail : attends la fin');
+    const R = reserves(S);
+    if (!V.paye(R, r.de, n)) return refuse(S, V.ditManque(V.manque(R, r.de, n)));
+    if (b) {
+      if (b.file) b.file.n += n;
+      else b.file = { i, n, t: r.t };
+      S.evt.push({ e: 'lance', b, k: r.k });
+      return true;
+    }
+    for (let q = 0; q < n; q++) donne(S, r.k, r.n || 1, true);
+    S.st.fait[r.k] = (S.st.fait[r.k] || 0) + (r.n || 1) * n;
+    S.evt.push({ e: 'fait', k: r.k, n: (r.n || 1) * n });
+    return true;
+  }
+  function avanceFile(S, b, dt, muet) {
+    const F = b.file,
+      r = V.RECETTES[b.type][F.i],
+      n = r.n || 1;
+    F.t -= dt;
+    while (F.t <= 0 && F.n > 0) {
+      b.pret = b.pret || [];
+      V.range(b.pret, 40, r.k, n);
+      S.st.fait[r.k] = (S.st.fait[r.k] || 0) + n;
+      F.n--;
+      F.t += r.t;
+      if (!muet) S.evt.push({ e: 'pret', b, k: r.k, n, fini: !F.n });
+    }
+    if (!F.n) b.file = null;
+  }
+  // arrêter : ce qui n'est pas fini est rendu
+  function arrete(S, b) {
+    if (!b.file) return false;
+    const r = V.RECETTES[b.type][b.file.i];
+    for (const k in r.de) donne(S, k, r.de[k] * b.file.n, true);
+    b.file = null;
+    return true;
+  }
+  // prendre ce qui est prêt
+  function prend(S, b) {
+    const L = ramasse(S, b.pret || []);
+    b.pret = (b.pret || []).filter(p => p.n > 0);
+    if (!L.length) return refuse(S, 'Ton sac est plein');
+    S.evt.push({ e: 'pris', L });
+    return true;
+  }
+  // ce qui traîne sur le sable : des pierres et des plantes, toujours aux mêmes places
+  function semis(map) {
+    const L = [],
+      h = n => {
+        const v = sin(n * 127.1 + 11.7) * 43758.5453;
+        return v - floor(v);
+      };
+    for (let i = 1; L.length < 40 && i < 400; i++) {
+      const a = h(i) * 6.283,
+        r = 13 + h(i + 500) * 36,
+        x = sin(a) * r,
+        z = cos(a) * r;
+      if (map.solides.some(s => hypot(s[0] - x, s[1] - z) < s[2] + 1)) continue;
+      if (map.filons.some(f => hypot(f[0] - x, f[1] - z) < 2.4)) continue;
+      if (L.some(g => hypot(g.x - x, g.z - z) < 4)) continue;
+      L.push({ i: L.length, x, z, a, k: L.length % 5 < 2 ? 'pierre' : 'fibre', t: 0 });
+    }
+    return L;
+  }
+  function glane(S, dt) {
+    const j = S.j;
+    for (const g of S.glane) {
+      if (g.t > 0) {
+        g.t -= dt;
+        continue;
+      }
+      if (hypot(g.x - j.x, g.z - j.z) > (j.rover ? 2.4 : B.glane)) continue;
+      const L = [{ k: g.k, n: plus(S, 2) }];
+      if (g.k === 'fibre' && S.rnd() < 0.4) L.push({ k: 'graine', n: 1 });
+      const pris = ramasse(S, L);
+      if (!pris.length) continue; // plus de place : elle reste là
+      g.t = B.repousseGlane;
+      S.st.minerai += pris.reduce((s, q) => s + q[1], 0);
+      S.evt.push({ e: 'glane', g, L: pris });
+    }
   }
   function marche(S, dt, cmd) {
     const j = S.j;
@@ -864,14 +1309,8 @@ const REGLES = (() => {
   const presRover = S => !S.j.rover && S.j.mort <= 0 && hypot(S.rover.x - S.j.x, S.rover.z - S.j.z) < 3.6;
   function repareRover(S) {
     if (S.rover.ok || !presRover(S)) return false;
-    if (S.j.minerai < B.rover.prix) {
-      S.evt.push({
-        e: 'refus',
-        t: 'Il manque ' + (B.rover.prix - S.j.minerai) + ' minerais'
-      });
-      return false;
-    }
-    S.j.minerai -= B.rover.prix;
+    const R = reserves(S);
+    if (!V.paye(R, B.rover.prix)) return refuse(S, V.ditManque(V.manque(R, B.rover.prix)));
     S.rover.ok = true;
     S.evt.push({ e: 'rover', x: S.rover.x, z: S.rover.z });
     return true;
@@ -1013,15 +1452,23 @@ const REGLES = (() => {
     S.st.coeur++;
     const plan = !S.plans.mortier;
     S.plans.mortier = true;
+    const L = [
+      ['cristal', 8],
+      ['plaque', 4],
+      ['lingot', 4]
+    ];
+    for (const q of L) donne(S, q[0], q[1]);
     S.evt.push({
       e: 'coeur',
       plan,
-      n: gagneOr(S, 45),
+      L,
       x: S.labo.coeur.x,
       z: S.labo.coeur.z
     });
     return true;
   }
+  // on respire à moins de … m de :
+  const AIR = { abri: B.airAbri, oxygene: B.airMachine, serre: 4.6 };
   // cmd : { x, z (vitesse voulue, m/s), sprint, saut, accroupi, creuse } ; au volant : { av, tourne }
   function heros(S, dt, cmd) {
     const j = S.j;
@@ -1048,12 +1495,7 @@ const REGLES = (() => {
     if (j.rover) conduit(S, dt, cmd);
     else marche(S, dt, cmd);
     // respirer, boire, manger
-    const source = q =>
-      S.bats.some(
-        b =>
-          (b.type === 'abri' || b.type === 'oxygene') &&
-          hypot(b.x - q.x, b.z - q.z) < (b.type === 'abri' ? B.airAbri : B.airMachine)
-      );
+    const source = q => S.bats.some(b => AIR[b.type] && hypot(b.x - q.x, b.z - q.z) < AIR[b.type]);
     j.airOk = source(j);
     const R = S.rover;
     // la cabine : son réservoir se remplit près de la base (3 m de mieux que toi : il se gare devant les murs)
@@ -1062,7 +1504,15 @@ const REGLES = (() => {
     if (j.rover && R.air > 0) j.airOk = true;
     j.air = j.airOk
       ? min(100, j.air + B.airRend * dt)
-      : max(0, j.air - B.air * (cmd.sprint ? B.airSprint : 1) * (1 - S.mods.air) * dt);
+      : max(
+          0,
+          j.air -
+            B.air *
+              (cmd.sprint ? B.airSprint : 1) *
+              (1 - S.mods.air) *
+              (1 - (j.tenue.corps ? V.OBJETS[j.tenue.corps.k].air : 0)) *
+              dt
+        );
     j.eau = max(0, j.eau - B.eau * dt);
     j.faim = max(0, j.faim - B.faim * dt);
     const E = S.eauXZ;
@@ -1072,21 +1522,15 @@ const REGLES = (() => {
       S.st.bu += q;
       j.boit = true;
     }
-    for (const b of S.bats)
-      if (b.type === 'serre') {
-        b.mur = min(40, (b.mur || 0) + dt * 0.8);
-        if (b.mur >= 20 && j.faim < 88 && hypot(b.x - j.x, b.z - j.z) < 4.6) {
-          j.faim = min(100, j.faim + b.mur);
-          b.mur = 0;
-          S.st.mange++;
-          S.evt.push({ e: 'mange' });
-        }
-      }
+    if (j.poison > 0) {
+      j.poison -= dt;
+      blesse(S, B.poison * dt);
+    }
     if (!j.air) blesse(S, B.asphyxie * dt);
     if (!j.eau) blesse(S, B.manque * dt);
     if (!j.faim) blesse(S, B.manque * dt);
     if (j.mort > 0) return;
-    if (j.air && j.eau && j.faim && j.coup > 6) j.vie = min(vieMax(S), j.vie + B.soin * dt);
+    if (j.air && j.eau && j.faim && j.coup > 6 && !(j.poison > 0)) j.vie = min(vieMax(S), j.vie + B.soin * dt);
     j.vie = min(vieMax(S), j.vie + S.mods.regen * dt);
     // ramasser
     for (const c of S.caisses)
@@ -1094,26 +1538,27 @@ const REGLES = (() => {
         c.vide = true;
         if (c.fusee) S.st.caisses++;
         if (c.air) j.air = min(100, j.air + c.air);
-        if (c.faim) j.faim = min(100, j.faim + c.faim);
-        if (c.eau) j.eau = min(100, j.eau + c.eau);
+        for (const q of c.L) donne(S, q[0], q[1]);
         if (c.largage) {
           S.st.largages++;
           S.evt.push({ e: 'orbe' });
         }
         S.evt.push({
           e: 'caisse',
-          n: gagneOr(S, c.or),
+          L: c.L,
           air: c.air,
-          faim: c.faim,
           c
         });
       }
     S.sacs = S.sacs.filter(c => {
-      if (hypot(c.x - j.x, c.z - j.z) > 1.9) return true;
-      j.minerai += c.n;
-      S.evt.push({ e: 'sac', n: c.n });
-      return false;
+      if (c.sorte !== 'mort' && (c.t -= dt) <= 0) return false;
+      if (hypot(c.x - j.x, c.z - j.z) > (j.rover ? 3 : 1.9)) return true;
+      const pris = ramasse(S, c.L);
+      c.L = c.L.filter(p => p.n > 0);
+      if (pris.length) S.evt.push({ e: 'sac', L: pris, sorte: c.sorte, reste: c.L.length });
+      return c.L.length > 0;
     });
+    glane(S, dt);
     S.orbes = S.orbes.filter(c => {
       c.t -= dt;
       if (hypot(c.x - j.x, c.z - j.z) < 2.6) {
@@ -1123,9 +1568,10 @@ const REGLES = (() => {
       return c.t > 0;
     });
     if ((cmd.creuse || cmd.fouille || cmd.frappe) && !j.rover && j.cd <= 0) {
-      j.cd = B.pelle;
-      if (cmd.creuse) creuse(S);
-      else if (cmd.fouille) fouille(S);
+      const p = cmd.creuse ? outilDe(S, 'pioche') : cmd.fouille ? outilDe(S, 'pelle') : null;
+      j.cd = B.pelle / (p ? vite(p) : 1);
+      if (cmd.creuse && p) creuse(S, p);
+      else if (cmd.fouille && p) fouille(S, p);
       else cogne(S, 10);
     }
   }
@@ -1152,7 +1598,7 @@ const REGLES = (() => {
     if (e) tape(S, e, n, {});
     return !!e;
   }
-  // la pelle : quatre coups au même endroit, et la glace du sous-sol donne à boire (un trou sur trois cache aussi des minerais)
+  // la pelle : quatre coups au même endroit, et la glace du sous-sol donne à boire (un trou sur trois cache aussi autre chose)
   function trouVise(S) {
     const j = S.j,
       x = j.x - sin(j.yaw) * 1.7,
@@ -1172,9 +1618,8 @@ const REGLES = (() => {
             : ''
     };
   }
-  function fouille(S) {
-    const j = S.j;
-    if (cogne(S, 16)) return;
+  function fouille(S, p) {
+    if (cogne(S, 16)) return use(S, p);
     const v = trouVise(S);
     if (v.non) return;
     let t = v.t;
@@ -1184,19 +1629,29 @@ const REGLES = (() => {
     }
     t.n++;
     S.evt.push({ e: 'terre', t });
+    use(S, p);
     if (t.n < B.trou) return;
-    j.eau = min(100, j.eau + B.glace);
-    S.evt.push({ e: 'glace', t, eau: B.glace, n: ++S.st.trous % 3 ? 0 : gagneOr(S, 6) });
+    // un trou sur trois cache aussi autre chose
+    const L = [['glace', plus(S, B.glace)]];
+    if (++S.st.trous % 3 === 0) L.push([['fer', 'charbon', 'graine', 'clou'][floor(S.rnd() * 4)], 3]);
+    for (const q of L) donne(S, q[0], q[1]);
+    S.evt.push({ e: 'glace', t, L });
   }
-  function creuse(S) {
+  function creuse(S, p) {
     const f = filonVise(S),
       j = S.j;
-    if (!f) return void cogne(S, 24);
+    if (!f) {
+      if (cogne(S, 24)) use(S, p);
+      return;
+    }
     f.n--;
-    const T = { cyan: [1, 9], or: [3, 0], violet: [5, 0] }[f.c],
-      n = gagneOr(S, T[0] + (f.n === 0 ? T[0] : 0));
-    j.air = min(100, j.air + T[1]);
-    S.evt.push({ e: 'creuse', f, n, air: T[1] });
+    const T = V.FILON[f.c],
+      L = Object.keys(T).map(k => [k, plus(S, T[k] * (f.n ? 1 : 2))]),
+      air = f.c === 'cyan' ? 9 : 0;
+    for (const q of L) donne(S, q[0], q[1]);
+    j.air = min(100, j.air + air);
+    S.evt.push({ e: 'creuse', f, L, air });
+    use(S, p);
     if (!f.n) {
       f.t = B.repousse;
       S.st.filons++;
@@ -1244,8 +1699,16 @@ const REGLES = (() => {
         S.evt.push({ e: 'carte' });
       }
     }
-    S.j.minerai += BETES[e.k].or;
-    S.st.minerai += BETES[e.k].or;
+    // ce qu'elle lâche reste où elle tombe : il faut aller le chercher
+    tombeLa(
+      S,
+      e.x,
+      e.z,
+      V.BUTIN[e.k]
+        .filter(q => S.rnd() < q[3])
+        .map(q => ({ k: q[0], n: plus(S, q[1] + floor(S.rnd() * (q[2] - q[1] + 1))) })),
+      'butin'
+    );
     S.sansOrbe++;
     if (BETES[e.k].boss || S.rnd() < S.sansOrbe * 0.045) {
       S.sansOrbe = 0;
@@ -1372,7 +1835,8 @@ const REGLES = (() => {
         if (r.ok) Object.assign(r, { ok: false, raison: t });
       };
     if (T.plan && !S.plans[type]) non('Son plan est dans le labo');
-    if (S.j.minerai < T.prix) non('Il manque ' + (T.prix - S.j.minerai) + ' minerais');
+    const M = V.manque(reserves(S), T.prix);
+    if (M.length) non(V.ditManque(M));
     if (hypot(r.x, r.z) > B.zone) non('Trop loin de la base');
     if (!r.place) {
       if (hypot(S.rover.x - r.x, S.rover.z - r.z) < B.rover.r + R) non('Le rover gêne');
@@ -1390,7 +1854,7 @@ const REGLES = (() => {
     const r = vise(S, type, x, z, a);
     if (!r.ok || S.phase === 'fin') return r;
     const T = BATS[type];
-    S.j.minerai -= T.prix;
+    V.paye(reserves(S), T.prix);
     S.st.poses++;
     const b = {
       id: S.id++,
@@ -1402,15 +1866,14 @@ const REGLES = (() => {
       vie: T.vie,
       max: T.vie,
       cd: 0,
-      cap: 0,
-      mur: 20
+      cap: 0
     };
+    if (type === 'coffre') b.L = [];
     S.bats.push(b);
     S.evt.push({ e: 'pose', b });
     r.b = b;
     return r;
   }
-  // réparer ce qu'on regarde : 1 minerai rend 30 points de vie
   function batVise(S) {
     const j = S.j,
       x = j.x - sin(j.yaw) * 2.4,
@@ -1426,13 +1889,33 @@ const REGLES = (() => {
     }
     return m;
   }
+  // le marteau, sur ce qu'on regarde : abîmé, une pierre rend 30 points de vie ; un mur de pierre intact devient un mur de métal
+  const METAL = { lingot: 1, clou: 2 };
+  // rend { b, quoi : 'repare' | 'metal' | '', prix, non (la raison) }
+  function marteau(S) {
+    const b = batVise(S),
+      r = { b, quoi: '', prix: null, non: '' };
+    if (!b) r.non = 'Approche-toi d’un mur ou d’un bâtiment';
+    else if (b.vie < b.max) Object.assign(r, { quoi: 'repare', prix: { pierre: 1 } });
+    else if (b.type === 'mur' && !b.metal) Object.assign(r, { quoi: 'metal', prix: METAL });
+    else r.non = 'Il est en parfait état';
+    if (r.prix) {
+      const M = V.manque(reserves(S), r.prix);
+      if (M.length) r.non = V.ditManque(M);
+    }
+    if (!outilDe(S, 'repare')) r.non = 'Il te faut un marteau';
+    return r;
+  }
   function repare(S) {
-    const b = batVise(S);
-    if (!b || b.vie >= b.max || S.j.minerai < 1 || S.j.cd > 0) return false;
+    if (S.j.cd > 0) return false;
+    const r = marteau(S);
+    if (r.non) return false;
     S.j.cd = 0.35;
-    S.j.minerai--;
-    b.vie = min(b.max, b.vie + 30);
-    S.evt.push({ e: 'repare', b });
+    V.paye(reserves(S), r.prix);
+    if (r.quoi === 'metal') Object.assign(r.b, { metal: true, vie: 320, max: 320 });
+    else r.b.vie = min(r.b.max, r.b.vie + 30);
+    S.evt.push({ e: r.quoi, b: r.b });
+    use(S, outilDe(S, 'repare'));
     return true;
   }
   // le gonfleur éclate : tout le monde autour trinque, les bêtes aussi (k : sa force, moindre s'il est abattu)
@@ -1487,7 +1970,10 @@ const REGLES = (() => {
       S.evt.push({ e: 'acide', q });
       const T = q.feu ? BETES.dra : BETES.rng,
         n = T.d * S.kD * (1 + 0.08 * (S.jour - 1));
-      if (hypot(j.x - q.x1, j.z - q.z1) < (j.rover ? 2.4 : 1.35) && j.y - y1 < 1) blesse(S, n, q.b);
+      if (hypot(j.x - q.x1, j.z - q.z1) < (j.rover ? 2.4 : 1.35) && j.y - y1 < 1) {
+        blesse(S, n, q.b);
+        if (!q.feu && j.mort <= 0 && !j.rover) j.poison = B.poisonT;
+      }
       for (const b of S.bats) if (hypot(b.x - q.x1, b.z - q.z1) < (b.r || 1) + 0.8) abime(S, b, n, q.b);
     }
     S.acide = S.acide.filter(q => !q.fini);
@@ -1498,6 +1984,8 @@ const REGLES = (() => {
     S.evt.push({ e: 'mord', b, de: e });
     if (b.vie > 0) return;
     S.bats = S.bats.filter(o => o !== b);
+    // un coffre ou un établi cassé laisse par terre ce qu'il avait dedans
+    tombeLa(S, b.x, b.z, [...(b.L || []), ...(b.pret || [])], 'mort');
     S.evt.push({ e: 'casse', b });
     if (b === S.abri) fin(S, false);
   }
@@ -1739,7 +2227,12 @@ const REGLES = (() => {
         z,
         a,
         c: 'orange',
-        or: 24,
+        L: [
+          ['lingot', 4],
+          ['clou', 6],
+          ['fibre', 6],
+          ['bandage', 2]
+        ],
         largage: true,
         chute: 5
       };
@@ -1765,7 +2258,12 @@ const REGLES = (() => {
       la = S.betes.filter(e => e.passant).length;
     if (dedans(j.x) && !nuit) return;
     if (la >= (nuit ? 6 + min(6, S.jour) : 3)) return;
-    const L = RODEURS.filter(g => g[1] <= S.jour && (nuit || g[0].length < 3) && !(/req|dra/.test(g[0][0]) && S.betes.some(e => e.k === g[0][0]))), // un seul requin et un seul dragon à la fois
+    const L = RODEURS.filter(
+        g =>
+          g[1] <= S.jour &&
+          (nuit || g[0].length < 3) &&
+          !(/req|dra/.test(g[0][0]) && S.betes.some(e => e.k === g[0][0]))
+      ), // un seul requin et un seul dragon à la fois
       G = L[floor(S.rnd() * L.length)][0],
       a = S.rnd() * 6.28,
       r = 34 + S.rnd() * 10,
@@ -1813,6 +2311,7 @@ const REGLES = (() => {
     tourelles(S, dt);
     obus(S, dt);
     acide(S, dt);
+    for (const b of S.bats) if (b.file) avanceFile(S, b, dt);
     for (const c of S.caisses) if (c.chute > 0 && (c.chute -= dt) <= 0) S.evt.push({ e: 'atterrit', c });
     for (const f of S.filons)
       if (!f.n && (f.t -= dt) <= 0) {
@@ -1863,6 +2362,21 @@ const REGLES = (() => {
     pose,
     batVise,
     repare,
+    marteau,
+    combien,
+    reserves,
+    casesDe,
+    donne,
+    outilDe,
+    utilise,
+    retire,
+    jette,
+    presPoste,
+    deplace,
+    toutRanger,
+    fabrique,
+    arrete,
+    prend,
     nuit,
     trous,
     filonVise,

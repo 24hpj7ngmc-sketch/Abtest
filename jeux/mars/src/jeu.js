@@ -51,7 +51,7 @@ let S = null, // l'état des règles
   secousse = 0,
   zoom = 1,
   tournePose = 0;
-const enJeu = () => !!S && S.phase !== 'fin' && !ouvert && !FIN.ouvert(),
+const enJeu = () => !!S && S.phase !== 'fin' && !ouvert && !SAC.ouvert() && !FIN.ouvert(),
   A = () => REGLES.ARMES[ARS[arme].arme],
   bati = () => (outil && REGLES.BATS[outil] ? outil : null);
 
@@ -146,7 +146,7 @@ const EFX = EFFETS.creer({
       k: 'mineur',
       ic: '⛏',
       nom: 'Bon mineur',
-      d: '+25 % de minerais',
+      d: '+25 % de matières',
       r: 'c',
       v: 0.25,
       aff: pc
@@ -220,6 +220,7 @@ const IC = {
   repare: '<path d="M4 9.5 9.5 4l4 4-2.2 2.2L20 18.8 18.8 20l-8.6-8.7L8 13.5z"/>',
   pelle: '<path d="M15.5 4.5 19.5 8.5M17.5 6.5l-8 8M6.5 13.5l4 4-2.2 2.2a2.8 2.8 0 0 1-4-4z"/>',
   pioche: '<path d="M4 10.5C7 5.6 13.4 3.6 20.5 6.4M4 10.5l.8-3.2M13.6 5.8 6 20.4M11.6 4.9l3.8 1.9"/>',
+  sac: '<path d="M6 9.500a6 6 0 0 1 12 0V20H6zM9 5V3.800a3 3 0 0 1 6 0V5M8.500 13.500h7V20M8.500 16h7"/>',
   vue: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
   armes:
     '<path d="M20 4 9.2 14.8M20 4l-1 4.2-8 8M20 4l-4.2 1-8 8M5.6 13l5.4 5.4M8.3 15.7 4 20M4 4l1 4.2 3.2 3.2M4 4l4.2 1 3.2 3.2M14.6 17.2l3.2-3.2M16.2 15.7 20 19.5"/>'
@@ -228,16 +229,19 @@ const PARTS = {
     main: 'Armes',
     bat: 'Bâtiments',
     pelle: 'Outils',
+    sac: 'Sac',
     vue: 'Vue d’en haut'
   },
   ICP = {
     main: 'armes',
     bat: 'bat',
     pelle: 'pioche',
+    sac: 'sac',
     vue: 'vue'
   },
   PHRASES = {
     pelle: 'Pelle, pioche ou marteau.',
+    sac: 'Tes affaires. Lâche ici pour tout voir et fabriquer.',
     vue: 'Regarde ta base du ciel pour bâtir.',
     main: 'Tes armes choisies au portail.',
     bat: 'Ce que tu peux bâtir.'
@@ -247,18 +251,25 @@ const roueActuel = () => (vue && !bati() ? 'vue' : bati() ? 'bat' : outil && out
 const TROIS = {
   pelle: {
     nom: 'Pelle',
-    d: 'Creuse le sable : la glace dessous donne à boire.',
-    p: '4 coups : +' + REGLES.B.glace + ' eau'
+    d: 'Creuse le sable : la glace dessous se boit ou se fond.'
   },
-  pioche: { nom: 'Pioche', d: 'Casse les filons de cristal.', p: 'Minerais, oxygène' },
-  repare: { nom: 'Marteau', d: 'Répare un mur ou un bâtiment abîmé.', p: '1 minerai : +30 de vie' }
+  pioche: { nom: 'Pioche', d: 'Casse les filons : fer, charbon, cristaux.' },
+  repare: { nom: 'Marteau', d: 'Répare avec une pierre, puis renforce un mur en métal.' }
 };
 let outilDer = 'pioche';
+const coulPart = k => (k === 'sac' ? CHARTE.C.vert : CHARTE.OUTILS[k].c),
+  puces = de =>
+    Object.keys(de).map(k => {
+      const a = REGLES.combien(S, k);
+      return { t: SURVIE.OBJETS[k].nom + ' ' + Math.min(a, 99) + '/' + de[k], sorte: a < de[k] ? 'non' : 'ok' };
+    }),
+  // « +2 cristal · +1 pierre »
+  textL = L => L.map(q => '+' + q[1] + ' ' + SURVIE.OBJETS[q[0]].nom.toLowerCase()).join(' · ');
 const R = LAROUE.creer(ath.racine, {
   outils: Object.keys(PARTS).map(k => ({
     id: k,
     nom: PARTS[k],
-    c: CHARTE.OUTILS[k].c,
+    c: coulPart(k),
     icone: IC[ICP[k]]
   })),
   centre: {
@@ -278,21 +289,57 @@ const R = LAROUE.creer(ath.racine, {
         items: Object.keys(TROIS).map(n => ({
           id: n,
           nom: TROIS[n].nom,
+          ...(REGLES.outilDe(S, n) ? { sous: 'reste ' + REGLES.outilDe(S, n).u } : { sous: 'à fabriquer' }),
           img: VIGN[n],
           photo: true,
           icone: IC[n],
           lis: CHARTE.OUTILS.pelle.c,
-          fiche: { cap: 'Outil', nom: TROIS[n].nom, phrase: TROIS[n].d, puces: [{ t: TROIS[n].p, sorte: 'ok' }] }
+          fiche: {
+            cap: 'Outil',
+            nom: TROIS[n].nom,
+            phrase: TROIS[n].d,
+            puces: REGLES.outilDe(S, n)
+              ? [{ t: 'Reste ' + REGLES.outilDe(S, n).u + ' coups', sorte: 'ok' }]
+              : puces(SURVIE.RECETTES.main.find(r => SURVIE.OBJETS[r.k].outil === n).de)
+          }
         })),
         sel: TROIS[outil] ? outil : outilDer
+      };
+    if (k === 'sac')
+      return {
+        items: [
+          {
+            id: 'ouvre',
+            nom: 'Ouvrir',
+            icone: IC.sac,
+            lis: CHARTE.C.vert,
+            fiche: {
+              cap: 'Sac',
+              nom: 'Ton sac',
+              phrase: PHRASES.sac,
+              puces: [{ t: S.j.sac.length + ' / ' + REGLES.casesDe(S) + ' cases', sorte: 'neutre' }]
+            }
+          }
+        ].concat(
+          Object.keys(SURVIE.OBJETS)
+            .filter(n => (SURVIE.OBJETS[n].sorte === 'soin' || n === 'glace') && SURVIE.combien(S.j.sac, n))
+            .map(n => ({
+              id: n,
+              nom: SURVIE.OBJETS[n].nom,
+              sous: '× ' + SURVIE.combien(S.j.sac, n),
+              img: VIGN['o:' + n],
+              lis: CHARTE.C.vert,
+              fiche: { cap: 'Sac', nom: SURVIE.OBJETS[n].nom, phrase: SURVIE.OBJETS[n].d, puces: [] }
+            }))
+        ),
+        sel: 'ouvre'
       };
     if (k === 'bat')
       return {
         items: Object.keys(REGLES.BATS)
           .filter(n => !REGLES.BATS[n].plan || S.plans[n])
           .map(n => {
-            const T = REGLES.BATS[n],
-              m = T.prix - S.j.minerai;
+            const T = REGLES.BATS[n];
             return {
               id: n,
               nom: T.nom,
@@ -304,7 +351,7 @@ const R = LAROUE.creer(ath.racine, {
                 cap: 'Bâtiment · base',
                 nom: T.nom,
                 phrase: T.d,
-                puces: [{ t: T.prix + ' minerais', sorte: m > 0 ? 'non' : 'ok' }]
+                puces: puces(T.prix)
               }
             };
           }),
@@ -355,7 +402,12 @@ const R = LAROUE.creer(ath.racine, {
         prendOutil(null);
         armeDite();
       } else if (k === 'pelle') prendOutil(it || outilDer);
-      else if (k === 'vue') vueCiel();
+      else if (k === 'sac') {
+        const i = S.j.sac.findIndex(p => p.k === it);
+        i < 0
+          ? SAC.ouvre(REGLES.presPoste(S) && REGLES.presPoste(S).L ? REGLES.presPoste(S) : null)
+          : REGLES.utilise(S, i);
+      } else if (k === 'vue') vueCiel();
     },
     centre: () => prendOutil('main'),
     ouvre: () => ath.viser(false)
@@ -373,6 +425,10 @@ ath.outils(OUTILS);
 ath.multi(true);
 const armeDite = () => vers({ mars: 'arme', arme: ARS[arme].arme });
 function prendOutil(id, garde) {
+  if (TROIS[id] && S && !REGLES.outilDe(S, id)) {
+    ath.toast('Tu n’en as plus : fabrique-le dans ton sac', { cle: 'refus' });
+    id = 'main';
+  }
   outil = id || null;
   if (TROIS[id]) outilDer = id;
   tirBas = false;
@@ -480,6 +536,7 @@ function raconte(e) {
     mal = Math.min(1, mal + 0.35 + e.n / 60);
     secousse = Math.max(secousse, 0.4);
     SON.joue('mal', 120);
+    SAC.ferme();
     if (vue) prendOutil(null);
   } else if (e.e === 'elan') {
     if (hypot(e.b.x - j.x, e.b.z - j.z) < 14) SON.joue('elan', 160);
@@ -497,7 +554,7 @@ function raconte(e) {
       4,
       0.13
     );
-    ath.toast('+' + e.n + ' minerais' + (e.air ? ' · +' + e.air + ' oxygène' : ''), { cle: 'or', duree: 1.6 });
+    ath.toast(textL(e.L) + (e.air ? ' · +' + e.air + ' oxygène' : ''), { cle: 'or', duree: 1.6 });
   } else if (e.e === 'terre') {
     coupT = 0;
     SON.joue('terre');
@@ -505,20 +562,51 @@ function raconte(e) {
   } else if (e.e === 'glace') {
     SON.joue('cristal', 200);
     eclats(e.t.x, REGLES.sol(S, e.t.x, e.t.z) + 0.3, e.t.z, 0x9fe4ff, 14, 4, 0.12);
-    ath.toast('De la glace : +' + e.eau + ' eau' + (e.n ? ' · +' + e.n + ' minerais' : ''), { marque: 'rec' });
+    ath.toast(textL(e.L), { marque: 'rec' });
   } else if (e.e === 'vide') {
     eclats(e.f.x, MAP.haut(e.f.x, e.f.z) + 0.8, e.f.z, COUL[e.f.c], 24, 6, 0.18);
     onde(e.f.x, MAP.haut(e.f.x, e.f.z) + 0.3, e.f.z, 3, COUL[e.f.c]);
   } else if (e.e === 'caisse') {
     SON.joue('caisse');
-    ath.toast('+' + e.n + ' minerais' + (e.air ? ' · oxygène' : '') + (e.faim ? ' · à manger' : ''), { marque: 'rec' });
+    ath.toast(textL(e.L), { marque: 'rec', duree: 3 });
     eclats(e.c.x, 1, e.c.z, 0xffcf5a, 14, 4, 0.1);
   } else if (e.e === 'sac') {
     SON.joue('caisse');
-    ath.toast('Tes ' + e.n + ' minerais retrouvés', { marque: 'rec' });
-  } else if (e.e === 'mange') {
-    SON.joue('mange');
-    ath.toast('Tu manges la récolte de la serre', { marque: 'rec' });
+    ath.toast(e.sorte === 'mort' ? 'Tes affaires sont retrouvées' : textL(e.L), { cle: 'sac', marque: 'rec' });
+  } else if (e.e === 'glane') {
+    SON.joue(e.g.k === 'pierre' ? 'creuse' : 'mange', 120);
+    ath.toast(textL(e.L), { cle: 'or', duree: 1.4 });
+    eclats(e.g.x, REGLES.sol(S, e.g.x, e.g.z) + 0.4, e.g.z, e.g.k === 'pierre' ? 0xc9744c : 0x9cc466, 7, 3, 0.1);
+  } else if (e.e === 'plein') {
+    ath.toast('Sac plein : le reste est par terre', { cle: 'plein' });
+  } else if (e.e === 'use') {
+    SON.joue('casse');
+    ath.alerte(SURVIE.OBJETS[e.k].nom + (e.outil ? ' : usure finie, outil cassé' : ' : déchirée'), {
+      niveau: 'orange',
+      cle: 'use',
+      duree: 4
+    });
+    if (e.outil && outil === e.outil && !REGLES.outilDe(S, e.outil)) prendOutil('main');
+  } else if (e.e === 'fait' || e.e === 'enfile' || e.e === 'avale' || e.e === 'pris') {
+    SON.joue(e.e === 'avale' ? (SURVIE.OBJETS[e.k].faim ? 'mange' : 'boit') : 'repare');
+    const t = e.e === 'pris' ? textL(e.L) : SURVIE.OBJETS[e.k].nom + (e.e === 'fait' ? ' : c’est fait' : '');
+    SAC.dit(t);
+    if (!SAC.ouvert()) ath.toast(t, { marque: 'rec' });
+  } else if (e.e === 'lance') SON.joue('repare');
+  else if (e.e === 'pret') {
+    if (e.fini) SON.joue('but');
+    eclats(e.b.x, 1.4, e.b.z, 0xffcf5a, 10, 3, 0.1);
+    if (e.fini && !SAC.ouvert())
+      ath.toast(REGLES.BATS[e.b.type].nom + ' : ' + SURVIE.OBJETS[e.k].nom.toLowerCase() + ' à prendre', {
+        cle: 'pret',
+        duree: 3
+      });
+  } else if (e.e === 'metal') {
+    coupT = 0;
+    SON.joue('repare');
+    SON.joue('pose');
+    eclats(e.b.x, 1.4, e.b.z, 0xb9c4d0, 18, 4, 0.12);
+    ath.toast('Mur renforcé en métal', { marque: 'rec' });
   } else if (e.e === 'orbe') EFX.proposer(1, '');
   else if (e.e === 'pose') {
     SON.joue('pose');
@@ -546,7 +634,7 @@ function raconte(e) {
       ath.alerte(
         (REGLES.BATS[e.b.type] || { nom: 'Mur' }).nom +
           ' détruit' +
-          (e.b.type === 'porte' || e.b.type === 'serre' || e.b.type === 'tourelle' ? 'e' : ''),
+          (/porte|serre|tourelle|forge|couture|infirmerie/.test(e.b.type) ? 'e' : ''),
         { niveau: 'orange', cle: 'casse', duree: 3 }
       );
   } else if (e.e === 'canon') {
@@ -586,7 +674,8 @@ function raconte(e) {
     if (hypot(e.q.x - j.x, e.q.z - j.z) < 14) secousse = Math.max(secousse, 0.4);
   } else if (e.e === 'refus') {
     SON.joue('non');
-    ath.toast(e.t, { cle: 'refus' });
+    SAC.dit(e.t);
+    if (!SAC.ouvert()) ath.toast(e.t, { cle: 'refus' });
   } else if (e.e === 'rover') {
     SON.joue('repare');
     SON.joue('but');
@@ -627,7 +716,7 @@ function raconte(e) {
     secousse = 0.8;
     onde(e.x, 2.4, e.z, 9, 0x9b5cff, 0.9);
     eclats(e.x, 2.4, e.z, 0xc8a0ff, 50, 8, 0.2);
-    ath.toast('+' + e.n + ' minerais', { marque: 'rec' });
+    ath.toast(textL(e.L), { marque: 'rec', duree: 4 });
     if (e.plan)
       ath.alerte('Plan appris : le Mortier. Il est dans la roue.', {
         niveau: 'orange',
@@ -685,7 +774,7 @@ function raconte(e) {
     prendOutil(null);
     ath.viser(false);
     gros('Tu es tombé', 4);
-    ath.alerte(e.perdu ? 'La moitié de tes minerais est restée là-bas' : 'Tu te réveilles à l’abri', {
+    ath.alerte(e.perdu ? 'Ton sac est resté là-bas : suis la colonne dorée' : 'Tu te réveilles à l’abri', {
       niveau: 'rouge',
       duree: 5
     });
@@ -700,7 +789,11 @@ const BUTFAITS = {
   air: 'La base respire',
   creuse: 'Quatre filons creusés',
   bois: 'Tu as bu',
-  serre: 'Premier repas sur Mars',
+  etabli: 'Établi en place',
+  coffre: 'Tes affaires sont à l’abri',
+  repas: 'Premier repas chaud sur Mars',
+  forge: 'Tes premiers lingots',
+  combi: 'Te voilà protégé',
   murs: 'La base est fermée',
   tour: 'Tourelle en place',
   rover: 'Tu sais conduire le rover',
@@ -807,7 +900,7 @@ function carteMars(g, e, p, rond, grand) {
           oxygene: '#58e0ff',
           serre: '#5fd068',
           tourelle: '#ff9a4a'
-        }[b.type]
+        }[b.type] || '#ffcf5a'
       );
   }
   {
@@ -880,7 +973,9 @@ function dessineCarte(g, n, grand) {
     if (!S.labo.pris) rond(S.labo.coeur.x, S.labo.coeur.z, 1.6 * e, '#b98aff');
     rond(S.labo.sortie.x, S.labo.sortie.z, 0.8 * e, '#58e08a');
   } else carteMars(g, e, p, rond, grand);
-  for (const s of S.sacs) if (REGLES.dedans(s.x) === la) rond(s.x, s.z, grand ? 9 : 6, '#ff9a4a');
+  for (const s of S.sacs)
+    if (REGLES.dedans(s.x) === la)
+      rond(s.x, s.z, (grand ? 9 : 6) * (s.sorte === 'mort' ? 1.3 : 0.6), s.sorte === 'mort' ? '#ffcf5a' : '#ff9a4a');
   for (const o of S.orbes) if (REGLES.dedans(o.x) === la) rond(o.x, o.z, grand ? 9 : 6, '#ffe08a');
   for (const m of S.betes)
     if (REGLES.dedans(m.x) === la && (m.nuit || hypot(m.x - S.j.x, m.z - S.j.z) < (la ? 12 : 45)))
@@ -967,7 +1062,7 @@ function carteMaj() {
         nom: 'Partie',
         lignes: [
           {
-            note: 'Oxygène près de l’abri et des machines, eau au glacier, nourriture dans la serre.'
+            note: 'Oxygène près de l’abri et des machines. Eau au glacier, ou glace fondue. Tout le reste se fabrique : la roue, puis Sac.'
           },
           ...(S.jour > 1
             ? [
@@ -1039,7 +1134,11 @@ const minutes = s => Math.floor(Math.max(0, s) / 60) + ':' + String(Math.floor(M
     });
     m.appendChild(q);
   };
-  b('+100 minerais', () => (S.j.minerai += 100));
+  b('Des matières', () =>
+    Object.keys(SURVIE.OBJETS).forEach(
+      k => /brut|fait/.test(SURVIE.OBJETS[k].sorte) && SURVIE.range(S.j.sac, 99, k, 20)
+    )
+  );
   b('Tout remplir', () =>
     Object.assign(S.j, {
       air: 100,
@@ -1091,7 +1190,7 @@ function finPartie(gagne) {
       communes: { tues: st.tues, duree, morts: st.morts },
       jeu: [
         { nom: 'Heures de nuit tenues', val: S.vague + ' / 5' },
-        { nom: 'Minerais creusés', val: st.minerai },
+        { nom: 'Matières ramassées', val: st.minerai },
         { nom: 'Bâtiments posés', val: st.poses }
       ],
       effets: EFX.stats()
@@ -1165,7 +1264,7 @@ const CLE = m => 'mars-jour-' + (m === 'difficile' ? 'difficile' : 'normal');
 function lisJour(m) {
   try {
     const q = JSON.parse(localStorage.getItem(CLE(m)));
-    return q && q.g && q.g.v === 1 && q.g.jour > 1 ? q : null;
+    return q && q.g && (q.g.v === 1 || q.g.v === 2) && q.g.jour > 1 ? q : null;
   } catch (_) {
     return null;
   }
@@ -1182,6 +1281,7 @@ function oublieJour() {
   } catch (_) {}
 }
 function reprendJeu() {
+  SAC.ferme();
   ouvert = false;
   $('mapV').hidden = true;
   der = 0;
@@ -1212,6 +1312,7 @@ function demarre() {
     effetsPoses();
     S.j.vie = REGLES.vieMax(S);
   }
+  SAC.ferme();
   arme = 0;
   accroupi = false;
   ath.accroupiOn(false);
@@ -1366,15 +1467,7 @@ function tour(dt) {
       }
       if (TOUCHES.KeyF && !outil) REGLES.tire(S, { arme: ARS[arme].arme, el: ARS[arme].el });
       if (tirBas && outil === 'repare' && !REGLES.repare(S) && j.cd <= 0) {
-        const b = REGLES.batVise(S);
-        ath.toast(
-          !b
-            ? 'Approche-toi d’un mur ou d’un bâtiment'
-            : b.vie >= b.max
-              ? 'Il est en parfait état'
-              : 'Il te faut des minerais',
-          { cle: 'refus' }
-        );
+        ath.toast(REGLES.marteau(S).non, { cle: 'refus' });
         j.cd = 0.7;
       }
     }
@@ -1385,6 +1478,7 @@ function tour(dt) {
 }
 function montre(dt) {
   for (const e of S.evt.splice(0)) raconte(e);
+  SAC.tic(dt);
   affiche(dt);
 }
 const bouton = (id, nom, visible, fait) => ({
@@ -1435,11 +1529,30 @@ function affiche(dt) {
   lumiere(S, dt);
   if (!window.__sansDessin) ren.render(scene, cam);
   // l'écran
+  // un établi au travail se voit : des étincelles, ou de la vapeur
+  if ((travailT -= dt) <= 0) {
+    travailT = 0.45;
+    for (const b of S.bats)
+      if (b.file && hypot(b.x - j.x, b.z - j.z) < 25)
+        eclats(
+          b.x,
+          1.3,
+          b.z,
+          { forge: 0xffa02a, rechaud: 0xffe2a0, extracteur: 0x9fe4ff }[b.type] || 0xffcf5a,
+          3,
+          2.4,
+          0.09
+        );
+  }
   const but = S.phase === 'jour' ? S.buts[S.but] : null,
     c = v => (v < 12 ? '#ff5a48' : v < 32 ? '#ffb05a' : ''),
     n = S.phase === 'nuit';
   ath.bandeau(but ? but.t(S) : n ? 'Aube dans ' + minutes(REGLES.B.nuit - S.vt) : '', [
-    { nom: 'Minerais', valeur: j.minerai, couleur: '#dcc35a' },
+    {
+      nom: 'Sac',
+      valeur: j.sac.length + '/' + REGLES.casesDe(S),
+      couleur: j.sac.length >= REGLES.casesDe(S) ? '#ffb05a' : '#dcc35a'
+    },
     n
       ? {
           nom: 'Abri',
@@ -1473,7 +1586,14 @@ function affiche(dt) {
     cd: j.ult < 100,
     sous: j.ult >= 100 ? 'prêt' : Math.floor(j.ult) + ' %'
   });
+  const P = REGLES.presPoste(S);
   ath.boutons([
+    bouton(
+      'bPoste',
+      P ? REGLES.BATS[P.type].nom + ((P.pret || []).length ? ' · prêt' : '') : '',
+      P && !SAC.ouvert(),
+      () => SAC.ouvre(P)
+    ),
     {
       id: 'bNuit',
       nom: 'Lancer la nuit',
@@ -1482,7 +1602,7 @@ function affiche(dt) {
         if (enJeu()) REGLES.nuit(S);
       }
     },
-    bouton('bRover', S.rover.ok ? 'Monter' : 'Réparer · ' + REGLES.B.rover.prix, REGLES.presRover(S), () =>
+    bouton('bRover', S.rover.ok ? 'Monter' : 'Réparer', REGLES.presRover(S), () =>
       S.rover.ok ? REGLES.monte(S) : REGLES.repareRover(S)
     ),
     bouton('bDescend', 'Descendre', j.rover, () => REGLES.descend(S)),
@@ -1493,15 +1613,20 @@ function affiche(dt) {
   ath.racine.classList.toggle('roue-batit', !!bati());
   R.montre(enJeu() && j.mort <= 0 && !j.rover);
   R.petit(!!bati());
-  R.bouton.style.setProperty('--rrc', CHARTE.OUTILS[roueActuel()].c);
+  R.bouton.style.setProperty('--rrc', coulPart(roueActuel()));
   ath.tic();
   const fil = outil === 'pioche' && REGLES.filonVise(S),
     creux = outil === 'pelle' && REGLES.trouVise(S),
-    ba = outil === 'repare' && REGLES.batVise(S);
+    ma = outil === 'repare' && REGLES.marteau(S),
+    ba = ma && ma.b,
+    reste =
+      TROIS[outil] && REGLES.outilDe(S, outil)
+        ? ' · ' + TROIS[outil].nom.toLowerCase() + ' ' + REGLES.outilDe(S, outil).u
+        : '';
   if (F) {
     ath.pad('tir', { texte: 'Poser', go: F.ok, poor: !F.ok });
     ath.pad('libre', { visible: true, texte: 'Tourner' });
-    ath.etiquette(F.ok ? REGLES.BATS[outil].nom + ' · ' + REGLES.BATS[outil].prix + ' minerais' : F.raison, !F.ok);
+    ath.etiquette(F.ok ? REGLES.BATS[outil].nom + ' · ' + SURVIE.ditPrix(REGLES.BATS[outil].prix) : F.raison, !F.ok);
   } else {
     ath.pad('libre', { visible: false });
     if (outil === 'main') ath.pad('tir', { texte: 'Frapper' });
@@ -1509,19 +1634,21 @@ function affiche(dt) {
     if (creux) ath.pad('tir', { texte: 'Creuser', go: !creux.non, idle: !!creux.non });
     if (outil === 'repare')
       ath.pad('tir', {
-        texte: 'Réparer',
-        go: !!(ba && ba.vie < ba.max),
-        idle: !(ba && ba.vie < ba.max)
+        texte: ma.quoi === 'metal' ? 'Renforcer' : 'Réparer',
+        go: !ma.non,
+        idle: !!ma.non
       });
     ath.etiquette(
       j.boit
         ? 'Tu bois'
         : fil
-          ? 'Filon'
+          ? 'Filon' + reste
           : creux
-            ? creux.non || 'Sable' + (creux.t ? ' · ' + creux.t.n + '/' + REGLES.B.trou : '')
+            ? creux.non || 'Sable' + (creux.t ? ' · ' + creux.t.n + '/' + REGLES.B.trou : '') + reste
             : ba
-              ? Math.round((ba.vie / ba.max) * 100) + ' % de vie'
+              ? ma.quoi === 'metal'
+                ? 'Mur de métal · ' + SURVIE.ditPrix(ma.prix)
+                : Math.round((ba.vie / ba.max) * 100) + ' % de vie' + reste
               : REGLES.presPorte(S) && !(S.carte && S.jour > 1)
                 ? S.jour > 1
                   ? 'Labo verrouillé · il faut une carte rouge'
@@ -1539,8 +1666,8 @@ function affiche(dt) {
   // les annonces de survie, une fois à chaque passage sous la barre
   for (const [k, t] of [
     ['air', 'Oxygène bas : rentre à la base ou casse un cristal bleu'],
-    ['eau', 'Tu as soif : va boire au glacier'],
-    ['faim', 'Tu as faim : mange à la serre']
+    ['eau', 'Tu as soif : va au glacier, ou bois une gourde'],
+    ['faim', 'Tu as faim : ouvre ton sac et mange']
   ]) {
     if (j[k] < 30 && !bas[k]) {
       bas[k] = true;
@@ -1592,6 +1719,7 @@ function affiche(dt) {
     )
   );
 }
+let travailT = 0;
 const bas = {};
 document.addEventListener('visibilitychange', () => (der = 0));
 SON.regle(save.son);
@@ -1613,6 +1741,9 @@ window.__mars = {
   cam,
   tour,
   montre,
+  SAC,
+  SURVIE,
+  VIGN,
   prendOutil,
   vueCiel,
   get vue() {

@@ -1,9 +1,14 @@
-# Premier jour sur Mars (V1.6, 28/12)
+# Premier jour sur Mars (V2.0, 28/12)
 
 Mini-jeu de survie, vu dans les yeux du héros, seul. Les bases d'un jeu de survie connu, mais ni son nom, ni ses dessins, ni ses textes. On y entre par son portail dans la Citadelle, ou seul : `/Abtest/jeux/mars/`.
 
-## Le jour 1
-Fouiller les caisses, creuser (la pioche), refaire l'oxygène, bâtir (murs, porte, serre, tourelle), tenir la nuit (2 min 45, des rôdeurs de temps en temps, un géant au milieu ; pas de vagues), voir l'aube. Un jour dure 7 min, une partie entière ≈ 9 min. Tous les chiffres sont en haut de `src/regles.js`.
+## La survie (V2.0, « la base d'abord »)
+- **Une seule table** : `src/survie.js` (`SURVIE`) : objets, piles, usure, recettes par poste, butin, filons. Les règles (`regles.js`) l'appliquent ; `src/sac.js` est l'écran (sac à gauche, objet, coffre ou recettes à droite), il se ferme si on est touché ou si on s'éloigne.
+- **Le sac** : `S.j.sac`, des piles `{ k, n, u }` (u : usure restante), 14 cases, 18 ou plus avec un sac à dos (`S.j.tenue`). À la mort, tout reste au sol sauf les outils (`S.sacs`, une colonne dorée le montre).
+- **Les postes** : posés par la roue (part « Bâtiments »), un bouton du contexte ouvre leur écran ; leur file travaille même quand on est loin. Un mur se renforce en métal au marteau.
+- **Buts du jour 1** : épave, oxygène, établi, creuser, coffre, boire, repas, forge, murs, tourelle, nuit. Un jour dure 10 min, puis 8 min.
+- Une sauvegarde d'avant la V2.0 est convertie (`garde` v 2).
+- **Regarder une partie** : `node jeux/mars/direct/enregistre.js [graine]` puis `direct_blender.py --modele /tmp/partie-mars/partie-mars.js --cle partie.mars` : le robot joue, sa partie passe en 3D dans le Direct. Relancer la première commande après un réglage suffit. L'écran du jeu lui-même, en film : `outils/film.js`.
 
 ## Les bêtes (V1.6)
 
@@ -14,13 +19,13 @@ Fouiller les caisses, creuser (la pioche), refaire l'oxygène, bâtir (murs, por
 - Pas de vagues : `RODEURS` (les groupes et leur jour), `B.rodeursNuit` / `B.rodeursJour` (le rythme), `B.nuit` (sa durée). `S.vague` compte les heures de nuit tenues (0 à 5), c'est ce qui paie.
 
 ## En main (V1.2)
-- La roue : la part « Outils » réunit la pelle (4 coups au même endroit : glace, +14 eau ; un trou sur trois donne des minerais), la pioche (les filons) et le marteau (réparer) ; lâcher sur la part reprend le dernier. Au centre, la main vide (elle frappe).
+- La roue : la part « Outils » réunit la pelle (4 coups au même endroit : de la glace, parfois des matières), la pioche (les filons) et le marteau (réparer) ; lâcher sur la part reprend le dernier. Au centre, la main vide (elle frappe).
 - Oxygène, eau, faim : trois barres (`.jauges`, dans `jeu.js`) à la forme de `.ath-vie`, au-dessus d'elle ; le bandeau de Mars n'a plus de fond.
 
 ## Les jours d'après (V1.1, « ajoute y des features »)
-- **Le rover** (dès le jour 1, 15 minerais pour le réparer) : on voit de sa cabine, joystick pour avancer et tourner, il écrase les bêtes et a son propre air. On ne tire pas au volant.
-- **À l'aube, « Continuer : jour 2 »** : la base reste, un jour dure 5 min 30, les bêtes sont plus solides, les coureurs arrivent, le géant change. Chaque jour est une partie pour l'île (`pret` puis `fin`) : payée 5 heures de nuit au plus, rien à changer côté île.
-- **Un ravitaillement** tombe du ciel chaque jour : minerais et un effet.
+- **Le rover** (dès le jour 1, 3 lingots, 4 clous et 2 cristaux pour le réparer) : on voit de sa cabine, joystick pour avancer et tourner, il écrase les bêtes et a son propre air. On ne tire pas au volant.
+- **À l'aube, « Continuer : jour 2 »** : la base reste, les bêtes sont plus solides, les coureurs arrivent, le géant change. Chaque jour est une partie pour l'île (`pret` puis `fin`) : payée 5 heures de nuit au plus, rien à changer côté île.
+- **Un ravitaillement** tombe du ciel chaque jour : matières et un effet.
 - **Le labo enterré** (la carte rouge vient du géant de la première nuit) : quatre salles sans air, trois caisses, un gardien ; le cœur donne le plan du **mortier**, puis deux effets les jours suivants. Il est à x = 200 : `REGLES.dedans(x)`.
 - **La sauvegarde** : à chaque aube, sur le téléphone (`localStorage`, `mars-jour-normal` et `mars-jour-difficile`). Perdu : on reprend à la dernière aube. « Recommencer au jour 1 » est dans la carte, page Partie. Une partie où le menu DEV a servi n'est pas gardée.
 
@@ -42,4 +47,4 @@ Fouiller les caisses, creuser (la pioche), refaire l'oxygène, bâtir (murs, por
 L'île envoie `{mars:'dev'|'paie'…}`, le jeu répond par le même canal ; détail dans `src/pont-lobby.js` et `atelier/jeux/mars.js`. Marqueurs `/*@MARS_…@*/` : prettier peut changer leurs guillemets, `build.py` s'arrête s'il ne les retrouve pas.
 
 ## Pas fait
-À plusieurs, bonus de l'île (arbres). La sauvegarde ne suit pas d'un téléphone à l'autre. Jamais essayé sur un vrai iPhone.
+Les autres lieux (choix du 28/12 : un par un, après la base), armes à fabriquer, plans. À plusieurs, bonus de l'île (arbres). La sauvegarde ne suit pas d'un téléphone à l'autre. Jamais essayé sur un vrai iPhone.

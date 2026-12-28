@@ -31,6 +31,7 @@ const { chromium } = require('playwright'),
         pire = 0;
       const S = new Function('return ' + src)()(
         M.REGLES,
+        M.SURVIE,
         marche,
         M.S,
         (S, dt, c) => {

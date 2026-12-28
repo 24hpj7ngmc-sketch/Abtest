@@ -9,7 +9,7 @@
   genre: 'Survie · base',
   phrase: 'Respire, creuse, bâtis ta base, puis tiens la nuit.',
   guide:
-    'Ta fusée s’est écrasée. Trouve de l’oxygène, creuse des minerais, ferme ta base avant la nuit, puis tiens jusqu’à l’aube : des bêtes rôdent, et un géant passe. Le lendemain, conduis le rover et descends au labo enterré.',
+    'Ta fusée s’est écrasée. Trouve de l’oxygène, creuse, forge, fabrique tes outils, ferme ta base avant la nuit, puis tiens jusqu’à l’aube : des bêtes rôdent, et un géant passe. Le lendemain, conduis le rover et descends au labo enterré.',
   couleur: '#d9683c',
   image: '',
   objet: 'JourSurMars',
@@ -27,7 +27,7 @@
   unite: { nom: 'heure de nuit', pluriel: 'heures de nuit', max: 5 },
   stats: [
     { cle: 'vagues', nom: 'Heures de nuit tenues' },
-    { cle: 'minerais', nom: 'Minerais creusés' },
+    { cle: 'minerais', nom: 'Matières ramassées' },
     { cle: 'poses', nom: 'Bâtiments posés' }
   ],
   gains: { k: 'niveau' },
@@ -35,7 +35,7 @@
   boutons: ['Continuer', "Retour sur l'île"],
   regles: [
     'Dehors, ton <b>oxygène</b> descend : respire près de l’abri, ou casse un cristal bleu.',
-    'Avec <b>la roue</b> : Pioche pour creuser, Bâtiments pour fermer la base.',
+    'Avec <b>la roue</b> : Pioche pour creuser, Bâtiments pour l’établi, la forge et les murs, Sac pour manger et fabriquer.',
     'La nuit, des bêtes rôdent jusqu’à l’aube : si <b>l’abri</b> tombe, c’est perdu.',
     'Dès le jour 2 : le <b>rover</b> pour foncer, le <b>labo</b> pour le plan du mortier.',
     'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'

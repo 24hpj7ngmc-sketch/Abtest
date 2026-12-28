@@ -412,6 +412,13 @@ const BATM = {
     oxygene: 'mars.oxygene',
     porte: 'mars.porte',
     serre: 'mars.serre',
+    coffre: 'mars.coffre',
+    etabli: 'mars.etabli',
+    rechaud: 'mars.rechaud',
+    forge: 'mars.forge',
+    extracteur: 'mars.extracteur',
+    couture: 'mars.couture',
+    infirmerie: 'mars.infirmerie',
     mur: 'mars.mur',
     tourelle: 'tower.canon',
     mortier: 'tower.mortier'
@@ -440,12 +447,26 @@ const BETM = {
   boss3: 'mars.brute'
 };
 // les bêtes se préparent une par une au début de la partie : leur première venue ne fige pas l'image
-['mars.rodeur', 'mars.volant', 'mars.fouisseur', 'mars.cracheur', 'mars.gonfleur', 'mars.brute', 'mars.coureur', 'mars.geant', 'mars.requin', 'mars.dragon'].forEach((nom, i) =>
-  setTimeout(() => {
-    const k = Object.keys(BETM).find(k => BETM[k] === nom),
-      el = REGLES.ELB[k] || 'feu';
-    prepare(nom, { el }, el);
-  }, 2500 + i * 500)
+[
+  'mars.rodeur',
+  'mars.volant',
+  'mars.fouisseur',
+  'mars.cracheur',
+  'mars.gonfleur',
+  'mars.brute',
+  'mars.coureur',
+  'mars.geant',
+  'mars.requin',
+  'mars.dragon'
+].forEach((nom, i) =>
+  setTimeout(
+    () => {
+      const k = Object.keys(BETM).find(k => BETM[k] === nom),
+        el = REGLES.ELB[k] || 'feu';
+      prepare(nom, { el }, el);
+    },
+    2500 + i * 500
+  )
 );
 const signal = new THREE.MeshBasicMaterial({
   color: 0xff9a4a,
@@ -482,7 +503,13 @@ function serpente(v, m, e) {
     nd = m.userData.nodes,
     PAS = 0.15,
     l = 0.95 * m.userData.prep.petit,
-    T = u.trace || (u.trace = Array.from({ length: 60 }, (_, i) => [e.x - Math.sin(e.cap) * i * PAS, e.y, e.z - Math.cos(e.cap) * i * PAS])),
+    T =
+      u.trace ||
+      (u.trace = Array.from({ length: 60 }, (_, i) => [
+        e.x - Math.sin(e.cap) * i * PAS,
+        e.y,
+        e.z - Math.cos(e.cap) * i * PAS
+      ])),
     ici = [e.x, e.y, e.z],
     de = Math.hypot(ici[0] - T[0][0], ici[1] - T[0][1], ici[2] - T[0][2]);
   if (de > PAS) {
@@ -571,7 +598,7 @@ function vues(S, dt) {
     'b',
     synchro(
       S.bats,
-      b => 'b' + b.id,
+      b => 'b' + b.id + (b.type === 'mur' && b.metal ? 'm' : ''),
       b => {
         const m = modele(nomBat(b), { els: ['feu'], el: 'feu' }),
           g = boite(m);
@@ -638,10 +665,15 @@ function vues(S, dt) {
   oublie(
     'c',
     synchro(
-      S.caisses.filter(c => !c.vide).concat(S.sacs),
+      S.caisses.filter(c => !c.vide).concat(S.sacs.filter(c => c.L.length)),
       c => 'c' + (c.id || c.x),
       c => {
-        const g = boite(modele('mars.caisse.' + (c.c || 'orange')));
+        const g = boite(modele(c.sorte ? 'objet.butin' : 'mars.caisse.' + c.c));
+        // ton sac perdu : plus gros, sous une colonne dorée qu'on voit de loin
+        if (c.sorte === 'mort') {
+          g.userData.m.scale.setScalar(1.7);
+          g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.5, 9, 12, 1, true).translate(0, 4.5, 0), halo));
+        }
         g.position.set(c.x, REGLES.sol(S, c.x, c.z), c.z);
         g.rotation.y = c.a || 0;
         return g;
@@ -670,6 +702,22 @@ function vues(S, dt) {
         u.colonne.visible = h <= 0;
         v.rotation.z = h > 0 ? Math.sin(t * 2) * 0.08 : 0;
       }
+    )
+  );
+  // ce qui traîne : des pierres et des plantes, montrées de près seulement
+  oublie(
+    'g',
+    synchro(
+      S.glane.filter(g => g.t <= 0 && Math.abs(g.x - S.j.x) < 42 && Math.abs(g.z - S.j.z) < 42),
+      g => 'g' + g.i,
+      g => {
+        const v = modele(g.k === 'pierre' ? 'objet.pierre' : 'objet.plante', null, '', { cast: false, recv: true });
+        v.scale.setScalar(g.k === 'pierre' ? 1.15 : 1.35);
+        v.position.set(g.x, REGLES.sol(S, g.x, g.z) - 0.04, g.z);
+        v.rotation.y = g.a;
+        return v;
+      },
+      () => {}
     )
   );
   oublie(
@@ -949,6 +997,33 @@ function vignettes() {
     ren.render(sc, c);
     g.drawImage(cv, 0, 0, 160, 160);
     VIGN[k] = rt.toDataURL('image/jpeg', 0.85);
+    sc.remove(g3);
+  }
+  // les objets du sac, sur fond transparent
+  sc.background = null;
+  ren.setClearColor(0, 0);
+  // la couleur des cases du sac
+  sc.background = new THREE.Color(0x4a3627);
+  ren.setSize(112, 112, false);
+  rt.width = rt.height = 112;
+  for (const k in SURVIE.OBJETS) {
+    const m = modele('objet.' + k),
+      p = m.userData.prep,
+      h = p.max[1],
+      y = (p.min[1] + h) / 2,
+      l = Math.max(p.max[0] - p.min[0], p.max[2] - p.min[2], h);
+    m.position.x = -(p.min[0] + p.max[0]) / 2;
+    const g3 = new THREE.Group();
+    g3.add(m);
+    g3.rotation.y = 0.35;
+    sc.add(g3);
+    c.position.set(0, y + l * 0.95, l * 2.05);
+    c.lookAt(0, y, 0);
+    ren.clear();
+    ren.render(sc, c);
+    g.clearRect(0, 0, 112, 112);
+    g.drawImage(cv, 0, 0, 112, 112);
+    VIGN['o:' + k] = rt.toDataURL('image/png');
     sc.remove(g3);
   }
 }

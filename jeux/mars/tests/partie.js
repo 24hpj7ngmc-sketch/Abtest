@@ -23,6 +23,11 @@ const ok = (n, c, d) => {
   const cdp = await p.context().newCDPSession(p),
     J = (f, a) => p.evaluate(f, a),
     W = ms => p.waitForTimeout(ms),
+    // remplir le sac : { pierre: 20, … }, en plus de ce qu'il porte
+    plein = o =>
+      J(o => {
+        for (const k in o) __mars.SURVIE.range(__mars.S.j.sac, 99, k, o[k]);
+      }, o),
     T = (type, ...pts) =>
       cdp.send('Input.dispatchTouchEvent', {
         type,
@@ -97,20 +102,21 @@ const ok = (n, c, d) => {
   await W(2300);
   await T('touchEnd');
   ok(
-    'la pelle trouve de la glace et donne à boire',
-    (await J(() => __mars.S.j.eau)) > 50,
-    await J(() => __mars.S.j.eau)
+    'la pelle trouve de la glace',
+    await J(() => __mars.SURVIE.combien(__mars.S.j.sac, 'glace') > 0),
+    await J(() => __mars.S.j.sac)
   );
   await roue('pelle', 1);
-  await J(() => Object.assign(__mars.S.j, { x: -15, z: -2.2, yaw: 0, minerai: 0 }));
+  const pioche0 = await J(() => __mars.S.j.sac.find(p => p.k === 'pioche').u);
+  await J(() => Object.assign(__mars.S.j, { x: -15, z: -2.2, yaw: 0 }));
   const tir = [770, 364]; // le quart de rond « Viser » (son rectangle déborde sur Saut)
   await T('touchStart', tir);
   await W(1500);
   await T('touchEnd');
   ok(
-    'garder « Casser » donne des minerais',
-    (await J(() => __mars.S.j.minerai)) >= 3,
-    await J(() => __mars.S.j.minerai)
+    'garder « Casser » remplit le sac et use la pioche',
+    await J(pioche0 => __mars.S.j.sac.length > 5 && __mars.S.j.sac.find(p => p.k === 'pioche').u < pioche0, pioche0),
+    await J(() => __mars.S.j.sac)
   );
   // bâtir un mur
   await J(() =>
@@ -118,10 +124,11 @@ const ok = (n, c, d) => {
       x: 1.5,
       z: 3,
       yaw: Math.PI,
-      pitch: -0.2,
-      minerai: 100
+      pitch: -0.2
     })
   );
+  await plein({ pierre: 40 });
+  const avant = await J(() => __mars.SURVIE.combien(__mars.S.j.sac, 'pierre'));
   await roue('bat', 1);
   ok('la roue choisit le mur', (await J(() => __mars.outil)) === 'mur', await J(() => __mars.outil));
   await W(200);
@@ -132,12 +139,52 @@ const ok = (n, c, d) => {
   await W(150);
   ok(
     '« Poser » bâtit le mur dans le trou',
-    (await J(() => [__mars.S.bats.length, __mars.S.j.minerai])).join() === [nb + 1, 94].join(),
-    await J(() => [__mars.S.bats.length, __mars.S.j.minerai])
+    await J(
+      ([n, a]) => __mars.S.bats.length === n + 1 && __mars.SURVIE.combien(__mars.S.j.sac, 'pierre') < a,
+      [nb, avant]
+    ),
+    await J(() => [__mars.S.bats.length, __mars.S.j.sac])
   );
   await roue('vue');
   ok('la vue d’en haut s’ouvre', await J(() => !!__mars.vue));
   await J(() => __mars.prendOutil(null));
+  // un établi : son bouton ouvre l'écran, on fabrique, on range dans le coffre
+  await plein({ pierre: 40, fer: 12, fibre: 12, charbon: 9 });
+  const poste = async type => {
+    await J(type => {
+      const S = __mars.S,
+        b = __mars.REGLES.pose(S, type, type === 'coffre' ? 3 : -2, 4, 0).bat || S.bats.find(b => b.type === type);
+      Object.assign(S.j, { x: b.x, z: b.z + 1.5, yaw: 0, pitch: 0 });
+    }, type);
+    await W(250);
+    const q = await milieu('#bPoste');
+    await T('touchStart', q);
+    await W(60);
+    await T('touchEnd');
+    await W(250);
+  };
+  await poste('forge');
+  ok(
+    'le bouton de la forge ouvre son écran',
+    await J(() => __mars.SAC.ouvert && /Lingot/.test(document.getElementById('sacV').textContent))
+  );
+  await J(() => document.querySelector('#sacV [data-a=fait]').click());
+  await W(150);
+  ok(
+    'un toucher lance un lingot',
+    await J(
+      () =>
+        __mars.S.bats.find(b => b.type === 'forge').file?.k !== undefined ||
+        !!__mars.S.bats.find(b => b.type === 'forge').file
+    )
+  );
+  await J(() => __mars.SAC.ferme());
+  await poste('coffre');
+  ok(
+    'le coffre s’ouvre avec ses cases',
+    await J(() => __mars.SAC.ouvert && document.querySelectorAll('#sacV .case').length > 24)
+  );
+  await J(() => __mars.SAC.ferme());
   // viser : tir auto sur la bête
   await J(() => {
     const S = __mars.S;
@@ -185,18 +232,17 @@ const ok = (n, c, d) => {
   // tomber, se relever à l'abri
   await J(() => {
     __mars.S.betes = [];
-    __mars.S.j.minerai = 40;
     __mars.REGLES.blesse(__mars.S, 999, { x: 0, z: 0 });
   });
   await W(5600);
   ok(
-    'on se relève à l’abri, la moitié des minerais reste au sol',
+    'on se relève à l’abri avec ses outils, le sac est resté au sol',
     await J(
       () =>
         __mars.S.j.mort <= 0 &&
         Math.hypot(__mars.S.j.x + 5, __mars.S.j.z - 1.6) < 1 &&
-        __mars.S.j.minerai === 20 &&
-        __mars.S.sacs.length === 1
+        __mars.S.j.sac.every(p => __mars.SURVIE.OBJETS[p.k].outil) &&
+        __mars.S.sacs.some(s => s.sorte === 'mort')
     ),
     await J(() => __mars.S.j)
   );

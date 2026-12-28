@@ -9,9 +9,9 @@ D = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(os.path.dirname(D))
 lire = lambda p: open(os.path.join(R, p), encoding='utf8').read()
 ENV = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"></head><body>'
-MODELES = ['jeux/ile/gfx/models/' + f for f in ('shared.js', 'defenses.js')] + ['jeux/dt/gfx/models/mains.js', 'dessin/modeles/lobby/map-mars.js', 'dessin/modeles/lobby/mars-labo.js', 'dessin/modeles/lobby/mars-outils.js', 'dessin/modeles/lobby/mars-betes.js']
+MODELES = ['jeux/ile/gfx/models/' + f for f in ('shared.js', 'defenses.js')] + ['jeux/dt/gfx/models/mains.js', 'dessin/modeles/lobby/map-mars.js', 'dessin/modeles/lobby/mars-labo.js', 'dessin/modeles/lobby/mars-outils.js', 'dessin/modeles/lobby/mars-base.js', 'dessin/modeles/lobby/mars-objets.js', 'dessin/modeles/lobby/mars-betes.js']
 COMMUNS = ['atelier/dt/photos.js', 'atelier/commun/charte.js', 'atelier/ath/ath.js', 'atelier/commun/marche.js', 'atelier/commun/cadence.js', 'atelier/commun/carte-menu.js', 'atelier/commun/roue.js', 'atelier/commun/effets.js', 'atelier/commun/fin.js', 'atelier/commun/pont.js']
-JEU = ['jeux/mars/src/' + f for f in ('regles.js', 'son.js', 'scene.js', 'jeu.js')]
+JEU = ['jeux/mars/src/' + f for f in ('survie.js', 'regles.js', 'son.js', 'scene.js', 'sac.js', 'jeu.js')]
 
 kit = lire('atelier/gfx/kit.js').replace("if(typeof module!=='undefined')module.exports=K;", '')
 js = [kit, 'const MODELS={};']

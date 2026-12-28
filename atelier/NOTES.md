@@ -1,16 +1,18 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans `docs/HISTORIQUE.md` : en tête, les versions V21.5 et plus anciennes et les notes « à savoir » par version, déplacées d'ici au ménage du 09/12 (V22.3) ; plus bas, l'ancien `NOTES.md` jusqu'à la V14.8. Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V27.0 (fichier `VERSION`). **Rappel du 15/12 : la règle x.9 → (x+1).0 n'avait pas été suivie de V22.10 à V22.27 (22.10 = 23.0 … 22.27 = 24.7) ; on reprend à V24.8.** **Numérotation (règle de Grand Dieu tout-puissant, 08/12)** : après x.9 vient (x+1).0 (19.9 → 20.0, puis 20.1… 20.9 → 21.0) ; la V19.22 prévue est sortie en V21.2 (19.10 = 20.0 … 19.21 = 21.1 ; publiée d'abord sous le numéro V21.6, corrigé à sa demande : « 21.2 »).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans `docs/HISTORIQUE.md` : en tête, les versions V21.5 et plus anciennes et les notes « à savoir » par version, déplacées d'ici au ménage du 09/12 (V22.3) ; plus bas, l'ancien `NOTES.md` jusqu'à la V14.8. Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V27.1 (fichier `VERSION`). **Rappel du 15/12 : la règle x.9 → (x+1).0 n'avait pas été suivie de V22.10 à V22.27 (22.10 = 23.0 … 22.27 = 24.7) ; on reprend à V24.8.** **Numérotation (règle de Grand Dieu tout-puissant, 08/12)** : après x.9 vient (x+1).0 (19.9 → 20.0, puis 20.1… 20.9 → 21.0) ; la V19.22 prévue est sortie en V21.2 (19.10 = 20.0 … 19.21 = 21.1 ; publiée d'abord sous le numéro V21.6, corrigé à sa demande : « 21.2 »).
 
 ## État d'aujourd'hui
 
-- **Versions** : île V27.0 (fichier `VERSION`), L'Île des Cinq V3.27, Dernier Toit V8.5, Premier jour sur Mars V1.6 (`jeux/mars/`). Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
+- **Versions** : île V27.1 (fichier `VERSION`), L'Île des Cinq V3.27, Dernier Toit V8.5, Premier jour sur Mars V2.0 (`jeux/mars/`). Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
 - **Deux sortes d'îles, deux codes qui vivent ensemble** : l'île d'essai de Grand Dieu tout-puissant (`ESSAI`, `PKS.on` au maximum) a les nouveautés (paliers 1 à 6 `lobby/paliers.js`, plan G `lobby/planG*.js` et ses coins à découvrir, la roue `commun/roue.js`, la charte du pivert `commun/charte.js`, Marteau et Pelle libres). Les vraies îles (les siennes et celles de ses potes) gardent l'ancien : barre en haut à droite, sélecteur d'armes, menus bleu nuit, plan `PLAN`/`planPlace`, chemins `roadPlan`. **Ce n'est pas du code mort.**
 - **Les géants** : les bâtiments montent jusqu'à 83 m (Hall des héros au niveau 6) ; le dragon (`lobby/dragon.js`) passe au-dessus de chaque toit (`drgToits`, `drgBas`).
 - **Multi** : potes sur des versions différentes : ne jamais changer les champs réseau (crew, salon), la sauvegarde ni les messages île ↔ jeux.
 - **Avant de pousser** : `python3 qualite/garde-fou.py` → « garde-fou : OK » ; séries : `python3 qualite/tests.py rapide|complete` (§ 4). L'environnement doit avoir `esbuild` dans `/opt/npm-tools` (sinon Dernier Toit sort non minifié et le garde-fou rate « collé dans le lobby »).
 
 ## Les dernières versions (les plus anciennes : `docs/HISTORIQUE.md`)
+
+V27.1 (28/12, « la base d'abord ») : **Premier jour sur Mars V2.0** : une vraie survie. Sac à cases, coffre, sept postes (établi, réchaud, forge, extracteur, couture, infirmerie, serre) qui travaillent dans le temps, 33 objets, outils qui s'usent, sac perdu à la mort (il reste au sol). Détail : `jeux/mars/LISEZMOI.md`. La partie du robot se regarde en 3D dans le Direct (`jeux/mars/direct/`). Difficulté pas encore affinée.
 
 V27.0 (28/12) : **Premier jour sur Mars V1.6** : le requin et le dragon refaits en « triple A » pour Mars seulement (les originaux de l'Atelier et du lobby ne changent pas) : sculptés et cuits comme les huit autres ; corps du dragon = un anneau peint répété 16 fois, crinière en rubans (`dragon_peint`, `ruban`). Plus de Worker ni de copie des originaux dans la page.
 

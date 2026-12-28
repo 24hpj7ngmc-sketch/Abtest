@@ -25,6 +25,11 @@ const ok = (n, c, d) => {
   const cdp = await p.context().newCDPSession(p),
     J = (f, a) => p.evaluate(f, a),
     W = ms => p.waitForTimeout(ms),
+    // remplir le sac : { pierre: 20, … }, en plus de ce qu'il porte
+    plein = o =>
+      J(o => {
+        for (const k in o) __mars.SURVIE.range(__mars.S.j.sac, 99, k, o[k]);
+      }, o),
     T = (type, ...pts) =>
       cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((q, i) => ({ x: q[0], y: q[1], id: i })) }),
     // un appui au milieu du bouton ; rend ce qui est vraiment sous le doigt
@@ -49,13 +54,14 @@ const ok = (n, c, d) => {
   await J(() => {
     const S = __mars.S;
     S.betes = [];
-    Object.assign(S.j, { x: S.rover.x + 2.6, z: S.rover.z + 1, minerai: 20 });
+    Object.assign(S.j, { x: S.rover.x + 2.6, z: S.rover.z + 1 });
   });
+  await plein({ lingot: 3, clou: 4, cristal: 2 });
   await W(200);
   const r1 = await appuie('bRover');
   ok(
     '« Réparer » se touche, à côté de la roue',
-    r1 && r1.libre && (await J(() => __mars.S.rover.ok && __mars.S.j.minerai === 5)),
+    r1 && r1.libre && (await J(() => __mars.S.rover.ok && !__mars.SURVIE.combien(__mars.S.j.sac, 'lingot'))),
     r1
   );
   const r2 = await appuie('bRover');
@@ -78,9 +84,9 @@ const ok = (n, c, d) => {
   await appuie('bDescend');
   ok('« Descendre » remet à pied', await J(() => !__mars.S.j.rover));
   // la nuit tenue : on continue
+  await plein({ plaque: 9, lingot: 12, clou: 12, cristal: 8, fer: 20, pierre: 40 });
   await J(() => {
     const S = __mars.S;
-    S.j.minerai = 60;
     __mars.REGLES.pose(S, 'tourelle', -2, 4, 0);
     __mars.REGLES.nuit(S);
     S.carte = true;
@@ -102,7 +108,7 @@ const ok = (n, c, d) => {
   await W(200);
   const l = await appuie('bLabo');
   ok('« Entrer » mène au labo', l && l.libre && (await J(() => __mars.REGLES.dedans(__mars.S.j.x))), l);
-  await J(() => Object.assign(__mars.S.j, { x: __mars.S.labo.coeur.x, z: __mars.S.labo.coeur.z + 2.6, minerai: 0 }));
+  await J(() => Object.assign(__mars.S.j, { x: __mars.S.labo.coeur.x, z: __mars.S.labo.coeur.z + 2.6 }));
   await W(200);
   const k = await appuie('bCoeur');
   ok('« Prendre le cœur » donne le plan du mortier', k && k.libre && (await J(() => __mars.S.plans.mortier)), k);

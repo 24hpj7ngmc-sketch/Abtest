@@ -48,7 +48,13 @@ MODELS['partie.mars'] = () => {
   pose('pioche', 'objet.pioche', 'heros', 1.5);
   // au-dessus de lui : une pointe qui le montre de loin
   const pointe = K.make(3);
-  pointe.add(K.cone ? K.cone(0.28, 0.55, 4) : K.cyl(0.28, 0.02, 0.55, 4), { p: [0, 0, 0], r: [Math.PI, 0, 0], c: 0xffd23f, ch: 'g', jit: 0 });
+  pointe.add(K.cone ? K.cone(0.28, 0.55, 4) : K.cyl(0.28, 0.02, 0.55, 4), {
+    p: [0, 0, 0],
+    r: [Math.PI, 0, 0],
+    c: 0xffd23f,
+    ch: 'g',
+    jit: 0
+  });
   parts.push({ name: 'pointe', b: pointe, pivot: [0, 0, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 2 }] });
   const tir = K.make(4);
   tir.add(K.box(0.07, 0.07, 1), { p: [0, 0, -0.5], c: 0xfff0a0, ch: 'g', jit: 0 });
@@ -56,7 +62,9 @@ MODELS['partie.mars'] = () => {
   for (const [nom, cle, x, y, z, a, s] of ENR.fixes) {
     parts.push({ name: nom + '.', b: rien(), parent: 'monde', pivot: [x, y, z] });
     const b = K.make(11);
-    b.group({ p: [x, y, z], r: [0, a, 0], s: s || 1 }, b => MODELS[cle]({ jeu: true, el: 'feu', els: ['feu'], P: K.EL.feu, seul: true }).parts.forEach(p => b.use(p.b, {})));
+    b.group({ p: [x, y, z], r: [0, a, 0], s: s || 1 }, b =>
+      MODELS[cle]({ jeu: true, el: 'feu', els: ['feu'], P: K.EL.feu, seul: true }).parts.forEach(p => b.use(p.b, {}))
+    );
     parts.push({ name: nom, b, parent: nom + '.', pivot: [x, y, z] });
   }
   for (const [nom, cle] of ENR.betes) pose(nom, cle, 'monde');
@@ -74,8 +82,15 @@ MODELS['partie.mars'] = () => {
           av = Math.max(0, i - 1),
           q = { monde: { p: [-H.x[i], -H.y[i], -H.z[i]] } },
           marche = Math.hypot(H.x[i] - H.x[av], H.z[i] - H.z[av]) > 0.12;
-        q.heros = { r: [marche ? -0.1 : 0, H.a[i], marche ? Math.sin(i * 1.9) * 0.06 : 0], p: [0, marche ? Math.abs(Math.sin(i * 0.95)) * 0.16 : 0, 0] };
-        q.pioche = { p: [0.75, 1.15, -0.55], r: [H.c[i] ? -0.5 + Math.sin(i * 1.5) * 0.9 : 0, 0, 0], s: H.c[i] ? [1, 1, 1] : [0, 0, 0] };
+        q.heros = {
+          r: [marche ? -0.1 : 0, H.a[i], marche ? Math.sin(i * 1.9) * 0.06 : 0],
+          p: [0, marche ? Math.abs(Math.sin(i * 0.95)) * 0.16 : 0, 0]
+        };
+        q.pioche = {
+          p: [0.75, 1.15, -0.55],
+          r: [H.c[i] ? -0.5 + Math.sin(i * 1.5) * 0.9 : 0, 0, 0],
+          s: H.c[i] ? [1, 1, 1] : [0, 0, 0]
+        };
         q.pointe = { p: [0, 3.5 + Math.sin(i / 5) * 0.1, 0] };
         q.tir = { p: [0, 1.5, 0], r: [0, H.ta[i], 0], s: H.t[i] ? [1, 1, H.t[i]] : [0, 0, 0] };
         ENR.fixes.forEach((f, k) => {

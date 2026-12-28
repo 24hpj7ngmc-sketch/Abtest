@@ -13,6 +13,8 @@ module.exports = () =>
       ';' +
       lire('atelier/commun/marche.js') +
       ';' +
+      lire('jeux/mars/src/survie.js') +
+      ';' +
       lire('jeux/mars/src/regles.js').replace(/if \(typeof module[^\n]*/, '') +
-      ";return{REGLES,MARCHE,map:MODELS['map.mars']({jeu:true}),labo:MODELS['mars.labo']()};"
+      ";return{REGLES,SURVIE,MARCHE,map:MODELS['map.mars']({jeu:true}),labo:MODELS['mars.labo']()};"
   )();
