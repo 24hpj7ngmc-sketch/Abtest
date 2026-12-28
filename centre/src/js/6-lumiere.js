@@ -24,13 +24,14 @@ const pointCerveau = (o, h) => ({ x: 0, y: 0, z: 0, bx: 0, by: 0, bz: 0, t: 1, a
 const filCerveau = (a, b, base) => (LUM.fils.push({ a, b, base, l: 0 }), LUM.fils[LUM.fils.length - 1]);
 function noyauxCerveau() {
   const h = auHasard(5);
-  LUM.noyaux = [[0, 0, 0.1, 3.1], [0.21, 0.07, -0.05, 2.25], [-0.19, 0.24, 0.05, 1.6], [0.1, 0.37, -0.1, 0.75]].map(([bx, by, bz, t]) => pointCerveau({ bx, by, bz, t, c: [1, 1, 1], blanc: true }, h));
+  LUM.noyaux = [[0, 0, 0, 3.1], [0.3, 0.05, -0.2, 1.15], [-0.24, 0.27, 0.2, 0.95], [0.08, -0.36, 0.1, 0.7]].map(([bx, by, bz, t]) => pointCerveau({ bx, by, bz, t, c: [1, 1, 1], blanc: true }, h));
+  LUM.noyaux[0].centre = true;
   for (let i = 1; i < 4; i++) filCerveau(LUM.noyaux[0], LUM.noyaux[i], 0.3);
 }
 const MAX_BULLES = 22;
 function grappe(s, titre) {
   const g = { s, titre, moi: titre === MOI, P: [], F: [], h: auHasard(grainDe(titre) + 3), infos: new Map(), lu: 0, vuLe: '', vu: 0 };
-  g.P.push(pointCerveau({ dx: 0, dy: 0, dz: 0, t: titre === MOI ? 0.01 : 1.4, c: rvb(couleurDe(titre)), place: 0, g }, g.h));
+  g.P.push(pointCerveau({ dx: 0, dy: 0, dz: 0, t: titre === MOI ? 0.01 : 1.4, c: rvb(couleurDe(titre)), place: 0, g, centre: titre === MOI }, g.h));
   g.F.push(filCerveau(LUM.noyaux[0], g.P[0], 0.3));
   // quelques fils entre les cœurs des grappes
   for (const o of LUM.groupes.values()) g.F.push(filCerveau(o.P[0], g.P[0], 0.1));
@@ -149,13 +150,22 @@ function nommer(p, texte) {
   e.textContent = texte;
 }
 function suivreNoms(c, dpr) {
-  for (const e of LUM.noms || []) {
-    const vu = e._p && performance.now() - e._t < 5000 && !CC.pack;
+  const pris = [];
+  // le plus récent d'abord : un nom plus ancien qui se retrouve dessous s'en va
+  for (const e of [...(LUM.noms || [])].sort((a, b) => (b._t || 0) - (a._t || 0))) {
+    let vu = e._p && performance.now() - e._t < 5000 && !CC.pack;
+    if (vu) {
+      const l = e.offsetWidth,
+        [X, Y] = placeNom(e._p, l, c.height, dpr),
+        x = Math.max(4, Math.min(innerWidth - l - 4, X)),
+        y = Math.min(innerHeight - 24, Y);
+      if (pris.some(q => x < q[0] + q[2] && q[0] < x + l && Math.abs(y - q[1]) < 23)) e._t = vu = 0;
+      else {
+        pris.push([x, y, l]);
+        e.style.transform = `translate(${x}px,${y}px)`;
+      }
+    }
     e.classList.toggle('vu', !!vu);
-    if (!vu) continue;
-    const l = e.offsetWidth,
-      x = Math.max(4, Math.min(innerWidth - l - 4, e._p.px / dpr - l / 2));
-    e.style.transform = `translate(${x}px,${Math.min(innerHeight - 24, (c.height - e._p.py) / dpr + 9)}px)`;
   }
 }
 // la bulle sous le doigt (x, y dans l'écran), pour ouvrir son direct ; sur le grand noyau, c'est toujours lui
@@ -244,14 +254,18 @@ void main(){vec2 p=gl_FragCoord.xy,d=(p-cen)/R;float r=length(d);
 // un sommet : x, y (points de l'écran), u (en travers du fil, ou la taille du point), genre, puis sa couleur et ce qu'on en voit
 const TRAIT_V = 'attribute vec4 p;attribute vec4 c;uniform vec2 res;varying vec4 k;varying vec2 u;void main(){gl_Position=vec4(p.xy/res*2.-1.,0.,1.);gl_PointSize=p.z;k=c;u=p.zw;}';
 const FIL_F = 'precision mediump float;varying vec4 k;varying vec2 u;void main(){float a=k.a*smoothstep(1.,.35,abs(u.x));gl_FragColor=vec4(k.rgb*a,a*.25);}';
-const POINT_F = `precision mediump float;varying vec4 k;varying vec2 u;void main(){float d=length(gl_PointCoord-.5)*2.,px=2.6/u.x;
+// 0 : un halo ; 1 : une bulle, petite bille de verre pleine de lumière ; 2 : une perle (mémoires, noyaux), pleine et claire ; 3 : une lueur
+const POINT_F = `precision highp float;varying vec4 k;varying vec2 u;void main(){vec2 q=(gl_PointCoord-.5)*2.;float d=length(q),px=2.6/u.x;
  if(u.y<.5){float g=max(0.,1.-d);gl_FragColor=vec4(k.rgb*g*g*g*k.a,0.);return;}
- float a=smoothstep(1.,1.-px,d)*k.a;
- // un point : un anneau de sa couleur, un cœur presque blanc
- vec3 c=u.y<1.5?mix(k.rgb*(1.-.16*d),mix(k.rgb,vec3(1.),.78),smoothstep(.5+px,.5-px,d)):k.rgb;
- gl_FragColor=vec4(c*a,a);}`;
+ if(u.y>2.5){float g=max(0.,1.-d);gl_FragColor=vec4((k.rgb+g*.5)*g*g*k.a,0.);return;}
+ float z=sqrt(max(0.,1.-d*d)),a=smoothstep(1.,1.-px,d),l=max(0.,dot(vec3(q,z),vec3(-.42,-.6,.68))),b=1.-z,p=u.y-1.;
+ vec3 v=mix(k.rgb,vec3(1.),.6),c;
+ // la lumière d'en haut à gauche, le bord qui s'allume, un reflet doux, et la lueur au fond, à l'opposé
+ c=k.rgb*mix(.34+.6*l,.5+.5*l,p)+mix(k.rgb,v,.45)*b*b*mix(.8,.35,p)+v*smoothstep(.75,0.,length(q-vec2(.16,.26)))*mix(.42,.14,p)+vec3(1.)*.62*smoothstep(.27,.0,length((q+vec2(.34,.42))*vec2(1.,1.3)));
+ // loin, elle s'assombrit sans devenir transparente : les fils ne se voient pas au travers
+ float o=min(1.,k.a*2.6);gl_FragColor=vec4(c*k.a+vec3(.02,.035,.07)*(o-k.a),o)*a;}`;
 function allumerLumiere(c) {
-  const gl = c.getContext('webgl', { alpha: false, antialias: false, depth: true, stencil: false });
+  const gl = c.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false });
   if (!gl) return null;
   const prog = (v, f, A) => {
       const p = gl.createProgram();
@@ -283,7 +297,7 @@ function allumerLumiere(c) {
   gl.enableVertexAttribArray(0);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const bon = allumerBonhomme(gl, prog);
-  return { gl, fond, fil, point, maq, bon, nuage, q, b: gl.createBuffer(), d: new Float32Array(8 * 9000) };
+  return { gl, fond, fil, point, maq, bon, nuage, q, b: gl.createBuffer(), d: new Float32Array(8 * 24000) };
 }
 // S : où il est et comment il va (6-sphere.js) ; dt : le temps passé
 function dessinerLumiere(c, S, dt) {
@@ -306,25 +320,31 @@ function dessinerLumiere(c, S, dt) {
     ce = Math.cos(S.re),
     se = Math.sin(S.re),
     placer = (p, vu) => {
-      const x = p.x + Math.sin(S.t * 0.7 * p.r + p.ph) * 0.022,
-        y = p.y + Math.cos(S.t * 0.6 * p.r + p.ph * 1.7) * 0.026,
+      const x = p.x + Math.sin(S.t * 0.7 * p.r + p.ph) * 0.028,
+        y = p.y + Math.cos(S.t * 0.6 * p.r + p.ph * 1.7) * 0.034,
         X = x * ca + p.z * sa,
         Z0 = p.z * ca - x * sa,
         Y = y * ce - Z0 * se,
         Z = Z0 * ce + y * se;
       p.f = 3.4 / (3.4 - Z);
       p.pz = Z;
-      p.px = cx + X * S.rx * p.f;
-      p.py = cy + Y * S.ry * p.f;
+      // sa vraie place, puis celle qui laisse Synapse tranquille
+      p.qx = cx + X * S.rx * p.f;
+      p.qy = cy + Y * S.ry * p.f;
+      p.rr = T * p.t * p.f * 0.55;
+      [p.px, p.py] = p.centre ? [cx, cy] : ecarter(p.qx, p.qy, p.rr);
       p.ry = (T * p.t * p.f * 0.5) / S.dp + 3;
       p.a += (vu * Math.min(1, 0.72 + Z * 0.4) - p.a) * doux(4);
       p.eclat *= Math.exp(-dt * 2.2);
     };
+  BON.x0 = cx;
+  BON.y0 = cy;
+  BON.vide = S.R * 0.235 * 1.22;
   // tout part du milieu, à l'arrivée comme pour un nouveau chantier
   let retard = 0;
   for (const p of LUM.noyaux) {
-    p.x = p.bx * (0.9);
-    p.y = p.by * (0.9);
+    p.x = p.bx;
+    p.y = p.by;
     p.z = p.bz;
     placer(p, S.vu);
   }
@@ -345,7 +365,7 @@ function dessinerLumiere(c, S, dt) {
   if (la) animerBonhomme(S, dt);
   let n = 0;
   const som = (x, y, u, w, c, a) => {
-    if (n > 8990) return;
+    if (n > 23990) return;
     d.set([x, y, u, w, c[0], c[1], c[2], a], n++ * 8);
   };
   for (const f of LUM.fils) {
@@ -356,52 +376,62 @@ function dessinerLumiere(c, S, dt) {
     const vif = Math.min(1, f.l * 1.3),
       al = Math.min(1, f.base * (1 + S.en * 0.7) + vif * 0.85) * v * v,
       L = (0.95 + vif * 0.75) * S.dp,
-      dx = B.px - A.px,
-      dy = B.py - A.py,
-      l = Math.hypot(dx, dy) || 1,
-      nx = (-dy / l) * L,
-      ny = (dx / l) * L,
       cA = A.blanc ? [0.78, 0.85, 1] : A.c,
       cB = B.c.map(x => x * 0.75 + 0.22),
       cc = vif > 0.1 ? cB : cA;
-    som(A.px + nx, A.py + ny, 1, 0, cc, al);
-    som(A.px - nx, A.py - ny, -1, 0, cc, al);
-    som(B.px + nx, B.py + ny, 1, 0, cB, al);
-    som(B.px + nx, B.py + ny, 1, 0, cB, al);
-    som(A.px - nx, A.py - ny, -1, 0, cc, al);
-    som(B.px - nx, B.py - ny, -1, 0, cB, al);
+    // il contourne Synapse ; s'il en part, il sort doucement de son gaz
+    const sx = B.qx - A.qx,
+      sy = B.qy - A.qy,
+      k0 = Math.max(0, Math.min(1, ((cx - A.qx) * sx + (cy - A.qy) * sy) / (sx * sx + sy * sy || 1))),
+      N = A.centre || B.centre || Math.hypot(A.qx + sx * k0 - cx, A.qy + sy * k0 - cy) < BON.vide * 2.6 ? 20 : 1;
+    if (A.centre && B.centre) continue;
+    let x = 0,
+      y = 0,
+      a0 = 0,
+      kP = 0;
+    for (let i = 0; i <= N; i++) {
+      // plus de points là où il tourne, tout près de lui
+      const w = (2 * i) / N - 1,
+        k = N === 1 ? i : w < 0 ? k0 * (1 - Math.pow(-w, 2.4)) : k0 + (1 - k0) * Math.pow(w, 2.4),
+        [X, Y] = i === 0 && !A.centre ? [A.px, A.py] : i === N && !B.centre ? [B.px, B.py] : ecarter(A.qx + sx * k, A.qy + sy * k, A.rr + (B.rr - A.rr) * k),
+        a = al * (A.centre ? Math.min(1, k * 3) : 1) * (B.centre ? Math.min(1, (1 - k) * 3) : 1);
+      if (i) {
+        const l = Math.hypot(X - x, Y - y) || 1,
+          nx = (-(Y - y) / l) * L,
+          ny = ((X - x) / l) * L,
+          c0 = cc.map((v, j) => v + (cB[j] - v) * kP),
+          c1 = cc.map((v, j) => v + (cB[j] - v) * k);
+        som(x + nx, y + ny, 1, 0, c0, a0);
+        som(x - nx, y - ny, -1, 0, c0, a0);
+        som(X + nx, Y + ny, 1, 0, c1, a);
+        som(X + nx, Y + ny, 1, 0, c1, a);
+        som(x - nx, y - ny, -1, 0, c0, a0);
+        som(X - nx, Y - ny, -1, 0, c1, a);
+      }
+      x = X;
+      y = Y;
+      a0 = a;
+      kP = k;
+    }
   }
-  if (S.vu > 0.02)
-    filamentsSynapse((x, y, X, Y, a, l) => {
-      const L = Math.hypot(X - x, Y - y) || 1,
-        nx = (-(Y - y) / L) * l * S.dp,
-        ny = ((X - x) / L) * l * S.dp,
-        c = [0.82, 0.89, 1];
-      som(x + nx, y + ny, 1, 0, c, a);
-      som(x - nx, y - ny, -1, 0, c, a);
-      som(X + nx, Y + ny, 1, 0, c, a);
-      som(X + nx, Y + ny, 1, 0, c, a);
-      som(x - nx, y - ny, -1, 0, c, a);
-      som(X - nx, Y - ny, -1, 0, c, a);
-    }, S);
   const nFils = n;
-  for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.en)), 0, [0.8, 0.87, 1], p.a * (0.42 + S.en * 0.2));
+  for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.en)), 0, [0.55, 0.7, 1], p.a * (0.3 + S.en * 0.2));
   for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * (5.2 + p.eclat * 2.5)), 0, p.c, p.a * p.a * (0.42 + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
   // les plus loin d'abord
-  // le bonhomme tient la place du grand noyau : devant ce qui est derrière lui, derrière ce qui est devant
-  let nDerriere = n;
-  for (const p of [...P, ...LUM.noyaux.slice(1)].sort((x, y) => !!y.blanc - !!x.blanc || x.pz - y.pz)) {
-    som(p.px, p.py, T * p.t * p.f * (0.9 + p.eclat * 0.25 + (p.blanc ? Math.sin(S.t * 1.6 + p.ph) * 0.025 : 0)), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.45 + 0.55) : p.c, Math.min(1, p.a * 1.15));
-    if (p.blanc || p.pz < 0.12) nDerriere = n;
+  for (const p of [...P, ...LUM.noyaux].sort((x, y) => x.pz - y.pz)) {
+    if (p.centre) continue;
+    // chacune respire à son rythme
+    som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.25 + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.55 + 0.42) : p.c, Math.min(1, p.a * 1.15));
   }
-  if (la) for (const [x, y, t, a] of BON.points) som(x, y, t * BON.H * 2, 2, [0.85, 0.93, 1], a * S.vu);
+  if (la) for (const [x, y, t, a] of BON.points) som(x, y, t * 2, 3, [0.6, 0.8, 1], a * S.vu);
   LUM.cometes = LUM.cometes.filter(o => (o.k += dt * o.v) < 1.25);
   for (const o of LUM.cometes)
     for (let i = 0; i < 7; i++) {
       const k = o.k - i * 0.034;
       if (k < 0 || k > 1) continue;
       const e = k * k * (3 - 2 * k);
-      som(o.a.px + (o.b.px - o.a.px) * e, o.a.py + (o.b.py - o.a.py) * e, Math.max(2.2, (5.4 - i * 0.6) * S.dp * 0.9), 2, o.c.map(x => x * 0.4 + 0.6), (1 - i * 0.13) * Math.min(1, o.b.a + 0.2));
+      const [x, y] = ecarter(o.a.px + (o.b.px - o.a.px) * e, o.a.py + (o.b.py - o.a.py) * e, 0);
+      som(x, y, Math.max(4, (11 - i * 1.2) * S.dp * 0.9), 3, o.c.map(x => x * 0.4 + 0.6), (1 - i * 0.13) * Math.min(1, o.b.a + 0.2));
     }
   gl.viewport(0, 0, c.width, c.height);
   gl.disable(gl.BLEND);
@@ -438,12 +468,6 @@ function dessinerLumiere(c, S, dt) {
   gl.drawArrays(gl.TRIANGLES, 0, nFils);
   gl.useProgram(point.p);
   gl.uniform2f(point.res, c.width, c.height);
-  gl.drawArrays(gl.POINTS, nFils, nDerriere - nFils);
-  if (la) dessinerBonhomme(gl, bon, c, S);
-  gl.bindBuffer(gl.ARRAY_BUFFER, b);
-  gl.enableVertexAttribArray(1);
-  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0);
-  gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
-  gl.useProgram(point.p);
-  gl.drawArrays(gl.POINTS, nDerriere, n - nDerriere);
+  gl.drawArrays(gl.POINTS, nFils, n - nFils);
+  if (la) dessinerBonhomme(gl, bon, q, c, S);
 }

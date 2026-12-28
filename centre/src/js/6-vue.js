@@ -111,8 +111,6 @@ function choisirNoms(c, dpr) {
   if (!CC.pack && LUM.intro > 1.5) {
     for (const s of ['#packs', '.bulnom.vu:not(.fixe)', ...(VUE.z > 1.3 ? [] : ['#suivi'])]) document.querySelectorAll('#direct ' + s).forEach(bloc);
     if (VUE.z <= 1.3) document.querySelectorAll('#dicc .diccarte').forEach(bloc);
-    // jamais sur le bonhomme : sa tête et ses mains se voient toujours
-    if (BON.H) Q.push([(BON.cx - BON.H * 0.62) / dpr, (c.height - BON.cy - BON.H * 1.1) / dpr, (BON.H * 1.24) / dpr, (BON.H * 1.9) / dpr]);
     for (const g of LUM.groupes.values())
       if (g.vise > 0.1) for (const p of g.P) if (p.nom && !pris.includes(p) && p.a > (la(p) ? 0.06 : 0.14) && (p.dos || p.mem ? VUE.z > (la(p) ? 1.05 : 1.15) || g.vise === 1 : VUE.z > (la(p) ? 1.5 : 1.7))) P.push(p);
     P.sort((a, b) => !!b.mem - !!a.mem || la(b) - la(a) || !!b.dos - !!a.dos || b.pz - a.pz);
@@ -120,8 +118,7 @@ function choisirNoms(c, dpr) {
   const garde = [];
   for (const p of P) {
     const l = Math.min(p.mem ? 250 : 200, p.nom.length * 6.9 + 20),
-      x = p.px / dpr - l / 2,
-      y = (c.height - p.py) / dpr + p.ry;
+      [x, y] = placeNom(p, l, c.height, dpr);
     if (garde.length > 27 || x + l < 0 || x > innerWidth || y < 0 || y > innerHeight - 20 || !libre(x, y, l, la(p) ? 12 : 0)) {
       // il ne part que s'il gêne une seconde de suite, et ne revient pas avant quatre
       if (!la(p) || (p.gene = (p.gene || 0) + 1) > 4) {
@@ -152,5 +149,5 @@ function poserNoms(c, dpr, now) {
     VUE.tNoms = now;
     choisirNoms(c, dpr);
   }
-  for (const e of VUE.noms) if (e._p) e.style.transform = `translate(${(e._p.px / dpr - e._l / 2).toFixed(1)}px,${((c.height - e._p.py) / dpr + e._p.ry).toFixed(1)}px)`;
+  for (const e of VUE.noms) if (e._p) e.style.transform = `translate(${placeNom(e._p, e._l, c.height, dpr).map(v => v.toFixed(1) + 'px').join()})`;
 }
