@@ -184,6 +184,9 @@ const REGLES = (() => {
     rng: { vie: 60, d: 13, s: 3.8, a: 12, cd: 2.6, r: 0.8, h: 1.5, elan: 0.6, crache: true, or: 2 },
     boum: { vie: 75, d: 36, s: 3.4, a: 1.6, cd: 9, r: 0.8, h: 1.9, elan: 0.95, eclate: 4.2, or: 2 },
     tank: { vie: 260, d: 24, s: 2.9, a: 2.2, cd: 1.7, r: 1.2, h: 2.5, or: 4 },
+    // le requin nage sous le sable, l'aileron dehors, et sort pour mordre ; le dragon tourne autour de sa proie et crache du feu (28/12)
+    req: { vie: 150, d: 20, s: 5.8, a: 1.9, cd: 1.5, r: 0.9, h: 2.45, creuse: true, nage: 0.5, or: 5 },
+    dra: { vie: 220, d: 16, s: 6.5, a: 17, cd: 3.2, r: 1.1, h: 1.6, elan: 0.8, vole: true, orbite: 8.5, crache: 'feu', or: 12 },
     ste: { vie: 130, d: 15, s: 5.6, a: 1.7, cd: 1.2, r: 0.9, h: 2, or: 3 }, // à partir du jour 2
     boss: {
       nom: 'Géant',
@@ -232,6 +235,8 @@ const REGLES = (() => {
     [['b', 'rng'], 1],
     [['boum'], 1],
     [['tank'], 1],
+    [['req'], 1],
+    [['dra'], 1],
     [['ste', 'ste'], 2],
     [['ste', 'ste', 'air'], 2],
     [['boum', 'boum'], 2],
@@ -685,7 +690,7 @@ const REGLES = (() => {
     return S;
   }
   // l'élément de chaque espèce (sa faiblesse se devine à son allure)
-  const ELB = { b: 'terre', ste: 'elec', rng: 'bois', dig: 'terre', air: 'vent', tank: 'terre' };
+  const ELB = { b: 'terre', ste: 'elec', rng: 'bois', dig: 'terre', air: 'vent', tank: 'terre', req: 'eau', dra: 'feu' };
   function bete(S, k, x, z, nuit) {
     const T = BETES[k],
       v = T.vie * S.kV * (1 + 0.16 * (S.jour - 1)),
@@ -1462,7 +1467,8 @@ const REGLES = (() => {
         x1: c.x,
         z1: c.z,
         t: 0,
-        d: t
+        d: t,
+        feu: BETES[e.k].crache === 'feu'
       };
     S.acide.push(q);
     S.evt.push({ e: 'crache', q });
@@ -1479,7 +1485,7 @@ const REGLES = (() => {
       if (u < 1) continue;
       q.fini = true;
       S.evt.push({ e: 'acide', q });
-      const T = BETES.rng,
+      const T = q.feu ? BETES.dra : BETES.rng,
         n = T.d * S.kD * (1 + 0.08 * (S.jour - 1));
       if (hypot(j.x - q.x1, j.z - q.z1) < (j.rover ? 2.4 : 1.35) && j.y - y1 < 1) blesse(S, n, q.b);
       for (const b of S.bats) if (hypot(b.x - q.x1, b.z - q.z1) < (b.r || 1) + 0.8) abime(S, b, n, q.b);
@@ -1497,6 +1503,36 @@ const REGLES = (() => {
   }
 
   // ---- les bêtes
+  // le dragon : il tourne autour de sa proie (ou de l'abri, la nuit), monte, descend, et crache une boule de feu qu'on voit venir
+  function ronde(S, e, T, dt, voit) {
+    const j = S.j,
+      A = S.abri,
+      c = voit ? { x: j.x, z: j.z } : e.nuit ? { x: A.x, z: A.z } : null,
+      o = c || { x: e.x0, z: e.z0 },
+      R = T.orbite + (c && !voit ? A.r : 0),
+      la = hypot(e.x - o.x, e.z - o.z);
+    // il vise un point plus loin sur le cercle : il rejoint la ronde en douceur, d'où qu'il vienne
+    const a = atan2(e.x - o.x, e.z - o.z) + e.cote * (la > R * 1.6 ? 0.25 : 0.7),
+      dx = o.x + sin(a) * R - e.x,
+      dz = o.z + cos(a) * R - e.z,
+      q = atan2(dx, dz) - e.cap;
+    e.cap += atan2(sin(q), cos(q)) * min(1, dt * 3);
+    e.v = T.s * (c ? 1 : 0.6);
+    e.x += sin(e.cap) * e.v * dt;
+    e.z += cos(e.cap) * e.v * dt;
+    e.y += (sol(S, e.x, e.z) + 3 + 1.3 * sin(S.t * 0.8 + e.id) - e.y) * min(1, dt * 2.5);
+    if (e.arme > 0) {
+      e.arme -= dt;
+      if (e.arme <= 0) {
+        e.cd = T.cd;
+        crache(S, e, e.vis === 'moi' ? { x: j.x, z: j.z } : e.vis);
+      }
+    } else if (e.cd <= 0 && c && la < T.a) {
+      e.arme = T.elan;
+      e.vis = voit ? 'moi' : A;
+      S.evt.push({ e: 'elan', b: e });
+    }
+  }
   function meute(S, dt) {
     const j = S.j;
     for (const e of S.betes) {
@@ -1514,6 +1550,10 @@ const REGLES = (() => {
       }
       const dj = hypot(j.x - e.x, j.z - e.z),
         voit = j.mort <= 0 && dj < (e.nuit ? 9 : e.colere > 0 ? 34 : B.aveugle) && (!dedans(e.x) || seVoient(S, e, j));
+      if (T.orbite) {
+        ronde(S, e, T, dt, voit);
+        continue;
+      }
       let c = null, // la cible : { x, z, r, b (bâtiment) | moi }
         bat = null;
       if (voit) c = { x: j.x, z: j.z, r: 0.4, moi: true };
@@ -1590,7 +1630,7 @@ const REGLES = (() => {
         if (c && (c.moi || c.b) && d - c.r - T.r <= T.a) bat = c.moi ? null : c.b;
         // sous terre près des murs, dehors pour attaquer
         const presMur = T.creuse && S.bats.some(b => estMur(b) && hypot(b.x - e.x, b.z - e.z) < 3);
-        e.ter += ((presMur && !(c && d - c.r - T.r < T.a) ? 1 : 0) - e.ter) * min(1, dt * 5);
+        e.ter += ((c && d - c.r - T.r < T.a ? 0 : presMur ? 1 : T.nage || 0) - e.ter) * min(1, dt * 5);
         // frapper : un élan de 0,35 s qu'on voit venir
         const aPortee =
           c &&
@@ -1725,7 +1765,7 @@ const REGLES = (() => {
       la = S.betes.filter(e => e.passant).length;
     if (dedans(j.x) && !nuit) return;
     if (la >= (nuit ? 6 + min(6, S.jour) : 3)) return;
-    const L = RODEURS.filter(g => g[1] <= S.jour && (nuit || g[0].length < 3)),
+    const L = RODEURS.filter(g => g[1] <= S.jour && (nuit || g[0].length < 3) && !(/req|dra/.test(g[0][0]) && S.betes.some(e => e.k === g[0][0]))), // un seul requin et un seul dragon à la fois
       G = L[floor(S.rnd() * L.length)][0],
       a = S.rnd() * 6.28,
       r = 34 + S.rnd() * 10,

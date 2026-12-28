@@ -565,8 +565,8 @@ function raconte(e) {
     if (hypot(e.q.x0 - j.x, e.q.z0 - j.z) < 30) SON.joue('crache', 90);
   } else if (e.e === 'acide') {
     const y = REGLES.sol(S, e.q.x1, e.q.z1);
-    onde(e.q.x1, y + 0.2, e.q.z1, 1.6, 0xb9f24a, 0.35);
-    eclats(e.q.x1, y + 0.2, e.q.z1, 0xc8ff5a, 12, 4, 0.13);
+    onde(e.q.x1, y + 0.2, e.q.z1, 1.6, e.q.feu ? 0xff7a1e : 0xb9f24a, 0.35);
+    eclats(e.q.x1, y + 0.2, e.q.z1, e.q.feu ? 0xffb03a : 0xc8ff5a, 12, 4, 0.13);
     if (hypot(e.q.x1 - j.x, e.q.z1 - j.z) < 20) SON.joue('acide', 90);
   } else if (e.e === 'eclate') {
     SON.joue('boum', 80);

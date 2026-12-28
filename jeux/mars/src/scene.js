@@ -27,7 +27,25 @@ scene.fog = new THREE.Fog(0xd99a6c, 30, 150);
 
 // ---- un modèle du projet, préparé une fois puis posé autant de fois qu'on veut
 const PREPS = {};
+// le requin et le dragon, préparés par un programme à part (atelier.js) ; sans lui, ou s'ils arrivent avant qu'il ait fini, ici même
+function recu(d) {
+  for (const p of d.p.parts) for (const c in p.gs) p.gs[c] = K.geo(p.gs[c]);
+  if (!PREPS[d.nom]) PREPS[d.nom] = d.p;
+}
+const surPlace = () => new Function('RENDRE', ATELIER_SRC)(recu);
+setTimeout(() => {
+  try {
+    const u = URL.createObjectURL(new Blob(['const RENDRE=(d,L)=>postMessage(d,L);' + ATELIER_SRC], { type: 'text/javascript' })),
+      w = new Worker(u);
+    w.onmessage = e => recu(e.data);
+    w.onerror = e => e.preventDefault();
+  } catch (_) {}
+}, 1500);
 function prepare(nom, ctx, cle) {
+  if (nom === 'mars.requin' || nom === 'mars.dragon') {
+    if (!PREPS[nom]) surPlace();
+    return PREPS[nom];
+  }
   const k = nom + '|' + (cle || '');
   if (!PREPS[k]) {
     const el = (ctx && ctx.el) || 'feu',
@@ -432,6 +450,8 @@ const BETM = {
   dig: 'mars.fouisseur',
   air: 'mars.volant',
   tank: 'mars.brute',
+  req: 'mars.requin',
+  dra: 'mars.dragon',
   boss: 'mars.geant',
   boss1: 'mars.geant',
   boss3: 'mars.brute'
@@ -465,6 +485,54 @@ const ACIDE = Array.from({ length: 8 }, () => {
   return [m, o];
 });
 const mourants = [];
+// le corps du dragon : chaque anneau se couche là où la tête est passée, comme dans le ciel de l'île (atelier/src/lobby/dragon.js)
+function serpente(v, m, e) {
+  const u = v.userData,
+    nd = m.userData.nodes,
+    PAS = 0.15,
+    l = 0.95 * m.userData.prep.petit,
+    T = u.trace || (u.trace = Array.from({ length: 60 }, (_, i) => [e.x - Math.sin(e.cap) * i * PAS, e.y, e.z - Math.cos(e.cap) * i * PAS])),
+    ici = [e.x, e.y, e.z],
+    de = Math.hypot(ici[0] - T[0][0], ici[1] - T[0][1], ici[2] - T[0][2]);
+  if (de > PAS) {
+    T.unshift(ici);
+    T.length = 60;
+  }
+  const f0 = de > PAS ? 0 : de,
+    pt = s => {
+      const k = (s - f0) / PAS;
+      if (k <= 0) return f0 ? ici.map((x, i) => x + (T[0][i] - x) * Math.max(0, s / f0)) : T[0];
+      const i = Math.min(58, Math.floor(k)),
+        f = Math.min(1, k - i);
+      return T[i].map((x, a) => x + (T[i + 1][a] - x) * f);
+    },
+    rep = s => {
+      const q = pt(Math.max(0, s - 0.25)),
+        p = pt(s + 0.25),
+        n = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) || 1,
+        la = Math.atan2(q[0] - p[0], q[2] - p[2]),
+        ta = -Math.asin(Math.max(-1, Math.min(1, (q[1] - p[1]) / n))),
+        c = Math.cos(la),
+        sn = Math.sin(la),
+        ct = Math.cos(ta),
+        st = Math.sin(ta);
+      return { la, ta, m: [c, sn * st, sn * ct, 0, ct, -st, -sn, c * st, c * ct] };
+    },
+    R0 = rep(0);
+  v.rotation.set(R0.ta, R0.la, 0, 'YXZ');
+  let A = R0.m;
+  for (let k = 1; k <= 16; k++) {
+    const q = nd['anneau' + k],
+      B = rep((k - 0.5) * l).m,
+      d = (i, j) => A[i] * B[j] + A[i + 3] * B[j + 3] + A[i + 6] * B[j + 6];
+    q.rotation.x = q.rotation.x * 0.35 + Math.atan2(-d(1, 2), d(2, 2));
+    q.rotation.y = q.rotation.y * 0.35 + Math.asin(Math.max(-1, Math.min(1, d(0, 2))));
+    q.rotation.z = Math.atan2(-d(0, 1), d(0, 0));
+    A = B;
+  }
+  // la gueule s'ouvre avant de cracher
+  if (e.arme > 0) nd.machoire.rotation.x += 0.5;
+}
 const halo = new THREE.MeshBasicMaterial({
   color: 0xffcf5a,
   transparent: true,
@@ -493,10 +561,12 @@ function vues(S, dt) {
     const q = S.acide[i];
     m.visible = o.visible = !!q;
     if (!q) return;
+    m.material.color.setHex(q.feu ? 0xff7a1e : 0xb9f24a);
+    o.material.color.setHex(q.feu ? 0xff7a1e : 0xb9f24a);
     m.position.set(q.x, q.y, q.z);
     m.scale.set(1, 1 + Math.sin(t * 30) * 0.2, 1);
     o.position.set(q.x1, REGLES.sol(S, q.x1, q.z1) + 0.12, q.z1);
-    if (Math.random() < dt * 30) eclats(q.x, q.y, q.z, 0xd6ff7a, 1, 0.8, 0.09);
+    if (Math.random() < dt * 30) eclats(q.x, q.y, q.z, q.feu ? 0xffc05a : 0xd6ff7a, 1, 0.8, q.feu ? 0.16 : 0.09);
   });
   OBUS.forEach((m, i) => {
     const q = S.obus[i];
@@ -640,9 +710,9 @@ function vues(S, dt) {
       e => {
         const nom = BETM[e.k],
           p = prepare(nom, { el: e.el }, e.el),
-          m = modele(nom, { el: e.el }, e.el),
+          m = modele(nom, { el: e.el }, e.el, { cast: e.k !== 'dra' }),
           H = REGLES.BETES[e.k].h;
-        m.userData.s = (H * 1.12) / (p.max[1] - Math.min(0, p.min[1]));
+        m.userData.s = p.petit ? 1 : (H * 1.12) / (p.max[1] - Math.min(0, p.min[1]));
         const g = boite(m);
         g.userData.age = 0;
         return g;
@@ -662,6 +732,7 @@ function vues(S, dt) {
           rx = 0,
           rz = 0;
         if (e.k === 'b') y = Math.abs(Math.sin(t * 7 + ph)) * 0.24 * w;
+        else if (e.k === 'dra') y = 0;
         else if (e.k === 'air') rz = Math.sin(t * 1.7 + ph) * 0.16;
         else {
           rz = va ? Math.sin(t * 5 + ph) * 0.045 : 0;
@@ -675,7 +746,10 @@ function vues(S, dt) {
         m.position.y = y - e.ter * T.h * 1.25;
         m.rotation.set(rx, 0, rz);
         v.position.set(e.x, e.y, e.z);
-        v.rotation.y = e.cap;
+        if (e.k === 'dra') {
+          m.rotation.set(0, 0, 0);
+          serpente(v, m, e);
+        } else v.rotation.y = e.cap;
         if (e.ter > 0.3 && Math.random() < dt * 22) eclats(e.x, e.y + 0.1, e.z, 0xb5583a, 2, 2.4, 0.16);
       }
     ),

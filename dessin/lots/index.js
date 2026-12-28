@@ -31838,6 +31838,34 @@ try{(()=>{
       for (let i = 0; i < 6; i++) cristal(B.corps, [(i % 2 ? 1 : -1) * 0.16, 2.92 - i * 0.24, -0.62 - Math.sin(i * 0.6) * 0.16], [-1 - i * 0.12, 0, (i % 2 ? -1 : 1) * 0.3], 0.62 - i * 0.06, 0xff5a2e, 0xffd36b);
     }
   );
+  const autre = (cle, nom, faire, plus) => {
+    MODELS['mars.' + cle] = faire;
+    Object.assign(MODELS['mars.' + cle], { nom, categorie: 'Bestiaire de Mars', origine: { de: 'main' } }, plus);
+  };
+  autre('requin', 'Le requin bleu', () => (MODELS['requin.eau.lisse'] || MODELS['requin.eau'])({ el: 'eau', P: K.EL.eau, lvl: 1 }));
+  const PETIT = 0.33; // le dragon mesure 18 m : 6 m ici
+  autre(
+    'dragon',
+    'Le petit dragon',
+    () => ({
+      parts: MODELS['cel.dragon']().parts.map(p => ({ ...p, b: K.make(5).use(p.b, { s: PETIT }), pivot: (p.pivot || [0, 0, 0]).map(v => v * PETIT) })),
+      bake: {},
+      petit: PETIT
+    }),
+    { sol: 0 }
+  );
+  const fige = (b, parts, tourne, parent) => {
+    for (const p of parts)
+      if ((p.parent || undefined) === parent) {
+        const v = p.pivot || [0, 0, 0];
+        b.group({ p: v, r: tourne(p.name) }, b =>
+          b.group({ p: v.map(x => -x) }, b => {
+            b.use(p.b);
+            fige(b, parts, tourne, p.name);
+          })
+        );
+      }
+  };
   MODELS['mars.meute'] = () => ({
     parts: [
       ['rodeur', -3.4, 1.6],
@@ -31847,15 +31875,17 @@ try{(()=>{
       ['fouisseur', -4.6, -1],
       ['volant', 0, 0.2],
       ['brute', 4.4, -1.2],
-      ['geant', 0, -2.4]
-    ].map(([n, x, z]) => {
+      ['geant', 0, -2.4],
+      ['requin', 5.7, 2.4],
+      ['dragon', 2.2, -1.6, 4.4, 1.2]
+    ].map(([n, x, z, y = 0, a = 0]) => {
       const b = K.make(90);
-      for (const p of MODELS['mars.' + n]().parts) b.use(p.b, { p: [x, 0, z] });
+      b.group({ p: [x, y, z], r: [0, a, 0] }, b => fige(b, MODELS['mars.' + n]().parts, q => [0, /^anneau/.test(q) ? 0.17 : 0, 0]));
       return { name: n, b };
     }),
     bake: { ground: 0, jit: 0.03 }
   });
-  Object.assign(MODELS['mars.meute'], { nom: 'Les huit bêtes de Mars', categorie: 'Bestiaire de Mars', origine: { de: 'claude' } });
+  Object.assign(MODELS['mars.meute'], { nom: 'Les dix bêtes de Mars', categorie: 'Bestiaire de Mars', origine: { de: 'claude' } });
 }
 })();}catch(e){PROPOS_ERR.push("modeles/lobby/mars-betes.js"+' : '+e.message);}
 try{(()=>{

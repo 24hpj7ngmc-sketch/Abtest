@@ -1,11 +1,13 @@
-# Premier jour sur Mars (V1.3, 28/12)
+# Premier jour sur Mars (V1.4, 28/12)
 
 Mini-jeu de survie, vu dans les yeux du héros, seul. Les bases d'un jeu de survie connu, mais ni son nom, ni ses dessins, ni ses textes. On y entre par son portail dans la Citadelle, ou seul : `/Abtest/jeux/mars/`.
 
 ## Le jour 1
 Fouiller les caisses, creuser (la pioche), refaire l'oxygène, bâtir (murs, porte, serre, tourelle), tenir la nuit (2 min 45, des rôdeurs de temps en temps, un géant au milieu ; pas de vagues), voir l'aube. Un jour dure 7 min, une partie entière ≈ 9 min. Tous les chiffres sont en haut de `src/regles.js`.
 
-## Les bêtes (V1.3)
+## Les bêtes (V1.4)
+Le requin (`req`) et le dragon (`dra`) sont les modèles de l'Atelier (`requin-lisse.js`, `dragon.js`), sans retouche : pour les changer, changer l'original. Leur code part en texte dans la page (`ATELIER_SRC`, `build.py`) et un Worker les prépare (`src/atelier.js`) ; le corps du dragon suit sa tête (`serpente`, `scene.js`). Un seul de chaque à la fois.
+
 - Huit espèces, `dessin/modeles/lobby/mars-betes.js` : rôdeur (`b`), coureur (`ste`), cracheur (`rng`, acide qu'on esquive), gonfleur (`boum`, éclate de près ou abattu), fouisseur (`dig`), volant (`air`), brute (`tank`), géant (`boss`, `boss1` ; `boss3` est une brute géante). Leurs peaux sont sculptées par `outils/sculpte.py` (Blender : l'en-tête dit comment) ; yeux, dents, mouvements à la main dans le modèle.
 - Pas de vagues : `RODEURS` (les groupes et leur jour), `B.rodeursNuit` / `B.rodeursJour` (le rythme), `B.nuit` (sa durée). `S.vague` compte les heures de nuit tenues (0 à 5), c'est ce qui paie.
 

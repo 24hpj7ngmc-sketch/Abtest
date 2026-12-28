@@ -3,6 +3,9 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 28/12 : le requin bleu et le dragon dans le bestiaire de Mars (Claude de Frédéric)
+- `dessin/modeles/lobby/mars-betes.js` : `mars.requin` et `mars.dragon` reprennent `requin.eau.lisse` et `cel.dragon` sans retouche (le dragon à 0,33) ; `mars.meute` montre les dix.
+
 ## 28/12 : les huit bêtes de Mars (Claude de Frédéric)
 - `dessin/modeles/lobby/mars-betes.js` : rôdeur, coureur, cracheur, gonfleur, fouisseur, volant, brute, géant ; peaux sculptées avec Blender (`jeux/mars/outils/sculpte.py`), 2 100 à 5 000 triangles, animées. Lues directement par Premier jour sur Mars. Pas vérifié : un vrai iPhone.
 

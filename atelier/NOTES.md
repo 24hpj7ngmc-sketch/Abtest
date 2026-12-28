@@ -4,13 +4,15 @@ Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans 
 
 ## État d'aujourd'hui
 
-- **Versions** : île V26.7 (fichier `VERSION`), L'Île des Cinq V3.27, Dernier Toit V8.5, Premier jour sur Mars V1.3 (`jeux/mars/`). Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
+- **Versions** : île V26.8 (fichier `VERSION`), L'Île des Cinq V3.27, Dernier Toit V8.5, Premier jour sur Mars V1.4 (`jeux/mars/`). Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
 - **Deux sortes d'îles, deux codes qui vivent ensemble** : l'île d'essai de Grand Dieu tout-puissant (`ESSAI`, `PKS.on` au maximum) a les nouveautés (paliers 1 à 6 `lobby/paliers.js`, plan G `lobby/planG*.js` et ses coins à découvrir, la roue `commun/roue.js`, la charte du pivert `commun/charte.js`, Marteau et Pelle libres). Les vraies îles (les siennes et celles de ses potes) gardent l'ancien : barre en haut à droite, sélecteur d'armes, menus bleu nuit, plan `PLAN`/`planPlace`, chemins `roadPlan`. **Ce n'est pas du code mort.**
 - **Les géants** : les bâtiments montent jusqu'à 83 m (Hall des héros au niveau 6) ; le dragon (`lobby/dragon.js`) passe au-dessus de chaque toit (`drgToits`, `drgBas`).
 - **Multi** : potes sur des versions différentes : ne jamais changer les champs réseau (crew, salon), la sauvegarde ni les messages île ↔ jeux.
 - **Avant de pousser** : `python3 qualite/garde-fou.py` → « garde-fou : OK » ; séries : `python3 qualite/tests.py rapide|complete` (§ 4). L'environnement doit avoir `esbuild` dans `/opt/npm-tools` (sinon Dernier Toit sort non minifié et le garde-fou rate « collé dans le lobby »).
 
 ## Les dernières versions (les plus anciennes : `docs/HISTORIQUE.md`)
+
+V26.8 (28/12, « le même, pixel par pixel ») : **Premier jour sur Mars V1.4** : le requin bleu du dessinateur (il nage sous le sable, l'aileron dehors) et le dragon de l'île réduit à 6 m (il tourne et crache du feu) ; modèles repris tels quels, préparés par un programme à part (`jeux/mars/src/atelier.js`, 3 s de calcul sans figer l'image). Pas vérifié : vrai iPhone.
 
 V26.7 (28/12, « les vagues, vachement nul », « donne-leur du charme ») : **Premier jour sur Mars V1.3** : plus de vagues (des rôdeurs de temps en temps, un géant par nuit, l'aube à heure fixe), huit monstres sculptés avec Blender, dont un cracheur et un gonfleur. Rien de neuf côté île que la fiche.
 
