@@ -1,0 +1,702 @@
+// [scene.js] Ce qu'on voit : le ciel, la lumière du jour et de la nuit, la map, les bâtiments, les bêtes, l'arme en main, les éclats. Lit les règles (S), ne les change jamais.
+const $ = id => document.getElementById(id),
+  stage = $('stage'),
+  cv = $('game');
+K.init(THREE);
+const EL = {
+  feu: { n: 'Feu', c: '#ff6a3d', hero: 'Braise' },
+  eau: { n: 'Eau', c: '#3fa9ff', hero: 'Ondine' },
+  bois: { n: 'Nature', c: '#5fd068', hero: 'Sylve' },
+  terre: { n: 'Terre', c: '#cf9a5c', hero: 'Roc' },
+  elec: { n: 'Élec', c: '#ffd93b', hero: 'Volt' },
+  vent: { n: 'Vent', c: '#8fe6dc', hero: 'Zéphyr' },
+  neutre: { n: 'Neutre', c: '#a3a3ad' }
+};
+const ren = new THREE.WebGLRenderer({
+    canvas: cv,
+    antialias: true,
+    powerPreference: 'high-performance'
+  }),
+  scene = new THREE.Scene(),
+  cam = new THREE.PerspectiveCamera(72, 2, 0.05, 420);
+ren.shadowMap.enabled = true;
+ren.shadowMap.type = THREE.PCFSoftShadowMap;
+cam.rotation.order = 'YXZ';
+scene.add(cam);
+scene.fog = new THREE.Fog(0xd99a6c, 30, 150);
+
+// ---- un modèle du projet, préparé une fois puis posé autant de fois qu'on veut
+const PREPS = {};
+function prepare(nom, ctx, cle) {
+  const k = nom + '|' + (cle || '');
+  if (!PREPS[k]) {
+    const el = (ctx && ctx.el) || 'feu',
+      r = MODELS[nom](Object.assign({ K, el, P: K.EL[el] }, ctx));
+    PREPS[k] = K.prep(r, typeof r.bake === 'function' ? {} : r.bake || {});
+  }
+  return PREPS[k];
+}
+function modele(nom, ctx, cle, o) {
+  const m = K.inst(prepare(nom, ctx, cle), Object.assign({ cast: true, recv: true }, o));
+  K.pose(m, 0, 0, 1);
+  return m;
+}
+const MAP = MODELS['map.mars']({ jeu: true });
+PREPS['map.mars|jeu'] = K.prep(MAP, {});
+{
+  const g = K.inst(PREPS['map.mars|jeu'], { cast: true, recv: true });
+  g.traverse(o => (o.matrixAutoUpdate = false));
+  scene.add(g);
+}
+
+// ---- le ciel : un dôme dégradé, les étoiles la nuit, un petit soleil au halo bleu (comme les vrais couchers de soleil de Mars), Phobos
+const CIEL = {
+  jour: {
+    h: 0xc98a62,
+    b: 0xf0c79a,
+    f: 0xe0a87a,
+    s: 0xfff4e6,
+    si: 0.84,
+    hi: 0.62,
+    hs: 0xf0f0f4,
+    hg: 0x9a7468
+  },
+  soir: {
+    h: 0x6a4a66,
+    b: 0xd98a6a,
+    f: 0xa86a5c,
+    s: 0xffb482,
+    si: 0.8,
+    hi: 0.6,
+    hs: 0xd8b0b8,
+    hg: 0x7a4844
+  },
+  nuit: {
+    h: 0x0d0a1c,
+    b: 0x4a2f48,
+    f: 0x33223a,
+    s: 0x9fb6ff,
+    si: 0.42,
+    hi: 0.6,
+    hs: 0x8f9ce8,
+    hg: 0x4a3440
+  }
+};
+const dome = new THREE.Mesh(
+  new THREE.SphereGeometry(300, 24, 14),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    uniforms: {
+      h: { value: new THREE.Color() },
+      b: { value: new THREE.Color() },
+      s: { value: new THREE.Vector3(0, 1, 0) },
+      n: { value: 0 }
+    },
+    vertexShader:
+      'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:
+      'uniform vec3 h,b,s;uniform float n;varying vec3 d;' +
+      'float hs(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}' +
+      'void main(){vec3 v=normalize(d);float k=smoothstep(-.04,.62,v.y);vec3 c=mix(b,h,k);float a=max(0.,dot(v,s));' +
+      'c+=(1.-n)*(vec3(.30,.46,.62)*pow(a,26.)*.75+vec3(1.,.97,.9)*smoothstep(.9992,.9996,a));' +
+      'vec3 g=floor(v*92.);float e=step(.9965,hs(g))*(1.-smoothstep(.12,.42,length(fract(v*92.)-.5)));c+=n*e*vec3(.9,.93,1.)*smoothstep(.05,.3,v.y);' +
+      'gl_FragColor=vec4(c,1.);}'
+  })
+);
+dome.frustumCulled = false;
+dome.renderOrder = -2;
+scene.add(dome);
+const phobos = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(9, 1),
+  new THREE.MeshBasicMaterial({ color: 0xb8a89c, fog: false })
+);
+phobos.scale.set(1.25, 0.95, 1);
+scene.add(phobos);
+const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 0.7),
+  soleil = new THREE.DirectionalLight(0xffffff, 1),
+  lampe = new THREE.SpotLight(0xfff0d0, 0, 42, 0.62, 0.6, 1.1),
+  foyer = new THREE.PointLight(0xffc98a, 0, 24, 1.6);
+soleil.castShadow = true;
+soleil.shadow.mapSize.set(2048, 2048);
+soleil.shadow.bias = -0.0006;
+soleil.shadow.normalBias = 0.05;
+Object.assign(soleil.shadow.camera, {
+  left: -46,
+  right: 46,
+  top: 46,
+  bottom: -46,
+  near: 1,
+  far: 260
+});
+lampe.position.set(0, 0.25, 0.1);
+lampe.target.position.set(0, -0.5, -8);
+cam.add(lampe, lampe.target);
+foyer.position.set(0, 3.4, 1);
+scene.add(hemi, soleil, soleil.target, foyer);
+const colA = new THREE.Color(),
+  colB = new THREE.Color(),
+  mixe = (o, a, b, k) => o.copy(colA.setHex(a)).lerp(colB.setHex(b), k);
+let nuitK = 0; // 0 : plein jour, 1 : nuit
+function lumiere(S, dt) {
+  // le soleil descend pendant le jour ; la nuit tombe en quelques secondes si on l'appelle
+  const but =
+    S.phase === 'jour'
+      ? Math.max(0, (S.heure / REGLES.B.jour - 0.55) / 0.45) * 0.55
+      : S.phase === 'fin' && S.gagne
+        ? 0.15
+        : 1;
+  nuitK += Math.max(-dt * 0.35, Math.min(dt * 0.22, but - nuitK));
+  const A = nuitK < 0.5 ? CIEL.jour : CIEL.soir,
+    Z = nuitK < 0.5 ? CIEL.soir : CIEL.nuit,
+    k = nuitK < 0.5 ? nuitK * 2 : nuitK * 2 - 1,
+    n = (a, b) => a + (b - a) * k,
+    U = dome.material.uniforms;
+  mixe(U.h.value, A.h, Z.h, k);
+  mixe(U.b.value, A.b, Z.b, k);
+  mixe(scene.fog.color, A.f, Z.f, k);
+  mixe(soleil.color, A.s, Z.s, k);
+  mixe(hemi.color, A.hs, Z.hs, k);
+  mixe(hemi.groundColor, A.hg, Z.hg, k);
+  soleil.intensity = n(A.si, Z.si);
+  hemi.intensity = n(A.hi, Z.hi);
+  const nu = Math.max(0, nuitK * 2 - 1);
+  U.n.value = nu;
+  lampe.intensity = 1.5 * nu;
+  foyer.intensity = 0.5 + 1.1 * nu;
+  scene.fog.far = 150 - 45 * nu;
+  const e = nuitK < 0.6 ? 0.85 - nuitK * 1.1 : 0.75, // la nuit, la lumière vient des lunes
+    a = nuitK < 0.6 ? 0.9 : 2.6;
+  U.s.value.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+  const c = cam.position,
+    px = Math.round(c.x / 3) * 3,
+    pz = Math.round(c.z / 3) * 3;
+  soleil.target.position.set(px, 0, pz);
+  soleil.position.copy(U.s.value).multiplyScalar(120).add(soleil.target.position);
+  dome.position.copy(c);
+  phobos.position.set(c.x - 150, 120, c.z - 190);
+}
+
+// ---- la poussière dans l'air, autour du héros
+const POU = 260,
+  pouG = new THREE.BufferGeometry(),
+  pouP = new Float32Array(POU * 3);
+for (let i = 0; i < POU; i++) pouP.set([Math.random() * 40 - 20, Math.random() * 9, Math.random() * 40 - 20], i * 3);
+pouG.setAttribute('position', new THREE.BufferAttribute(pouP, 3));
+const pou = new THREE.Points(
+  pouG,
+  new THREE.PointsMaterial({
+    color: 0xffd2a8,
+    size: 0.06,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false
+  })
+);
+pou.frustumCulled = false;
+scene.add(pou);
+function poussiere(dt) {
+  const c = cam.position;
+  for (let i = 0; i < POU; i++) {
+    let x = pouP[i * 3] + dt * (2.2 + (i % 5) * 0.3),
+      z = pouP[i * 3 + 2] + dt * 0.9;
+    if (x > c.x + 20) x -= 40;
+    if (x < c.x - 20) x += 40;
+    if (z > c.z + 20) z -= 40;
+    if (z < c.z - 20) z += 40;
+    pouP[i * 3] = x;
+    pouP[i * 3 + 2] = z;
+    if (Math.abs(pouP[i * 3 + 1] - c.y) > 9) pouP[i * 3 + 1] = c.y - 1.5 + Math.random() * 7;
+  }
+  pouG.attributes.position.needsUpdate = true;
+}
+
+// la fumée de la fusée : huit bouffées qui montent, grossissent et s'effacent
+const fumee = Array.from({ length: 8 }, () => {
+  const m = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1, 1),
+    new THREE.MeshLambertMaterial({
+      color: 0x5a4640,
+      transparent: true,
+      depthWrite: false
+    })
+  );
+  scene.add(m);
+  return m;
+});
+function fume(t) {
+  const F = MAP.lieux.fusee;
+  fumee.forEach((m, i) => {
+    const u = (t * 0.09 + i / 8) % 1;
+    m.position.set(F[0] + 5.4 + u * 4 + Math.sin(i * 2 + t * 0.4) * 0.4, 1.6 + u * 15, F[1] - 3.4 + u * 2);
+    m.scale.setScalar(0.4 + u * 2.6);
+    m.rotation.y = i + t * 0.2;
+    m.material.opacity = 0.4 * Math.min(1, u * 6) * (1 - u);
+  });
+}
+
+// ---- éclats, traits de tir, ondes
+const NE = 220,
+  ecl = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), NE),
+  E = Array.from({ length: NE }, () => ({ t: 0 })),
+  M4 = new THREE.Matrix4(),
+  col = new THREE.Color();
+let eN = 0;
+ecl.frustumCulled = false;
+for (let i = 0; i < NE; i++) {
+  ecl.setMatrixAt(i, M4.makeScale(0, 0, 0));
+  ecl.setColorAt(i, col.setHex(0xffffff));
+}
+scene.add(ecl);
+function eclats(x, y, z, c, n, v, s) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.28,
+      q = E[eN],
+      u = v * (0.4 + Math.random() * 0.6);
+    Object.assign(q, {
+      x,
+      y,
+      z,
+      vx: Math.cos(a) * u,
+      vy: u * (0.5 + Math.random()),
+      vz: Math.sin(a) * u,
+      t: 0.5 + Math.random() * 0.35,
+      s: (s || 0.1) * (0.6 + Math.random() * 0.8)
+    });
+    ecl.setColorAt(eN, col.set(c));
+    eN = (eN + 1) % NE;
+  }
+  ecl.instanceColor.needsUpdate = true;
+}
+const traitG = new THREE.BoxGeometry(1, 1, 1).translate(0, 0, 0.5),
+  TR = Array.from({ length: 26 }, () => {
+    const m = new THREE.Mesh(traitG, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+    m.visible = false;
+    m.userData.t = 0;
+    scene.add(m);
+    return m;
+  });
+let tN = 0;
+function trait(a, b, c, w, t) {
+  const m = TR[tN++ % TR.length];
+  m.position.set(a[0], a[1], a[2]);
+  m.lookAt(b[0], b[1], b[2]);
+  m.scale.set(w, w, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]));
+  m.material.color.set(c);
+  m.userData.t = m.userData.T = t || 0.08;
+  m.visible = true;
+}
+const ondes = [];
+function onde(x, y, z, r, c, t) {
+  const m = new THREE.Mesh(
+    new THREE.TorusGeometry(1, 0.05, 6, 48).rotateX(Math.PI / 2),
+    new THREE.MeshBasicMaterial({
+      color: c,
+      transparent: true,
+      depthWrite: false
+    })
+  );
+  m.position.set(x, y, z);
+  m.userData = { r, t: 0, T: t || 0.5 };
+  scene.add(m);
+  ondes.push(m);
+}
+function effets(dt) {
+  let bouge = false;
+  for (let i = 0; i < NE; i++) {
+    const q = E[i];
+    if (q.t <= 0) continue;
+    bouge = true;
+    q.t -= dt;
+    q.vy -= 9 * dt;
+    q.x += q.vx * dt;
+    q.y += q.vy * dt;
+    q.z += q.vz * dt;
+    const s = q.t > 0 ? q.s * Math.min(1, q.t * 4) : 0;
+    ecl.setMatrixAt(i, M4.makeScale(s, s, s).setPosition(q.x, q.y, q.z));
+  }
+  if (bouge) ecl.instanceMatrix.needsUpdate = true;
+  for (const m of TR)
+    if (m.visible) {
+      m.userData.t -= dt;
+      m.material.opacity = Math.max(0, m.userData.t / m.userData.T);
+      if (m.userData.t <= 0) m.visible = false;
+    }
+  for (let i = ondes.length - 1; i >= 0; i--) {
+    const m = ondes[i],
+      u = (m.userData.t += dt) / m.userData.T;
+    m.scale.setScalar(Math.max(0.01, m.userData.r * (1 - (1 - u) * (1 - u))));
+    m.material.opacity = Math.max(0, 1 - u);
+    if (u >= 1) {
+      scene.remove(m);
+      m.geometry.dispose();
+      m.material.dispose();
+      ondes.splice(i, 1);
+    }
+  }
+}
+
+// ---- les vues des choses des règles : une par id, posées et retirées toutes seules
+const VUES = new Map();
+function synchro(liste, cle, cree, maj) {
+  const vus = new Set();
+  for (const o of liste) {
+    const k = cle(o);
+    vus.add(k);
+    let v = VUES.get(k);
+    if (!v) {
+      v = cree(o);
+      v.userData.k = k;
+      v.userData.genre = k[0];
+      scene.add(v);
+      VUES.set(k, v);
+    }
+    maj(o, v);
+  }
+  return vus;
+}
+function oublie(genre, vus, adieu) {
+  for (const [k, v] of VUES)
+    if (k[0] === genre && !vus.has(k)) {
+      VUES.delete(k);
+      if (!adieu || !adieu(v)) scene.remove(v);
+    }
+}
+const BATM = {
+    abri: 'mars.abri',
+    oxygene: 'mars.oxygene',
+    porte: 'mars.porte',
+    serre: 'mars.serre',
+    mur: 'mars.mur',
+    tourelle: 'tower.canon'
+  },
+  ECH = { tourelle: 0.85 },
+  boite = (m, ...a) => {
+    const g = new THREE.Group();
+    g.add(m);
+    a.forEach(o => g.add(o));
+    g.userData.m = m;
+    return g;
+  };
+const nomBat = b => (b.type === 'mur' && b.metal ? 'mars.murMetal' : BATM[b.type]);
+const BETM = {
+  b: 'enemy.b',
+  air: 'enemy.air',
+  dig: 'enemy.dig',
+  tank: 'enemy.tank',
+  boss: 'boss.2'
+};
+const mourants = [];
+const halo = new THREE.MeshBasicMaterial({
+  color: 0xffcf5a,
+  transparent: true,
+  opacity: 0.35,
+  depthWrite: false
+});
+function vues(S, dt) {
+  const t = S.t;
+  // bâtiments
+  oublie(
+    'b',
+    synchro(
+      S.bats,
+      b => 'b' + b.id,
+      b => {
+        const m = modele(nomBat(b), { els: ['feu'], el: 'feu' }),
+          g = boite(m);
+        m.scale.setScalar(ECH[b.type] || 1);
+        g.position.set(b.x, b.place || Math.abs(b.x) < 9 ? 0.02 : MAP.haut(b.x, b.z), b.z);
+        g.rotation.y = b.a;
+        g.userData.age = S.t < 1 ? 1 : 0;
+        return g;
+      },
+      (b, v) => {
+        const u = v.userData;
+        u.age = Math.min(1, u.age + dt * 3.2);
+        // posé : il sort du sol et rebondit un peu ; mordu : il tremble
+        const k = u.age < 1 ? 1 - Math.pow(1 - u.age, 3) + Math.sin(u.age * Math.PI) * 0.12 : 1;
+        v.scale.set(1, k, 1);
+        u.m.position.x = b.flash > 0 ? Math.sin(t * 90) * 0.05 : 0;
+        if (b.type === 'tourelle') {
+          const h = u.m.userData.nodes;
+          if (h.head) h.head.rotation.y = b.cap - b.a;
+          if (h.barrel) h.barrel.position.z = (h.barrel.userData.rest || [0, 0, 0])[2] - Math.max(0, b.cd - 0.75) * 1.4;
+        }
+      }
+    )
+  );
+  // filons : ils rapetissent à chaque coup
+  oublie(
+    'f',
+    synchro(
+      S.filons.filter(f => f.n > 0),
+      f => 'f' + f.i,
+      f => {
+        const g = boite(modele('mars.filon.' + f.c));
+        g.position.set(f.x, MAP.haut(f.x, f.z), f.z);
+        g.rotation.y = f.i;
+        return g;
+      },
+      (f, v) => {
+        const k = 1.35 * (0.55 + (0.45 * f.n) / REGLES.B.coups),
+          s = v.scale.x + (k - v.scale.x) * Math.min(1, dt * 12);
+        v.scale.setScalar(s);
+      }
+    )
+  );
+  oublie(
+    'c',
+    synchro(
+      S.caisses.filter(c => !c.vide).concat(S.sacs),
+      c => 'c' + (c.id || c.x),
+      c => {
+        const g = boite(modele('mars.caisse.' + (c.c || 'orange')));
+        g.position.set(c.x, REGLES.sol(S, c.x, c.z), c.z);
+        g.rotation.y = c.a || 0;
+        return g;
+      },
+      (c, v) => (v.userData.m.position.y = 0.04 + Math.abs(Math.sin(t * 2.2)) * 0.12)
+    )
+  );
+  oublie(
+    'o',
+    synchro(
+      S.orbes,
+      o => 'o' + o.id,
+      o => {
+        const g = boite(
+          new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), new THREE.MeshBasicMaterial({ color: 0xffcf5a })),
+          new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.5, 9, 12, 1, true).translate(0, 4.5, 0), halo)
+        );
+        g.position.set(o.x, REGLES.sol(S, o.x, o.z), o.z);
+        return g;
+      },
+      (o, v) => {
+        v.userData.m.position.y = 1 + Math.sin(t * 3) * 0.15;
+        v.userData.m.rotation.y = t * 2;
+        v.visible = o.t > 6 || Math.sin(t * 14) > -0.3;
+      }
+    )
+  );
+  // bêtes
+  oublie(
+    'e',
+    synchro(
+      S.betes,
+      e => 'e' + e.id,
+      e => {
+        const nom = BETM[e.k],
+          p = prepare(nom, { el: e.el }, e.el),
+          m = modele(nom, { el: e.el }, e.el),
+          H = REGLES.BETES[e.k].h;
+        m.userData.s = (H * 1.12) / (p.max[1] - Math.min(0, p.min[1]));
+        const g = boite(m);
+        g.userData.age = 0;
+        return g;
+      },
+      (e, v) => {
+        const u = v.userData,
+          m = u.m,
+          T = REGLES.BETES[e.k],
+          ph = e.id * 1.7,
+          fige = e.fige > 0,
+          w = fige ? 0 : 1;
+        u.age = Math.min(1, u.age + dt * 3);
+        if (!fige) K.pose(m, t, ph, 1);
+        const s = m.userData.s * (0.2 + 0.8 * u.age) * (e.flash > 0 ? 1.12 : 1),
+          va = (e.v || 0) > 0.3;
+        let y = 0,
+          rx = 0,
+          rz = 0;
+        if (e.k === 'b') y = Math.abs(Math.sin(t * 7 + ph)) * 0.24 * w;
+        else if (e.k === 'air') rz = Math.sin(t * 1.7 + ph) * 0.16;
+        else {
+          rz = va ? Math.sin(t * 5 + ph) * 0.045 : 0;
+          y = va ? Math.abs(Math.sin(t * 5 + ph)) * 0.08 : 0;
+        }
+        // l'élan qui prévient, puis le coup
+        if (e.arme > 0) rx = -0.35;
+        else if (e.cd > T.cd - 0.18) rx = 0.5;
+        m.scale.set(s, s * (e.arme > 0 ? 0.92 : 1), s);
+        m.position.y = y - e.ter * T.h * 1.25;
+        m.rotation.set(rx, 0, rz);
+        v.position.set(e.x, e.y, e.z);
+        v.rotation.y = e.cap;
+        if (e.ter > 0.3 && Math.random() < dt * 22) eclats(e.x, e.y + 0.1, e.z, 0xb5583a, 2, 2.4, 0.16);
+      }
+    ),
+    v => {
+      if (!v.userData.tombe) return false;
+      v.userData.t = 0;
+      mourants.push(v);
+      return true;
+    }
+  );
+  for (let i = mourants.length - 1; i >= 0; i--) {
+    const v = mourants[i],
+      u = (v.userData.t += dt) / 0.45;
+    v.userData.m.rotation.x = -1.4 * Math.min(1, u * 1.4);
+    v.scale.setScalar(Math.max(0.01, 1 - u * u));
+    if (u >= 1) {
+      scene.remove(v);
+      mourants.splice(i, 1);
+    }
+  }
+}
+
+// ---- l'objet en main, devant la caméra
+const GANTS = {
+  glove: '#e9ecef',
+  gloveD: '#9aa3ad',
+  sleeve: '#dfe4e8',
+  sleeveD: '#ff7a2a'
+}; // la combinaison
+const mains = {};
+let enMain = null,
+  coupT = 9,
+  balance = 0,
+  feuT = 0,
+  viseK = 0;
+const eclair = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xffe9b0 }));
+eclair.visible = false;
+cam.add(eclair);
+function prendre(nom, el) {
+  const k = nom + '|' + el;
+  if (enMain && enMain.k === k) return;
+  if (enMain) enMain.g.visible = false;
+  if (!mains[k]) {
+    const e = K.EL[el] ? el : 'neutre',
+      p = prepare('vm.' + nom, { el: e, P: K.EL[e], H: GANTS }, k),
+      g = modele('vm.' + nom, { el: e, P: K.EL[e], H: GANTS }, k, {
+        cast: false,
+        recv: false
+      }),
+      h = Array.isArray(p.hold)
+        ? { p: p.hold.slice(0, 3), r: p.hold.slice(3, 6) }
+        : p.hold || { p: [0.3, -0.27, -0.72], r: [0, 0, 0] };
+    cam.add(g);
+    mains[k] = {
+      k,
+      nom,
+      g,
+      h,
+      a: p.aim || null,
+      tip: p.tip || [0, 0.02, -0.4],
+      e: p.scale || 1
+    };
+    g.scale.setScalar(mains[k].e);
+  }
+  enMain = mains[k];
+  enMain.g.visible = true;
+  coupT = 9;
+}
+// a : l'arme vise (0 à 1) ; va : on marche ; cache : lunette, vue d'en haut, à terre
+function poseMain(dt, a, va, sprint, cache) {
+  coupT += dt;
+  feuT -= dt;
+  viseK += ((a ? 1 : 0) - viseK) * Math.min(1, dt * 14);
+  balance += dt * (sprint ? 13 : 9) * (va ? 1 : 0.12);
+  if (!enMain) return;
+  const { g, h, tip } = enMain,
+    A = enMain.a,
+    q = A ? 1 - viseK : 1,
+    rec = Math.max(0, 1 - coupT / 0.12) * (A ? 1 : 0),
+    c = sprint ? 1 : 0;
+  g.visible = !cache;
+  g.position.set(
+    h.p[0] * q + (A ? A[0] * viseK : 0) + Math.sin(balance * 0.5) * 0.009 * q + 0.05 * c,
+    h.p[1] * q + (A ? A[1] * viseK : 0) + Math.abs(Math.cos(balance * 0.5)) * 0.008 * q - 0.07 * c,
+    h.p[2] * q + (A ? A[2] * viseK : 0) + rec * 0.05
+  );
+  g.rotation.set(h.r[0] * q + rec * 0.09 - 0.3 * c, h.r[1] * q + 0.45 * c, h.r[2] * q + 0.25 * c);
+  // pelle et marteau : le coup part de haut en bas
+  if (!A && coupT < 0.4) {
+    const u = coupT / 0.4,
+      k = u < 0.35 ? u / 0.35 : 1 - (u - 0.35) / 0.65;
+    g.rotation.x -= 1.05 * k;
+    g.position.z -= 0.16 * k;
+    g.position.y -= 0.05 * k;
+  }
+  eclair.visible = feuT > 0 && !cache;
+  if (eclair.visible) {
+    eclair.position.set(tip[0], tip[1], tip[2]).multiplyScalar(enMain.e).applyEuler(g.rotation).add(g.position);
+    eclair.scale.setScalar(0.02 + Math.random() * 0.04);
+  }
+}
+const bout = new THREE.Vector3();
+function boutCanon() {
+  if (!enMain) return [cam.position.x, cam.position.y - 0.2, cam.position.z];
+  bout
+    .set(enMain.tip[0], enMain.tip[1], enMain.tip[2])
+    .multiplyScalar(enMain.e)
+    .applyEuler(enMain.g.rotation)
+    .add(enMain.g.position);
+  cam.localToWorld(bout);
+  return [bout.x, bout.y, bout.z];
+}
+
+// ---- le fantôme de ce qu'on va poser : bleu si ça va, rouge sinon
+const FAN = {
+    ok: new THREE.MeshBasicMaterial({
+      color: 0x58c8ff,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false
+    }),
+    non: new THREE.MeshBasicMaterial({
+      color: 0xff5a48,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false
+    })
+  },
+  fant = {};
+function fantome(type, r) {
+  for (const k in fant) fant[k].visible = !!r && k === type + (r.ok ? 'ok' : 'non');
+  if (!r) return;
+  const k = type + (r.ok ? 'ok' : 'non');
+  if (!fant[k]) {
+    const m = FAN[r.ok ? 'ok' : 'non'],
+      g = K.inst(prepare(BATM[type], { els: ['feu'], el: 'feu' }), {
+        mats: { m, s: m, g: m, x: m },
+        cast: false,
+        recv: false
+      });
+    g.scale.setScalar(ECH[type] || 1);
+    scene.add(g);
+    fant[k] = g;
+  }
+  fant[k].position.set(r.x, r.place || Math.abs(r.x) < 9 ? 0.04 : MAP.haut(r.x, r.z), r.z);
+  fant[k].rotation.y = r.a;
+  fant[k].visible = true;
+}
+
+// ---- les vignettes de la roue : chaque bâtiment photographié une fois
+const VIGN = {};
+function vignettes() {
+  const sc = new THREE.Scene(),
+    c = new THREE.PerspectiveCamera(30, 1, 0.1, 60),
+    rt = document.createElement('canvas'),
+    g = rt.getContext('2d'),
+    d = new THREE.DirectionalLight(0xfff0dc, 1);
+  sc.background = new THREE.Color(0x6a4636);
+  d.position.set(3, 5, 4);
+  sc.add(d, new THREE.HemisphereLight(0xffffff, 0xa8705a, 0.75));
+  ren.setPixelRatio(1);
+  ren.setSize(160, 160, false);
+  rt.width = rt.height = 160;
+  for (const k in REGLES.BATS) {
+    const m = modele(BATM[k], { els: ['feu'], el: 'feu' }),
+      p = m.userData.prep,
+      h = p.max[1],
+      l = Math.max(p.max[0] - p.min[0], h);
+    sc.add(m);
+    c.position.set(l * 1.25, h * 0.6 + l * 0.75, l * 2.1);
+    c.lookAt(0, h * 0.45, 0);
+    ren.render(sc, c);
+    g.drawImage(cv, 0, 0, 160, 160);
+    VIGN[k] = rt.toDataURL('image/jpeg', 0.85);
+    sc.remove(m);
+  }
+}

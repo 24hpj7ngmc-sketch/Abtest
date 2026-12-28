@@ -1,16 +1,21 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans `docs/HISTORIQUE.md` : en tête, les versions V21.5 et plus anciennes et les notes « à savoir » par version, déplacées d'ici au ménage du 09/12 (V22.3) ; plus bas, l'ancien `NOTES.md` jusqu'à la V14.8. Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V26.0 (fichier `VERSION`). **Rappel du 15/12 : la règle x.9 → (x+1).0 n'avait pas été suivie de V22.10 à V22.27 (22.10 = 23.0 … 22.27 = 24.7) ; on reprend à V24.8.** **Numérotation (règle de Grand Dieu tout-puissant, 08/12)** : après x.9 vient (x+1).0 (19.9 → 20.0, puis 20.1… 20.9 → 21.0) ; la V19.22 prévue est sortie en V21.2 (19.10 = 20.0 … 19.21 = 21.1 ; publiée d'abord sous le numéro V21.6, corrigé à sa demande : « 21.2 »).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans `docs/HISTORIQUE.md` : en tête, les versions V21.5 et plus anciennes et les notes « à savoir » par version, déplacées d'ici au ménage du 09/12 (V22.3) ; plus bas, l'ancien `NOTES.md` jusqu'à la V14.8. Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V26.4 (fichier `VERSION`). **Rappel du 15/12 : la règle x.9 → (x+1).0 n'avait pas été suivie de V22.10 à V22.27 (22.10 = 23.0 … 22.27 = 24.7) ; on reprend à V24.8.** **Numérotation (règle de Grand Dieu tout-puissant, 08/12)** : après x.9 vient (x+1).0 (19.9 → 20.0, puis 20.1… 20.9 → 21.0) ; la V19.22 prévue est sortie en V21.2 (19.10 = 20.0 … 19.21 = 21.1 ; publiée d'abord sous le numéro V21.6, corrigé à sa demande : « 21.2 »).
 
 ## État d'aujourd'hui
 
-- **Versions** : île V26.3 (fichier `VERSION`), L'Île des Cinq V3.27, Dernier Toit V8.5. Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
+- **Versions** : île V26.4 (fichier `VERSION`), L'Île des Cinq V3.27, Dernier Toit V8.5, Premier jour sur Mars V1.0 (`jeux/mars/`). Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
 - **Deux sortes d'îles, deux codes qui vivent ensemble** : l'île d'essai de Grand Dieu tout-puissant (`ESSAI`, `PKS.on` au maximum) a les nouveautés (paliers 1 à 6 `lobby/paliers.js`, plan G `lobby/planG*.js` et ses coins à découvrir, la roue `commun/roue.js`, la charte du pivert `commun/charte.js`, Marteau et Pelle libres). Les vraies îles (les siennes et celles de ses potes) gardent l'ancien : barre en haut à droite, sélecteur d'armes, menus bleu nuit, plan `PLAN`/`planPlace`, chemins `roadPlan`. **Ce n'est pas du code mort.**
 - **Les géants** : les bâtiments montent jusqu'à 83 m (Hall des héros au niveau 6) ; le dragon (`lobby/dragon.js`) passe au-dessus de chaque toit (`drgToits`, `drgBas`).
 - **Multi** : potes sur des versions différentes : ne jamais changer les champs réseau (crew, salon), la sauvegarde ni les messages île ↔ jeux.
 - **Avant de pousser** : `python3 qualite/garde-fou.py` → « garde-fou : OK » ; séries : `python3 qualite/tests.py rapide|complete` (§ 4). L'environnement doit avoir `esbuild` dans `/opt/npm-tools` (sinon Dernier Toit sort non minifié et le garde-fou rate « collé dans le lobby »).
 
 ## Les dernières versions (les plus anciennes : `docs/HISTORIQUE.md`)
+
+V26.4 (28/12, « tu publieras dans le jeu, un nouveau portail ») : **3e mini-jeu, Premier jour sur Mars**, son portail dans la Citadelle.
+- Une fiche `atelier/jeux/mars.js`, et le jeu fabriqué `atelier/mars/mars-pour-lobby.js` (par `python3 jeux/mars/build.py`, à relancer si un module commun, une bête ou `map-mars.js` change, avant `publier.sh`). Tout le reste : `jeux/mars/LISEZMOI.md`.
+- Seul pour l'instant ; les bonus de l'île n'y comptent pas encore. `runjeux` et `runplace` comptent 3 jeux.
+- Test : `tests/runmars.js`.
 
 V26.3 (26/12, « Niveau 1 à 5, c'est bloqué » et « active ces packs ») : **menu DEV › Construire › « Niveau 1 à 6 » change vraiment l'île**, sur toutes ses îles d'essai (avant : un aperçu, sur l'île au maximum seulement).
 - `palMettre(n)` (`lobby/paliers.js`). Monter : le Hall à n, puis comme « Évolution +1 » ; les autres bâtiments gardent leur niveau. Descendre : le village se resserre, les niveaux sont bornés à n, les décors hors de l'île vont dans l'inventaire, les collines de base sont refaites (ce qui était sculpté à la Pelle est perdu, d'où la copie).

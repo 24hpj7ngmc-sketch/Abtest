@@ -4,10 +4,11 @@
 
 **Le propriétaire (Frédéric) se fait appeler « Grand Dieu tout-puissant » (depuis le 07/12) : appelle-le ainsi dans tes réponses et dans les textes que voient les joueurs.** Les anciens commentaires et historiques qui disent « Frédéric » restent tels quels.
 
-Jeu mobile en 3D (une seule page HTML, servie par GitHub Pages) : un lobby « île céleste » et deux mini-jeux.
+Jeu mobile en 3D (une seule page HTML, servie par GitHub Pages) : un lobby « île céleste » et trois mini-jeux.
 - `index.html` (racine) : le jeu publié, fabriqué par `atelier/publier.sh` ; ne pas le modifier à la main.
 - `atelier/` : le lobby (sources `src/`, modèles 3D `gfx/models/`, tests `tests/`, notes `NOTES.md`).
 - `jeux/dt/` : Dernier Toit. `jeux/ile/` : L'Île des Cinq (chacun avec ses règles, ses modèles `gfx/models/` et ses tests).
+- `jeux/mars/` : Premier jour sur Mars, voir son `LISEZMOI.md`.
 - `livraison/` : appli à part du jeu (GPS pour livreurs, simulation), voir son `LISEZMOI.md`.
 - `centre/` : « Centre de contrôle », appli à part qui montre tous les chantiers en direct autour d'une sphère, voir son `LISEZMOI.md`.
 - `dessin/` : la visionneuse 3D des modèles (en ligne : `/dessin/`), le journal et les images de l'ami dessinateur.

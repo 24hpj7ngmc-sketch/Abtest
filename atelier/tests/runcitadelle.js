@@ -110,7 +110,7 @@ const fs = require('fs');
   const auPlan = (e, n) => e.plan && e.G.length === n;
   const E0 = 0.011;
 
-  // ---- 1. 2 jeux, la place par défaut : les deux portails au fond de la cour, au sol
+  // ---- 1. 3 jeux, la place par défaut : les trois portails au fond de la cour, au sol
   let p = await ouvre({});
   let e = await etat(p);
   ok(
@@ -125,14 +125,14 @@ const fs = require('fs');
     e
   );
   ok(
-    'les 2 portails à leur place du plan (au fond de la cour, au sol), modèle et étiquette avec eux',
-    auPlan(e, 2) && e.G.every(G => G.y === 0 && !G.etage && G.z < e.c[1] - 10),
+    'les 3 portails à leur place du plan (au fond de la cour, au sol), modèle et étiquette avec eux',
+    auPlan(e, 3) && e.G.every(G => G.y === 0 && !G.etage && G.z < e.c[1] - 10),
     e.G
   );
   const o1 = await p.evaluate(() => __g().LOBS.map(o => o.slice()));
   ok(
     'obstacles : 2 piliers par portail (à leur étage), la tour et ceux du plan (fontaines, statues, tourelles…)',
-    o1.filter(o => o.length === 4).length === 4 && o1.some(o => o[2] > 10 && Math.abs(o[1] + 72.5) < E0 && o[4] > 40),
+    o1.filter(o => o.length === 4).length === 6 && o1.some(o => o[2] > 10 && Math.abs(o[1] + 72.5) < E0 && o[4] > 40),
     o1
   );
   const sol1 = await p.evaluate(() => {
@@ -397,7 +397,7 @@ const fs = require('fs');
     'le centre est à Rout derrière la porte (tournée) ; les portails et leurs modèles suivent, tournés',
     Math.abs(e.c[0] - (40 - Math.sin(1) * 28.5)) < E0 &&
       Math.abs(e.c[1] - (-30 - Math.cos(1) * 28.5)) < E0 &&
-      auPlan(e, 2),
+      auPlan(e, 3),
     e
   );
   const apres = await p.evaluate(() => {
@@ -465,7 +465,7 @@ const fs = require('fs');
   e = await etat(p);
   ok(
     'vieille sauvegarde place (0, −46, 0) : la porte par défaut (0, −44), centre (0, −72,5)',
-    e.place.z === -44 && e.save.z === -44 && Math.abs(e.c[1] + 72.5) < E0 && auPlan(e, 2),
+    e.place.z === -44 && e.save.z === -44 && Math.abs(e.c[1] + 72.5) < E0 && auPlan(e, 3),
     e
   );
   await p.context().close();
@@ -475,7 +475,7 @@ const fs = require('fs');
   e = await etat(p);
   ok(
     'niveau 6 : la porte reste, le centre est à (0, −92), Rout 49',
-    e.e === 6 && e.place.z === -44 && Math.abs(e.c[1] + 92) < E0 && e.P.Rout === 48 && auPlan(e, 2),
+    e.e === 6 && e.place.z === -44 && Math.abs(e.c[1] + 92) < E0 && e.P.Rout === 48 && auPlan(e, 3),
     e
   );
   await p.context().close();
@@ -498,7 +498,7 @@ const fs = require('fs');
   });
   ok(
     "un bâtiment dans l'emprise par défaut : la porte recule vers le nord, rien n'est écrasé",
-    e.place.z < -44 && e.e >= 1 && bat.pas && bat.vil.length === 2 && auPlan(e, 2),
+    e.place.z < -44 && e.e >= 1 && bat.pas && bat.vil.length === 2 && auPlan(e, 3),
     { e: e.place, bat }
   );
   await p.context().close();
@@ -530,7 +530,7 @@ const fs = require('fs');
   await p.context().close();
 
   // ---- 8. 15 jeux : 8 dans la cour, 7 sur le chemin de ronde, au plan, ouvrables seulement à leur étage, réveil à leur étage, « Y aller » par une colonne
-  p = await ouvre({}, 13);
+  p = await ouvre({}, 12);
   e = await etat(p);
   ok(
     '15 jeux : 8 portails au sol dans la cour, 7 sur le chemin de ronde à y = H',

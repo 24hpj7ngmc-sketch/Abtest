@@ -1,6 +1,7 @@
 // PREMIER JOUR SUR MARS (MODELS['map.mars']) : la map du mini-jeu de survie, demande de Grand Dieu tout-puissant, 28/12/2026. Rien n'est branché au jeu.
 // Vue dans les yeux du héros (il regarde vers −Z), 1,70 m d'œil. Mesures en mètres : 124 m d'un bord à l'autre, le sol de la base à y = 0.
-// LIEUX dit où est chaque lieu et le rayon plat autour : les règles du jeu pourront s'en servir.
+// LIEUX dit où est chaque lieu et le rayon plat autour. Le jeu (jeux/mars/build.py) lit CE fichier, le seul original : `MODELS['map.mars']({ jeu: true })` rend la map sans ce qui
+// bouge ou se casse (filons, murs, abri, serre, oxygène, caisses), que le jeu pose lui-même avec les modèles `mars.…` du bas ; `haut`, `lieux`, `filons` et `solides` ([x, z, rayon]) servent aux règles.
 {
   const PI = Math.PI,
     TAU = PI * 2,
@@ -52,7 +53,7 @@
         r = 57 + (i % 3) * 2.6;
       roc(b, sin(a) * r, cos(a) * r, 5 + (i % 4) * 1.1, 1.5 + ((i * 7) % 5) * 0.32, i);
     }
-    [[-13, 22, 2.2], [14, 23, 1.7], [-17, -19, 2.4], [18, -21, 2], [-42, -12, 3], [44, 8, 2.6], [5, 38, 3], [-20, 38, 2.6], [1, -30, 2.7], [-9, -45, 2.4]].forEach((q, i) => roc(b, q[0], q[1], q[2], 1.3 + (i % 3) * 0.3, 60 + i));
+    ROCS.forEach((q, i) => roc(b, q[0], q[1], q[2], 1.3 + (i % 3) * 0.3, 60 + i));
   };
   // des cristaux sur leur rocher (un filon à creuser)
   const filon = (b, x, z, c, g, s = 1) =>
@@ -65,6 +66,9 @@
         b.add(K.oct(0.09), { p: [cos(a) * (r + 0.5), 0.7, sin(a) * (r + 0.5)], c: mix(c, 0xffffff, 0.4), ch: 'g' });
       }
     });
+  // ce qu'on ne traverse pas : des ronds [x, z, rayon] (les règles du jeu les lisent)
+  const FILONS = [[-15, -5, 'cyan'], [-19, 27, 'or'], [16, 13, 'cyan'], [10, -25, 'or'], [-38, -10, 'cyan'], [44, -26, 'violet'], [2, 30, 'cyan'], [22, 40, 'violet'], [-7, -36, 'or'], [-46, 24, 'or'], [-31.5, -30, 'or'], [-21.4, -31, 'or']],
+    ROCS = [[-13, 22, 2.2], [14, 23, 1.7], [-17, -19, 2.4], [18, -21, 2], [-42, -12, 3], [44, 8, 2.6], [5, 38, 3], [-20, 38, 2.6], [1, -30, 2.7], [-9, -45, 2.4]];
   const caisse = (b, x, z, a, c, y = haut(x, z)) =>
     b.group({ p: [x, y, z], r: [0, a, 0] }, b => {
       b.add(K.box(1.3, 0.8, 0.9, 0.96, 0.94), { p: [0, 0.4, 0], c: C.blanc });
@@ -73,7 +77,7 @@
       b.add(K.box(0.22, 0.14, 0.04), { p: [0, 0.5, 0.47], c: C.cyan, ch: 'g' });
     });
   // la fusée écrasée : couchée au bout de sa traînée, une aile arrachée, des débris à ramasser
-  const fusee = b => {
+  const fusee = (b, jeu) => {
     const [X, , ] = LIEUX.fusee,
       Z = LIEUX.fusee[1];
     // la traînée dans le sable
@@ -94,12 +98,14 @@
     });
     b.add(K.box(0.25, 3, 2.2, 1, 0.35), { p: [X + 8.5, 0.6, Z - 3], r: [0.5, 0.4, 0.9], c: C.orange, c2: C.rouge });
     for (let i = 0; i < 14; i++) b.add(K.box(0.5 + (i % 3) * 0.3, 0.07, 0.35 + (i % 2) * 0.3), { p: [X + 4 + cos(i * 2.1) * (3 + (i % 4) * 1.6), 0.12, Z - 1 + sin(i * 2.1) * (3 + (i % 5))], r: [0.2, i, 0.15], c: i % 3 ? C.fonce : C.gris });
-    caisse(b, X + 6.5, Z + 0.5, 0.5, C.orange, 0);
-    caisse(b, X + 5.4, Z - 1.4, -0.4, C.cyan, 0);
-    // la fumée du réacteur
-    for (let i = 0; i < 8; i++) b.add(K.ico(0.5 + i * 0.2, 1), { p: [X - 6.6 - i * 0.35, 2.4 + i * 1.1, Z - 3.4 - i * 0.3], c: K.shade(0x6a4a44, 1 + i * 0.05), jit: 0.05 });
+    if (!jeu) {
+      caisse(b, X + 6.5, Z + 0.5, 0.5, C.orange, 0);
+      caisse(b, X + 5.4, Z - 1.4, -0.4, C.cyan, 0);
+    }
+    // la fumée du réacteur (dans le jeu, elle bouge : jeux/mars/src/scene.js)
+    for (let i = 0; i < (jeu ? 0 : 8); i++) b.add(K.ico(0.5 + i * 0.2, 1), { p: [X - 6.6 - i * 0.35, 2.4 + i * 1.1, Z - 3.4 - i * 0.3], c: K.shade(0x6a4a44, 1 + i * 0.05), jit: 0.05 });
   };
-  const filons = b => [[-15, -5, C.cyan], [-19, 27, C.or], [16, 13, C.cyan], [10, -25, C.or], [-38, -10, C.cyan], [44, -26, C.violet], [2, 30, C.cyan], [22, 40, C.violet], [-7, -36, C.or], [-46, 24, C.or]].forEach((q, i) => filon(b, q[0], q[1], q[2], 14 + i, 1.1 + (i % 3) * 0.25));
+  const filons = b => FILONS.slice(0, 10).forEach((q, i) => filon(b, q[0], q[1], C[q[2]], 14 + i, 1.1 + (i % 3) * 0.25));
   // une porte de base, sas compris (devant : +Z)
   const sas = (b, z) => {
     b.add(K.box(1.9, 2.3, 1.5, 0.9, 1), { p: [0, 1.15, z], c: C.gris, c2: C.blanc });
@@ -210,17 +216,17 @@
   // le glacier : l'eau
   const glacier = b => {
     const [X, Z] = LIEUX.glacier;
-    b.add(K.cyl(10, 11, 0.5, 14), { p: [X, 0.05, Z], c: 0xbfe4f0, c2: 0xf2fbff, jit: 0.05 });
+    b.add(K.cyl(10, 11, 0.5, 14), { p: [X, 0.05, Z], c: 0x8fc4dc, c2: 0xc4e6f4, jit: 0.05 });
     b.add(K.cyl(3.6, 3.6, 0.1, 12), { p: [X - 3, 0.32, Z + 3], c: 0x3f9fd0, c2: 0x7fd4f0, ch: 's' });
     for (let i = 0; i < 24; i++) {
       const a = i * 2.4,
         r = 2 + 8 * Math.sqrt(i / 24);
       if (hypot(cos(a) * r + 3, sin(a) * r - 3) < 4.4) continue;
-      b.add(K.oct(0.9), { p: [X + cos(a) * r, 1 + (i % 4) * 0.5, Z + sin(a) * r], s: [0.8, 1.8 + (i % 4) * 0.9, 0.8], r: [sin(a) * 0.25, a, -cos(a) * 0.25], c: 0x58b8f0, c2: 0xf4fdff, ch: 's' });
+      b.add(K.oct(0.9), { p: [X + cos(a) * r, 1 + (i % 4) * 0.5, Z + sin(a) * r], s: [0.8, 1.8 + (i % 4) * 0.9, 0.8], r: [sin(a) * 0.25, a, -cos(a) * 0.25], c: 0x3aa4ec, c2: 0xd8f4ff, ch: 's' });
     }
   };
   // la mine : un tunnel étayé dans la roche, un wagonnet, des cristaux au fond
-  const mine = b => {
+  const mine = (b, jeu) => {
     const [X, Z] = LIEUX.mine;
     b.group({ p: [X, 0, Z], r: [0, 0.68, 0] }, b => {
       for (let i = 0; i < 7; i++) {
@@ -239,7 +245,7 @@
       b.sym(s => [2, 3.2].forEach(z => b.add(K.cyl(0.3, 0.3, 0.16, 10), { p: [s * 0.66, 0.42, z], r: [0, 0, PI / 2], c: C.fonce })));
       for (let i = 0; i < 6; i++) b.add(K.oct(0.32), { p: [-0.4 + (i % 3) * 0.4, 1.5, 2.1 + (i % 2) * 0.8], s: [0.8, 1.5, 0.8], r: [i, i, 0], c: C.or, c2: 0xfff0b0, ch: 's' });
     });
-    [[-4.5, 3], [5.6, 2]].forEach((q, i) => filon(b, X + q[0], Z + q[1], C.or, 34 + i, 1.2));
+    if (!jeu) [[-4.5, 3], [5.6, 2]].forEach((q, i) => filon(b, X + q[0], Z + q[1], C.or, 34 + i, 1.2));
   };
   // l'entrée du labo enterré : une trappe blindée, le rouge du danger
   const labo = b => {
@@ -274,23 +280,118 @@
       b.add(K.sph(0.55, 9, 7), { p: [X + cos(a) * r, 0.65, Z + sin(a) * r], s: [1, 1.35 + (i % 3) * 0.2, 1], c: 0x5a2a5a, c2: i % 3 ? 0xa050a8 : C.vert, ch: i % 3 ? 's' : 'g' });
     }
   };
-  MODELS['map.mars'] = () => {
-    const b = K.make(1);
+  // la porte de la base : un sas d'énergie, le héros passe, les bêtes non
+  const porte = b => {
+    b.add(K.box(3, 0.2, 0.7), { p: [0, 0.1, 0], c: C.fonce });
+    b.sym(s => {
+      b.add(K.box(0.42, 2.7, 0.8, 0.9, 0.9), { p: [s * 1.42, 1.35, 0], c: C.gris, c2: C.blanc });
+      b.add(K.box(0.1, 1.9, 0.84), { p: [s * 1.42, 1.3, 0], c: C.cyan, ch: 'g' });
+    });
+    b.add(K.box(3.3, 0.36, 0.8), { p: [0, 2.78, 0], c: C.orange });
+    for (let i = 0; i < 4; i++) b.add(K.box(2.44, 0.06, 0.06), { p: [0, 0.6 + i * 0.55, 0], c: C.cyan, ch: 'g' });
+  };
+  // les solides du décor fixe, tirés des mêmes nombres que le dessin
+  const solides = () => {
+    const S = [],
+      { fusee: F, glacier: G, mine: M, labo: L, nid: N } = LIEUX;
+    for (let i = 0; i < 34; i++) {
+      const a = (i / 34) * TAU,
+        r = 57 + (i % 3) * 2.6;
+      S.push([sin(a) * r, cos(a) * r, (5 + (i % 4) * 1.1) * 1.1]);
+    }
+    ROCS.forEach(q => S.push([q[0], q[1], q[2] * 1.15]));
+    // la fusée est couchée, le nez vers (−sin, −cos) de son angle : cinq ronds le long de son axe
+    const ax = [-cos(0.58), sin(0.58)];
+    for (let i = -2; i < 3; i++) S.push([F[0] + ax[0] * i * 2.4, F[1] + ax[1] * i * 2.4, 2.5]);
+    S.push([F[0] + 8.5, F[1] - 3, 1]);
+    for (let i = 0; i < 24; i++) {
+      const a = i * 2.4,
+        r = 2 + 8 * Math.sqrt(i / 24);
+      if (hypot(cos(a) * r + 3, sin(a) * r - 3) >= 4.4) S.push([G[0] + cos(a) * r, G[1] + sin(a) * r, 0.75]);
+    }
+    const m = (x, z) => [M[0] + x * cos(0.68) + z * sin(0.68), M[1] - x * sin(0.68) + z * cos(0.68)];
+    [[-4.6, -4, 3], [4.6, -4, 3], [-4, -5, 2.6], [4, -5, 2.6], [0, -6.6, 1.6], [2, -6.6, 1.6], [-2, -6.6, 1.6], [0, 2.6, 1.2]].forEach(q => S.push([...m(q[0], q[1]), q[2]]));
+    const l = (x, z) => [L[0] + x * cos(-0.5) + z * sin(-0.5), L[1] - x * sin(-0.5) + z * cos(-0.5)];
+    [[-1.7, -1.4, 2.4], [1.7, -1.4, 2.4], [0, -0.4, 1.8], [-4.2, -2.6, 0.4], [4.2, -2.6, 0.4]].forEach(q => S.push([...l(q[0], q[1]), q[2]]));
+    for (let i = 0; i < 7; i++) S.push([N[0] + cos((i / 7) * TAU + 0.3) * 7.3, N[1] + sin((i / 7) * TAU + 0.3) * 7.3, 0.7]);
+    for (let i = 0; i < 15; i++) S.push([N[0] + cos(i * 2.4) * 5 * Math.sqrt(i / 15), N[1] + sin(i * 2.4) * 5 * Math.sqrt(i / 15), 0.55]);
+    [[-12.6, -4.4, 0.9], [-12.6, -0.6, 0.9], [7.1, 11.2, 1.5], [5.9, 12, 1.5]].forEach(q => S.push(q));
+    return S;
+  };
+  MODELS['map.mars'] = (ctx = {}) => {
+    const jeu = ctx.jeu === true,
+      b = K.make(1);
     const M = [['le sol', 0]],
-      lieu = (nom, fn) => (M.push([nom, b.items.length]), fn(b));
+      lieu = (nom, fn) => (M.push([nom, b.items.length]), fn(b, jeu));
     sol(b);
     lieu('les falaises', falaises);
     lieu('la fusée écrasée', fusee);
-    lieu('les filons', filons);
+    if (!jeu) lieu('les filons', filons);
     lieu('les dalles de la base', dalles);
-    lieu('les murs', murs);
-    lieu('l’abri, la serre, l’oxygène', vie);
+    if (!jeu) lieu('les murs', murs);
+    if (!jeu) lieu('l’abri, la serre, l’oxygène', vie);
     lieu('le rover et les panneaux', dehors);
     lieu('le glacier', glacier);
     lieu('la mine', mine);
     lieu('l’entrée du labo', labo);
     lieu('le nid', nid);
-    return { parts: [{ name: 'map', b }], bake: {}, scale: 1, lieux: LIEUX, morceaux: M };
+    return { parts: [{ name: 'map', b }], bake: {}, scale: 1, lieux: LIEUX, morceaux: M, haut, filons: FILONS, solides: solides(), rayon: 55 };
   };
   MODELS['map.mars'].origine = { de: 'claude' };
+  // les pièces que le jeu pose, creuse ou casse, chacune au milieu de sa place (y = 0 : le sol)
+  const piece = (nom, fn) => {
+    MODELS['mars.' + nom] = () => {
+      const b = K.make(2);
+      fn(b);
+      return { parts: [{ name: 'body', b }], bake: {}, scale: 1 };
+    };
+  };
+  piece('abri', abri);
+  piece('serre', serre);
+  piece('oxygene', oxygene);
+  piece('porte', porte);
+  piece('mur', b => mur(b, 0, 0, 0, 1));
+  piece('murMetal', b => mur(b, 0, 0, 0, 2));
+  ['cyan', 'or', 'violet'].forEach((c, i) =>
+    piece('filon.' + c, b => filon({ group: (_, f) => f(b) }, 0, 0, C[c], 14 + i))
+  );
+  ['orange', 'cyan', 'vert'].forEach(c => piece('caisse.' + c, b => caisse(b, 0, 0, 0, C[c], 0)));
+  MODELS['map.mars'].nom = 'Premier jour sur Mars : la map';
+  MODELS['map.mars'].categorie = 'Décors et nature';
+  MODELS['mars.abri'].nom = 'L’abri de Mars';
+  MODELS['mars.abri'].categorie = 'Décors et nature';
+  MODELS['mars.abri'].origine = { de: 'claude' };
+  MODELS['mars.serre'].nom = 'La serre de Mars';
+  MODELS['mars.serre'].categorie = 'Décors et nature';
+  MODELS['mars.serre'].origine = { de: 'claude' };
+  MODELS['mars.oxygene'].nom = 'La machine à oxygène';
+  MODELS['mars.oxygene'].categorie = 'Décors et nature';
+  MODELS['mars.oxygene'].origine = { de: 'claude' };
+  MODELS['mars.porte'].nom = 'La porte de la base';
+  MODELS['mars.porte'].categorie = 'Décors et nature';
+  MODELS['mars.porte'].origine = { de: 'claude' };
+  MODELS['mars.mur'].nom = 'Le mur de Mars';
+  MODELS['mars.mur'].categorie = 'Décors et nature';
+  MODELS['mars.mur'].origine = { de: 'claude' };
+  MODELS['mars.murMetal'].nom = 'Le mur de métal';
+  MODELS['mars.murMetal'].categorie = 'Décors et nature';
+  MODELS['mars.murMetal'].origine = { de: 'claude' };
+  MODELS['mars.filon.cyan'].nom = 'Le filon bleu (oxygène)';
+  MODELS['mars.filon.cyan'].categorie = 'Décors et nature';
+  MODELS['mars.filon.cyan'].origine = { de: 'claude' };
+  MODELS['mars.filon.or'].nom = 'Le filon doré';
+  MODELS['mars.filon.or'].categorie = 'Décors et nature';
+  MODELS['mars.filon.or'].origine = { de: 'claude' };
+  MODELS['mars.filon.violet'].nom = 'Le filon violet';
+  MODELS['mars.filon.violet'].categorie = 'Décors et nature';
+  MODELS['mars.filon.violet'].origine = { de: 'claude' };
+  MODELS['mars.caisse.orange'].nom = 'La caisse de la fusée';
+  MODELS['mars.caisse.orange'].categorie = 'Décors et nature';
+  MODELS['mars.caisse.orange'].origine = { de: 'claude' };
+  MODELS['mars.caisse.cyan'].nom = 'La caisse d’oxygène';
+  MODELS['mars.caisse.cyan'].categorie = 'Décors et nature';
+  MODELS['mars.caisse.cyan'].origine = { de: 'claude' };
+  MODELS['mars.caisse.vert'].nom = 'La caisse de vivres';
+  MODELS['mars.caisse.vert'].categorie = 'Décors et nature';
+  MODELS['mars.caisse.vert'].origine = { de: 'claude' };
 }

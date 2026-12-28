@@ -79,6 +79,12 @@ for nom, a, b, quoi in [
 ]:
     c, o = sh('cmp "%s" "%s"' % (a, b))
     controle(nom, c == 0, o, quoi + ' puis cd atelier && ./publier.sh')
+if os.path.exists('/opt/npm-tools/node_modules/.bin/esbuild'):
+    # Mars n'a aucune copie : on le refabrique, rien ne doit bouger
+    MARS = 'cat jeux/mars/index.html atelier/mars/mars-pour-lobby.js | sha1sum'
+    avant = sh(MARS)[1]
+    c, o = sh('python3 jeux/mars/build.py')
+    controle('Premier jour sur Mars à jour (page seule et dans le lobby)', c == 0 and sh(MARS)[1] == avant, o, 'python3 jeux/mars/build.py puis cd atelier && ./publier.sh')
 sh('./mktest.sh', 'atelier')  # avec les jeux collés tels qu'ils sont dans le dépôt
 c, o = sh('cmp atelier/construit/publie.html index.html')
 controle('index.html (la page publiée) = les sources', c == 0, o, 'cd atelier && ./publier.sh, puis committer index.html')

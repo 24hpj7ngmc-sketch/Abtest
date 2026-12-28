@@ -82,8 +82,8 @@ const path = require('path');
     };
   });
   ok(
-    'la fiche du jeu d’essai est lue : trois jeux, dans l’ordre des fiches',
-    A.ids === 'ile,toit,essai' && A.lg === A.ids,
+    'la fiche du jeu d’essai est lue : quatre jeux, dans l’ordre des fiches',
+    A.ids === 'ile,toit,mars,essai' && A.lg === A.ids,
     A
   );
   ok(
@@ -438,13 +438,13 @@ const path = require('path');
     'les fiches réelles : menu, état de présence, « en partie », court et mot comme avant ; codes propres de L’Île et du toit',
     J.ile === 'startplayen partieÎleîle' &&
       J.toit === 'toitVtoitsur le toitToittoit' &&
-      J.ptj === 'ile,toit,essai' &&
+      J.ptj === 'ile,toit,mars,essai' &&
       J.codes.split(',').sort().join() === 'ile,toit',
     J
   );
   ok(
     'les défis communs citent les mots des fiches',
-    /\(île, toit ou essai\)/.test(J.win) && /ennemis \(île, toit ou essai\)/.test(J.tues),
+    /\(île, toit, Mars ou essai\)/.test(J.win) && /ennemis \(île, toit, Mars ou essai\)/.test(J.tues),
     J
   );
   ok('aucune erreur de page', errs.length === 0, errs.slice(0, 4));

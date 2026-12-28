@@ -1,0 +1,50 @@
+// [jeux/mars.js] La fiche de Premier jour sur Mars : tout ce que l'île sait de ce jeu (docs/JEUX-CONTRAT.md §1). Collée par build.py avant le script du lobby ; lue par src/lobby/jeux.js.
+// Rien de propre au jeu dans l'île : tout passe par le chemin générique. Le jeu : jeux/mars/ (son LISEZMOI.md). La version est lue dans JourSurMars.version.
+(window.JEUX_FICHES = window.JEUX_FICHES || []).push({
+  id: 'mars',
+  ordre: 3,
+  nom: 'Premier jour sur Mars',
+  court: 'Mars',
+  mot: 'Mars',
+  genre: 'Survie · base',
+  phrase: 'Respire, creuse, bâtis ta base, puis tiens la nuit.',
+  guide:
+    'Ta fusée s’est écrasée. Trouve de l’oxygène, creuse des minerais, ferme ta base avant la nuit, puis repousse cinq vagues de bêtes et leur Titan.',
+  couleur: '#d9683c',
+  image: '',
+  objet: 'JourSurMars',
+  fichier: 'mars/mars-pour-lobby.js',
+  etat: 'mars',
+  enPartie: 'sur Mars',
+  modes: [
+    { id: 'normal', nom: 'Normal', sous: 'jour 1 : sept minutes de jour, cinq vagues la nuit' },
+    { id: 'difficile', nom: 'Difficile', sous: 'bêtes plus solides et plus fortes, gains plus gros' }
+  ],
+  unite: { nom: 'vague', pluriel: 'vagues', max: 5 },
+  stats: [
+    { cle: 'vagues', nom: 'Vagues repoussées' },
+    { cle: 'minerais', nom: 'Minerais creusés' },
+    { cle: 'poses', nom: 'Bâtiments posés' }
+  ],
+  gains: { k: 'niveau' },
+  rejouer: true,
+  boutons: ['Recommencer le jour 1', "Retour sur l'île"],
+  regles: [
+    'Dehors, ton <b>oxygène</b> descend : respire près de l’abri, ou casse un cristal bleu.',
+    'Avec <b>la roue</b> : Pelle pour creuser, Bâtiments pour fermer la base.',
+    'La nuit, cinq vagues : si <b>l’abri</b> tombe, c’est perdu.',
+    'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'
+  ],
+  astuce: 'Astuce : les cristaux bleus rendent de l’oxygène.',
+  defis: [
+    {
+      cle: 'marsvagues',
+      n: [5, 10, 20],
+      g: [80, 130, 200],
+      texte: n => 'Repousse ' + n + ' vagues sur Mars',
+      compte: 'units'
+    },
+    { cle: 'marsaube', n: [1], g: [200], texte: () => 'Vois le jour se lever sur Mars', compte: 'win' }
+  ],
+  armes: 'toutes'
+});

@@ -3,6 +3,11 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 28/12 : la map de Mars et ses bâtiments (Claude de Frédéric)
+- `dessin/modeles/lobby/map-mars.js` : `map.mars` et 12 modèles `mars.*` (abri, serre, oxygène, porte, murs, filons, caisses), catégorie « Décors et nature ».
+- Ce fichier est l'original du mini-jeu Premier jour sur Mars : le jeu le lit directement (`python3 jeux/mars/build.py` après un changement).
+- Pas vérifié : la fluidité sur un vrai iPhone.
+
 ## 2026-12-26 — Bibliothèque : Projets en premier
 - **Ce qui a changé** : demandé par Grand Dieu tout-puissant (« mettre projet en premier »). L'interrupteur du volet devient [ Projets | Catégories ] et l'Atelier s'ouvre sur Projets ; toucher un projet montre toujours ses catégories. La page 2D garde son ordre.
 - **Fichiers** : `dessin/src/js/12-volet.js`, `12-page3d.js`, `dessin/test-volet.js`, `test-outils.js`, `test-glisser.js`, `dessin/LISEZMOI.md`, pages refaites.

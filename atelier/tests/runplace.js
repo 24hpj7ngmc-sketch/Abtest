@@ -116,13 +116,13 @@ const fs = require('fs');
     e
   );
   ok(
-    'les deux portails sont à leur place du plan (au fond de la cour), modèle et étiquette avec eux',
-    e.G.length === 2 && e.plan,
+    'les trois portails sont à leur place du plan (au fond de la cour), modèle et étiquette avec eux',
+    e.G.length === 3 && e.plan,
     e.G
   );
   ok(
-    'cinq obstacles : deux piliers de part et d’autre de chaque portail, et la tour',
-    e.lobs.filter(o => o.length === 4).length === 4 && e.lobs.some(o => o[2] > 10),
+    'sept obstacles : deux piliers de part et d’autre de chaque portail, et la tour',
+    e.lobs.filter(o => o.length === 4).length === 6 && e.lobs.some(o => o[2] > 10),
     e.lobs
   );
   ok('la place n’est pas dans save.vil (ni rangée, ni comptée)', e.vil === 0, e.vil);
@@ -201,7 +201,7 @@ const fs = require('fs');
   ok(
     'modèles, étiquettes et obstacles suivent',
     e.G.every(G => G.vx === G.x && G.vz === G.z && G.lx === G.x && G.lz === G.z) &&
-      e.lobs.filter(o => o.length === 4).length === 4 &&
+      e.lobs.filter(o => o.length === 4).length === 6 &&
       e.G.every(G => e.lobs.filter(o => o.length === 4 && Math.hypot(o[0] - G.x, o[1] - G.z) < 4.2).length === 2),
     { G: e.G, lobs: e.lobs }
   );
@@ -275,7 +275,7 @@ const fs = require('fs');
   });
   ok(
     '« Tout ranger » ne la range pas',
-    rang.vil === 0 && rang.apres.x === rang.avant.x && rang.apres.z === rang.avant.z && rang.G === 2,
+    rang.vil === 0 && rang.apres.x === rang.avant.x && rang.apres.z === rang.avant.z && rang.G === 3,
     rang
   );
   // ---- 3. dans le paquet de l'île (multi, crew) ; lue par islParse
@@ -471,13 +471,13 @@ const fs = require('fs');
     return { n: g.LGAMES.length, a, lobs, pose, b: lire(), c: g.placeCentre(), plan0, plan1: plan(), ry0 };
   });
   ok(
-    'trois entrées dans LGAMES : trois portails (les trois piliers par deux, et la tour)',
-    t3.n === 3 && t3.lobs >= 7,
+    'quatre entrées dans LGAMES : quatre portails (les piliers par deux, et la tour)',
+    t3.n === 4 && t3.lobs >= 9,
     t3
   );
   ok(
-    'à la place par défaut : trois portails au fond de la cour, à leur place du plan',
-    t3.n === 3 && t3.plan0 && t3.a.every(G => G.vx === G.x && G.vz === G.z),
+    'à la place par défaut : quatre portails au fond de la cour, à leur place du plan',
+    t3.n === 4 && t3.plan0 && t3.a.every(G => G.vx === G.x && G.vz === G.z),
     t3.a
   );
   ok(
