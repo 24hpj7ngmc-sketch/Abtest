@@ -5,7 +5,7 @@
 // des forces. Les compagnons qui m'accompagnent tirent aussi. Sa vie : LC_T.secondes de mes dégâts par seconde, plus avec chaque joueur. Après le chapitre : au Colisée,
 // un combat par semaine, plus dur chaque fois. L'état gardé : save.qt.lc (dans la clé du lot 2) : { w: la semaine du dernier combat du Colisée, n: combats gagnés }.
 const LC = { on: false, g: null, cib: [], att: [], hud: null };
-const lcOn = () => typeof qtOn === 'function' && qtOn() && typeof l3On === 'function' && l3On() && vieOpts().lc !== 0;
+const lcOn = () => typeof qtOn === 'function' && qtOn() && vieOpts().lc !== 0; // (V26.4) aussi sur une île sans Colisée : le combat est au bord de l'île
 function lcS() {
   const s = qtS();
   if (!s.lc || typeof s.lc !== 'object' || Array.isArray(s.lc)) s.lc = {};
@@ -430,6 +430,7 @@ function lcChapFin() {
   if (typeof l6DevBatir === 'function') l6DevBatir('colisee', 1);
   const c = LC_T.cadeau;
   save.sh[tHero] += c.ecl;
+  if (qtSans()) return 'le gardien des nuages est vaincu · +' + c.ecl + ' éclats';
   return ' · le Colisée des boss s’ouvre, le masque du gardien y trône · +' + c.ecl + ' éclats';
 }
 // le bouton « Affronter » au belvédère (lobby/quetes-monde.js : qtVoir, qtEtiquette, qtAct)

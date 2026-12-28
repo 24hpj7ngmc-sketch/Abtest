@@ -79,7 +79,12 @@ const qtPers = id => vieS().h[id] || null,
   qtDist = (x, z) => Math.hypot(LB.x - x, LB.z - z);
 // ---- les étapes. Une étape est une ligne de données { t: sorte, … }. Deux familles : celles qu'un événement du jeu fait avancer (qtFait), celles qu'on regarde deux fois par seconde (qtEtapeVue).
 // Un « porteur » d'étapes H = { D: sa définition (ses étapes : D.et), e: l'étape en cours, n: son compte, o: ses notes } : une quête d'habitant (Q) ou le chapitre en cours.
-const qtEtapes = D => (D.sansRetour ? D.et : D.et.concat([{ t: 'rendre' }])),
+// (V26.4) sur une île sans les grands chantiers (Port, Forge, Colisée : l'île neuve, ou l'île au maximum avant le niveau 6), les chapitres 3 à 5 prennent leurs lignes « sans » (QT_CHAP) :
+// sinon l'histoire s'arrêtait au niveau 3, à attendre un Port qui n'y existe pas
+const qtSans = () => !(typeof l3On === 'function' && l3On()),
+  qtChapTx = (D, k) => (D.sans && D.sans[k] && qtSans() ? D.sans[k] : D[k]);
+const qtEtapes = D =>
+    !D.sansRetour ? D.et.concat([{ t: 'rendre' }]) : D.sans && qtSans() ? D.et.map(E => E.sans || E) : D.et,
   qtEtape = H => qtEtapes(H.D)[H.e] || null,
   qtCombien = E => (E.n > 0 ? E.n : E.t === 'suivre' ? E.s : 1);
 // ce que demande une étape « donner » ou « contribuer » : { or, az, mb } et le plat

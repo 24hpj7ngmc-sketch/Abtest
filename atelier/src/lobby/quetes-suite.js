@@ -24,6 +24,7 @@ const qsNuit = () => !!QS.nuit || (typeof RN === 'object' && RN && RN.A && RN.A.
 const qsBati = k => typeof l3Site === 'function' && typeof l3Bati === 'function' && !!l3Site(k) && l3Bati(k);
 function qsChapSi(si) {
   if (!qsOn()) return false;
+  if (qtSans()) return true; // (V26.4) pas de Port ni de Forge sur cette île : l'histoire continue sans
   if (si === 'port') return typeof l5Bati === 'function' && l5Bati();
   if (si === 'forge') return qsBati('forge');
   if (si === 'colisee') return qsBati('colisee');
@@ -45,7 +46,19 @@ function qsLieuChap(k) {
   }
   if (k === 'forge' || k === 'colisee') {
     const S = typeof l3Site === 'function' ? l3Site(k) : null;
-    if (!S) return { x: 0, z: 30 };
+    if (!S && k === 'colisee') return lcLieu('belvedere');
+    if (!S) {
+      // (V26.4) pas de Forge : le vieux foyer de Braise, à l'écart du Hall
+      const c = qtChapLieu('brasero'),
+        a0 = Math.atan2(c.x, c.z);
+      for (const r of [24, 30, 36, 18])
+        for (let i = 0; i < 12; i++) {
+          const x = c.x + Math.sin(a0 + i * 0.5236) * r,
+            z = c.z + Math.cos(a0 + i * 0.5236) * r;
+          if (qtLibre(x, z, 5)) return { x, z };
+        }
+      return { x: 0, z: 30 };
+    }
     const p = lmMonde(S, 0, k === 'forge' ? 9 : S.rc * 0.62 + 6);
     return { x: p[0], z: p[1] };
   }
@@ -58,6 +71,10 @@ function qsChapFin(k, der) {
     s.voile = 'zephyr'; // le bateau prend la voile de Zéphyr (bleu ciel, emblème du vent)
     s.prem = 1; // la première expédition part avec Zéphyr, quand le bateau est au quai
     QS.cine3 = performance.now();
+    if (qtSans()) {
+      der.plus = 'le bateau de Zéphyr reprend le ciel';
+      return 'Le bateau s’envole';
+    }
     der.plus = 'le bateau de Zéphyr rejoint le quai · la première expédition part avec lui';
     return 'Le bateau rejoint le quai';
   }
@@ -65,12 +82,16 @@ function qsChapFin(k, der) {
     const c = l4C('feu');
     c.a = Math.max(c.a, L4_T.comp.nivMax); // Braise gagne son plus haut niveau d'arme
     qsS().ch.cdb = Date.now();
-    der.plus = 'Cœur-de-Braise veille au-dessus de l’enclume · l’arme de Braise passe au niveau ' + L4_T.comp.nivMax;
+    der.plus =
+      'Cœur-de-Braise veille ' +
+      (qtSans() ? 'près du foyer' : 'au-dessus de l’enclume') +
+      ' · l’arme de Braise passe au niveau ' +
+      L4_T.comp.nivMax;
     return 'Cœur-de-Braise est reforgée';
   }
   if (k === 5 && typeof lcChapFin === 'function') {
     der.plus = lcChapFin();
-    return 'Le Colisée des boss s’ouvre';
+    return qtSans() ? 'Le ciel est libre' : 'Le Colisée des boss s’ouvre';
   }
   return '';
 }

@@ -46,7 +46,7 @@ function qtChapLancer(k, rejoue) {
     if (k === 2) delete s.treve;
   } else delete s.rej;
   qtLie(s, D, k);
-  qtEtapeDebutChap(s, D.et[0]);
+  qtEtapeDebutChap(s, qtEtapes(D)[0]);
   QQ.chapNeuf = performance.now(); // (lobby/quetes-monde.js) le gardien sort de terre
   setTimeout(
     () => {

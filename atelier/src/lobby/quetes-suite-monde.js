@@ -29,6 +29,32 @@
     b.add(K.box(0.3, 0.08, 1.1), { p: [0.25, 0.14, 0.2], r: [0, -0.3, -0.1], c: 0xa87a48, jit: 0.03 });
     return { parts: [{ name: 'body', b }] };
   };
+  // (V26.4) un morceau de Cœur-de-Braise, sur une île sans Port : la garde, la lame, le cœur
+  QSM.eclat = ctx => {
+    const f = K.make(7631),
+      g = (ctx && ctx.g) % 3 || 0;
+    if (g === 0) {
+      f.add(K.box(0.7, 0.14, 0.16), { p: [0, 0.6, 0], c: 0xd9a55a, jit: 0 });
+      f.add(K.cyl(0.05, 0.05, 0.4, 6), { p: [0, 0.36, 0], c: 0x5a4030 });
+    } else if (g === 1) {
+      f.add(K.box(0.16, 0.9, 0.05), { p: [0, 0.7, 0], c: 0xc9d2dc, c2: 0xffffff, jit: 0 });
+      f.add(K.cone(0.09, 0.24, 4), { p: [0, 1.27, 0], c: 0xc9d2dc, jit: 0 });
+    }
+    f.add(K.oct(g === 2 ? 0.3 : 0.09), { p: [0, 0.6, g === 2 ? 0 : 0.1], c: 0xff5a1a, c2: 0xffd27a, ch: 'g', jit: 0 });
+    return {
+      parts: [
+        {
+          name: 'eclat',
+          b: f,
+          pivot: [0, 0.6, 0],
+          anim: [
+            { k: 'rot', axis: 'y', spin: true, sp: 1.2 },
+            { k: 'pos', axis: 'y', amp: 0.12, sp: 2 }
+          ]
+        }
+      ]
+    };
+  };
   QSM.manche = () => {
     const b = K.make(7603);
     b.add(K.cyl(0.05, 0.06, 0.7, 6), { p: [0, 0.06, 0], r: [0, 0.5, PI / 2], c: 0x8f6236, jit: 0.03 });
@@ -318,6 +344,18 @@ function qsVoulus(L, C) {
       L.push({ id: 'qs-epee', m: 'epee', x: p[0], z: p[1], r: QSO.r.epee, ry: S.ry || 0 });
     }
   }
+  // (V26.4) sans Forge : le vieux foyer de Braise (il s'allume quand on a tout versé), l'épée à côté ; sans Colisée : la lanterne du belvédère
+  if (qtSans() && ((C && C.ch === 4) || s.ch.fini[4])) {
+    const p = qtChapLieu('forge'),
+      ry = Math.atan2(-p.x, -p.z);
+    L.push({ id: 'qs-foyer', m: 'brasero', e: s.ch.fini[4] ? 2 : C.e >= 3 ? 1 : 0, x: p.x, z: p.z, r: 1.6 });
+    if (s.ch.fini[4])
+      L.push({ id: 'qs-epee', m: 'epee', x: p.x + Math.cos(ry) * 4, z: p.z - Math.sin(ry) * 4, r: QSO.r.epee, ry });
+  }
+  if (qtSans() && ((C && C.ch === 5) || s.ch.fini[5])) {
+    const p = qtChapLieu('belvedere');
+    L.push({ id: 'qs-lanterne', m: 'lanterne', x: p.x, z: p.z, r: QSO.r.lanterne, ry: Math.atan2(-p.x, -p.z) });
+  }
   // les souvenirs des compagnons : devant leur bâtiment, sur le côté droit de la porte
   for (const e of L4_COMPS) {
     const c = s.cp[e],
@@ -432,7 +470,8 @@ function qsImage(dt, t, now) {
 // le bateau réparé vole de l'épave jusqu'au quai (QS_T.ch3.vol secondes), puis le vrai bateau du Port prend sa place
 function qsVolBateau(t, now) {
   const u = QS.cine3 ? (now - QS.cine3) / (QS_T.ch3.vol * 1000) : 2;
-  if (u >= 1 || typeof L5M !== 'object' || !L5M.q) {
+  const quai = typeof L5M === 'object' && L5M.q;
+  if (u >= 1 || (!quai && !qtSans())) {
     if (QS.bat) {
       if (QS.bat.parent) QS.bat.parent.remove(QS.bat);
       QS.bat = null;
@@ -448,7 +487,7 @@ function qsVolBateau(t, now) {
   }
   const a = qtChapLieu('epave'),
     A = [a.x, hAt(a.x, a.z) + 1, a.z],
-    D = L5M.q.dock,
+    D = quai && !qtSans() ? L5M.q.dock : [a.x * 1.6, A[1] + 34, a.z * 1.6], // (V26.4) sans quai : il prend le large
     M = [(A[0] + D[0]) / 2, Math.max(A[1], D[1]) + 26, (A[2] + D[2]) / 2],
     e = u * u * (3 - 2 * u),
     P = k => (1 - e) * (1 - e) * A[k] + 2 * (1 - e) * e * M[k] + e * e * D[k];
@@ -484,9 +523,13 @@ function qsEtiquette(o) {
   if (o.q === 'qsbraise') return ['Parler', 'Braise · chapitre 4'];
   if (o.q === 'qslc') return lcEtiquette();
   if (o.q === 'qsch5')
-    return E && E.t === 'agir' ? ['Ouvrir', 'Les portes du Colisée'] : ['Verser', 'Le grand bateau · chapitre 5'];
+    return qtSans()
+      ? [E && E.t === 'agir' ? 'Allumer' : 'Verser', 'La lanterne du belvédère · chapitre 5']
+      : E && E.t === 'agir'
+        ? ['Ouvrir', 'Les portes du Colisée']
+        : ['Verser', 'Le grand bateau · chapitre 5'];
   const verbe = E && E.t === 'agir' ? (C.ch === 3 ? 'Hisser' : 'Frapper') : 'Verser';
-  return [verbe, o.q === 'qsepave' ? 'L’épave du bateau de Zéphyr' : 'La grande forge'];
+  return [verbe, o.q === 'qsepave' ? 'L’épave du bateau de Zéphyr' : qtSans() ? 'Le vieux foyer' : 'La grande forge'];
 }
 function qsAct(o) {
   const C = qtChapPorteur(),

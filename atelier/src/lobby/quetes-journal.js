@@ -235,7 +235,9 @@ function qjCorpsHistoire(d) {
     const D = C.D,
       E = qtEtape(C),
       M = E.t === 'contribuer' ? qtChapManque() : null;
-    h += `<p class="pm-info">${qjEsc(qjTexte(C.e === 0 ? D.debut.join(' ') : D.resume))}</p>` + qjEtapes(C, true);
+    h +=
+      `<p class="pm-info">${qjEsc(qjTexte(C.e === 0 ? qtChapTx(D, 'debut').join(' ') : qtChapTx(D, 'resume')))}</p>` +
+      qjEtapes(C, true);
     if (M)
       h += vieLigne(
         'Déjà versé',
@@ -260,7 +262,15 @@ function qjCorpsHistoire(d) {
         ici = C && C.ch === D.k;
       return vieLigne(
         'Chapitre ' + D.k + ' · ' + qjEsc(D.n),
-        qjEsc(fini ? 'Terminé.' : D.ferme ? D.ferme : ici ? D.resume : 'Niveau ' + D.de + ' de l’île. ' + D.resume),
+        qjEsc(
+          fini
+            ? 'Terminé.'
+            : D.ferme
+              ? D.ferme
+              : ici
+                ? qtChapTx(D, 'resume')
+                : 'Niveau ' + D.de + ' de l’île. ' + qtChapTx(D, 'resume')
+        ),
         `<b class="qt-etat ${fini ? 'ok' : ici ? 'ici' : ''}">${fini ? '✓' : ici ? 'en cours' : D.ferme ? 'fermé' : 'à venir'}</b>`,
         D.ferme && !fini ? 'qt-ferme' : ''
       );
@@ -329,7 +339,9 @@ function qjCorpsFin(d) {
     g = der.g || {};
   d.innerHTML =
     `<h3 class="qt-h">Chapitre ${der.k} · ${qjEsc(D.n)}</h3>` +
-    D.fin.map(t => `<p class="pm-info">${qjEsc(qjTexte(t))}</p>`).join('') +
+    qtChapTx(D, 'fin')
+      .map(t => `<p class="pm-info">${qjEsc(qjTexte(t))}</p>`)
+      .join('') +
     qjAide(der.aide) +
     vieLigne(
       'Petit cadeau',

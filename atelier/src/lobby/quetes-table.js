@@ -606,6 +606,15 @@ const QT_CHAP = [
     k: 3,
     de: 3,
     si: 'port', // (lot A) il s'ouvre quand le Port des nuages est bâti, au niveau 3
+    // (V26.4) « sans » : ce qui change sur une île sans Port, ni Forge, ni Colisée (qtSans, lobby/quetes.js) ; le même nombre d'étapes
+    sans: {
+      resume: 'Zéphyr s’écrase en bateau volant. Aidez-le à réparer son bateau et à reprendre le ciel.',
+      fin: [
+        'La voile bleu ciel se gonfle. Le bateau de Zéphyr se soulève, vire au-dessus des arbres et prend le large.',
+        '« Je vous dois une voile ! » crie Zéphyr en agitant les bras. « Je garderai un œil sur votre île, de là-haut ! »',
+        'Le Hall des héros peut grandir : l’île est prête pour son quatrième niveau.'
+      ]
+    },
     n: 'La voile perdue',
     resume: 'Zéphyr s’écrase en bateau volant. Réparer son bateau donne au Port son bateau et la première expédition.',
     debut: [
@@ -647,7 +656,14 @@ const QT_CHAP = [
         quoi: 'voile',
         titre: 'Hisser la voile',
         txt: 'Hisse la voile : le bateau rejoint le quai',
-        dit: '« Tout est prêt. Tire sur cette corde, {moi}. Et tiens-toi bien. »'
+        dit: '« Tout est prêt. Tire sur cette corde, {moi}. Et tiens-toi bien. »',
+        sans: {
+          t: 'agir',
+          quoi: 'voile',
+          titre: 'Hisser la voile',
+          txt: 'Hisse la voile : le bateau reprend le ciel',
+          dit: '« Tout est prêt. Tire sur cette corde, {moi}. Et tiens-toi bien. »'
+        }
       }
     ],
     sansRetour: true
@@ -656,6 +672,19 @@ const QT_CHAP = [
     k: 4,
     de: 4,
     si: 'forge', // (lot A) il s'ouvre quand la Forge est bâtie (lot B), au niveau 4
+    sans: {
+      resume:
+        'Braise montre un plan à moitié brûlé : Cœur-de-Braise, une arme légendaire brisée en trois. Les morceaux sont cachés sur l’île.',
+      debut: [
+        'Braise déroule un plan noirci à côté d’un vieux foyer. On y devine une épée, et un nom : Cœur-de-Braise.',
+        '« Brisée en trois, il y a très longtemps. La garde, la lame, et le cœur : une braise qui ne s’éteint jamais. Les morceaux sont quelque part ici, sur votre île. »'
+      ],
+      fin: [
+        'Le dernier coup de marteau résonne dans toute l’île. Cœur-de-Braise brille, entière, et son cœur rougeoie.',
+        'Braise l’accroche à son râtelier, près du foyer. « Elle reste ici. Elle veille sur l’île, et sur nous. »',
+        'Le Hall des héros peut grandir : l’île est prête pour son cinquième niveau.'
+      ]
+    },
     n: 'Le secret de la Forge',
     resume:
       'Braise montre un plan à moitié brûlé : Cœur-de-Braise, une arme légendaire brisée en trois. Le crew en ramène les morceaux de trois îlots.',
@@ -674,14 +703,30 @@ const QT_CHAP = [
         qui: 'braise',
         titre: 'Le plan brûlé',
         txt: 'Écoute Braise, devant la Forge',
-        dit: '« Regarde ce plan, {moi}. Cœur-de-Braise. Si on la reforge, la Forge n’aura plus jamais froid. »'
+        dit: '« Regarde ce plan, {moi}. Cœur-de-Braise. Si on la reforge, la Forge n’aura plus jamais froid. »',
+        sans: {
+          t: 'acteur',
+          qui: 'braise',
+          titre: 'Le plan brûlé',
+          txt: 'Écoute Braise, près du vieux foyer',
+          dit: '« Regarde ce plan, {moi}. Cœur-de-Braise. Si on la reforge, cette île n’aura plus jamais froid. »'
+        }
       },
       {
         t: 'expedition',
         n: 3,
         titre: 'Les trois îlots',
         txt: 'Ramenez les trois morceaux : chaque expédition rentrée en rapporte un',
-        dit: '« La garde, la lame, le cœur. Chaque bateau qui rentre en ramènera un, je le sens. »'
+        dit: '« La garde, la lame, le cœur. Chaque bateau qui rentre en ramènera un, je le sens. »',
+        sans: {
+          t: 'trouver',
+          n: 3,
+          objet: 'eclat',
+          titre: 'Les trois morceaux',
+          txt: 'Retrouvez les {n} morceaux de l’épée, cachés sur l’île',
+          un: 'Un morceau de Cœur-de-Braise',
+          dit: '« La garde, la lame, le cœur. Ils rougeoient encore un peu : ouvrez l’œil. »'
+        }
       },
       {
         t: 'contribuer',
@@ -705,6 +750,14 @@ const QT_CHAP = [
     k: 5,
     de: 5,
     n: 'Le gardien des nuages',
+    sans: {
+      resume: 'Le combat du crew contre le gardien des nuages, au bord de l’île.',
+      fin: [
+        'Le masque de pierre se fend en deux. Le gardien des nuages ploie, puis s’enfonce lentement dans la mer de nuages.',
+        'Le ciel est libre. Le vieux gardien sourit sous sa mousse : « Je n’avais jamais vu un crew faire ça. »',
+        'Le Hall des héros peut grandir : l’île est prête pour son sixième niveau.'
+      ]
+    },
     resume: 'La grande expédition du crew contre le gardien des nuages, qui ouvre le Colisée des boss.',
     debut: [
       'Au loin, au-dessus de la mer de nuages, quelque chose d’immense s’est levé. Un masque de pierre, deux yeux d’or.',
@@ -723,11 +776,41 @@ const QT_CHAP = [
         az: 300,
         mb: 300,
         titre: 'Armer le grand bateau',
-        txt: 'Tout le crew arme le bateau de la grande expédition'
+        txt: 'Tout le crew arme le bateau de la grande expédition',
+        sans: {
+          t: 'contribuer',
+          or: 1500,
+          az: 300,
+          mb: 300,
+          titre: 'Armer le crew',
+          txt: 'Tout le crew prépare le combat, au bord de l’île'
+        }
       },
-      { t: 'expedition', n: 1, titre: 'La grande expédition', txt: 'Partez tous ensemble vers la mer de nuages' },
+      {
+        t: 'expedition',
+        n: 1,
+        titre: 'La grande expédition',
+        txt: 'Partez tous ensemble vers la mer de nuages',
+        sans: {
+          t: 'dragons',
+          n: 8,
+          titre: 'L’escorte du gardien',
+          txt: 'Le gardien envoie ses dragons : abattez {n} bébés dragons'
+        }
+      },
       { t: 'boss', titre: 'Le gardien des nuages', txt: 'Affrontez le gardien des nuages' },
-      { t: 'agir', quoi: 'colisee', titre: 'Les portes du Colisée', txt: 'Ouvre les portes du Colisée des boss' }
+      {
+        t: 'agir',
+        quoi: 'colisee',
+        titre: 'Les portes du Colisée',
+        txt: 'Ouvre les portes du Colisée des boss',
+        sans: {
+          t: 'agir',
+          quoi: 'colisee',
+          titre: 'Le ciel libre',
+          txt: 'Allume la lanterne du belvédère : le gardien est vaincu'
+        }
+      }
     ]
   }
 ];

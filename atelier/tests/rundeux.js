@@ -227,6 +227,107 @@ const ok = (nom, v, d) => {
     };
   });
   ok('le Hall peut grandir (reste à payer)', hall.cond, hall);
+  // (V26.4) les chapitres 2 à 5, sur la même île neuve (sans Port, ni Forge, ni Colisée) : le pote fait chaque sorte d'étape, le chef aussi
+  const monte = async n => {
+    await chef.evaluate(n => {
+      const g = __g();
+      g.save.evo = n;
+      g.qtChapPorteur();
+    }, n);
+    await tour();
+  };
+  const dragons = (q, n) =>
+    q.evaluate(n => {
+      for (let i = 0; i < n; i++) __g().qtFait('dragon');
+    }, n);
+  // les points se tirent chez le chef, le pote les reçoit
+  const seme = async () => {
+    await chef.evaluate(() => __g().qtChapPts(__g().qtChapPorteur(), __g().qtEtape(__g().qtChapPorteur())));
+    await tour();
+  };
+  const verse = async (q, nom) => {
+    const avant = await q.evaluate(() => {
+      const g = __g();
+      g.save.gold = 5000;
+      g.matGagner({ mb: 900, az: 900 });
+      const o = g.save.gold;
+      g.qtChapVerser();
+      return o - g.save.gold;
+    });
+    await tour();
+    c = await etat(chef);
+    p = await etat(pote);
+    ok(nom, avant > 0 && c.t !== 'contribuer' && p.t === c.t, [avant, c.t, p.t]);
+  };
+  const pareil = async (nom, f) => {
+    await tour();
+    c = await etat(chef);
+    p = await etat(pote);
+    ok(nom, f(c) && c.ch === p.ch && c.e === p.e && c.n === p.n, [c, p]);
+  };
+  // chapitre 2
+  await monte(2);
+  await pareil('chapitre 2 chez les deux', c => c.ch === 2 && c.t === 'dragons');
+  await dragons(pote, 3);
+  await pareil('trois dragons du pote comptent', c => c.n === 3);
+  await dragons(chef, 2);
+  await pareil('les deux derniers du chef', c => c.t === 'trouver');
+  await seme();
+  await ramasse(pote, [0, 1]);
+  await pareil('deux écailles du pote, l’une après l’autre', c => c.n === 2);
+  await ramasse(chef, [2]);
+  await tour();
+  await ramasse(pote, [3]);
+  await pareil('la piste est finie', c => c.t === 'contribuer');
+  await verse(pote, 'chapitre 2 : le pote paie le baume');
+  await pote.evaluate(() => __g().qtChapAgir('mere'));
+  await pareil('chapitre 2 fini', c => c.fini === '1,2');
+  // chapitre 3 : pas de Port ici
+  await monte(3);
+  await pareil('chapitre 3 commence sans Port', c => c.ch === 3 && c.t === 'acteur');
+  await pote.evaluate(() => __g().qtChapParler('zephyr'));
+  await tour();
+  await seme();
+  await ramasse(pote, [0, 2, 4]);
+  await pareil('trois planches du pote', c => c.t === 'trouver' && c.n === 3);
+  await ramasse(chef, [1, 3]);
+  await tour();
+  await verse(pote, 'chapitre 3 : le pote paie la coque');
+  await pote.evaluate(() => __g().qtChapAgir('voile'));
+  await pareil('chapitre 3 fini', c => c.fini === '1,2,3');
+  // chapitre 4 : pas de Forge
+  await monte(4);
+  await pareil('chapitre 4 commence sans Forge', c => c.ch === 4 && c.t === 'acteur');
+  await pote.evaluate(() => __g().qtChapParler('braise'));
+  await tour();
+  await seme();
+  await ramasse(pote, [0, 2]);
+  await ramasse(chef, [1]);
+  await tour();
+  await verse(chef, 'chapitre 4 : le chef paie le foyer');
+  await pote.evaluate(() => __g().qtChapAgir('enclume'));
+  await pareil('chapitre 4 fini', c => c.fini === '1,2,3,4');
+  // chapitre 5 : ni bateau ni Colisée
+  await monte(5);
+  await pareil('chapitre 5 chez les deux', c => c.ch === 5 && c.t === 'contribuer');
+  await verse(pote, 'chapitre 5 : le pote arme le crew');
+  await dragons(pote, 5);
+  await tour();
+  await dragons(chef, 3);
+  await pareil('l’escorte est abattue : le gardien', c => c.t === 'boss');
+  const boss = await pote.evaluate(() => {
+    const g = __g(),
+      d = g.lcDebut('histoire');
+    g.LC.vie = 0;
+    g.lcPhase();
+    g.lcFin(true);
+    return [d, g.lcPourquoi('histoire')];
+  });
+  await pareil('le pote bat le gardien', c => c.t === 'agir');
+  await chef.evaluate(() => __g().qtChapAgir('colisee'));
+  await pareil('chapitre 5 fini chez les deux', c => c.fini === '1,2,3,4,5');
+  const fin = await chef.evaluate(() => __g().qtHallCond(5, null));
+  ok('le Hall peut passer au niveau 6', boss[0] && fin && fin.ok, [boss, fin]);
   ok('aucune erreur', !errs.length, errs.slice(0, 4));
   console.log(rate + ' raté(s)');
   await b.close();

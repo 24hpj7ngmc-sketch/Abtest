@@ -29,3 +29,9 @@
 - Tests lancés : `runniveau` (nouveau), `rundevmenu`, `rundeux`, `runilevue` ; trois captures en 3D regardées (île neuve avec et sans packs, île au maximum descendue au niveau 3).
 - Tests sautés : les séries complètes, `runpaliers`.
 - Pas vérifié : un vrai téléphone, dont le Samsung du collègue avec les packs ; une descente de niveau pendant qu'un pote est en visite.
+
+## En pause le 28/12 : V26.4, sur la branche `claude/project-thread-lfh4i4`, PAS publiée
+Sur une île neuve, l'histoire s'arrêtait au niveau 3 (le chapitre 3 attendait un Port qui n'existe pas). Les chapitres 3 à 5 ont des lignes « sans » (`QT_CHAP`, `qtSans` dans `lobby/quetes.js`) pour une île sans Port, Forge ni Colisée.
+- Testé : `tests/rundeux.js`, chapitres 1 à 5 à deux joueurs simulés, 0 raté.
+- Reste avant de publier : regarder en 3D les objets neufs (morceaux de l'épée, foyer de Braise, lanterne du belvédère, envol du bateau) ; `quetes-suite.js` (qsCible) nomme encore « la Forge » et « le Colisée » sur la flèche ; `runfinal.js` ; garde-fou ; VERSION, NOTES.
+- Ensuite : les murs qu'on traverse, la Forge d'abord (rien de commencé).
