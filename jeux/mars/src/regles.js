@@ -1848,6 +1848,7 @@ const REGLES = (() => {
     KITS,
     BATS,
     BETES,
+    ELB,
     RODEURS,
     rodeurs,
     geant,

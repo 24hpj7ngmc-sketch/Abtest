@@ -456,6 +456,14 @@ const BETM = {
   boss1: 'mars.geant',
   boss3: 'mars.brute'
 };
+// les bêtes se préparent une par une au début de la partie : leur première venue ne fige pas l'image
+['mars.rodeur', 'mars.volant', 'mars.fouisseur', 'mars.cracheur', 'mars.gonfleur', 'mars.brute', 'mars.coureur', 'mars.geant'].forEach((nom, i) =>
+  setTimeout(() => {
+    const k = Object.keys(BETM).find(k => BETM[k] === nom),
+      el = REGLES.ELB[k] || 'feu';
+    prepare(nom, { el }, el);
+  }, 2500 + i * 500)
+);
 const signal = new THREE.MeshBasicMaterial({
   color: 0xff9a4a,
   transparent: true,

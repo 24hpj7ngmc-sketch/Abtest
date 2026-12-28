@@ -8,6 +8,7 @@ import bpy
 from skimage.measure import marching_cubes
 
 ICI = os.path.dirname(os.path.abspath(__file__))
+PEAUX = '/tmp/peaux'
 SORTIE = os.path.join(ICI, '..', '..', '..', 'dessin', 'modeles', 'lobby', 'mars-betes.js')
 
 
@@ -28,7 +29,9 @@ def deux(*L):  # la même chose des deux côtés
     out = list(L)
     for q in L:
         q = dict(q)
-        if q['g'] == 'e':
+        if q['g'] == 'p':
+            q.update(c=(-q['c'][0],) + tuple(q['c'][1:]), w=-q['w'], lacet=-q['lacet'])
+        elif q['g'] == 'e':
             q['c'] = (-q['c'][0],) + tuple(q['c'][1:])
             q['rz'] = -q['rz']
         else:
@@ -38,6 +41,17 @@ def deux(*L):  # la même chose des deux côtés
 
 
 def dist(q, P):
+    if q['g'] == 'p':
+        d = P - np.array(q['c'], float)
+        r = q['r']
+        c, s = np.cos(-q['lacet']), np.sin(-q['lacet'])
+        x, z = c * d[..., 0] + s * d[..., 2], -s * d[..., 0] + c * d[..., 2]
+        c, s = np.cos(-q['w']), np.sin(-q['w'])
+        x, y = c * x - s * d[..., 1], s * x + c * d[..., 1]
+        R = np.linalg.norm(d, axis=-1)
+        a = 1 - .55 * np.clip(x / r, -1, 1) ** 2  # l'ouverture en amande
+        libre = np.minimum(np.minimum(q['haut'] * r * a - y, y - q['bas'] * r * a), z)
+        return np.maximum(np.maximum(R - r * 1.2, r * .97 - R), libre)
     if q['g'] == 'e':
         d = P - np.array(q['c'], float)
         for a, (i, j) in ((q['rz'], (0, 1)), (q['rx'], (1, 2))):
@@ -78,7 +92,9 @@ def boite(L):
     for q in L:
         if q['sub']:
             continue
-        if q['g'] == 'e':
+        if q['g'] == 'p':
+            a, b = np.minimum(a, np.array(q['c']) - q['r'] * 1.2), np.maximum(b, np.array(q['c']) + q['r'] * 1.2)
+        elif q['g'] == 'e':
             c, r = np.array(q['c'], float), max(q['r'])
             r = np.full(3, r) if q['rx'] or q['rz'] else np.array(q['r'])
             a, b = np.minimum(a, c - r), np.maximum(b, c + r)
@@ -88,185 +104,716 @@ def boite(L):
     return a - .12, b + .12
 
 
-def peau(L, tris, nuance=None):
+# ---- la matière : bruit, cellules (écailles), plis
+G_ = np.random.default_rng(5).random((64, 64, 64)).astype(np.float32)
+
+
+def bruit(P, f, d=0.):
+    # un bruit doux, 0 à 1
+    from scipy.ndimage import map_coordinates
+    Q = P * f + 17.3 + d
+    i = np.floor(Q)
+    u = Q - i
+    return map_coordinates(G_, (i + u * u * (3 - 2 * u)).T, order=1, mode='grid-wrap')
+
+
+def nuage(P, f, n=4, d=0.):
+    s = a = 0
+    for k in range(n):
+        s = s + bruit(P, f * 2 ** k, d + k * 9.1) / 2 ** k
+        a += 1 / 2 ** k
+    return s / a
+
+
+def cellules(P, f, jeu=.8, d=0):
+    # le pavage des écailles : distance au centre, au bord (0 = le sillon), et un nombre par écaille. Une graine par case, seulement près de la peau
+    from scipy.spatial import cKDTree
+    c = np.unique(np.floor(P * f).astype(np.int32), axis=0)
+    V = np.stack(np.meshgrid(*[[-1, 0, 1]] * 3, indexing='ij'), -1).reshape(-1, 3)
+    c = np.unique((c[:, None] + V[None]).reshape(-1, 3), axis=0)
+    r = lambda k: G_[(c[:, 0] + 7 * k + 13 * d) % 64, (c[:, 1] + 23 * k) % 64, (c[:, 2] + 41 * k + 5 * d) % 64]
+    A = cKDTree(c + .5 + (np.stack([r(1), r(2), r(3)], -1) - .5) * jeu)
+    D, I = A.query(P * f, k=2)
+    return D[:, 0], np.clip(D[:, 1] - D[:, 0], 0, 1), r(4)[I[:, 0]].astype(float)
+
+
+def lisse(a, b, x):
+    u = np.clip((x - a) / (b - a), 0, 1)
+    return u * u * (3 - 2 * u)
+
+
+def mele(A, B, u):
+    return A * (1 - u[:, None]) + (hexa(B) if np.isscalar(B) else B) * u[:, None]
+
+
+def maille(L, tris):
     a, b = boite(L)
-    pas = max(.018, float((np.prod(b - a) / 500000) ** (1 / 3)))
+    pas = max(.012, float((np.prod(b - a) / 1500000) ** (1 / 3)))
     n = np.ceil((b - a) / pas).astype(int) + 1
     G = np.stack(np.meshgrid(*[a[i] + pas * np.arange(n[i]) for i in range(3)], indexing='ij'), -1)
     V, T, _, _ = marching_cubes(champ(L, G), 0, spacing=(pas,) * 3)
-    V = V + a
-    # Blender : on lisse, puis on allège
     me = bpy.data.meshes.new('p')
-    me.from_pydata(V.tolist(), [], T.tolist())
+    me.from_pydata((V + a).tolist(), [], T.tolist())
     ob = bpy.data.objects.new('p', me)
     bpy.context.collection.objects.link(ob)
-    bpy.context.view_layer.objects.active = ob
     m = ob.modifiers.new('l', 'SMOOTH')
-    m.iterations = 3
+    m.iterations = 2
     m = ob.modifiers.new('d', 'DECIMATE')
     m.ratio = min(1, tris / len(T))
-    dg = bpy.context.evaluated_depsgraph_get()
-    ev = ob.evaluated_get(dg).to_mesh()
-    ev.calc_loop_triangles()
-    V = np.array([v.co[:] for v in ev.vertices])
-    T = np.array([x.vertices[:] for x in ev.loop_triangles])
+    return ob
+
+
+def etaler(P):
+    # Blender : toutes les pièces d'une bête dans une seule planche de texture
+    bpy.ops.object.select_all(action='DESELECT')
+    for k, (ob, _) in P.items():
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = next(iter(P.values()))[0]
+    bpy.ops.object.convert(target='MESH')
+    for i, (ob, _) in enumerate(P.values()):
+        ob.data.attributes.new('piece', 'INT', 'FACE').data.foreach_set('value', [i] * len(ob.data.polygons))
+    bpy.ops.object.join()
+    ob = bpy.context.view_layer.objects.active
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=1.2, island_margin=.004)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    me = ob.data
+    me.calc_loop_triangles()
+    V = np.array([v.co[:] for v in me.vertices])
+    U = np.array([d.uv[:] for d in me.uv_layers.active.data])
+    q = me.attributes['piece'].data
+    T = np.array([x.vertices[:] for x in me.loop_triangles])
+    TU = np.array([x.loops[:] for x in me.loop_triangles])
+    TP = np.array([q[x.polygon_index].value for x in me.loop_triangles])
     bpy.data.objects.remove(ob)
-    # le sens des faces : vers le dehors
-    A, B, C = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]
-    N = np.cross(B - A, C - A)
-    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
-    M = (A + B + C) / 3
-    if np.mean(champ(L, M + N * .01) > champ(L, M - N * .01)) < .5:
-        T, N = T[:, ::-1], -N
-    # la couleur de chaque face : celle du volume le plus proche, fondue
-    W = np.zeros((len(M), 3))
-    S = np.zeros((len(M), 1))
-    for q in L:
-        d = dist(q, M)[:, None]
-        w = np.exp(-np.abs(d) / .035) * (1.6 if q['sub'] else 1)
-        W += w * hexa(q['col'])
-        S += w
-    W /= S + 1e-9
-    if nuance:
-        W = nuance(M, N, W)
-    W *= (.93 + .12 * np.clip(N[:, 1:2], -1, 1))
-    W = np.clip(np.round(W / 14) * 14, 0, 255).astype(int)
-    cle = (W[:, 0] << 16) | (W[:, 1] << 8) | W[:, 2]
-    o = np.argsort(cle, kind='stable')
-    cles, nb = np.unique(cle[o], return_counts=True)
-    v16 = np.round(V * 4000).astype('<i2').tobytes()
-    f16 = T[o].astype('<u2').tobytes()
-    return dict(n=len(T), v=base64.b64encode(v16).decode(), f=base64.b64encode(f16).decode(), c=[[int(x), int(y)] for x, y in zip(cles, nb)])
+    return V, U[TU], T, TP
 
 
-# le ventre clair, le dos sombre
-def degrade(haut, y0, y1, force=.75):
-    def f(M, N, W):
-        u = np.clip((M[:, 1:2] - y0) / (y1 - y0), 0, 1) * np.clip(.55 + N[:, 1:2] * .6 - N[:, 2:3] * .35, 0, 1) * force
-        return W * (1 - u) + hexa(haut) * u
-    return f
+def pente(f, P, h=.004):
+    # la pente d'une fonction (quatre points autour)
+    K = np.array([[1, -1, -1], [-1, -1, 1], [-1, 1, -1], [1, 1, 1]], float)
+    return sum(k * f(P + k * h)[:, None] for k in K) / (4 * h)
 
 
+def cuire(nom, pieces, matiere, S=1024):
+    """les pièces → une peau : triangles + trois images (couleur, relief dans le repère de la pièce, brillance et lueur)"""
+    import io
+    from PIL import Image
+    from scipy.ndimage import distance_transform_edt, gaussian_filter
+    noms = list(pieces)
+    V, U, T, TP = etaler({k: (maille(*pieces[k][:2]), k) for k in noms})
+    tout = [q for k in noms for q in pieces[k][0]]
+    ID = np.full((S, S), -1)
+    B = np.zeros((S, S, 3))
+    for t, u in enumerate(U * S - .5):
+        x0, y0 = np.maximum(np.floor(u.min(0)).astype(int), 0)
+        x1, y1 = np.minimum(np.ceil(u.max(0)).astype(int) + 1, S)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        X, Y = np.meshgrid(np.arange(x0, x1), np.arange(y0, y1))
+        a, b, c = u
+        d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+        if abs(d) < 1e-9:
+            continue
+        w1 = ((X - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (Y - a[1])) / d
+        w2 = ((b[0] - a[0]) * (Y - a[1]) - (X - a[0]) * (b[1] - a[1])) / d
+        m = (w1 >= -.02) & (w2 >= -.02) & (w1 + w2 <= 1.02)
+        ID[Y[m], X[m]] = t
+        B[Y[m], X[m]] = np.stack([1 - w1[m] - w2[m], w1[m], w2[m]], -1)
+    plein = ID >= 0
+    t, w = ID[plein], B[plein]
+    P0 = (V[T[t]] * w[..., None]).sum(1)
+    C, N, M = np.zeros((len(t), 3)), np.zeros((len(t), 3)), np.zeros((len(t), 3))
+    for i, k in enumerate(noms):
+        z = np.flatnonzero(TP[t] == i)
+        L = pieces[k][0]
+        F = lambda Q: champ(L, Q)
+        P = P0[z].copy()
+        g = pente(F, P)
+        for _ in range(2):  # chaque point revient sur la vraie forme
+            P -= F(P)[:, None] * g / (np.linalg.norm(g, axis=1, keepdims=True) + 1e-9)
+        g = pente(F, P)
+        g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-9
+        # sa couleur : les volumes les plus proches, fondus
+        W, s = 0, 0
+        for q in L:
+            u = np.exp(-np.abs(dist(q, P)) / .03)[:, None] * (1.8 if q['sub'] else 1)
+            W, s = W + u * hexa(q['col']), s + u
+        W /= s + 1e-9
+        H = lambda Q: matiere(k, Q, g, W)[0]
+        h, col, brille, lueur = matiere(k, P, g, W)
+        n = g - pente(H, P, .0022)
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        # l'ombre des creux : la place libre devant chaque point, toutes pièces comprises ; et les sillons du relief
+        o = np.zeros(len(P))
+        for d in (.03, .07, .14, .28):
+            o += (np.clip(d - champ(L, P + g * d), 0, d) + .3 * np.clip(d - champ(tout, P + g * d), 0, d)) / d * (.9 if d < .1 else .6)
+        ombre = np.clip(1 - .34 * o, .3, 1)
+        sol = .72 + .28 * lisse(0, .5, P[:, 1])
+        C[z] = col * (ombre * sol)[:, None]
+        N[z] = n
+        M[z] = np.stack([brille * ombre, lueur, np.zeros(len(P))], -1)
+
+    def image(A, taille, q):
+        I = np.zeros((S, S, 3))
+        I[plein] = A
+        k = distance_transform_edt(~plein, return_distances=False, return_indices=True)
+        I = np.clip(I[tuple(k)], 0, 255).astype(np.uint8)[::-1]
+        im = Image.fromarray(I)
+        if taille != S:
+            im = im.resize((taille, taille), Image.LANCZOS)
+        o = io.BytesIO()
+        im.save(o, 'WEBP', quality=q, method=6)
+        return base64.b64encode(o.getvalue()).decode()
+    # les sommets : un par couple (point, place dans la planche)
+    K = np.concatenate([np.repeat(TP, 3)[:, None], np.round(V[T].reshape(-1, 3) * 6000), np.round(U.reshape(-1, 2) * 65535)], 1).astype(int)
+    u, inv = np.unique(K, axis=0, return_inverse=True)
+    F_ = inv.reshape(-1, 3)
+    o = np.argsort(TP, kind='stable')
+    b64 = lambda a: base64.b64encode(a.tobytes()).decode()
+    # la couleur moyenne à chaque sommet : pour ce qui dessine sans texture
+    I = np.zeros((S, S, 3))
+    I[plein] = C
+    I = I[tuple(distance_transform_edt(~plein, return_distances=False, return_indices=True))]
+    I = np.stack([gaussian_filter(I[..., c], 3) for c in range(3)], -1)
+    xy = np.clip((u[:, 4:] / 65535 * S).astype(int), 0, S - 1)
+    r = dict(n=[int((TP == i).sum()) for i in range(len(noms))], k=noms, v=b64(u[:, 1:4].astype('<i2')), u=b64(u[:, 4:].astype('<u2')), f=b64(F_[o].astype('<u2')),
+             s=b64(np.clip(I[xy[:, 1], xy[:, 0]], 0, 255).astype(np.uint8)), c=image(C, S, 62), r=image(N * 127.5 + 127.5, S // 2, 74), m=image(M * 255, S // 4, 60))
+    print(nom, len(T), 'triangles ·', ' '.join('%s %d Ko' % (x, len(r[x]) // 1024) for x in 'vufscrm'), flush=True)
+    return r
+
+
+# une paupière charnue autour d'un œil : c = centre, r = rayon de l'œil, haut et bas = l'ouverture (part du rayon), w = penchée
+def paupiere(c, r, col, haut=.35, bas=-.5, w=0, lacet=0, k=.03):
+    return dict(g='p', c=c, r=r, col=col, haut=haut, bas=bas, w=w, lacet=lacet, k=k, sub=False)
+
+
+degrade = lambda *a: None  # (les bêtes pas encore refaites)
 BETES = {}
+MATIERES = {}
+YEUX = {}
+
+
+def cuir(P, N, W, dos, y0, y1, ec=9., grosse=.02, teinte=.16, tache=None):
+    """une peau de reptile : grosses écailles sur le dos, plis sur le ventre, grain partout → relief, couleur, brillance, part du dos"""
+    d = lisse(y0, y1, P[:, 1] - .35 * N[:, 2] * (y1 - y0) + .12 * (nuage(P, 3) - .5)) * lisse(-.35, .35, N[:, 1] - .8 * N[:, 2] + .35)
+    m = nuage(P, 2.6, 3)
+    r1, b1, a1 = cellules(P, ec)
+    r2, b2, a2 = cellules(P, ec * 2.6, d=1)
+    e1 = np.sqrt(lisse(0, .42, b1))
+    e2 = np.sqrt(lisse(0, .5, b2))
+    plis = 1 - np.abs(2 * nuage(P * np.array([.5, 2.2, .5]), 5.5, 3, 4.) - 1) ** .6
+    grain = bruit(P, 95)
+    h = (m - .5) * .04 + d * (e1 * (.5 + .7 * a1)) * grosse + (1 - .6 * d) * e2 * grosse * .28 - (1 - d) * lisse(.45, .95, plis) * grosse * .9 + grain * .0011
+    C = W * (.95 + .5 * m)[:, None]
+    C = mele(C, dos, d * .85)
+    C = C * (1 - teinte + 2 * teinte * np.where(d > .4, a1, a2))[:, None]
+    sillon = d * (1 - e1) + (1 - d) * (.5 * (1 - e2) + .7 * lisse(.45, .95, plis))
+    C = C * (1 - .5 * np.clip(sillon, 0, 1))[:, None]
+    if tache is not None:
+        q = lisse(.56, .62, nuage(P, 5.2, 3, 30)) * lisse(.1, .5, d + .25)
+        C = mele(C, tache, q * .6)
+    return h, C, np.clip(.22 + .35 * d * e1 + .12 * a2, 0, 1), d
+
+
 # ---- le rôdeur : une grosse gueule sur deux pattes, qui traîne ses longs bras
-R, RV, RS = 0xD4633D, 0xF6BE86, 0x6E2A35
+R, RV, RS = 0xE0602C, 0xF7C48C, 0x5A2030
+YEUX['rodeur'] = [((.27, 1.53, .36), .2, .3, -.62, .22), ((-.27, 1.5, .37), .16, .05, -.55, -.25)]
+
+
+def bras_r(s):
+    return [t([(s * .5, 1.18, 0), (s * .7, 1.0, .02), (s * .84, .84, .02)], [.17, .145, .1], R), e((s * .66, 1.08, .02), (.17, .15, .15), R, rz=s * -.7, k=.06),
+            t([(s * .84, .86, .0), (s * .82, .6, .13), (s * .8, .42, .22)], [.105, .15, .11], R, k=.06), e((s * .86, .85, -.07), (.075, .09, .08), R, k=.05),
+            e((s * .8, .31, .27), (.18, .16, .2), RS, k=.06), t([(s * .66, .36, .3), (s * .6, .24, .42)], [.065, .05], RS, k=.04),
+            *[x for a in (-.11, 0, .11) for x in (t([(s * .8 + a, .28, .38), (s * .8 + a * 1.4, .21, .5), (s * .8 + a * 1.5, .1, .55)], [.07, .062, .05], RS, k=.03),
+                                                    t([(s * .8 + a * 1.5, .12, .57), (s * .8 + a * 1.55, .05, .64), (s * .8 + a * 1.55, -.02, .65)], [.04, .026, .006], 0x1E1418, k=.012))]]
+
+
+def jambe_r(s):
+    return [t([(s * .27, .64, 0), (s * .32, .4, .06)], [.21, .16], R), t([(s * .32, .4, .07), (s * .3, .14, -.02)], [.14, .11], R, k=.06), e((s * .31, .1, .1), (.17, .1, .24), RS),
+            *[t([(s * .31 + a, .08, .28), (s * .31 + a * 1.2, .05, .4)], [.06, .012], 0x1E1418, k=.02) for a in (-.1, 0, .1)]]
+
+
 BETES['rodeur'] = {
     'corps': ([e((0, 1.02, 0), (.6, .62, .54), R), e((0, 1.42, -.12), (.44, .36, .42), R, k=.2), e((0, .84, .2), (.44, .4, .38), RV),
-               e((0, 1.17, .4), (.46, .13, .2), R, k=.1), *deux(e((.27, 1.5, .26), (.23, .22, .2), R, k=.09)),
-               e((0, .9, .56), (.4, .15, .34), 0x4A1420, k=.05, sub=True), t([(0, .75, -.42), (0, .62, -.72), (0, .78, -.98)], [.18, .1, .03], RS)], 900, degrade(RS, 1.0, 1.75)),
-    'machoire': ([e((0, .74, .34), (.47, .19, .36), R), e((0, .66, .38), (.4, .16, .3), RV), e((0, .87, .38), (.36, .1, .28), 0x4A1420, k=.04, sub=True)], 260, None),
-    'brasG': ([t([(.5, 1.18, 0), (.82, .86, .02), (.8, .44, .2)], [.15, .12, .15], R), e((.8, .32, .26), (.19, .17, .2), RS),
-               *[t([(.8 + x, .28, .36), (.8 + x * 1.5, .15, .5)], [.065, .045], RS, k=.04) for x in (-.11, 0, .11)]], 300, None),
-    'brasD': ([t([(-.5, 1.18, 0), (-.82, .86, .02), (-.8, .44, .2)], [.15, .12, .15], R), e((-.8, .32, .26), (.19, .17, .2), RS),
-               *[t([(-.8 + x, .28, .36), (-.8 + x * 1.5, .15, .5)], [.065, .045], RS, k=.04) for x in (-.11, 0, .11)]], 300, None),
-    'jambeG': ([t([(.27, .62, 0), (.31, .3, .04), (.3, .14, 0)], [.2, .13, .13], R), e((.31, .1, .12), (.17, .1, .26), RS)], 170, None),
-    'jambeD': ([t([(-.27, .62, 0), (-.31, .3, .04), (-.3, .14, 0)], [.2, .13, .13], R), e((-.31, .1, .12), (.17, .1, .26), RS)], 170, None),
+               # la lèvre et ses plis, les narines, les arcades
+               t([(-.44, 1.02, .34), (-.24, 1.12, .52), (0, 1.15, .58), (.24, 1.12, .52), (.44, 1.02, .34)], [.07, .1, .11, .1, .07], R, k=.07),
+               e((.07, 1.27, .56), (.075, .06, .07), R, k=.05), e((-.07, 1.27, .56), (.075, .06, .07), R, k=.05), e((.075, 1.27, .63), (.026, .02, .04), RS, k=.015, sub=True), e((-.075, 1.27, .63), (.026, .02, .04), RS, k=.015, sub=True),
+               e((.27, 1.5, .22), (.25, .24, .2), R, k=.08), e((-.27, 1.47, .23), (.21, .2, .19), R, k=.08), t([(.08, 1.63, .47), (.3, 1.76, .42), (.48, 1.68, .28)], [.05, .075, .04], R, k=.05), t([(-.08, 1.55, .5), (-.29, 1.63, .45), (-.46, 1.55, .28)], [.05, .07, .04], R, k=.05),
+               # les épaules, les pectoraux, l'échine
+               *deux(e((.42, 1.2, -.02), (.22, .2, .22), R, k=.12), t([(.12, 1.7, -.25), (.2, 1.35, -.48), (.16, .95, -.5)], [.08, .11, .08], R, k=.09)), t([(0, 1.78, -.2), (0, 1.5, -.5), (0, 1.0, -.55)], [.06, .07, .06], RS, k=.05),
+               e((0, .9, .56), (.4, .15, .34), 0x7A1826, k=.04, sub=True), t([(0, .75, -.42), (0, .62, -.72), (0, .78, -.98)], [.18, .1, .03], RS),
+               e((.27, 1.53, .36), (.2, .2, .2), 0x2A1016, k=.01, sub=True), e((-.27, 1.5, .37), (.16, .16, .16), 0x2A1016, k=.01, sub=True),
+               paupiere((.27, 1.53, .36), .2, R, .3, -.62, .22), paupiere((-.27, 1.5, .37), .16, R, .05, -.55, -.25)], 3000),
+    'machoire': ([e((0, .74, .34), (.47, .19, .36), R), e((0, .66, .38), (.4, .16, .3), RV), t([(-.4, .85, .4), (-.24, .87, .6), (0, .87, .67), (.24, .87, .6), (.4, .85, .4)], [.05, .06, .065, .06, .05], R, k=.05), e((0, .88, .38), (.35, .1, .27), 0x7A1826, k=.035, sub=True),
+                  t([(0, .8, .2), (0, .84, .42), (.03, .83, .58)], [.12, .12, .07], 0xC8445A, k=.03)], 1100),
+    'brasG': (bras_r(1), 1000), 'brasD': (bras_r(-1), 1000), 'jambeG': (jambe_r(1), 420), 'jambeD': (jambe_r(-1), 420),
 }
+
+
+def chair(W, rouge=0x7A1826):
+    # l'intérieur de la gueule : mouillé, sans écailles
+    return lisse(70, 25, np.linalg.norm(W - hexa(rouge), axis=1))
+
+
+def m_rodeur(k, P, N, W):
+    h, C, g, d = cuir(P, N, W, 0x8A2436, 1.0, 1.75, tache=0xFFB04A)
+    if k == 'machoire':
+        d = d * 0
+        h2, C2, g2, _ = cuir(P, N, W, R, 5, 6)
+        h, C, g = h2, C2, g2
+    b = np.maximum(chair(W), lisse(70, 25, np.linalg.norm(W - hexa(0xC8445A), axis=1)))
+    griffe = lisse(40, 12, np.linalg.norm(W - hexa(0x1E1418), axis=1))
+    v = nuage(P, 26, 3)
+    C = mele(C, W * (.7 + .6 * v)[:, None], b)
+    C = mele(C, np.outer(.7 + .7 * bruit(P * np.array([1, .1, 1]), 40), hexa(0x3A2A2E)), griffe)
+    lis = np.maximum(b, griffe)
+    return h * (1 - .8 * lis) + b * v * .008, C, np.maximum(g * (1 - lis), .95 * lis), np.zeros(len(P))
+
+
+MATIERES['rodeur'] = m_rodeur
+def pres(W, c, a=75, b=28):
+    # ce qui a cette couleur de base
+    return lisse(a, b, np.linalg.norm(W - hexa(c), axis=1))
+
+
+def os_(P, W, axe=1):
+    # corne, griffe, dent : stries en longueur, base sombre
+    e_ = np.array([1., 1., 1.])
+    e_[axe] = .12
+    v = nuage(P * e_, 34, 3)
+    return v * .007, W * (.62 + .62 * v)[:, None]
+
+
+def poil(P, N, W, sens, f=70, fort=.011):
+    # une fourrure : des mèches couchées dans le sens donné, qui ondulent
+    F = np.array(sens, float)
+    F = F / np.linalg.norm(F)
+    F = F - (N @ F)[:, None] * N
+    F /= np.linalg.norm(F, axis=1, keepdims=True) + 1e-6
+    Q = P + .03 * (np.stack([nuage(P, 5, 2, k) for k in (0, 7, 13)], -1) - .5)
+    # la mèche : le bruit est étiré le long du sens du poil (chaque point lit un peu en amont et en aval)
+    s = sum(bruit(Q + F * q, f) for q in (-.045, -.03, -.015, 0, .015, .03, .045)) / 7
+    g = sum(bruit(Q + F * q, f * .32, 40) for q in (-.09, -.06, -.03, 0, .03, .06, .09)) / 7
+    s, g = np.clip((s - .5) * 2.6 + .5, 0, 1), np.clip((g - .5) * 2.4 + .5, 0, 1)
+    h = fort * (.55 * s + 1.1 * g)
+    return h, W * (.58 + .42 * s + .36 * g)[:, None], .1 + .16 * s
+
+
+def finir(P, h, C, g, zones):
+    # zones : [(part, relief, couleur, brillance)] posées par-dessus la peau
+    for u, h2, C2, g2 in zones:
+        h = h * (1 - u) + h2 * u
+        C = C * (1 - u)[:, None] + C2 * u[:, None]
+        g = g * (1 - u) + g2 * u
+    return h, C, g
+
+
+GUEULE, GRIFFE = 0x7A1826, 0x1E1418
+
+
+def commun(P, W, h, C, g):
+    v = nuage(P, 26, 3)
+    a, b = pres(W, GUEULE, 60, 20), pres(W, GRIFFE, 40, 12)
+    ho, Co = os_(P, W + 18)
+    return finir(P, h, C, g, [(a, v * .008, W * (.7 + .6 * v)[:, None], .95), (b, ho, Co, .9)])
+
+
 # ---- le coureur : un renard des dunes, tout en pattes et en oreilles
-C, CV, CS = 0xF0B25E, 0xFFE9C4, 0x5B3570
+C, CV, CS = 0xF0A24A, 0xFFE9C4, 0x4A2A5E
+NEZ = 0x1A1016
+YEUX['coureur'] = [((.15, 1.53, .9), .115, .42, -.6, .42, .45)]
 
 
 def patte(x, z, dz):
-    return [t([(x, .86, z), (x * 1.15, .55, z + dz), (x * 1.1, .28, z - dz * .5), (x * 1.1, .08, z + .06)], [.16, .085, .06, .07], C), e((x * 1.1, .07, z + .12), (.085, .07, .13), CS, k=.06),
-            e((x * 1.1, .2, z), (.07, .14, .07), CS, k=.06)]
+    a = z > 0
+    q = [t([(x, .92, z), (x * 1.15, .55, z + dz)], [.15, .085], C), e((x * 1.02, .82, z - .03), (.13, .2, .17), C, k=.06), t([(x * 1.15, .56, z + dz), (x * 1.1, .3, z - dz * .7), (x * 1.1, .09, z + .04)], [.075, .05, .055], CS if not a else CS, k=.05),
+         e((x * 1.1, .07, z + .1), (.08, .065, .11), CS, k=.05)]
+    for o in (-.045, 0, .045):
+        q += [e((x * 1.1 + o, .055, z + .2), (.03, .038, .05), CS, k=.02), t([(x * 1.1 + o, .06, z + .235), (x * 1.1 + o, .02, z + .285)], [.016, .004], GRIFFE, k=.006)]
+    return q
 
 
 BETES['coureur'] = {
-    'corps': ([e((0, .95, .28), (.27, .32, .36), C), t([(0, .98, .1), (0, .98, -.4)], [.22, .2], C), e((0, .82, .34), (.2, .24, .28), CV), t([(0, 1.12, .45), (0, 1.38, .68)], [.18, .15], C)], 420, degrade(CS, .95, 1.35)),
-    'tete': ([e((0, 1.5, .74), (.27, .23, .26), C), t([(0, 1.44, .9), (0, 1.36, 1.22)], [.14, .06], CV, k=.12), *deux(e((.17, 1.38, .78), (.13, .1, .16), CV, k=.08)),
-              e((0, 1.34, 1.1), (.13, .018, .2), 0x4A1420, k=.02, sub=True), e((0, 1.4, 1.27), (.055, .045, .05), 0x2B1730, k=.02),
-              *deux(t([(.17, 1.64, .7), (.36, 2.02, .6), (.46, 2.3, .5)], [.13, .13, .02], C, k=.06), e((.33, 1.95, .7), (.07, .22, .07), 0xE8806A, rz=-.45, k=.03, sub=True))], 620, degrade(CS, 1.7, 2.3)),
-    'queue': ([t([(0, 1.0, -.45), (0, 1.12, -.8), (0, 1.42, -1.08), (0, 1.8, -1.1)], [.1, .15, .2, .03], C)], 200, degrade(CS, 1.0, 1.3, .5)),
-    'pattesA': (patte(.2, .38, .05) + patte(-.2, -.42, -.12), 300, None),
-    'pattesB': (patte(-.2, .38, .05) + patte(.2, -.42, -.12), 300, None),
+    'corps': ([e((0, .95, .28), (.26, .32, .36), C), t([(0, .98, .1), (0, 1.0, -.4)], [.2, .2], C), e((0, .82, .34), (.2, .24, .28), CV), t([(0, 1.12, .45), (0, 1.38, .68)], [.18, .15], C), e((0, 1.08, .56), (.17, .22, .16), CV, k=.08),
+               *deux(e((.17, 1.0, .3), (.13, .22, .18), C, k=.06), e((.14, 1.0, -.36), (.13, .2, .18), C, k=.06))], 1000),
+    'tete': ([e((0, 1.5, .74), (.27, .23, .26), C), t([(0, 1.45, .9), (0, 1.37, 1.22)], [.13, .055], CV, k=.1), t([(0, 1.55, .9), (0, 1.43, 1.2)], [.07, .045], C, k=.06), *deux(e((.17, 1.38, .78), (.13, .1, .16), CV, k=.07), t([(.05, 1.63, .92), (.2, 1.68, .86), (.28, 1.62, .76)], [.035, .05, .03], C, k=.04)),
+              e((0, 1.33, 1.1), (.13, .02, .2), GUEULE, k=.02, sub=True), e((0, 1.41, 1.28), (.06, .048, .05), NEZ, k=.015), *deux(e((.028, 1.405, 1.325), (.014, .012, .02), GUEULE, k=.008, sub=True)),
+              *deux(t([(.17, 1.64, .7), (.36, 2.02, .6), (.46, 2.32, .5)], [.13, .13, .015], C, k=.06), e((.335, 1.95, .7), (.075, .23, .07), 0xE8806A, rz=-.45, k=.025, sub=True)),
+              *deux(e((.15, 1.53, .9), (.115, .115, .115), 0x1A1016, k=.01, sub=True), paupiere((.15, 1.53, .9), .115, C, .42, -.6, .42, .45, k=.02))], 1700),
+    'queue': ([t([(0, 1.0, -.45), (0, 1.1, -.8), (0, 1.38, -1.08), (0, 1.8, -1.12)], [.09, .17, .23, .03], C), t([(0, 1.5, -1.12), (0, 1.86, -1.1)], [.16, .015], CS, k=.08)], 460),
+    'pattesA': (patte(.2, .38, .05) + patte(-.2, -.42, -.12), 900), 'pattesB': (patte(-.2, .38, .05) + patte(.2, -.42, -.12), 900),
 }
+
+
+def m_coureur(k, P, N, W):
+    sens = {'queue': (0, 1, -.6), 'tete': (0, .35, -1)}.get(k, (0, -.8, -.6) if k == 'corps' else (0, -1, -.1))
+    dos = lisse(1.02, 1.2, P[:, 1] + .08 * (nuage(P, 6) - .5)) * lisse(.2, .8, N[:, 1]) if k == 'corps' else lisse(1.72, 2.1, P[:, 1]) * lisse(.2, -.2, N[:, 2]) if k == 'tete' else np.zeros(len(P))
+    W = mele(W, CS, np.clip(dos, 0, 1) * .85)
+    # des rayures de sable sur les flancs
+    if k in ('corps', 'queue'):
+        r = lisse(.25, .6, np.sin(P[:, 2] * 26 + 5 * nuage(P, 4))) * lisse(.72, .95, P[:, 1])
+        W = mele(W, 0xB8562A, r * .55)
+    h, C_, g = poil(P, N, W, sens, 85 if k == 'tete' else 62, .007 if k == 'tete' else .014)
+    v = nuage(P, 30, 3)
+    h, C_, g = finir(P, h, C_, g, [(pres(W, 0xE8806A), v * .004, W * (.75 + .5 * v)[:, None], .3), (pres(W, NEZ, 50, 20) * (k == 'tete'), cellules(P, 60)[0] * -.002, W + 14, 1.)])
+    h, C_, g = commun(P, W, h, C_, g)
+    return h, C_, g, np.zeros(len(P))
+
+
+MATIERES['coureur'] = m_coureur
 # ---- le cracheur : un crapaud dont la gorge se gonfle d'acide
-B, BV, BS = 0x3F8F86, 0xCFE8A8, 0x3A2C63
+B, BV, BS = 0x1F9C86, 0xDDF0A8, 0x35246B
+ACID = 0xB9F24A
+YEUX['cracheur'] = [((.38, 1.29, .32), .19, .42, -.62, .16, .3)]
+
+
+def pattes_c(s):
+    q = [t([(s * .5, .55, -.2), (s * .74, .66, -.16)], [.22, .2], B), t([(s * .74, .68, -.14), (s * .92, .48, -.1), (s * .78, .16, .0)], [.19, .13, .085], B, k=.06), e((s * .8, .06, .08), (.12, .05, .16), BS, k=.05),
+         t([(s * .46, .52, .32), (s * .7, .36, .42)], [.13, .1], B), t([(s * .7, .37, .42), (s * .62, .1, .52)], [.1, .06], B, k=.05), e((s * .62, .05, .58), (.1, .04, .11), BS, k=.04)]
+    for a in (-.5, 0, .5):
+        q += [t([(s * .8, .05, .16), (s * .82 + np.sin(a) * .22, .035, .14 + np.cos(a) * .24)], [.045, .03], BS, k=.03), e((s * .82 + np.sin(a) * .23, .04, .14 + np.cos(a) * .25), (.045, .03, .045), ACID, k=.015),
+              t([(s * .62, .05, .62), (s * .63 + np.sin(a) * .17, .03, .6 + np.cos(a) * .18)], [.035, .024], BS, k=.025), e((s * .63 + np.sin(a) * .18, .035, .6 + np.cos(a) * .19), (.036, .026, .036), ACID, k=.012)]
+    return q
+
+
 BETES['cracheur'] = {
-    'corps': ([e((0, .66, -.08), (.68, .5, .66), B), e((0, .92, .2), (.56, .32, .46), B, k=.16), e((0, .5, .24), (.55, .34, .46), BV), *deux(e((.36, 1.24, .22), (.23, .23, .22), B, k=.1)),
-               e((0, .86, .66), (.52, .055, .34), 0x3A1030, k=.03, sub=True), *deux(e((.42, .86, -.3), (.14, .12, .14), BS, k=.06), e((.2, 1.06, -.34), (.11, .1, .11), BS, k=.06), e((.52, .62, -.36), (.1, .1, .1), BS, k=.06))], 900, degrade(BS, .85, 1.45, .7)),
-    'gorge': ([e((0, .5, .46), (.38, .3, .3), 0xB9F24A), *deux(e((.2, .44, .58), (.14, .12, .13), 0xE9FF9A, k=.06))], 160, None),
-    'pattesG': ([t([(.5, .55, -.2), (.86, .62, -.12), (.8, .16, .02)], [.24, .17, .09], B), e((.82, .07, .16), (.2, .06, .24), BS), t([(.46, .5, .34), (.68, .32, .46), (.62, .1, .56)], [.12, .09, .07], B), e((.62, .06, .66), (.15, .05, .17), BS)], 340, None),
-    'pattesD': ([t([(-.5, .55, -.2), (-.86, .62, -.12), (-.8, .16, .02)], [.24, .17, .09], B), e((-.82, .07, .16), (.2, .06, .24), BS), t([(-.46, .5, .34), (-.68, .32, .46), (-.62, .1, .56)], [.12, .09, .07], B), e((-.62, .06, .66), (.15, .05, .17), BS)], 340, None),
+    'corps': ([e((0, .66, -.08), (.68, .5, .66), B), e((0, .92, .2), (.56, .32, .46), B, k=.16), e((0, .5, .24), (.55, .34, .46), BV), *deux(e((.37, 1.24, .2), (.24, .24, .22), B, k=.09), t([(.18, 1.1, .5), (.1, 1.0, .64)], [.05, .04], B, k=.05), e((.09, 1.02, .665), (.02, .016, .03), GUEULE, k=.01, sub=True)),
+               t([(-.52, .84, .3), (-.3, .9, .56), (0, .93, .65), (.3, .9, .56), (.52, .84, .3)], [.05, .06, .06, .06, .05], B, k=.05), e((0, .86, .66), (.52, .05, .34), GUEULE, k=.02, sub=True),
+               *deux(e((.42, .9, -.3), (.16, .13, .16), BS, k=.06), e((.2, 1.08, -.34), (.13, .11, .13), BS, k=.06), e((.56, .64, -.38), (.12, .11, .12), BS, k=.06), e((.44, 1.0, .0), (.09, .06, .12), BS, k=.05)),
+               *deux(e((.38, 1.29, .32), (.19, .19, .19), 0x1A1016, k=.01, sub=True), paupiere((.38, 1.29, .32), .19, B, .42, -.62, .16, .3, k=.025))], 2500),
+    'gorge': ([e((0, .5, .46), (.38, .3, .3), ACID), *deux(e((.2, .44, .58), (.14, .12, .13), 0xD8FF7A, k=.06))], 400),
+    'pattesG': (pattes_c(1), 1150), 'pattesD': (pattes_c(-1), 1150),
 }
+
+
+def m_cracheur(k, P, N, W):
+    d = lisse(.55, 1.0, P[:, 1] + .15 * N[:, 1]) if k == 'corps' else lisse(-.3, .5, N[:, 1])
+    r, b, a = cellules(P, 11)
+    verrue = np.clip(1 - (r / .62) ** 2, 0, 1) ** .7 * np.where(a > .35, 1, .35) * d
+    r2, b2, a2 = cellules(P, 34, d=1)
+    m = nuage(P, 3, 3)
+    h = verrue * .021 + np.sqrt(lisse(0, .5, b2)) * .0035 + (m - .5) * .03
+    C_ = W * (.85 + .4 * m)[:, None]
+    # les grandes taches cerclées d'or
+    q = nuage(P, 3.3, 2, 21) + .06 * (nuage(P, 14) - .5)
+    u = np.clip(d + .15, 0, 1) * (1 - pres(W, BV, 110, 60))
+    C_ = mele(C_, 0x1A2E66, lisse(.55, .575, q) * u * .92)
+    C_ = mele(C_, 0xF4D34A, lisse(.525, .545, q) * lisse(.575, .555, q) * u)
+    C_ = mele(C_, 0xF2A24A, verrue * .3)
+    g = .55 + .35 * a2
+    lu = np.zeros(len(P))
+    z = np.maximum(pres(W, ACID, 90, 40), pres(W, 0xD8FF7A, 90, 40))
+    v = 1 - np.abs(2 * nuage(P, 6, 3, 3) - 1)
+    ve = lisse(.86, .95, v)
+    C2 = mele(mele(W * (.75 + .5 * nuage(P, 9))[:, None], 0x3F8F2A, ve * .75), 0xF4FFC0, lisse(.6, .85, 1 - r / .8) * .35)
+    h, C_, g = finir(P, h, C_, g, [(z, ve * .007, C2, 1.)])
+    lu = z * (.55 - .4 * ve)
+    h, C_, g = commun(P, W, h, C_, g)
+    return h, C_, g, lu
+
+
+MATIERES['cracheur'] = m_cracheur
 # ---- le gonfleur : un ballon inquiet, prêt à éclater
-G, GV, GS = 0xE86A7C, 0xFFD9A8, 0x8C2F5C
+G, GV, GS = 0xE2566E, 0xFFD2A0, 0x7E2352
+YEUX['gonfleur'] = [((.2, 1.24, .72), .17, .55, -.62, -.3, .2), ((-.2, 1.24, .72), .145, .45, -.55, .3, -.2)]
+BUBONS = [(3.6, .3, .17), (4.4, .75, .2), (5.3, .2, .15), (4.7, -.1, .2), (5.9, .62, .16), (3.3, -.25, .13), (2.9, .72, .15), (.05, -.3, .13)]
+
+
+def main_g(s):
+    return [t([(s * .72, .92, .2), (s * .98, .8, .34)], [.12, .075], G), e((s * 1.02, .78, .38), (.1, .09, .1), GS, k=.04), *[t([(s * 1.02 + a * .6, .78, .44), (s * 1.02 + a, .74, .55)], [.042, .032], GS, k=.025) for a in (-.07, 0, .07)]]
+
+
+def pied_g(s):
+    return [t([(s * .32, .4, .02), (s * .34, .14, .06)], [.18, .12], G), e((s * .35, .09, .14), (.17, .09, .2), GS, k=.05), *[e((s * .35 + a, .06, .33), (.055, .05, .06), GS, k=.025) for a in (-.1, 0, .1)]]
+
+
 BETES['gonfleur'] = {
-    'corps': ([e((0, 1.02, 0), (.84, .82, .8), G), e((0, .84, .26), (.62, .58, .6), GV), *deux(e((.42, 1.02, .58), (.23, .19, .2), G, k=.1)), e((0, 1.86, -.06), (.17, .17, .17), G, k=.14), e((0, 2.02, -.06), (.1, .1, .1), GS, k=.03, sub=True),
-               e((0, .92, .84), (.15, .07, .12), 0x4A1030, k=.03, sub=True), *[e((.8 * np.cos(a) * np.cos(b), 1.02 + .78 * np.sin(b), .76 * np.sin(a) * np.cos(b)), (r, r, r), 0xFFB03A, k=.05) for a, b, r in ((3.6, .3, .17), (4.4, .75, .2), (5.3, .2, .15), (4.7, -.1, .2), (5.9, .62, .16), (3.3, -.25, .13), (2.9, .72, .15), (.05, -.3, .13))]], 1250, degrade(GS, 1.2, 2.0, .7)),
-    'mainG': ([t([(.72, .92, .2), (.98, .8, .34)], [.12, .08], G), e((1.02, .78, .38), (.11, .1, .11), GS)], 90, None),
-    'mainD': ([t([(-.72, .92, .2), (-.98, .8, .34)], [.12, .08], G), e((-1.02, .78, .38), (.11, .1, .11), GS)], 90, None),
-    'piedG': ([t([(.32, .4, .02), (.34, .14, .06)], [.18, .13], G), e((.35, .09, .16), (.18, .09, .24), GS)], 130, None),
-    'piedD': ([t([(-.32, .4, .02), (-.34, .14, .06)], [.18, .13], G), e((-.35, .09, .16), (.18, .09, .24), GS)], 130, None),
+    'corps': ([e((0, 1.02, 0), (.84, .82, .8), G), e((0, .84, .26), (.62, .58, .6), GV), *deux(e((.42, 1.0, .58), (.23, .19, .2), G, k=.1)), e((0, 1.86, -.06), (.17, .17, .17), G, k=.14), e((0, 2.02, -.06), (.1, .1, .1), GUEULE, k=.03, sub=True), t([(-.12, 1.98, -.06), (0, 2.0, .06), (.12, 1.98, -.06), (0, 2.0, -.18), (-.12, 1.98, -.06)], [.035] * 5, GS, k=.03),
+               t([(-.14, .96, .84), (0, .99, .87), (.14, .96, .84), (.1, .86, .84), (0, .84, .86), (-.1, .86, .84), (-.14, .96, .84)], [.035] * 7, 0xB03A5A, k=.04), e((0, .92, .88), (.13, .06, .14), GUEULE, k=.02, sub=True),
+               t([(.06, 1.44, .74), (.22, 1.42, .72), (.36, 1.32, .66)], [.03, .045, .03], G, k=.04), t([(-.06, 1.44, .74), (-.2, 1.44, .73), (-.36, 1.36, .66)], [.03, .045, .03], G, k=.04),
+               *[e((.82 * np.cos(a) * np.cos(b), 1.02 + .8 * np.sin(b), .78 * np.sin(a) * np.cos(b)), (r, r, r), 0xFFB03A, k=.05) for a, b, r in BUBONS],
+               e((.2, 1.24, .72), (.17, .17, .17), 0x1A1016, k=.01, sub=True), e((-.2, 1.24, .72), (.145, .145, .145), 0x1A1016, k=.01, sub=True),
+               paupiere((.2, 1.24, .72), .17, G, .55, -.62, -.3, .2, k=.025), paupiere((-.2, 1.24, .72), .145, G, .45, -.55, .3, -.2, k=.025)], 3200),
+    'mainG': (main_g(1), 420), 'mainD': (main_g(-1), 420), 'piedG': (pied_g(1), 420), 'piedD': (pied_g(-1), 420),
 }
+
+
+def m_gonfleur(k, P, N, W):
+    m = nuage(P, 2.4, 3)
+    r2, b2, a2 = cellules(P, 30, d=1)
+    v = 1 - np.abs(2 * nuage(P, 3.6, 4, 3) - 1)
+    ve = lisse(.9, .975, v)
+    v2 = lisse(.9, .97, 1 - np.abs(2 * nuage(P, 9, 3, 8) - 1)) * .5
+    h = ve * .013 + v2 * .004 + np.sqrt(lisse(0, .5, b2)) * .002 + (m - .5) * .03 + bruit(P, 95) * .001
+    C_ = W * (.86 + .4 * m)[:, None]
+    haut = lisse(1.25, 1.9, P[:, 1]) * (k == 'corps')
+    C_ = mele(C_, GS, haut * .55)
+    C_ = mele(C_, 0x6A1F66, np.maximum(ve * .75, v2 * .6))
+    q = lisse(.6, .66, nuage(P, 6.5, 2, 21)) * .5
+    C_ = mele(C_, 0xFFE0B8, q * lisse(1.0, 1.5, P[:, 1]))
+    g = .7 + .25 * a2
+    z = pres(W, 0xFFB03A, 95, 45)
+    r, b, a = cellules(P, 16, d=2)
+    C2 = mele(W * (.7 + .5 * nuage(P, 12))[:, None], 0xFFF6B0, np.clip(1 - r / .6, 0, 1))
+    h, C_, g = finir(P, h, C_, g, [(z, np.clip(1 - (r / .7) ** 2, 0, 1) * .012, C2, 1.)])
+    h, C_, g = commun(P, W, h, C_, g)
+    return h, C_, g, z * .8
+
+
+MATIERES['gonfleur'] = m_gonfleur
 # ---- le fouisseur : une taupe en armure, le nez en étoile
-F, FV, FS = 0x5A5F8C, 0xD8C6C8, 0x2E2A4A
+F, FV, FS = 0x5D6296, 0xE0C8C4, 0x2E2A4A
+FER, OSS, ROSE = 0xB05A34, 0xF0DFBC, 0xE8909A
+YEUX['fouisseur'] = [((.2, 1.42, .43), .085, .4, -.6, .35, .3)]
+
+
+def griffe_f(s):
+    return [t([(s * .45, 1.0, .05), (s * .72, .9, .14)], [.17, .15], F), t([(s * .72, .9, .14), (s * .79, .76, .4)], [.13, .15], F, k=.05), e((s * .78, .7, .5), (.24, .12, .19), FS, k=.06), e((s * .78, .66, .44), (.17, .06, .14), ROSE, k=.04),
+            *[t([(s * .78 + x, .69, .6), (s * .78 + x * 1.25, .62, .8), (s * .78 + x * 1.3, .5, .96), (s * .78 + x * 1.2, .36, 1.05)], [.062, .058, .038, .004], OSS, k=.018) for x in (-.18, -.06, .06, .18)]]
+
+
 BETES['fouisseur'] = {
-    'corps': ([e((0, .78, -.06), (.56, .7, .52), F), e((0, 1.36, .1), (.4, .36, .4), F, k=.2), e((0, .7, .22), (.42, .5, .36), FV), t([(0, 1.3, .4), (0, 1.24, .68)], [.2, .1], FV, k=.12), t([(0, .4, -.45), (0, .22, -.78)], [.13, .03], 0xE89AA0)], 720, degrade(FS, .9, 1.7)),
-    'casque': ([e((0, 1.5, .02), (.46, .32, .46), 0xA85A3C), e((0, 1.3, .08), (.5, .22, .52), 0xA85A3C, k=.05, sub=True), t([(0, 1.74, .3), (0, 1.84, 0), (0, 1.66, -.34)], [.05, .1, .05], 0xD98A54, k=.05)], 260, None),
-    'griffeG': ([t([(.45, 1.0, .05), (.76, .86, .2), (.78, .74, .42)], [.17, .15, .16], F), e((.78, .7, .5), (.25, .13, .2), FS), *[t([(.78 + x, .68, .6), (.78 + x * 1.25, .6, .84), (.78 + x * 1.2, .46, 1.0)], [.065, .055, .012], 0xF3E6C8, k=.03) for x in (-.18, -.06, .06, .18)]], 440, None),
-    'griffeD': ([t([(-.45, 1.0, .05), (-.76, .86, .2), (-.78, .74, .42)], [.17, .15, .16], F), e((-.78, .7, .5), (.25, .13, .2), FS), *[t([(-.78 + x, .68, .6), (-.78 + x * 1.25, .6, .84), (-.78 + x * 1.2, .46, 1.0)], [.065, .055, .012], 0xF3E6C8, k=.03) for x in (-.18, -.06, .06, .18)]], 440, None),
-    'pieds': (deux(t([(.26, .32, 0), (.28, .1, .08)], [.17, .11], F), e((.29, .07, .18), (.14, .07, .2), 0xE89AA0)), 200, None),
+    'corps': ([e((0, .78, -.06), (.56, .7, .52), F), e((0, 1.36, .1), (.4, .36, .4), F, k=.2), e((0, .7, .22), (.42, .5, .36), FV), t([(0, 1.3, .4), (0, 1.24, .7)], [.2, .11], ROSE, k=.09), t([(0, .4, -.45), (0, .22, -.7), (0, .3, -.95)], [.13, .07, .02], ROSE),
+               e((0, 1.13, .5), (.11, .025, .12), GUEULE, k=.02, sub=True), *deux(e((.04, 1.25, .8), (.02, .022, .03), GUEULE, k=.01, sub=True), t([(.09, 1.5, .5), (.2, 1.53, .48), (.3, 1.46, .38)], [.03, .04, .025], F, k=.03),
+                                                                                e((.2, 1.42, .43), (.085, .085, .085), 0x1A1016, k=.01, sub=True), paupiere((.2, 1.42, .43), .085, F, .4, -.6, .35, .3, k=.015))], 1900),
+    'casque': ([e((0, 1.5, .02), (.47, .33, .47), FER), e((0, 1.3, .08), (.5, .2, .52), FER, k=.03, sub=True), t([(0, 1.7, .38), (0, 1.86, 0), (0, 1.66, -.38)], [.045, .085, .045], OSS, k=.03), *deux(t([(.3, 1.6, .28), (.34, 1.7, 0), (.3, 1.6, -.28)], [.03, .045, .03], FER, k=.03)),
+                t([(-.42, 1.47, .22), (0, 1.5, .5), (.42, 1.47, .22)], [.045, .05, .045], FER, k=.03),
+                *[t([(x, 1.76 - abs(x) * .45, z), (x * 1.2, 1.8 - abs(x) * .4 + h * .5, z - .05), (x * 1.5, 1.8 - abs(x) * .4 + h, z - .14)], [.065, .045, .005], OSS, k=.02) for x, z, h in ((0, .02, .32), (-.25, -.04, .24), (.25, -.04, .24))]], 1100),
+    'griffeG': (griffe_f(1), 1050), 'griffeD': (griffe_f(-1), 1050),
+    'pieds': (deux(t([(.26, .32, 0), (.28, .1, .08)], [.17, .1], F), e((.29, .07, .16), (.13, .065, .17), ROSE, k=.04), *[t([(.29 + a, .06, .3), (.29 + a * 1.2, .02, .4)], [.035, .006], OSS, k=.015) for a in (-.08, 0, .08)]), 600),
 }
+
+
+def m_fouisseur(k, P, N, W):
+    d = lisse(.2, .9, N[:, 1] - .7 * N[:, 2] + .3)
+    h, C_, g = poil(P, N, mele(W, FS, d * .55 * pres(W, F, 110, 60)), (0, -1, -.35), 58, .013)
+    m = nuage(P, 22, 3)
+    r, b, a = cellules(P, 26, d=2)
+    h, C_, g = finir(P, h, C_, g, [(pres(W, ROSE, 80, 40), np.sqrt(lisse(0, .4, b)) * .006, W * (.75 + .5 * m)[:, None], .7), (pres(W, FS, 40, 15) * ('griffe' in k), np.sqrt(lisse(0, .4, b)) * .008, W * (.8 + .7 * a)[:, None], .5)])
+    # le casque : du fer martelé, rouillé, fendu
+    r, b, a = cellules(P, 6.5, d=3)
+    r2, b2, _ = cellules(P, 24, d=1)
+    fente = lisse(.05, .0, b)
+    rouille = lisse(.42, .62, nuage(P, 7, 4))
+    Cf = mele(mele(np.outer(.75 + .5 * m, hexa(0x7A6E78)), 0xB8501E, rouille * .85) * (.8 + .4 * a)[:, None], 0x2A1420, fente * .8)
+    ho, Co = os_(P, W)
+    h, C_, g = finir(P, h, C_, g, [(pres(W, FER, 90, 40), -fente * .014 + r2 * .006 + rouille * m * .006, Cf, .95 - .75 * rouille), (pres(W, OSS, 70, 25), ho, Co, .75)])
+    h, C_, g = commun(P, W, h, C_, g)
+    return h, C_, g, np.zeros(len(P))
+
+
+MATIERES['fouisseur'] = m_fouisseur
 # ---- le volant : une raie des sables, un seul œil, qui rame dans l'air
-V, VV, VS = 0x7A55C7, 0x9FF0E4, 0x33206B
+V, VV, VS = 0x7A48D8, 0x9FF0E4, 0x2A1862
+YEUX['volant'] = [((0, 1.15, .52), .2, .45, -.6, 0, 0)]
+
+
+def aile(s):
+    return [t([(s * .26, 1.02, .12), (s * .72, 1.12, .02), (s * 1.28, 1.0, -.24)], [.12, .075, .012], V, k=.07), t([(s * .26, 1.0, -.12), (s * .62, 1.05, -.3), (s * .98, .96, -.56)], [.1, .06, .01], V, k=.07),
+            t([(s * .26, 1.0, -.02), (s * .7, 1.09, -.13), (s * 1.12, .99, -.4)], [.1, .055, .01], V, k=.07), t([(s * .24, .99, -.25), (s * .45, 1.0, -.45), (s * .6, .95, -.68)], [.08, .05, .01], V, k=.09)]
+
+
 BETES['volant'] = {
-    'corps': ([e((0, 1.0, .05), (.36, .27, .52), V), e((0, .9, .1), (.3, .2, .44), VV), e((0, 1.1, .36), (.28, .26, .26), V, k=.12), *deux(t([(.16, 1.02, .5), (.24, 1.0, .82), (.16, .96, 1.0)], [.09, .055, .02], VS, k=.06)),
-               e((0, .84, .5), (.2, .05, .2), 0x3A1040, k=.03, sub=True), t([(0, 1.0, -.4), (0, 1.02, -.8), (.04, 1.1, -1.2), (0, 1.3, -1.5)], [.13, .07, .045, .015], V)], 620, degrade(VS, 1.0, 1.4)),
-    'aileG': ([t([(.26, 1.02, .12), (.72, 1.12, .02), (1.24, 1.0, -.22)], [.13, .1, .015], V, k=.1), t([(.26, 1.0, -.12), (.62, 1.05, -.3), (.92, .98, -.52)], [.12, .08, .012], V, k=.16), t([(.3, 1.0, 0), (.8, 1.08, -.16)], [.12, .06], VV, k=.16)], 300, degrade(VS, 1.0, 1.15, .6)),
-    'aileD': ([t([(-.26, 1.02, .12), (-.72, 1.12, .02), (-1.24, 1.0, -.22)], [.13, .1, .015], V, k=.1), t([(-.26, 1.0, -.12), (-.62, 1.05, -.3), (-.92, .98, -.52)], [.12, .08, .012], V, k=.16), t([(-.3, 1.0, 0), (-.8, 1.08, -.16)], [.12, .06], VV, k=.16)], 300, degrade(VS, 1.0, 1.15, .6)),
-    'filaments': (deux(t([(.12, .8, .1), (.16, .5, .02), (.12, .26, -.1)], [.05, .035, .012], VV), t([(.2, .84, -.16), (.28, .58, -.26), (.22, .4, -.4)], [.045, .03, .01], VV)), 160, None),
+    'corps': ([e((0, 1.0, .05), (.36, .27, .52), V), e((0, .9, .1), (.3, .2, .44), VV), e((0, 1.1, .36), (.28, .26, .26), V, k=.12), *deux(t([(.16, 1.02, .5), (.24, 1.0, .82), (.16, .96, 1.0)], [.09, .055, .008], VS, k=.05), t([(.1, 1.24, .1), (.13, 1.2, -.2), (.08, 1.08, -.5)], [.035, .045, .02], V, k=.06), e((.27, .97, .32), (.02, .06, .015), GUEULE, k=.02, sub=True), e((.29, .97, .24), (.02, .055, .015), GUEULE, k=.02, sub=True)),
+               e((0, .84, .5), (.2, .05, .2), GUEULE, k=.025, sub=True), t([(0, 1.0, -.4), (0, 1.02, -.8), (.04, 1.1, -1.2), (0, 1.32, -1.52)], [.13, .07, .045, .012], V),
+               e((0, 1.15, .52), (.2, .2, .2), 0x1A1016, k=.01, sub=True), paupiere((0, 1.15, .52), .2, V, .45, -.6, 0, 0, k=.025)], 1900),
+    'aileG': (aile(1), 760), 'aileD': (aile(-1), 760),
+    'filaments': (deux(t([(.12, .8, .1), (.17, .62, .06), (.15, .42, .0), (.1, .22, -.1)], [.045, .03, .03, .006], VV), t([(.2, .84, -.16), (.28, .64, -.22), (.27, .46, -.34), (.2, .34, -.44)], [.04, .026, .026, .006], VV)), 460),
 }
+
+
+def m_volant(k, P, N, W):
+    m = nuage(P, 4, 3)
+    r2, b2, a2 = cellules(P, 40, d=1)
+    dos = lisse(-.1, .6, N[:, 1])
+    C_ = mele(W * (.8 + .5 * m)[:, None], VS, dos * lisse(.45, .6, nuage(P, 4.5, 3, 5)) * .8)
+    h = np.sqrt(lisse(0, .5, b2)) * .003 + m * .015
+    g = .5 + .4 * a2
+    # les membranes : des nervures ; partout sur le dos, des points et des lignes qui luisent
+    v = 1 - np.abs(2 * nuage(P * np.array([.6, 1, 1.6]), 9, 3, 3) - 1)
+    ve = lisse(.88, .96, v) * (1. if 'aile' in k else .35)
+    h = h + ve * .006
+    C_ = mele(C_, 0xC05AD8, ve * .6)
+    r, b, a = cellules(P, 13, d=4)
+    pt = lisse(.3, .18, r) * np.where(a > .55, 1, 0) * dos
+    x = np.abs(P[:, 0])
+    ligne = lisse(.018, .006, np.abs(x - .2 - .05 * np.sin(P[:, 2] * 14))) * dos * (k == 'corps') * lisse(.2, .0, P[:, 2])
+    lu = np.clip(pt + ligne, 0, 1)
+    C_ = mele(C_, 0x6CFFF0, lu)
+    ventre = pres(W, VV, 120, 60)
+    C_ = mele(C_, W * (.7 + .5 * nuage(P, 14))[:, None], ventre * (1 - lu) * .6)
+    lu = np.maximum(lu, .35 * ventre * (k == 'filaments'))
+    h, C_, g = commun(P, W, h, C_, g)
+    return h, C_, g, lu
+
+
+MATIERES['volant'] = m_volant
 # ---- la brute : un gorille de roche, minuscule tête, poings énormes
-S_, SV, SS = 0x7C8796, 0xE8A05C, 0x3B3F4F
+S_, SV, SS = 0x8A94A6, 0xD98A4A, 0x3E4256
+YEUX['brute'] = [((.135, 1.76, .78), .075, .3, -.6, .5, .1)]
 
 
 def bras(s):
-    return [e((s * .72, 1.72, .02), (.36, .36, .36), S_), t([(s * .82, 1.6, .04), (s * 1.06, 1.1, .12), (s * 1.02, .68, .3)], [.25, .2, .24], S_), e((s * 1.02, .42, .36), (.36, .34, .36), SS, k=.1),
-            *[e((s * 1.02 + x, .32, .64), (.1, .14, .1), SS, k=.03) for x in (-.21, 0, .21)]]
+    q = [e((s * .72, 1.72, .02), (.37, .36, .36), S_), e((s * .82, 1.92, -.02), (.3, .16, .3), SS, k=.05), t([(s * .84, 1.6, .04), (s * 1.06, 1.12, .12)], [.25, .17], S_), e((s * .96, 1.42, .16), (.2, .24, .18), S_, k=.06), t([(s * 1.06, 1.16, .1), (s * 1.02, .68, .3)], [.19, .27], S_, k=.05), e((s * 1.14, .92, .16), (.17, .24, .2), SS, k=.05),
+         e((s * 1.02, .45, .36), (.34, .3, .32), SS, k=.08)]
+    for i, x in enumerate((-.24, -.08, .08, .24)):
+        q += [e((s * 1.02 + x, .42, .62), (.09, .12, .11), SS, k=.025), e((s * 1.02 + x, .26, .58), (.082, .09, .12), SS, k=.025)]
+    return q + [t([(s * .74, .42, .5), (s * .82, .3, .66)], [.1, .075], SS, k=.03)]
+
+
+def jambe_b(s):
+    return [t([(s * .3, .8, 0), (s * .37, .5, .06)], [.28, .23], S_), t([(s * .37, .5, .05), (s * .36, .22, .0)], [.21, .2], S_, k=.05), e((s * .38, .5, .22), (.14, .13, .08), SS, k=.05), e((s * .37, .13, .08), (.24, .13, .28), SS, k=.06), *[e((s * .37 + a, .09, .34), (.09, .085, .1), SS, k=.025) for a in (-.15, 0, .15)]]
 
 
 BETES['brute'] = {
-    'corps': ([e((0, 1.55, -.06), (.72, .56, .5), S_), e((0, .98, 0), (.46, .42, .4), S_, k=.2), e((0, 1.3, .24), (.46, .46, .3), SV, k=.08), e((0, 1.92, -.3), (.6, .36, .4), SS, k=.12)], 620, degrade(SS, 1.5, 2.2, .8)),
-    'tete': ([e((0, 1.72, .54), (.3, .27, .28), S_), e((0, 1.86, .7), (.31, .09, .13), SS, k=.06), e((0, 1.56, .68), (.3, .15, .22), SV, k=.08), e((0, 1.66, .86), (.22, .035, .14), 0x3A1420, k=.02, sub=True)], 380, None),
-    'brasG': (bras(1), 520, None),
-    'brasD': (bras(-1), 520, None),
-    'jambeG': ([t([(.3, .8, 0), (.36, .3, .02)], [.27, .2], S_), e((.37, .12, .1), (.24, .13, .32), SS)], 180, None),
-    'jambeD': ([t([(-.3, .8, 0), (-.36, .3, .02)], [.27, .2], S_), e((-.37, .12, .1), (.24, .13, .32), SS)], 180, None),
+    'corps': ([e((0, 1.55, -.06), (.72, .56, .5), S_), e((0, .98, 0), (.46, .42, .4), S_, k=.2), *deux(e((.2, 1.5, .36), (.24, .2, .14), SV, k=.05)), *[x for y in (1.22, 1.04, .88) for x in deux(e((.13, y, .33), (.14, .095, .1), SV, k=.035))], e((0, 1.92, -.3), (.6, .36, .4), SS, k=.1), *deux(e((.42, 1.98, -.1), (.24, .18, .26), SS, k=.05), e((.3, 1.5, -.42), (.24, .34, .16), S_, k=.06)), e((0, .66, .1), (.3, .16, .3), SS, k=.06)], 1900),
+    'tete': ([e((0, 1.72, .54), (.3, .27, .28), S_), t([(-.27, 1.84, .7), (0, 1.86, .82), (.27, 1.84, .7)], [.075, .09, .075], SS, k=.04), e((0, 1.93, .52), (.13, .14, .26), SS, k=.06), e((0, 1.56, .68), (.3, .16, .24), SV, k=.07), e((0, 1.72, .87), (.09, .07, .07), S_, k=.04), *deux(e((.04, 1.71, .94), (.024, .02, .03), GUEULE, k=.012, sub=True), e((.28, 1.7, .5), (.05, .08, .06), SV, k=.03)),
+              e((0, 1.63, .88), (.23, .035, .16), GUEULE, k=.02, sub=True), *deux(e((.135, 1.76, .78), (.075, .075, .075), 0x1A1016, k=.01, sub=True), paupiere((.135, 1.76, .78), .075, S_, .3, -.6, .5, .1, k=.012))], 1500),
+    'brasG': (bras(1), 1300), 'brasD': (bras(-1), 1300), 'jambeG': (jambe_b(1), 460), 'jambeD': (jambe_b(-1), 460),
 }
+
+
+def m_brute(k, P, N, W):
+    # des plaques de roche fendues ; au fond des fentes, une lueur violette
+    r, b, a = cellules(P + .05 * (np.stack([nuage(P, 7, 2, q) for q in (0, 7, 13)], -1) - .5), 4.6, d=3)
+    m, f_ = nuage(P, 9, 4), nuage(P, 30, 3)
+    roc = np.maximum(pres(W, S_, 90, 40), pres(W, SS, 70, 30))
+    creux = lisse(.13, .0, b)
+    cr2 = lisse(.93, .985, 1 - np.abs(2 * nuage(P, 6, 3, 9) - 1))
+    h = (a - .5) * .03 * lisse(.04, .16, b) - creux * .03 + m * .02 + f_ * .006 - cr2 * .012
+    C_ = W * (.68 + .3 * m + .3 * f_)[:, None] * (.8 + .45 * a)[:, None]
+    lichen = lisse(.6, .68, nuage(P, 7, 3, 33)) * lisse(-.1, .5, N[:, 1])
+    C_ = mele(C_, 0xD99A3E, lichen * .55)
+    C_ = mele(C_, 0x1C1626, np.maximum(creux, cr2 * .8) * .9)
+    lu = lisse(.045, .0, b) * lisse(.45, .6, nuage(P, 2.5, 2, 50))
+    C_ = mele(C_, 0xB46BFF, lu)
+    g = .12 + .22 * f_
+    # le ventre et le museau : un cuir épais
+    h2, C2, g2, _ = cuir(P, N, W, 0x7A3E22, 9, 10)
+    h, C_, g = h * roc + h2 * (1 - roc), C2 * (1 - roc)[:, None] + C_ * roc[:, None], g * roc + g2 * (1 - roc)
+    h, C_, g = commun(P, W, h, C_, g)
+    return h, C_, g, lu * roc
+
+
+MATIERES['brute'] = m_brute
 # ---- le géant : une montagne cornue, une fournaise dans le ventre
-T_, TV, TS = 0x9E2F38, 0xE8794A, 0x35172B
+T_, TV, TS = 0xB02430, 0xE8794A, 0x35172B
+LAVE = 0xFF9A2E
+YEUX['geant'] = [((.18, 2.64, .82), .095, .3, -.6, .55, .15)]
 
 
 def brasg(s):
-    return [e((s * .92, 2.42, 0), (.4, .4, .4), T_), t([(s * 1.0, 2.3, 0), (s * 1.36, 1.6, .1), (s * 1.24, .95, .4)], [.29, .22, .26], T_), e((s * 1.22, .78, .48), (.3, .26, .3), TS),
-            *[t([(s * 1.22 + x, .68, .68), (s * 1.22 + x * 1.2, .46, .9)], [.1, .04], 0xF3E6C8, k=.04) for x in (-.2, 0, .2)]]
+    return [e((s * .92, 2.42, 0), (.42, .4, .4), T_), e((s * 1.0, 2.62, -.02), (.34, .2, .34), TS, k=.06), t([(s * 1.02, 2.3, 0), (s * 1.34, 1.66, .08)], [.29, .19], T_), e((s * 1.24, 2.02, .14), (.22, .3, .2), T_, k=.07), t([(s * 1.34, 1.7, .06), (s * 1.24, .98, .38)], [.21, .26], T_, k=.06), e((s * 1.42, 1.36, .14), (.17, .32, .2), TS, k=.07), e((s * 1.22, .8, .48), (.29, .22, .27), TS, k=.08),
+            *[x for i, a in enumerate((-.24, -.08, .08, .24)) for x in (t([(s * 1.22 + a, .74, .66), (s * 1.22 + a * 1.15, .58, .8)], [.1, .085], TS, k=.03), t([(s * 1.22 + a * 1.15, .56, .83), (s * 1.22 + a * 1.2, .42, .98), (s * 1.22 + a * 1.2, .26, 1.02)], [.07, .045, .005], OSS, k=.015))]]
+
+
+def jambe_g(s):
+    return [t([(s * .42, .95, 0), (s * .52, .6, .1)], [.4, .31], T_), t([(s * .52, .6, .08), (s * .52, .24, -.02)], [.28, .24], T_, k=.06), e((s * .54, .62, .34), (.17, .15, .1), TS, k=.05), e((s * .53, .14, .12), (.31, .15, .36), TS, k=.07),
+            *[t([(s * .53 + a, .12, .42), (s * .53 + a * 1.15, .07, .58), (s * .53 + a * 1.15, .01, .66)], [.09, .06, .006], OSS, k=.02) for a in (-.18, 0, .18)]]
 
 
 BETES['geant'] = {
-    'corps': ([e((0, 2.1, -.1), (.92, .74, .64), T_), e((0, 1.3, .02), (.8, .68, .66), T_, k=.25), e((0, 2.6, -.34), (.7, .4, .46), TS, k=.2), e((0, 1.36, .62), (.56, .34, .46), 0xFF9A2E, k=.07, sub=True), e((0, 1.86, .5), (.5, .14, .2), TV, k=.1), e((0, .86, .5), (.52, .16, .2), TV, k=.1),
-               t([(0, .95, -.5), (0, .6, -1.0), (0, .75, -1.5)], [.34, .2, .04], TS)], 1100, degrade(TS, 1.6, 2.9, .8)),
-    'tete': ([e((0, 2.62, .5), (.4, .36, .38), T_), e((0, 2.76, .74), (.42, .11, .16), TS, k=.07), t([(0, 2.5, .72), (0, 2.42, .96)], [.24, .19], TV, k=.1), e((0, 2.36, 1.0), (.26, .05, .2), 0x3A1010, k=.03, sub=True),
-              *deux(t([(.34, 2.84, .42), (.72, 3.04, .4), (.96, 3.4, .6), (.86, 3.72, .82)], [.16, .14, .09, .012], 0xEAD9B4, k=.05))], 720, None),
-    'brasG': (brasg(1), 520, None),
-    'brasD': (brasg(-1), 520, None),
-    'jambeG': ([t([(.42, .95, 0), (.52, .34, .04)], [.38, .27], T_), e((.53, .14, .16), (.32, .15, .42), TS)], 220, None),
-    'jambeD': ([t([(-.42, .95, 0), (-.52, .34, .04)], [.38, .27], T_), e((-.53, .14, .16), (.32, .15, .42), TS)], 220, None),
+    'corps': ([e((0, 2.1, -.1), (.92, .74, .64), T_), e((0, 1.3, .02), (.8, .68, .66), T_, k=.25), e((0, 2.6, -.34), (.7, .4, .46), TS, k=.18), *deux(e((.33, 2.18, .42), (.36, .26, .2), T_, k=.06), e((.62, 1.5, .3), (.16, .5, .3), T_, k=.09), e((.45, 1.9, -.55), (.32, .5, .2), T_, k=.08)),
+               e((0, 1.36, .62), (.56, .34, .5), LAVE, k=.05, sub=True), t([(-.6, 1.5, .42), (-.4, 1.74, .6), (0, 1.82, .68), (.4, 1.74, .6), (.6, 1.5, .42)], [.08, .1, .11, .1, .08], TV, k=.05), t([(-.6, 1.3, .42), (-.4, 1.0, .6), (0, .92, .68), (.4, 1.0, .6), (.6, 1.3, .42)], [.08, .1, .11, .1, .08], TV, k=.05),
+               t([(0, .95, -.5), (0, .6, -1.0), (0, .62, -1.35), (0, .85, -1.6)], [.34, .2, .12, .02], TS)], 2500),
+    'tete': ([e((0, 2.62, .5), (.4, .36, .38), T_), t([(-.36, 2.74, .7), (-.14, 2.73, .9), (0, 2.76, .93), (.14, 2.73, .9), (.36, 2.74, .7)], [.08, .1, .09, .1, .08], TS, k=.045), t([(0, 2.5, .72), (0, 2.44, .98)], [.24, .18], TV, k=.08), e((0, 2.55, 1.08), (.13, .07, .1), T_, k=.05), *deux(e((.07, 2.55, 1.15), (.032, .028, .05), GUEULE, k=.015, sub=True), e((.33, 2.52, .62), (.1, .16, .16), T_, k=.06)),
+              e((0, 2.38, 1.04), (.25, .055, .22), GUEULE, k=.025, sub=True), t([(-.12, 2.3, 1.06), (0, 2.24, 1.12), (.12, 2.3, 1.06)], [.05, .06, .05], TV, k=.04),
+              *deux(t([(.3, 2.84, .42), (.54, 2.95, .34), (.8, 3.1, .4), (.97, 3.38, .58), (.9, 3.62, .78), (.8, 3.74, .9)], [.17, .155, .125, .09, .05, .006], OSS, k=.04), e((.18, 2.64, .82), (.095, .095, .095), 0x1A1016, k=.01, sub=True), paupiere((.18, 2.64, .82), .095, T_, .3, -.6, .55, .15, k=.015))], 2100),
+    'brasG': (brasg(1), 1300), 'brasD': (brasg(-1), 1300), 'jambeG': (jambe_g(1), 560), 'jambeD': (jambe_g(-1), 560),
 }
 
 
-def ecrit(P):
+def m_geant(k, P, N, W):
+    h, C_, g, d = cuir(P, N, W, TS, .3, .9 if 'jambe' in k else 2.6, ec=5.5, grosse=.034)
+    # la lave sous la peau : des fissures qui rougeoient, plus vives près du ventre
+    v = 1 - np.abs(2 * nuage(P, 2.6, 4, 9) - 1)
+    pres_f = np.exp(-(np.linalg.norm(P - np.array([0, 1.45, .4]), axis=1) / .95) ** 2)
+    s = .975 - .05 * pres_f
+    fi = lisse(s, s + .018, v) * (1 - pres(W, OSS, 90, 50))
+    h = h - fi * .03
+    C_ = mele(C_, 0x2A0A10, lisse(s - .06, s, v) * .6 * (1 - pres(W, OSS, 90, 50)))
+    C_ = mele(C_, 0xFF8A1E, fi)
+    lu = fi
+    # la corne : des anneaux
+    ho, Co = os_(P, W)
+    L_ = np.linalg.norm(P - np.array([0, 2.84, .42]) * np.array([1, 1, 1]), axis=1)
+    an = .5 + .5 * np.sin(L_ * 62 + 4 * nuage(P, 6))
+    bout = lisse(.75, 1.15, L_) if k == 'tete' else np.zeros(len(P))
+    z = pres(W, OSS, 80, 30)
+    h, C_, g = finir(P, h, C_, g, [(z, ho + (an * .012 if k == 'tete' else 0), mele(Co * (.72 + .28 * an)[:, None], 0x2A1A1C, bout * .8), .7)])
+    r, b, a = cellules(P, 9, d=6)
+    f = pres(W, LAVE, 40, 18)
+    braise = lisse(.0, .35, b)
+    C2 = mele(np.outer(1.1 - .3 * r, hexa(0xFFC24A)), 0x5A1410, braise * .75)
+    h, C_, g = finir(P, h, C_, g, [(f, braise * .02, C2, .4)])
+    lu = np.maximum(lu, f * (1 - .8 * braise))
+    h, C_, g = commun(P, W, h, C_, g)
+    return h, C_, g, lu
+
+
+MATIERES['geant'] = m_geant
+
+
+# la planche des yeux : 4 × 2 cases ; iris (dedans, dehors), blanc de l'œil, pupille fendue ou ronde, lueur
+IRIS = [(0xFFE27A, 0xC2570E, 0xE9C9A0, .30, .55), (0xB8FBFF, 0x1A7FB0, 0xF3EADB, .22, .8), (0xFFD16A, 0xC0450A, 0x9FB07A, .2, .6), (0xD6F7FF, 0x2F86B8, 0xFFF1E6, 1, .3),
+        (0xFFB0B8, 0xA3122E, 0x3A2A34, 1, .7), (0xFFE9A0, 0xB8640A, 0xF6EBDD, 1, .5), (0xFFC46A, 0xA8480A, 0x5A5148, 1, .9), (0xFFF0A0, 0xE0500A, 0x40181A, .25, 1.)]
+
+
+def yeux(S=256):
+    import io
+    from PIL import Image
+    y, x = np.mgrid[0:S, 0:S].astype(float)
+    x, y = (x + .5) / S * 2 - 1, 1 - (y + .5) / S * 2
+    x, y = x / .94, y / .94
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    C, M = np.zeros((S * 2, S * 4, 3)), np.zeros((S * 2, S * 4, 3))
+    for n, (c1, c2, bl, fente, lu) in enumerate(IRIS):
+        P = np.stack([np.cos(a) * 3, np.sin(a) * 3, r * .35 + n], -1).reshape(-1, 3)
+        fib = nuage(P, 6, 4, n).reshape(S, S)
+        col = np.zeros((S, S, 3)) + hexa(bl)
+        veines = lisse(.52, .57, 1 - np.abs(2 * nuage(np.stack([x, y, r * 0 + n], -1).reshape(-1, 3), 5, 3).reshape(S, S) - 1) * 1.2) * lisse(.6, .95, r)
+        col = col * (1 - .5 * veines[..., None]) + hexa(0xB02A2A) * .5 * veines[..., None]
+        col *= (1 - .55 * lisse(.72, 1.0, r))[..., None]
+        ri = .66
+        u = np.clip(r / ri, 0, 1)
+        iris = hexa(c1) * (1 - u[..., None] ** 1.3) + hexa(c2) * u[..., None] ** 1.3
+        iris = iris * (.55 + .95 * fib)[..., None] * (1 - .85 * lisse(.86, 1.0, u))[..., None]
+        d = lisse(ri + .025, ri - .025, r)[..., None]
+        col = col * (1 - d) + iris * d
+        pup = lisse(1.08, .92, np.hypot(x / (.30 * fente), y / (.30 if fente == 1 else .52)))[..., None]
+        col = col * (1 - pup) + 8 * pup
+        i, j = (n // 4) * S, (n % 4) * S
+        C[i:i + S, j:j + S] = col
+        M[i:i + S, j:j + S, 0] = 255
+        M[i:i + S, j:j + S, 1] = (d * (1 - pup))[..., 0] * lu * 200
+
+    def im(A, t):
+        o = io.BytesIO()
+        Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)).resize(t, Image.LANCZOS).save(o, 'WEBP', quality=80, method=6)
+        return base64.b64encode(o.getvalue()).decode()
+    return dict(c=im(C, (1024, 512)), m=im(M, (512, 256)))
+
+
+def assembler():
     s = open(SORTIE, encoding='utf-8').read()
-    a, b = s.index('/*PEAUX*/'), s.index('/*FIN PEAUX*/')
+    m = re.search(r'/\*PEAUX\*/ const PEAUX = \{\n(.*?)\n\};\n/\*FIN PEAUX\*/', s, re.S)
+    P = json.loads('{' + re.sub(r'^  (\w+):', r'"\1":', m.group(1), flags=re.M) + '}')
+    for f in sorted(os.listdir(PEAUX)):
+        P[f[:-5]] = json.load(open(os.path.join(PEAUX, f)))
     L = ',\n'.join('  %s: %s' % (n, json.dumps(P[n], separators=(',', ':'))) for n in P)
-    open(SORTIE, 'w', encoding='utf-8').write(s[:a] + '/*PEAUX*/ const PEAUX = {\n' + L + '\n};\n' + s[b:])
+    open(SORTIE + '.neuf', 'w', encoding='utf-8').write(s[:m.start()] + '/*PEAUX*/ const PEAUX = {\n' + L + '\n};\n/*FIN PEAUX*/' + s[m.end():])
+    os.replace(SORTIE + '.neuf', SORTIE)
 
 
 if __name__ == '__main__':
-    s = open(SORTIE, encoding='utf-8').read()
-    m = re.search(r'/\*PEAUX\*/ const PEAUX = \{\n(.*?)\n\};\n/\*FIN PEAUX\*/', s, re.S)
-    P = json.loads('{' + re.sub(r'^  (\w+):', r'"\1":', m.group(1), flags=re.M) + '}') if m and m.group(1).strip() else {}
-    for n in sys.argv[1:] or BETES:
-        P[n] = {k: peau(*v) for k, v in BETES[n].items()}
-        print(n, sum(q['n'] for q in P[n].values()), 'triangles', flush=True)
-        ecrit(P)
+    A = [x for x in sys.argv[1:] if not x.isdigit()]
+    S = next((int(x) for x in sys.argv[1:] if x.isdigit()), 1024)
+    os.makedirs(PEAUX, exist_ok=True)
+    json.dump(yeux(), open(os.path.join(PEAUX, 'yeux.json'), 'w'))
+    for n in A or MATIERES:
+        r = cuire(n, BETES[n], MATIERES[n], S)
+        # chaque peau dans son fichier : plusieurs bêtes peuvent se cuire en même temps ; mars-betes.js les réunit (assembler)
+        json.dump(r, open(os.path.join(PEAUX, n + '.json'), 'w'), separators=(',', ':'))
+    assembler()

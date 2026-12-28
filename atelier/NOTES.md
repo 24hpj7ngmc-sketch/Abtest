@@ -1,16 +1,18 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans `docs/HISTORIQUE.md` : en tête, les versions V21.5 et plus anciennes et les notes « à savoir » par version, déplacées d'ici au ménage du 09/12 (V22.3) ; plus bas, l'ancien `NOTES.md` jusqu'à la V14.8. Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V26.6 (fichier `VERSION`). **Rappel du 15/12 : la règle x.9 → (x+1).0 n'avait pas été suivie de V22.10 à V22.27 (22.10 = 23.0 … 22.27 = 24.7) ; on reprend à V24.8.** **Numérotation (règle de Grand Dieu tout-puissant, 08/12)** : après x.9 vient (x+1).0 (19.9 → 20.0, puis 20.1… 20.9 → 21.0) ; la V19.22 prévue est sortie en V21.2 (19.10 = 20.0 … 19.21 = 21.1 ; publiée d'abord sous le numéro V21.6, corrigé à sa demande : « 21.2 »).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans `docs/HISTORIQUE.md` : en tête, les versions V21.5 et plus anciennes et les notes « à savoir » par version, déplacées d'ici au ménage du 09/12 (V22.3) ; plus bas, l'ancien `NOTES.md` jusqu'à la V14.8. Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V26.9 (fichier `VERSION`). **Rappel du 15/12 : la règle x.9 → (x+1).0 n'avait pas été suivie de V22.10 à V22.27 (22.10 = 23.0 … 22.27 = 24.7) ; on reprend à V24.8.** **Numérotation (règle de Grand Dieu tout-puissant, 08/12)** : après x.9 vient (x+1).0 (19.9 → 20.0, puis 20.1… 20.9 → 21.0) ; la V19.22 prévue est sortie en V21.2 (19.10 = 20.0 … 19.21 = 21.1 ; publiée d'abord sous le numéro V21.6, corrigé à sa demande : « 21.2 »).
 
 ## État d'aujourd'hui
 
-- **Versions** : île V26.8 (fichier `VERSION`), L'Île des Cinq V3.27, Dernier Toit V8.5, Premier jour sur Mars V1.4 (`jeux/mars/`). Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
+- **Versions** : île V26.9 (fichier `VERSION`), L'Île des Cinq V3.27, Dernier Toit V8.5, Premier jour sur Mars V1.5 (`jeux/mars/`). Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
 - **Deux sortes d'îles, deux codes qui vivent ensemble** : l'île d'essai de Grand Dieu tout-puissant (`ESSAI`, `PKS.on` au maximum) a les nouveautés (paliers 1 à 6 `lobby/paliers.js`, plan G `lobby/planG*.js` et ses coins à découvrir, la roue `commun/roue.js`, la charte du pivert `commun/charte.js`, Marteau et Pelle libres). Les vraies îles (les siennes et celles de ses potes) gardent l'ancien : barre en haut à droite, sélecteur d'armes, menus bleu nuit, plan `PLAN`/`planPlace`, chemins `roadPlan`. **Ce n'est pas du code mort.**
 - **Les géants** : les bâtiments montent jusqu'à 83 m (Hall des héros au niveau 6) ; le dragon (`lobby/dragon.js`) passe au-dessus de chaque toit (`drgToits`, `drgBas`).
 - **Multi** : potes sur des versions différentes : ne jamais changer les champs réseau (crew, salon), la sauvegarde ni les messages île ↔ jeux.
 - **Avant de pousser** : `python3 qualite/garde-fou.py` → « garde-fou : OK » ; séries : `python3 qualite/tests.py rapide|complete` (§ 4). L'environnement doit avoir `esbuild` dans `/opt/npm-tools` (sinon Dernier Toit sort non minifié et le garde-fou rate « collé dans le lobby »).
 
 ## Les dernières versions (les plus anciennes : `docs/HISTORIQUE.md`)
+
+V26.9 (28/12, « triple A ») : **Premier jour sur Mars V1.5** : les huit monstres ont une peau sculptée et cuite (couleur, relief, brillance, lueur). `gfx/kit.js` (trois copies identiques) accepte des pièces dépliées : `uv`, `col`, `tex` et `K.peau(nom,{c,r,m,…})` ; le Direct et le centre les montrent. Les images (2,8 Mo) sont dans `jeux/mars/peaux.js`, chargé à l'ouverture du mini-jeu : le lobby ne les porte pas.
 
 V26.8 (28/12, « le même, pixel par pixel ») : **Premier jour sur Mars V1.4** : le requin bleu du dessinateur (il nage sous le sable, l'aileron dehors) et le dragon de l'île réduit à 6 m (il tourne et crache du feu) ; modèles repris tels quels, préparés par un programme à part (`jeux/mars/src/atelier.js`, 3 s de calcul sans figer l'image). Pas vérifié : vrai iPhone.
 

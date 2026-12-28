@@ -1301,6 +1301,7 @@ function ajouterGroupe(g) {
     if (o.o === 'vm') g.vm = { id: o.id, i: o.i, d: o.d };
     if (o.o === 'dem') garderDemande(g, o);
     if (o.o === 'parts') poserParts(o.L);
+    if (o.o === 'tex') CH_PEAUX.set(o.nom, matierePeau(o));
     if (o.o === 'scene') {
       CH.scenes.set(o.id, o);
       // le mouvement que Claude vient d'écrire se joue aussitôt (le premier, s'il en a changé plusieurs)
@@ -1322,8 +1323,8 @@ function ajouterGroupe(g) {
     CH.P.push(p);
     // un bloc ne mélange pas les parts : chacune bouge seule
     p.pt = o.pt || 'body';
-    let b = CH.blocs.filter(b => b.pt === p.pt).pop();
-    if (!b || b.n + p.n > CH_BLOC) CH.blocs.push((b = { n: 0, P: [], mesh: null, forme: false, pt: p.pt }));
+    let b = CH.blocs.filter(b => b.pt === p.pt && b.tx === p.tx).pop();
+    if (!b || b.n + p.n > CH_BLOC) CH.blocs.push((b = { n: 0, P: [], mesh: null, forme: false, pt: p.pt, tx: p.tx }));
     p.de = b.n;
     p.bloc = b;
     b.n += p.n;
@@ -1381,18 +1382,56 @@ function lirePiece(o) {
         l = Math.hypot(som[s], som[s + 1], som[s + 2]) || 1;
       for (let e = 0; e < 3; e++) nor[t * 3 + e] = som[s + e] / l;
     }
-  return { n, pos, nor, col, min: [x0, y0, z0], max: [x0 + dx, y0 + dy, z0 + dz] };
+  let uv = null;
+  if (o.tx) {
+    const U = new Uint16Array(octetsB64(o.u).buffer);
+    uv = new Float32Array(n * 2);
+    for (let t = 0; t < n; t++) for (let e = 0; e < 2; e++) uv[t * 2 + e] = U[I[t] * 2 + e] / 65535;
+  }
+  return { n, pos, nor, col, uv, tx: o.tx || '', min: [x0, y0, z0], max: [x0 + dx, y0 + dy, z0 + dz] };
 }
 const viePiece = (p, k) => p.g0 <= k && k < p.g1;
 let CH_MAT = null;
-function meshChantier(pos, nor, col, idx) {
+// les peaux à images d'un modèle (couleur, relief dans le repère de la pièce, brillance et lueur) : la même matière que dans le jeu (matPeau, atelier/gfx/kit.js)
+const CH_PEAUX = new Map();
+function matierePeau(q) {
+  const im = u => {
+      const i = new Image(),
+        t = new THREE.Texture(i);
+      i.onload = () => {
+        t.needsUpdate = true;
+        DI.dirty = true;
+      };
+      i.src = u;
+      t.anisotropy = 4;
+      return t;
+    },
+    M = new THREE.MeshPhongMaterial({ map: im(q.c), specularMap: im(q.m), shininess: q.dur || 28, specular: q.spec || 0x8a8078 });
+  if (q.r) {
+    M.normalMap = im(q.r);
+    M.normalMapType = 1;
+  }
+  M.onBeforeCompile = s => {
+    s.uniforms.bord = { value: new THREE.Color(q.bord || 0xffb98a) };
+    s.fragmentShader =
+      'uniform vec3 bord;\n' +
+      s.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        'vec3 vP=normalize(vViewPosition);float cr=pow(1.-clamp(dot(normal,vP),0.,1.),3.5);totalEmissiveRadiance+=diffuseColor.rgb*texture2D(specularMap,vUv).g*1.5+bord*cr*(.10+.25*texture2D(specularMap,vUv).r)*(.55+.45*normal.y);'
+      );
+  };
+  M.customProgramCacheKey = () => 'peau';
+  return M;
+}
+function meshChantier(pos, nor, col, idx, uv, tx) {
   if (!CH_MAT) CH_MAT = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (uv) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   if (idx) g.setIndex(new THREE.BufferAttribute(idx, 1));
-  const m = new THREE.Mesh(g, CH_MAT);
+  const m = new THREE.Mesh(g, (uv && CH_PEAUX.get(tx)) || CH_MAT);
   m.castShadow = m.receiveShadow = true;
   // la boîte change à chaque pièce : on ne trie pas par le champ de vue
   m.frustumCulled = false;
@@ -1407,13 +1446,15 @@ function formerBloc(b) {
     }
     const pos = new Float32Array(b.n * 3),
       nor = new Float32Array(b.n * 3),
-      col = new Float32Array(b.n * 3);
+      col = new Float32Array(b.n * 3),
+      uv = b.tx ? new Float32Array(b.n * 2) : null;
     for (const p of b.P) {
       pos.set(p.pos, p.de * 3);
       nor.set(p.nor, p.de * 3);
       col.set(p.col, p.de * 3);
+      if (uv) uv.set(p.uv, p.de * 2);
     }
-    b.mesh = meshChantier(pos, nor, col, new Uint32Array(b.n));
+    b.mesh = meshChantier(pos, nor, col, new Uint32Array(b.n), uv, b.tx);
     partChantier(b.pt).dedans.add(b.mesh);
     b.forme = true;
   }
@@ -1569,7 +1610,7 @@ function monterGroupe(g, d) {
       }
       o.sort((x, y) => h[x] - h[y]);
       for (let i = 0; i < N; i++) for (let j = 0; j < 3; j++) ix[i * 3 + j] = o[i] * 3 + j;
-      const m = meshChantier(p.pos, p.nor, p.col, ix);
+      const m = meshChantier(p.pos, p.nor, p.col, ix, p.uv, p.tx);
       m.material = neuf ? CH_VIF : CH_ROUGE;
       m.geometry.index.count = neuf ? 0 : p.n;
       m.visible = !neuf;
@@ -4513,7 +4554,7 @@ garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version
-const VERSION = 'cdcfabb53b8b';
+const VERSION = '619a76254dbb';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || DEM.s || MEM.el) return;
   try {

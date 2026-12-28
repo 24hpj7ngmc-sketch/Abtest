@@ -3,7 +3,7 @@
 Les modules communs et les modèles sont lus à leur ORIGINAL (atelier/, jeux/ile, jeux/dt, dessin/modeles) : ce jeu n'en garde aucune copie.
   →  jeux/mars/index.html (la page seule, en ligne : /Abtest/jeux/mars/), construit/test.html (three.js local, pour les tests), construit/mars-pour-lobby.js, recopié dans atelier/mars/ (collé dans l'île par sa fiche atelier/jeux/mars.js)
 """
-import glob, json, os, re, shutil, subprocess, sys
+import hashlib, glob, json, os, re, shutil, subprocess, sys
 
 D = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(os.path.dirname(D))
@@ -23,6 +23,11 @@ if ESB:
 js.append('const ATELIER_SRC=' + json.dumps(lourd, ensure_ascii=False) + ';')
 for p in MODELES + COMMUNS + JEU:
     s = lire(p)
+    if p.endswith('mars-betes.js'):
+        # les peaux (2,5 Mo d'images) partent dans leur fichier, chargé à l'ouverture du jeu : le lobby ne les porte pas
+        a, b = s.split('/*PEAUX*/')[0], s.split('/*FIN PEAUX*/')
+        peaux = 'window.MARS_PEAUX=' + b[0].split('const PEAUX = ', 1)[1].strip().rstrip(';') + ';'
+        s = a + 'const PEAUX=window.MARS_PEAUX||{};' + b[1]
     if p.endswith('shared.js'):
         s = s.replace('var SH=', 'const SH=', 1)
     js.append(s)
@@ -40,10 +45,13 @@ js = js.replace('</script', '<\\/script')
 v = lire('jeux/mars/VERSION').strip()
 page = ENV + lire('jeux/mars/src/page.html').replace('/*@STYLE@*/', lire('jeux/mars/src/style.css')).replace('/*@JS@*/', js) + '</body></html>'
 page = page.replace('@VERSION@', v)
+open(D + '/peaux.js', 'w', encoding='utf8').write(peaux)
+h = hashlib.sha1(peaux.encode()).hexdigest()[:8]
+ici = lambda ou: page.replace('@PEAUX@', ou + 'peaux.js?v=' + h)
 os.makedirs(D + '/construit', exist_ok=True)
-open(D + '/index.html', 'w', encoding='utf8').write(page)
-open(D + '/construit/test.html', 'w', encoding='utf8').write(re.sub(r'https://cdnjs[^"]*three\.min\.js', 'three.min.js', page))
-s = json.dumps(page, ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+open(D + '/index.html', 'w', encoding='utf8').write(ici(''))
+open(D + '/construit/test.html', 'w', encoding='utf8').write(re.sub(r'https://cdnjs[^"]*three\.min\.js', 'three.min.js', ici('../').replace('peaux.js?v=' + h, 'peaux.js')))
+s = json.dumps(ici('jeux/mars/'), ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
 pont = lire('jeux/mars/src/pont-lobby.js')
 for a, val in (("/*@MARS_VERSION@*/ ''", json.dumps('V' + v)), ("/*@MARS_PAGE@*/ ''", s)):
     assert pont.count(a) == 1, a

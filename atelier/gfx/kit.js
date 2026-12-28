@@ -109,30 +109,41 @@ function make(seed=1){const items=[],stack=[ID];let cur=ID;const rnd=rng(seed);
     bake(bo={}){return bake(items,bo,seed);}};
   return B;}
 function bake(items,bo,seed){const J=bo.jit===undefined?.05:bo.jit,gr=bo.ground||0,gh=bo.groundH||.9,og=bo.origin||[0,0,0],rnd=rng(seed*7+3),ch={},mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];let total=0;
-  const remap=bo.map||{};for(const it of items){const o=it.o,m=it.m,sv=it.shape.v,sn=it.shape.n,k0=o.ch||'m',key=remap[k0]||k0,flat=o.flat!==false||!sn,flip=det(m)<0,c1=rgb(o.c===undefined?0xffffff:o.c),c2=o.c2===undefined?null:rgb(o.c2),jit=o.jit===undefined?J:o.jit,ao=o.ao||0;
-    const C=ch[key]||(ch[key]={p:[],n:[],c:[]}),jm=new Map();let y0=1e9,y1=-1e9;if(c2||ao)for(let i=1;i<sv.length;i+=3){if(sv[i]<y0)y0=sv[i];if(sv[i]>y1)y1=sv[i];}
+  const remap=bo.map||{};for(const it of items){const o=it.o,m=it.m,sv=it.shape.v,sn=it.shape.n,k0=o.ch||'m',key=it.shape.tex?'p:'+it.shape.tex:remap[k0]||k0,su=it.shape.uv,sc=it.shape.col,flat=o.flat!==false||!sn,flip=det(m)<0,c1=rgb(o.c===undefined?0xffffff:o.c),c2=o.c2===undefined?null:rgb(o.c2),jit=o.jit===undefined?J:o.jit,ao=o.ao||0;
+    const C=ch[key]||(ch[key]=su?{p:[],n:[],c:[],u:[]}:{p:[],n:[],c:[]}),jm=new Map();let y0=1e9,y1=-1e9;if(c2||ao)for(let i=1;i<sv.length;i+=3){if(sv[i]<y0)y0=sv[i];if(sv[i]>y1)y1=sv[i];}
     // matrice des normales : cofacteurs de la partie 3x3 (inverse transposée à un facteur près)
     const k=[m[5]*m[10]-m[6]*m[9],m[6]*m[8]-m[4]*m[10],m[4]*m[9]-m[5]*m[8],m[2]*m[9]-m[1]*m[10],m[0]*m[10]-m[2]*m[8],m[1]*m[8]-m[0]*m[9],m[1]*m[6]-m[2]*m[5],m[2]*m[4]-m[0]*m[6],m[0]*m[5]-m[1]*m[4]],sg=flip?-1:1;
-    for(let t=0;t<sv.length;t+=9){const P=[],Nn=[],Cc=[];
+    for(let t=0;t<sv.length;t+=9){const P=[],Nn=[],Cc=[],Uu=[];
       for(let q=0;q<3;q++){const i=t+q*3,x=sv[i],y=sv[i+1],z=sv[i+2],X=m[0]*x+m[1]*y+m[2]*z+m[3],Y=m[4]*x+m[5]*y+m[6]*z+m[7],Z=m[8]*x+m[9]*y+m[10]*z+m[11];P.push([X,Y,Z]);
         if(!flat){const a=sn[i],b=sn[i+1],c=sn[i+2];let nx=(k[0]*a+k[1]*b+k[2]*c)*sg,ny=(k[3]*a+k[4]*b+k[5]*c)*sg,nz=(k[6]*a+k[7]*b+k[8]*c)*sg;const l=Math.hypot(nx,ny,nz)||1;Nn.push([nx/l,ny/l,nz/l]);}
         let col=c1;if(c2){const u=y1>y0?(y-y0)/(y1-y0):0;col=[c1[0]+(c2[0]-c1[0])*u,c1[1]+(c2[1]-c1[1])*u,c1[2]+(c2[2]-c1[2])*u];}
-        let f=1;if(ao){const u=y1>y0?(y-y0)/(y1-y0):1;f*=1-ao*(1-u);}if(gr){const u=Math.max(0,Math.min(1,Y/gh));f*=1-gr*(1-u)*(1-u);}Cc.push([col[0]*f,col[1]*f,col[2]*f]);
+        if(sc)col=[sc[i],sc[i+1],sc[i+2]];if(su)Uu.push(su[i/3*2],su[i/3*2+1]);let f=1;if(ao){const u=y1>y0?(y-y0)/(y1-y0):1;f*=1-ao*(1-u);}if(gr){const u=Math.max(0,Math.min(1,Y/gh));f*=1-gr*(1-u)*(1-u);}Cc.push([col[0]*f,col[1]*f,col[2]*f]);
         if(X<mn[0])mn[0]=X;if(Y<mn[1])mn[1]=Y;if(Z<mn[2])mn[2]=Z;if(X>mx[0])mx[0]=X;if(Y>mx[1])mx[1]=Y;if(Z>mx[2])mx[2]=Z;}
-      if(flip){let tmp=P[1];P[1]=P[2];P[2]=tmp;tmp=Cc[1];Cc[1]=Cc[2];Cc[2]=tmp;if(!flat){tmp=Nn[1];Nn[1]=Nn[2];Nn[2]=tmp;}}
-      const ux=P[1][0]-P[0][0],uy=P[1][1]-P[0][1],uz=P[1][2]-P[0][2],vx=P[2][0]-P[0][0],vy=P[2][1]-P[0][1],vz=P[2][2]-P[0][2];let fx=uy*vz-uz*vy,fy=uz*vx-ux*vz,fz=ux*vy-uy*vx;const fl=Math.hypot(fx,fy,fz);if(fl<1e-12)continue;fx/=fl;fy/=fl;fz/=fl;
+      if(flip){let tmp=P[1];P[1]=P[2];P[2]=tmp;tmp=Cc[1];Cc[1]=Cc[2];Cc[2]=tmp;if(!flat){tmp=Nn[1];Nn[1]=Nn[2];Nn[2]=tmp;}if(su)Uu.push(...Uu.splice(2,2));}
+      const ux=P[1][0]-P[0][0],uy=P[1][1]-P[0][1],uz=P[1][2]-P[0][2],vx=P[2][0]-P[0][0],vy=P[2][1]-P[0][1],vz=P[2][2]-P[0][2];let fx=uy*vz-uz*vy,fy=uz*vx-ux*vz,fz=ux*vy-uy*vx;const fl=Math.hypot(fx,fy,fz);if(fl<1e-12)continue;fx/=fl;fy/=fl;fz/=fl;if(su)C.u.push(...Uu);
       let jf=1;if(jit){const jk=Math.round(fx*40)+','+Math.round(fy*40)+','+Math.round(fz*40)+','+Math.round((fx*P[0][0]+fy*P[0][1]+fz*P[0][2])*200);jf=jm.get(jk);if(jf===undefined){jf=1+(rnd()*2-1)*jit;jm.set(jk,jf);}}
       for(let q=0;q<3;q++){C.p.push(P[q][0]-og[0],P[q][1]-og[1],P[q][2]-og[2]);if(flat)C.n.push(fx,fy,fz);else C.n.push(Nn[q][0],Nn[q][1],Nn[q][2]);C.c.push(Math.min(1,Cc[q][0]*jf),Math.min(1,Cc[q][1]*jf),Math.min(1,Cc[q][2]*jf));}total++;}}
-  const out={tris:total,min:mn,max:mx,ch:{}};for(const key in ch)out.ch[key]={p:new Float32Array(ch[key].p),n:new Float32Array(ch[key].n),c:new Float32Array(ch[key].c)};return out;}
+  const out={tris:total,min:mn,max:mx,ch:{}};for(const key in ch)out.ch[key]={p:new Float32Array(ch[key].p),n:new Float32Array(ch[key].n),c:new Float32Array(ch[key].c),...(ch[key].u?{u:new Float32Array(ch[key].u)}:{})};return out;}
 // ---------------------------------------------------------------- passage à three.js
 let T3=null,MAT=null;
 function init(THREE,o={}){T3=THREE;MAT={m:new THREE.MeshLambertMaterial({vertexColors:true}),s:new THREE.MeshPhongMaterial({vertexColors:true,shininess:55,specular:0x9aa7b4}),
   g:new THREE.MeshBasicMaterial({vertexColors:true}),x:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false})};return MAT;}
-function geo(c){const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(c.p,3));g.setAttribute('normal',new T3.BufferAttribute(c.n,3));g.setAttribute('color',new T3.BufferAttribute(c.c,3));return g;}
+function geo(c){const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(c.p,3));g.setAttribute('normal',new T3.BufferAttribute(c.n,3));g.setAttribute('color',new T3.BufferAttribute(c.c,3));if(c.u)g.setAttribute('uv',new T3.BufferAttribute(c.u,2));return g;}
+// Une peau (28/12) : trois images en « data: » cuites par Blender (jeux/mars/outils/sculpte.py) : c couleur, r relief dans le repère de la pièce (sans elle : lisse),
+// m brillance (rouge) et lueur (vert). Une forme {v,n,uv,col,tex:'nom'} va dans le canal « p:nom » ; col : sa couleur par sommet, pour ce qui dessine sans image.
+// bord : la lumière qui accroche le contour ; dur : la finesse du reflet. La peau ne se tourne pas dans sa pièce (le relief est dans le repère de la pièce).
+const PEAUX={},MATP={};
+function peau(nom,o){if(!PEAUX[nom])PEAUX[nom]=o;return nom;}
+function matPeau(k){const nom=k.slice(2),q=PEAUX[nom];if(k.slice(0,2)!=='p:'||!q)return MAT.m;if(MATP[k])return MATP[k];
+  const im=u=>{const i=new Image(),t=new T3.Texture(i);i.onload=()=>{t.needsUpdate=true;};i.src=u;t.anisotropy=4;return t;},M=new T3.MeshPhongMaterial({map:im(q.c),specularMap:im(q.m),shininess:q.dur||28,specular:q.spec||0x625c56});
+  if(q.r){M.normalMap=im(q.r);M.normalMapType=1;}
+  M.onBeforeCompile=s=>{s.uniforms.bord={value:new T3.Color(q.bord||0xffb98a)};s.fragmentShader='uniform vec3 bord;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',
+    'vec3 vP=normalize(vViewPosition);float cr=pow(1.-clamp(dot(normal,vP),0.,1.),3.5);totalEmissiveRadiance+=diffuseColor.rgb*texture2D(specularMap,vUv).g*1.5+bord*cr*(.10+.25*texture2D(specularMap,vUv).r)*(.55+.45*normal.y);');};
+  M.customProgramCacheKey=()=>'peau';return MATP[k]=M;}
 // transforme un résultat de cuisson en géométries three (une par canal). À garder en cache : une géométrie sert à autant d'objets qu'on veut
 function geos(baked){const o={};for(const k in baked.ch)o[k]=geo(baked.ch[k]);return o;}
 // crée l'objet affichable : un Group avec un Mesh par canal. o.cast / o.recv : ombres portées / reçues. o.mats : matières de remplacement par canal
-function obj(gs,o={}){const g=new T3.Group();g.userData.meshes=[];for(const k in gs){const me=new T3.Mesh(gs[k],(o.mats&&o.mats[k])||MAT[k]);me.userData.ch=k;if(k==='m'||k==='s'){me.castShadow=o.cast!==false;me.receiveShadow=o.recv!==false;}g.add(me);g.userData.meshes.push(me);}return g;}
+function obj(gs,o={}){const g=new T3.Group();g.userData.meshes=[];for(const k in gs){const me=new T3.Mesh(gs[k],(o.mats&&o.mats[k])||MAT[k]||matPeau(k));me.userData.ch=k;if(k==='m'||k==='s'||k[1]===':'){me.castShadow=o.cast!==false;me.receiveShadow=o.recv!==false;}g.add(me);g.userData.meshes.push(me);}return g;}
 // ---------------------------------------------------------------- modèles articulés
 // Une « recette » = {parts:[{name, b:constructeur, parent:'nom', pivot:[x,y,z], anim:[…]}], …infos libres}. Tout est modelé dans le repère du modèle,
 // au repos ; `pivot` est le point (dans ce même repère) autour duquel la pièce tourne. Un simple constructeur vaut une recette à une seule pièce.
@@ -158,6 +169,6 @@ const PAL={stone:0x8a9099,stoneL:0xa9aeb5,stoneD:0x636a73,stoneDD:0x474d55,moss:
   bone:0xe9e2cc,boneD:0xb9ae90,white:0xf4f1e8,black:0x1c2127,cloth:0xd9503f,clothD:0x9a2f2a,cream:0xf3e6c8,purple:0x6a4fb3,purpleD:0x3b2a6b,skin:0xe8b98a,
   leaf:0x4f9a4c,leafL:0x6fbd5d,leafD:0x2f7d45,pine:0x2f7d45,pineL:0x48a25a,pineD:0x215c35,grass:0x5d9a4c,grassL:0x74b05c,
   crystal:0x7ff3ff,crystalD:0x1fa6c0,rune:0x9ff6ff,portal:0x8a5cff,portalD:0x4b2d7a,lava:0xff7a2e,ice:0xcfeeff};
-return{TAU,rgb,mix,shade,hex,rng,hash3,trs,mul,box,cyl,cone,sph,dome,ico,oct,dod,tet,rock,torus,lathe,prism,curve,tube,face,make,bake,init,geo,geos,obj,prep,inst,pose,EL,PAL,get MAT(){return MAT;}};
+return{TAU,rgb,mix,shade,hex,rng,hash3,trs,mul,box,cyl,cone,sph,dome,ico,oct,dod,tet,rock,torus,lathe,prism,curve,tube,face,make,bake,init,peau,matPeau,PEAUX,geo,geos,obj,prep,inst,pose,EL,PAL,get MAT(){return MAT;}};
 })();
 if(typeof module!=='undefined')module.exports=K;
