@@ -65,7 +65,7 @@ function sourceChantier() {
     const base = new URL(r.slice(8).replace(/\/*$/, '/'), location.href);
     if (base.origin !== location.origin) return null;
     const lire = async f => {
-      const x = await fetch(base + f + '?t=' + Date.now(), { cache: 'no-store', signal: delaiMax(8000) });
+      const x = await chercher(base + f + '?t=' + Date.now(), { cache: 'no-store' });
       if (x.status === 404) return null;
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return x.json();
@@ -84,14 +84,14 @@ function sourceChantier() {
     champs = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, val(v)]));
   return {
     fiche: async () => {
-      const x = await fetch(doc, { cache: 'no-store', signal: delaiMax(8000) });
+      const x = await chercher(doc, { cache: 'no-store' });
       if (x.status === 404) return null;
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return champs(await x.json());
     },
     // la mémoire du projet (5-suivi.js), un seul document
     memoire: async () => {
-      const x = await fetch(doc + '/memoire/tout', { cache: 'no-store', signal: delaiMax(8000) });
+      const x = await chercher(doc + '/memoire/tout', { cache: 'no-store' });
       return x.ok ? champs(await x.json()) : null;
     },
     // les fiches de tous les chantiers (direct4) : celles qui ont bougé depuis
@@ -102,7 +102,7 @@ function sourceChantier() {
         limit: 40
       };
       if (depuis) q.where = { fieldFilter: { field: { fieldPath: 'heure' }, op: 'GREATER_THAN', value: { stringValue: depuis } } };
-      const x = await fetch(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }), signal: delaiMax(45000) });
+      const x = await chercher(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return (await x.json()).filter(r => r.document).map(r => champs(r.document));
     },
@@ -113,11 +113,21 @@ function sourceChantier() {
         orderBy: [{ field: { fieldPath: 'n' } }],
         limit: 20
       };
-      const x = await fetch(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }), signal: delaiMax(45000) });
+      const x = await chercher(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return (await x.json()).filter(r => r.document).map(r => champs(r.document));
     }
   };
+}
+// une lecture qui ne répond pas est coupée (12 s ; 40 s pour les gros envois) et refaite : une coupure de réseau ne fige jamais le Direct
+function chercher(url, o) {
+  const c = new AbortController(),
+    t = setTimeout(() => c.abort(), o.method ? 40000 : 12000);
+  return fetch(url, { ...o, signal: c.signal }).then(async r => {
+    const texte = await r.text();
+    clearTimeout(t);
+    return { ok: r.ok, status: r.status, json: async () => JSON.parse(texte), text: async () => texte };
+  });
 }
 // une boucle simple : trois fois plus vite que Uint8Array.from sur un film
 function octetsB64(b) {
@@ -133,11 +143,6 @@ async function ouvrirLot(d) {
 // la connexion se surveille toute seule (28/12, « que ça n'arrive jamais ») : aucune demande ne reste sans réponse, et un raté se retente vite,
 // puis toutes les 10 secondes au plus. Au bout de 3 secondes sans succès, le triangle jaune ; il part dès que ça remarche.
 const PANNE = { rates: 0, depuis: 0, attente: 0 };
-function delaiMax(ms) {
-  const c = new AbortController();
-  setTimeout(() => c.abort(), ms);
-  return c.signal;
-}
 function connexion(ok) {
   if (ok) return void Object.assign(PANNE, { rates: 0, depuis: 0, attente: 0 });
   PANNE.depuis = PANNE.depuis || Date.now();
@@ -779,7 +784,7 @@ function bullesChantier() {
         return n === 'note' ? { x: E.d - w - 10, y: E.h + 10, w, h: 62 } : { x: E.d - w - 10, y: E.o - 128, w, h: 118 };
       }
       const w = E.d - E.g - 20;
-      return n === 'note' ? { x: E.g + 10, y: E.o - 91, w, h: 83 } : { x: E.g + 10, y: E.h + 66, w, h: 134 };
+      return n === 'note' ? { x: E.g + 10, y: E.o - 91, w, h: 83 } : { x: E.g + 10, y: E.h + 104, w, h: 134 };
     },
     borne = (x, a, b) => Math.round(Math.max(a, Math.min(b, x))),
     placer = () => {

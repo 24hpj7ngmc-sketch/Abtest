@@ -9,7 +9,7 @@ const fs = require('fs'),
   [, , fichier, cle, niveau = '1'] = process.argv,
   G = path.join(__dirname, '../atelier/gfx'),
   lire = f => fs.readFileSync(f, 'utf8'),
-  cx = vm.createContext({ console: { log() {}, warn() {}, error() {} } });
+  cx = vm.createContext({ atob, btoa, TextDecoder, TextEncoder, console: { log() {}, warn() {}, error() {} } });
 vm.runInContext(lire(G + '/kit.js') + '\nvar MODELS={};\n', cx);
 for (const n of ['shared', 'cel-commun', 'cel-prat', 'cel-hall']) {
   const f = path.join(G, 'models', n + '.js');

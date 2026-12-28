@@ -36,6 +36,27 @@ def lignes_changees(avant, apres):
     return {'m': f(M[:12]), 'x': f(X[:240]), 'n': n}
 
 
+def version():
+    # la date des outils du Direct : corrigés pendant un chantier, ils servent aussitôt
+    try:
+        return max(os.stat(os.path.join(ICI, x)).st_mtime_ns for x in ('direct_guetteur.py', 'direct_blender.py', 'direct_modele.js'))
+    except OSError:
+        return 0
+
+
+def lire_modele(f, cle, niveau):
+    # les pièces du modèle, ou pourquoi il ne se lit pas (jamais d'arrêt du guetteur)
+    try:
+        r = subprocess.run(['nice', '-n', '10', 'node', os.path.join(ICI, 'direct_modele.js'), f, cle, str(niveau)], capture_output=True, timeout=60)
+        if r.returncode:
+            E = r.stderr.decode(errors='replace').split('\n')
+            return None, (next((l for l in E if 'Error' in l), '') or E[0] or 'arrêt')[:200]
+        P = json.loads(r.stdout)
+        return (P, None) if any(p['ops'] for p in P if not p.get('muet')) else (None, 'aucune pièce dans « %s »' % cle)
+    except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as e:
+        return None, (type(e).__name__ + ' ' + str(e))[:200]
+
+
 def guetter(sac, dossier):
     etat, fin = os.path.join(sac, 'modele.json'), time.time() + 3 * 3600
     with open(os.path.join(sac, 'modele.verrou'), 'w') as v:
@@ -43,25 +64,33 @@ def guetter(sac, dossier):
             fcntl.flock(v, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             return  # il guette déjà
-        texte, illisible = None, 0
+        texte, ne, bat, illisible = None, version(), 0, 0
         while time.time() < fin:
+            if time.time() - bat > 5:
+                # toutes les 5 s : il dit qu'il est là, relance l'envoi s'il reste quelque chose, et repart à neuf si ses outils ont changé
+                bat = time.time()
+                with open(os.path.join(sac, 'modele.vie'), 'w') as x:
+                    x.write(str(bat))
+                if version() != ne:
+                    os.execv(sys.executable, [sys.executable, os.path.abspath(__file__), sac] + ([dossier] if dossier else []))
+                if os.path.getsize(os.path.join(sac, 'lignes')) > lire_json(os.path.join(sac, 'poste.json'), {}).get('de', 0):
+                    lancer_facteur(sac, {'dossier': dossier})
             m = lire_json(etat, {})
             if m.get('fini'):
                 return
-            f = m['fichier']
+            f = m.get('fichier')
             try:
-                vu = [os.stat(f).st_mtime_ns, m['niveau']]
-            except OSError:
-                vu = m.get('fait')
-            if m.get('fait') == vu:
-                # illisible depuis dix secondes : plus une retouche en cours, une vraie panne
-                if illisible and time.time() - illisible > 10:
-                    dire_panne(sac, dossier, True)
-                time.sleep(0.5 if illisible else 0.15)
+                vu = [os.stat(f).st_mtime_ns, m['niveau'], m['cle'], ne]
+                if m.get('fait') == vu and not (m.get('panne') and time.time() - m['panne'][0] > 10):
+                    time.sleep(0.15)
+                    continue
+                with open(f, encoding='utf-8') as x:
+                    neuf = x.read()
+            except (OSError, TypeError, KeyError, UnicodeDecodeError):
+                time.sleep(0.3)  # le fichier est en train d'être remplacé
                 continue
-            fin = time.time() + 3 * 3600
-            with open(f, encoding='utf-8') as x:
-                neuf = x.read()
+            if m.get('fait') != vu:
+                fin = time.time() + 3 * 3600
             # les phrases nouvelles d'abord : on lit ce qu'il fait et pourquoi, puis on le voit
             dites = re.findall(r'^\s*//: *(.+)$', texte or '', re.M)
             for p in re.findall(r'^\s*//: *(.+)$', neuf, re.M):
@@ -76,20 +105,24 @@ def guetter(sac, dossier):
                 ajouter_ligne(sac, 'G', {'t': maintenant(), 'a': dict(c, s=os.path.basename(f)), 'o': []})
             texte = neuf
             lancer_facteur(sac, {'dossier': dossier})  # les phrases et les lignes partent sans attendre la 3D
-            r = subprocess.run(['nice', '-n', '10', 'node', os.path.join(ICI, 'direct_modele.js'), f, m['cle'], str(m['niveau'])], capture_output=True, timeout=60)
+            pieces, panne = lire_modele(f, m['cle'], m['niveau'])
             m = lire_json(etat, m)
             m['fait'] = vu
-            if r.returncode:
-                # le fichier est au milieu d'une retouche : on garde la 3D d'avant
-                print('Direct : modèle illisible pour l’instant (%s)' % r.stderr.decode() and next((l for l in r.stderr.decode().split('\n') if 'Error' in l), '')[:200], flush=True)
+            if panne:
+                # souvent un fichier au milieu d'une retouche : on garde la 3D d'avant et on réessaie ; direct_blender.py et chantier.py le disent à Claude
+                print('Direct : modèle illisible pour l’instant (%s)' % panne, flush=True)
+                m['panne'] = [time.time(), panne]
                 ecrire_json(etat, m)
-                lancer_facteur(sac, {'dossier': dossier})
+                # illisible au deuxième essai, dix secondes plus tard : plus une retouche en cours, le triangle jaune s'allume
                 illisible = illisible or time.time()
+                if time.time() - illisible > 9:
+                    dire_panne(sac, dossier, True)
                 continue
+            m.pop('panne', None)
             illisible = 0
             dire_panne(sac, dossier, False)
             envoyes, L, la = m.setdefault('envoyes', {}), [], set()
-            for p in json.loads(r.stdout):
+            for p in pieces:
                 k = 'm' + hashlib.md5(p['nom'].encode()).hexdigest()[:9]
                 la.add(k)
                 h = hashlib.md5(json.dumps(p['ops'], sort_keys=True).encode()).hexdigest()

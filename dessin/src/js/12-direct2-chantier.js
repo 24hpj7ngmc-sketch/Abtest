@@ -65,7 +65,7 @@ function sourceChantier() {
     const base = new URL(r.slice(8).replace(/\/*$/, '/'), location.href);
     if (base.origin !== location.origin) return null;
     const lire = async f => {
-      const x = await fetch(base + f + '?t=' + Date.now(), { cache: 'no-store', signal: delaiMax(8000) });
+      const x = await chercher(base + f + '?t=' + Date.now(), { cache: 'no-store' });
       if (x.status === 404) return null;
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return x.json();
@@ -83,7 +83,7 @@ function sourceChantier() {
   return {
     // le dernier chantier de l'Atelier (26/12 : les autres ne se voient que dans l'appli centre/)
     fiche: async () => {
-      const x = await fetch(doc + '/atelier/derniere', { cache: 'no-store', signal: delaiMax(8000) });
+      const x = await chercher(doc + '/atelier/derniere', { cache: 'no-store' });
       if (x.status === 404) return null;
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return champs(await x.json());
@@ -95,11 +95,21 @@ function sourceChantier() {
         orderBy: [{ field: { fieldPath: 'n' } }],
         limit: 20
       };
-      const x = await fetch(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }), signal: delaiMax(45000) });
+      const x = await chercher(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return (await x.json()).filter(r => r.document).map(r => champs(r.document));
     }
   };
+}
+// une lecture qui ne répond pas est coupée (12 s ; 40 s pour les gros envois) et refaite : une coupure de réseau ne fige jamais le Direct
+function chercher(url, o) {
+  const c = new AbortController(),
+    t = setTimeout(() => c.abort(), o.method ? 40000 : 12000);
+  return fetch(url, { ...o, signal: c.signal }).then(async r => {
+    const texte = await r.text();
+    clearTimeout(t);
+    return { ok: r.ok, status: r.status, json: async () => JSON.parse(texte), text: async () => texte };
+  });
 }
 const octetsB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function ouvrirLot(d) {
@@ -109,11 +119,6 @@ async function ouvrirLot(d) {
 // la connexion se surveille toute seule (28/12, « que ça n'arrive jamais ») : aucune demande ne reste sans réponse, et un raté se retente vite,
 // puis toutes les 10 secondes au plus. Au bout de 3 secondes sans succès, le triangle jaune ; il part dès que ça remarche.
 const PANNE = { rates: 0, depuis: 0, attente: 0 };
-function delaiMax(ms) {
-  const c = new AbortController();
-  setTimeout(() => c.abort(), ms);
-  return c.signal;
-}
 function connexion(ok) {
   if (ok) return void Object.assign(PANNE, { rates: 0, depuis: 0, attente: 0 });
   PANNE.depuis = PANNE.depuis || Date.now();
@@ -161,12 +166,13 @@ async function verifierChantier() {
         let suite = false;
         for (const l of L.sort((a, b) => a.n - b.n)) {
           if (l.n !== CH.lu + 1) break;
-          for (const g of await ouvrirLot(l.d).catch(() => [])) {
-            // une pièce abîmée se passe : le reste continue
+          const L = await ouvrirLot(l.d);
+          for (const g of L)
             try {
               ajouterGroupe(g);
-            } catch (_) {}
-          }
+            } catch (e) {
+              console.warn('Direct : un envoi illisible est passé', e);
+            }
           CH.lu = l.n;
           suite = true;
         }

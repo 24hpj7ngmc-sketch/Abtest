@@ -264,6 +264,13 @@ async function essai(nav, url, appareil) {
   F[4].panne = 0;
   F[4].heure = ici();
   await attend('réparée : le triangle s’en va', () => !document.querySelector('[data-panne]'));
+  // d'un direct ouvert, passer à un autre d'un toucher
+  await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('.diccouvrir').tap();
+  await p.waitForTimeout(500);
+  await p.locator('#dicautres button', { hasText: 'Tout nouveau' }).tap();
+  await attend('d’un direct ouvert, un toucher passe à un autre', () => document.querySelector('#dinom').textContent === 'Tout nouveau' && !document.querySelector('#direct').matches('.centre') && ![...document.querySelectorAll('#dicautres button')].some(b => /Tout nouveau/.test(b.textContent)) && [...document.querySelectorAll('#dicautres button')].some(b => /Synapse/.test(b.textContent)));
+  await p.locator('#dictout').tap();
+  await p.waitForTimeout(700);
   // la base ne répond plus du tout : le triangle, puis tout reprend seul
   coupe = true;
   await attend('coupure : le triangle, même quand rien ne répond', () => document.querySelectorAll('.diccarte[data-panne]').length === document.querySelectorAll('.diccarte').length, null, 15000);
