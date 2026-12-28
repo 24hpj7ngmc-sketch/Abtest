@@ -145,7 +145,7 @@ def fichiers(chemins):
     for c in chemins:
         if os.path.isdir(os.path.join(c, '.git')) or os.path.isfile(os.path.join(c, '.git')):
             # tout un dépôt (--chantier) : seulement ce qui y a changé, sans les pages fabriquées (celles qui ont un dossier src/ à côté)
-            q = subprocess.run(['git', '-C', c, 'status', '--porcelain', '-uall', '-z'], capture_output=True, text=True).stdout
+            q = subprocess.run(['git', '--no-optional-locks', '-C', c, 'status', '--porcelain', '-uall', '-z'], capture_output=True, text=True).stdout
             L = [os.path.join(c, x[3:]) for x in q.split('\0') if len(x) > 3 and x[2] == ' ' and x[:2].strip() != 'D']
             L = [f for f in L if not (f.endswith('.html') and os.path.isdir(os.path.join(os.path.dirname(f), 'src'))) and '/dessin/direct/' not in f]
         else:
