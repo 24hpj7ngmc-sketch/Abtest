@@ -35895,7 +35895,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=250;
+const NUMERO_ATELIER=251;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -37845,7 +37845,7 @@ const jumeau = r => (PAS_PAREILS.includes(r) ? r : r.slice(r.indexOf('|') + 1));
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = '3e64208940fe4fbe';
+const EMPREINTE_PAGE = '0b7020036529d2b6';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -40530,7 +40530,7 @@ a = c.clientHeight ? Math.max(0.2, z ? z.w / z.h : c.clientWidth / c.clientHeigh
 loin = z ? c.clientHeight / z.h : 1,
 // une partie jouée par le robot dit d'où la regarder (`cadre` de la scène, 28/12) : près de lui, pas toute la map
 pres = CH.joue && CH.joue.s.cadre,
-but = pres ? { tx: pres.tx, ty: pres.ty, tz: pres.tz, d: pres.d * loin } : { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 * loin },
+but = pres ? { tx: pres.tx, ty: pres.ty, tz: pres.tz, d: pres.d * loin, el: pres.el || v.el } : { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 * loin },
 // la caméra va vers la pièce qui monte, si elle monte assez longtemps ; toucher la vue l'arrête, « Centrer » la relance
 x = CH.auto && CH.anim.length && CH.cours && CH.cours.d >= 1000 ? CH.cours.g : null,
 carte = carteDirect(),

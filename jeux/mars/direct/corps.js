@@ -68,7 +68,7 @@ MODELS['partie.mars'] = () => {
     scenes = ENR.scenes.map(([nom, de, a]) => ({
       nom,
       duree: (a - de) / 12,
-      cadre: { tx: 0, ty: 1.4, tz: 0, d: 15 },
+      cadre: { tx: 0, ty: 1.4, tz: 0, d: 17, el: 40 },
       pose: t => {
         const i = Math.min(N - 1, de + Math.round(t * 12)),
           av = Math.max(0, i - 1),

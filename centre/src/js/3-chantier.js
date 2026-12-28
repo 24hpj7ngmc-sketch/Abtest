@@ -634,7 +634,7 @@ function boucleChantier(now) {
       loin = z ? c.clientHeight / z.h : 1,
       // une partie jouée par le robot dit d'où la regarder (`cadre` de la scène, 28/12) : près de lui, pas toute la map
       pres = CH.joue && CH.joue.s.cadre,
-      but = pres ? { tx: pres.tx, ty: pres.ty, tz: pres.tz, d: pres.d * loin } : { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 * loin },
+      but = pres ? { tx: pres.tx, ty: pres.ty, tz: pres.tz, d: pres.d * loin, el: pres.el || v.el } : { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 * loin },
       // la caméra va vers la pièce qui monte, si elle monte assez longtemps ; toucher la vue l'arrête, « Centrer » la relance
       x = CH.auto && CH.anim.length && CH.cours && CH.cours.d >= 1000 ? CH.cours.g : null,
       carte = carteDirect(),
