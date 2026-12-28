@@ -1,6 +1,6 @@
 // [regles.js] Les règles de Premier jour sur Mars, sans écran : survie (oxygène, eau, faim), minerais, bâtiments, bêtes, nuit. Tout est pur : le test les joue dans node.
 // REGLES.creer({ map, heros, armes, mode }) rend l'état S ; REGLES.pas(S, dt, cmd) avance ; REGLES.demain(S) passe au jour d'après ; garde / reprend : la sauvegarde d'une aube ; S.evt reçoit ce que l'écran doit montrer (vidé par l'écran).
-// Tous les chiffres à régler sont dans B (équilibre), ARMES, BATS, BETES, VAGUES et KITS.
+// Tous les chiffres à régler sont dans B (équilibre), ARMES, BATS, BETES, RODEURS et KITS.
 const REGLES = (() => {
   const { sin, cos, hypot, min, max, floor, atan2, PI } = Math;
   const B = {
@@ -23,8 +23,9 @@ const REGLES = (() => {
     coups: 5, // coups pour vider un filon
     repousse: 130,
     zone: 30, // on bâtit à moins de … m du milieu de la base
-    calme: 9, // secondes entre deux vagues
-    vagueMax: 60, // une vague qui traîne : la suivante arrive quand même
+    nuit: 165, // une nuit dure … secondes ; puis l'aube, quoi qu'il reste de bêtes
+    rodeursNuit: 10, // des rôdeurs passent toutes les … secondes environ, la nuit (un peu plus vite chaque jour)
+    rodeursJour: 50, // … et le jour
     aveugle: 15, // une bête te voit à moins de … m, le jour
     jourSuite: 330, // les jours d'après sont plus courts
     rover: {
@@ -179,10 +180,13 @@ const REGLES = (() => {
       creuse: true,
       or: 2
     },
+    // le cracheur s'arrête à distance et envoie de l'acide, qu'on esquive ; le gonfleur vient tout près et éclate
+    rng: { vie: 60, d: 13, s: 3.8, a: 12, cd: 2.6, r: 0.8, h: 1.5, elan: 0.6, crache: true, or: 2 },
+    boum: { vie: 75, d: 36, s: 3.4, a: 1.6, cd: 9, r: 0.8, h: 1.9, elan: 0.95, eclate: 4.2, or: 2 },
     tank: { vie: 260, d: 24, s: 2.9, a: 2.2, cd: 1.7, r: 1.2, h: 2.5, or: 4 },
     ste: { vie: 130, d: 15, s: 5.6, a: 1.7, cd: 1.2, r: 0.9, h: 2, or: 3 }, // à partir du jour 2
     boss: {
-      nom: 'Titan',
+      nom: 'Géant',
       vie: 1500,
       d: 38,
       s: 3,
@@ -206,7 +210,7 @@ const REGLES = (() => {
       boss: true
     },
     boss3: {
-      nom: 'Golem',
+      nom: 'Roc',
       vie: 2000,
       d: 50,
       s: 2.5,
@@ -218,27 +222,24 @@ const REGLES = (() => {
       boss: true
     }
   };
-  // La nuit : cinq vagues
-  const VAGUES = [
-    { b: 6 },
-    { b: 6, air: 2 },
-    { b: 6, dig: 2, air: 2 },
-    { b: 7, tank: 2, dig: 2 },
-    { b: 6, air: 3, tank: 1, boss: 1 }
+  // Pas de vagues (28/12) : des rôdeurs passent de temps en temps, le jour comme la nuit. Un groupe : [bêtes, à partir du jour…]
+  const RODEURS = [
+    [['b'], 1],
+    [['b', 'b'], 1],
+    [['air'], 1],
+    [['rng'], 1],
+    [['dig'], 1],
+    [['b', 'rng'], 1],
+    [['boum'], 1],
+    [['tank'], 1],
+    [['ste', 'ste'], 2],
+    [['ste', 'ste', 'air'], 2],
+    [['boum', 'boum'], 2],
+    [['tank', 'rng'], 2],
+    [['ste', 'ste', 'ste'], 3]
   ];
-  // les nuits d'après : plus de bêtes, les cuirassées en plus, un autre boss chaque nuit
+  // le géant de la nuit : un autre chaque nuit
   const BOSS = ['boss', 'boss1', 'boss3'];
-  function vaguesDe(jour) {
-    if (jour < 2) return VAGUES;
-    const n = jour - 1;
-    return VAGUES.map((V, i) => {
-      const W = {};
-      for (const k in V) if (k !== 'boss') W[k] = Math.round(V[k] * (1 + 0.12 * n));
-      W.ste = min(7, floor((i + 1 + n) / 2));
-      if (V.boss) W[BOSS[n % 3]] = 1;
-      return W;
-    });
-  }
   // Les places des murs autour de la base (18 × 15 m) ; `vide` : les trous du début
   const PLACES = [];
   for (let i = 0; i < 6; i++)
@@ -392,10 +393,11 @@ const REGLES = (() => {
       carte: false, // la carte rouge du labo (le boss du jour 1 la lâche)
       plans: {}, // ce qu'on a appris au labo
       obus: [],
+      acide: [], // les crachats en l'air
       rover: { x: 6.5, z: 12, y: 0, cap: 2.2, v: 0, ok: false, air: 100 },
       labo: null,
-      vague: 0, // vagues repoussées
-      num: 0, // la vague en cours (1 à 5)
+      vague: 0, // les heures de nuit tenues (0 à 5)
+      num: 0, // les groupes de rôdeurs passés
       attente: 0,
       vt: 0,
       gagne: null,
@@ -548,13 +550,13 @@ const REGLES = (() => {
       ['b', N[0] - 9, N[1] + 6],
       ['dig', N[0] - 12, N[1]],
       ['b', M[0] + 9, M[1] + 9],
-      ['b', M[0] + 12, M[1] + 2],
+      ['rng', M[0] + 12, M[1] + 2],
       ['air', 10, -30],
-      ['b', -24, 24],
+      ['boum', -24, 24],
       ['b', 19, -9],
       ['air', 28, 6],
       ['b', 4, 24],
-      ['b', -38, -14]
+      ['tank', -38, -14]
     ].forEach((q, i) => bete(S, S.jour > 1 && q[0] === 'b' && i % 3 === 0 ? 'ste' : q[0], q[1], q[2]));
     if (S.jour < 2 || !S.labo) return;
     const X = B.laboX,
@@ -601,8 +603,10 @@ const REGLES = (() => {
       but: 0,
       betes: [],
       obus: [],
+      acide: [], // les crachats en l'air
       st: compteurs(),
-      lache: false
+      lache: false,
+      geant: false
     });
     S.abri.vie = min(S.abri.max, S.abri.vie + S.abri.max * 0.5);
     S.creux = [];
@@ -680,7 +684,8 @@ const REGLES = (() => {
     S.evt.length = 0;
     return S;
   }
-  const ELS = ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'];
+  // l'élément de chaque espèce (sa faiblesse se devine à son allure)
+  const ELB = { b: 'terre', ste: 'elec', rng: 'bois', dig: 'terre', air: 'vent', tank: 'terre' };
   function bete(S, k, x, z, nuit) {
     const T = BETES[k],
       v = T.vie * S.kV * (1 + 0.16 * (S.jour - 1)),
@@ -695,7 +700,7 @@ const REGLES = (() => {
         cap: S.rnd() * 6.28,
         vie: v,
         max: v,
-        el: T.boss ? 'feu' : ELS[floor(S.rnd() * 6)],
+        el: ELB[k] || 'feu',
         cd: 1,
         arme: 0,
         fige: 0,
@@ -1242,6 +1247,7 @@ const REGLES = (() => {
       S.orbes.push({ id: S.id++, x: e.x, z: e.z, t: 28 });
     }
     S.evt.push({ e: 'tue', b: e, moi });
+    if (BETES[e.k].eclate) eclate(S, e, 0.6);
   }
   // la première bête (ou le premier rocher) sur un rayon ; rend { b, d, tete } ou { d }
   function rayon(S, x, y, z, dx, dy, dz, portee, marge) {
@@ -1424,6 +1430,62 @@ const REGLES = (() => {
     S.evt.push({ e: 'repare', b });
     return true;
   }
+  // le gonfleur éclate : tout le monde autour trinque, les bêtes aussi (k : sa force, moindre s'il est abattu)
+  function eclate(S, e, k) {
+    const T = BETES[e.k],
+      j = S.j,
+      n = T.d * k * S.kD,
+      d = hypot(j.x - e.x, j.z - e.z);
+    e.mort = true;
+    S.evt.push({ e: 'eclate', b: e, r: T.eclate });
+    if (d < T.eclate && Math.abs(j.y - e.y) < 3) blesse(S, n * (1 - (d / T.eclate) * 0.6), e);
+    for (const b of S.bats) if (hypot(b.x - e.x, b.z - e.z) - (b.r || 1) < T.eclate) abime(S, b, n * 1.2, e);
+    for (const o of S.betes)
+      if (!o.mort && o !== e && hypot(o.x - e.x, o.z - e.z) < T.eclate) {
+        o.vie -= 70;
+        o.flash = 0.12;
+        if (o.vie <= 0) tombe(S, o, k < 1);
+      }
+  }
+  function crache(S, e, c) {
+    const d = hypot(c.x - e.x, c.z - e.z),
+      t = 0.35 + d * 0.06,
+      q = {
+        id: S.id++,
+        b: e,
+        x0: e.x,
+        z0: e.z,
+        y0: e.y + 0.9,
+        x: e.x,
+        y: e.y + 0.9,
+        z: e.z,
+        x1: c.x,
+        z1: c.z,
+        t: 0,
+        d: t
+      };
+    S.acide.push(q);
+    S.evt.push({ e: 'crache', q });
+  }
+  function acide(S, dt) {
+    const j = S.j;
+    for (const q of S.acide) {
+      q.t += dt;
+      const u = min(1, q.t / q.d),
+        y1 = sol(S, q.x1, q.z1);
+      q.x = q.x0 + (q.x1 - q.x0) * u;
+      q.z = q.z0 + (q.z1 - q.z0) * u;
+      q.y = q.y0 + (y1 - q.y0) * u + sin(u * PI) * (1 + q.d);
+      if (u < 1) continue;
+      q.fini = true;
+      S.evt.push({ e: 'acide', q });
+      const T = BETES.rng,
+        n = T.d * S.kD * (1 + 0.08 * (S.jour - 1));
+      if (hypot(j.x - q.x1, j.z - q.z1) < (j.rover ? 2.4 : 1.35) && j.y - y1 < 1) blesse(S, n, q.b);
+      for (const b of S.bats) if (hypot(b.x - q.x1, b.z - q.z1) < (b.r || 1) + 0.8) abime(S, b, n, q.b);
+    }
+    S.acide = S.acide.filter(q => !q.fini);
+  }
   function abime(S, b, n, e) {
     b.vie -= n;
     b.flash = 0.15;
@@ -1539,13 +1601,18 @@ const REGLES = (() => {
           e.arme -= dt;
           if (e.arme <= 0) {
             e.cd = T.cd;
-            if (e.vis === 'moi') {
+            if (T.eclate) {
+              eclate(S, e, 1);
+              continue;
+            }
+            if (T.crache) crache(S, e, e.vis === 'moi' ? { x: j.x, z: j.z } : e.vis);
+            else if (e.vis === 'moi') {
               if (hypot(j.x - e.x, j.z - e.z) - (j.rover ? 1.7 : 0.4) - T.r <= T.a * 1.25)
                 blesse(S, T.d * S.kD * (1 + 0.08 * (S.jour - 1)), e);
             } else if (e.vis && e.vis.vie > 0) abime(S, e.vis, T.d * S.kD * (1 + 0.08 * (S.jour - 1)), e);
           }
         } else if (e.cd <= 0 && (aPortee || bat)) {
-          e.arme = T.boss ? 0.7 : 0.35;
+          e.arme = T.elan || (T.boss ? 0.7 : 0.35);
           e.vis = aPortee ? 'moi' : bat;
           S.evt.push({ e: 'elan', b: e });
         }
@@ -1646,30 +1713,50 @@ const REGLES = (() => {
   function nuit(S) {
     if (S.phase !== 'jour') return;
     S.phase = 'nuit';
-    S.attente = 4;
+    S.vt = 0;
+    S.attente = 6;
+    S.num = 0;
     S.evt.push({ e: 'nuit' });
   }
-  function vague(S) {
+  // des rôdeurs passent : la nuit ils vont vers la base, le jour ils rôdent autour du héros ; jamais plus d'une poignée à la fois
+  function rodeurs(S) {
+    const j = S.j,
+      nuit = S.phase === 'nuit',
+      la = S.betes.filter(e => e.passant).length;
+    if (dedans(j.x) && !nuit) return;
+    if (la >= (nuit ? 6 + min(6, S.jour) : 3)) return;
+    const L = RODEURS.filter(g => g[1] <= S.jour && (nuit || g[0].length < 3)),
+      G = L[floor(S.rnd() * L.length)][0],
+      a = S.rnd() * 6.28,
+      r = 34 + S.rnd() * 10,
+      x = (nuit ? 0 : j.x) + sin(a) * r,
+      z = (nuit ? 0 : j.z) + cos(a) * r,
+      h = hypot(x, z) || 1,
+      k = min(1, 46 / h);
     S.num++;
-    S.vt = 0;
-    const V = vaguesDe(S.jour)[S.num - 1],
-      a0 = S.rnd() * 6.28;
-    let i = 0;
-    for (const k in V)
-      for (let n = 0; n < V[k]; n++) {
-        // deux côtés à la fois, le boss au milieu du premier
-        const a = a0 + (i % 2 ? 2.2 : 0) + (BETES[k].boss ? 0 : (S.rnd() - 0.5) * 0.9),
-          r = 38 + S.rnd() * 8;
-        bete(S, k, sin(a) * r, cos(a) * r, true);
-        i++;
-      }
-    const chef = BOSS.find(k => V[k]);
-    S.evt.push({
-      e: 'vague',
-      n: S.num,
-      boss: chef ? BETES[chef].nom : '',
-      a: a0
-    });
+    for (const b of G) {
+      const e = bete(S, b, x * k + (S.rnd() - 0.5) * 5, z * k + (S.rnd() - 0.5) * 5, nuit);
+      e.passant = true;
+      if (!nuit) Object.assign(e, { x0: j.x + (S.rnd() - 0.5) * 24, z0: j.z + (S.rnd() - 0.5) * 24 });
+    }
+    S.evt.push({ e: 'rodeurs', n: G.length });
+  }
+  function geant(S) {
+    const k = BOSS[(S.jour - 1) % 3],
+      a = S.rnd() * 6.28;
+    S.geant = true;
+    bete(S, k, sin(a) * 42, cos(a) * 42, true);
+    S.evt.push({ e: 'geant', nom: BETES[k].nom });
+  }
+  function aube(S) {
+    // ce qui rôdait s'en va avec la lumière ; le géant, s'il vit encore, perd sa carte en fuyant
+    S.betes = S.betes.filter(e => !e.nuit);
+    S.vague = 5;
+    if (!S.carte && S.labo) {
+      S.carte = true;
+      S.evt.push({ e: 'carte' });
+    }
+    fin(S, true);
   }
   function fin(S, gagne) {
     if (S.phase === 'fin') return;
@@ -1685,6 +1772,7 @@ const REGLES = (() => {
     if (S.phase === 'fin') return;
     tourelles(S, dt);
     obus(S, dt);
+    acide(S, dt);
     for (const c of S.caisses) if (c.chute > 0 && (c.chute -= dt) <= 0) S.evt.push({ e: 'atterrit', c });
     for (const f of S.filons)
       if (!f.n && (f.t -= dt) <= 0) {
@@ -1698,20 +1786,21 @@ const REGLES = (() => {
     if (S.phase === 'jour') {
       S.heure += dt;
       if (S.jour > 1 && !S.lache && S.heure > B.largage) largage(S);
+      if ((S.attente -= dt) <= 0) {
+        if (S.heure > 60) rodeurs(S);
+        S.attente = B.rodeursJour * (0.7 + S.rnd() * 0.6);
+      }
       if (S.heure >= S.duree) nuit(S);
       return;
     }
     S.vt += dt;
-    const reste = S.betes.filter(e => e.nuit).length;
-    if (S.attente > 0) {
-      S.attente -= dt;
-      if (S.attente <= 0) vague(S);
-    } else if (!reste || (S.vt > B.vagueMax && S.num < VAGUES.length)) {
-      S.vague = S.num;
-      S.evt.push({ e: 'repoussee', n: S.num });
-      if (S.num >= VAGUES.length) fin(S, true);
-      else S.attente = reste ? 0.1 : B.calme;
+    S.vague = min(5, floor((S.vt / B.nuit) * 5)); // les cinq heures de la nuit
+    if ((S.attente -= dt) <= 0) {
+      rodeurs(S);
+      S.attente = B.rodeursNuit * (0.7 + S.rnd() * 0.6) * max(0.5, 1 - 0.09 * (S.jour - 1)) * (S.kD > 1 ? 0.75 : 1);
     }
+    if (!S.geant && S.vt > B.nuit * 0.5) geant(S);
+    if (S.vt >= B.nuit) aube(S);
   }
   return {
     B,
@@ -1719,7 +1808,9 @@ const REGLES = (() => {
     KITS,
     BATS,
     BETES,
-    VAGUES,
+    RODEURS,
+    rodeurs,
+    geant,
     PLACES,
     BUTS,
     creer,
@@ -1746,7 +1837,6 @@ const REGLES = (() => {
     garde,
     reprend,
     ouAller,
-    vaguesDe,
     dedans,
     presRover,
     repareRover,

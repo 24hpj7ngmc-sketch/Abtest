@@ -9,7 +9,7 @@
   genre: 'Survie · base',
   phrase: 'Respire, creuse, bâtis ta base, puis tiens la nuit.',
   guide:
-    'Ta fusée s’est écrasée. Trouve de l’oxygène, creuse des minerais, ferme ta base avant la nuit, puis repousse cinq vagues de bêtes et leur Titan. Le lendemain, conduis le rover et descends au labo enterré.',
+    'Ta fusée s’est écrasée. Trouve de l’oxygène, creuse des minerais, ferme ta base avant la nuit, puis tiens jusqu’à l’aube : des bêtes rôdent, et un géant passe. Le lendemain, conduis le rover et descends au labo enterré.',
   couleur: '#d9683c',
   image: '',
   objet: 'JourSurMars',
@@ -17,12 +17,16 @@
   etat: 'mars',
   enPartie: 'sur Mars',
   modes: [
-    { id: 'normal', nom: 'Normal', sous: 'cinq vagues chaque nuit ; ta base est gardée d’un jour à l’autre' },
+    {
+      id: 'normal',
+      nom: 'Normal',
+      sous: 'des bêtes rôdent, un géant chaque nuit ; ta base est gardée d’un jour à l’autre'
+    },
     { id: 'difficile', nom: 'Difficile', sous: 'bêtes plus solides et plus fortes, gains plus gros' }
   ],
-  unite: { nom: 'vague', pluriel: 'vagues', max: 5 },
+  unite: { nom: 'heure de nuit', pluriel: 'heures de nuit', max: 5 },
   stats: [
-    { cle: 'vagues', nom: 'Vagues repoussées' },
+    { cle: 'vagues', nom: 'Heures de nuit tenues' },
     { cle: 'minerais', nom: 'Minerais creusés' },
     { cle: 'poses', nom: 'Bâtiments posés' }
   ],
@@ -32,7 +36,7 @@
   regles: [
     'Dehors, ton <b>oxygène</b> descend : respire près de l’abri, ou casse un cristal bleu.',
     'Avec <b>la roue</b> : Pioche pour creuser, Bâtiments pour fermer la base.',
-    'La nuit, cinq vagues : si <b>l’abri</b> tombe, c’est perdu.',
+    'La nuit, des bêtes rôdent jusqu’à l’aube : si <b>l’abri</b> tombe, c’est perdu.',
     'Dès le jour 2 : le <b>rover</b> pour foncer, le <b>labo</b> pour le plan du mortier.',
     'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'
   ],
@@ -42,7 +46,7 @@
       cle: 'marsvagues',
       n: [5, 10, 20],
       g: [80, 130, 200],
-      texte: n => 'Repousse ' + n + ' vagues sur Mars',
+      texte: n => 'Tiens ' + n + ' heures de nuit sur Mars',
       compte: 'units'
     },
     { cle: 'marsaube', n: [1], g: [200], texte: () => 'Vois le jour se lever sur Mars', compte: 'win' }

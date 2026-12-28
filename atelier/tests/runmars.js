@@ -81,7 +81,7 @@ const { chromium } = require('playwright'),
       const S = __mars.S;
       __mars.REGLES.nuit(S);
       S.st.tues = 40;
-      Object.assign(S, { num: 5, attente: 0, vt: 3, betes: [] });
+      Object.assign(S, { geant: true, vt: __mars.REGLES.B.nuit - 0.3, betes: [] });
     });
     await W(3600);
     const t = await f.evaluate(() => document.body.innerText);
@@ -98,7 +98,7 @@ const { chromium } = require('playwright'),
         r = { jour: S.jour, phase: S.phase, garde: !!__mars.lisJour(S.mode) };
       __mars.REGLES.nuit(S);
       S.st.tues = 40;
-      Object.assign(S, { num: 5, attente: 0, vt: 3, betes: [] });
+      Object.assign(S, { geant: true, vt: __mars.REGLES.B.nuit - 0.3, betes: [] });
       return r;
     });
     await W(3000);

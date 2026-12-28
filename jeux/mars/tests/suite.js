@@ -84,7 +84,7 @@ const ok = (n, c, d) => {
     __mars.REGLES.pose(S, 'tourelle', -2, 4, 0);
     __mars.REGLES.nuit(S);
     S.carte = true;
-    Object.assign(S, { num: 5, attente: 0, vt: 3, betes: [] });
+    Object.assign(S, { geant: true, vt: __mars.REGLES.B.nuit - 0.3, betes: [] });
   });
   await W(2900);
   await J(() => [...document.querySelectorAll('button')].find(q => /Continuer : jour 2/.test(q.textContent)).click());

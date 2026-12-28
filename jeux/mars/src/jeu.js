@@ -561,6 +561,19 @@ function raconte(e) {
         0.12
       );
     eclats(e.m.x, e.m.y + 0.8, e.m.z, 0xffb347, 6, 4, 0.13);
+  } else if (e.e === 'crache') {
+    if (hypot(e.q.x0 - j.x, e.q.z0 - j.z) < 30) SON.joue('crache', 90);
+  } else if (e.e === 'acide') {
+    const y = REGLES.sol(S, e.q.x1, e.q.z1);
+    onde(e.q.x1, y + 0.2, e.q.z1, 1.6, 0xb9f24a, 0.35);
+    eclats(e.q.x1, y + 0.2, e.q.z1, 0xc8ff5a, 12, 4, 0.13);
+    if (hypot(e.q.x1 - j.x, e.q.z1 - j.z) < 20) SON.joue('acide', 90);
+  } else if (e.e === 'eclate') {
+    SON.joue('boum', 80);
+    onde(e.b.x, e.b.y + 0.8, e.b.z, e.r, 0xff8aa0, 0.45);
+    eclats(e.b.x, e.b.y + 1, e.b.z, 0xffb03a, 26, 8, 0.24);
+    eclats(e.b.x, e.b.y + 1, e.b.z, 0xe86a7c, 18, 6, 0.3);
+    if (hypot(e.b.x - j.x, e.b.z - j.z) < 14) secousse = Math.max(secousse, 0.6);
   } else if (e.e === 'obus') {
     SON.joue('obus');
     eclats(e.b.x, 2.6, e.b.z, 0xffcf8a, 12, 4, 0.16);
@@ -654,15 +667,19 @@ function raconte(e) {
   } else if (e.e === 'nuit') {
     SON.joue('nuit');
     gros('La nuit tombe');
-    ath.alerte((REGLES.dedans(j.x) ? 'Sors du labo' : 'Rentre à la base') + ' et tiens cinq vagues', {
-      niveau: 'orange',
-      duree: 5
-    });
-  } else if (e.e === 'vague') {
+    ath.alerte(
+      (REGLES.dedans(j.x) ? 'Sors du labo' : 'Rentre à la base') +
+        ' ou reste sur tes gardes : l’aube revient dans ' +
+        minutes(REGLES.B.nuit),
+      {
+        niveau: 'orange',
+        duree: 5
+      }
+    );
+  } else if (e.e === 'geant') {
     SON.joue('vague');
-    gros(e.boss ? 'Vague 5 · le ' + e.boss + ' arrive' : 'Vague ' + e.n);
-  } else if (e.e === 'repoussee') {
-    if (e.n < 5) ath.toast('Vague ' + e.n + ' repoussée', { marque: 'rec' });
+    secousse = Math.max(secousse, 0.5);
+    ath.alerte('Le sol tremble : le ' + e.nom + ' rôde. Abats-le ou évite-le.', { niveau: 'rouge', duree: 6 });
   } else if (e.e === 'mort') {
     $('noir').style.opacity = 0.86;
     prendOutil(null);
@@ -930,7 +947,7 @@ function carteMaj() {
     titre: 'Premier jour sur Mars',
     sous:
       (S.phase === 'nuit'
-        ? 'Nuit · vague ' + Math.max(1, S.num) + '/5'
+        ? 'Nuit ' + S.jour + ' · aube dans ' + minutes(REGLES.B.nuit - S.vt)
         : 'Jour ' + S.jour + ' · nuit dans ' + minutes(S.duree - S.heure)) +
       ' · ' +
       (S.mode === 'difficile' ? 'Difficile' : 'Normal'),
@@ -1038,7 +1055,9 @@ const minutes = s => Math.floor(Math.max(0, s) / 60) + ':' + String(Math.floor(M
     S.carte = true;
     REGLES.demain(S);
   });
-  b('Vider la vague', () => (S.betes = S.betes.filter(e => !e.nuit)));
+  b('Des rôdeurs', () => REGLES.rodeurs(S));
+  b('Le géant', () => REGLES.geant(S));
+  b('Chasser la nuit', () => (S.betes = S.betes.filter(e => !e.nuit)));
   b('Un choix d’effet', () => EFX.proposer(1, ''));
   b('10 effets au hasard', () => EFX.hasard(10));
   ath.zones.gauche.appendChild(m);
@@ -1071,7 +1090,7 @@ function finPartie(gagne) {
     stats: {
       communes: { tues: st.tues, duree, morts: st.morts },
       jeu: [
-        { nom: 'Vagues repoussées', val: S.vague + ' / 5' },
+        { nom: 'Heures de nuit tenues', val: S.vague + ' / 5' },
         { nom: 'Minerais creusés', val: st.minerai },
         { nom: 'Bâtiments posés', val: st.poses }
       ],
@@ -1419,29 +1438,20 @@ function affiche(dt) {
   const but = S.phase === 'jour' ? S.buts[S.but] : null,
     c = v => (v < 12 ? '#ff5a48' : v < 32 ? '#ffb05a' : ''),
     n = S.phase === 'nuit';
-  ath.bandeau(
-    but
-      ? but.t(S)
-      : n
-        ? S.num
-          ? 'Vague ' + S.num + '/5 · ' + S.betes.filter(e => e.nuit).length + ' bêtes'
-          : 'Elles arrivent…'
-        : '',
-    [
-      { nom: 'Minerais', valeur: j.minerai, couleur: '#dcc35a' },
-      n
-        ? {
-            nom: 'Abri',
-            valeur: Math.ceil((S.abri.vie / S.abri.max) * 100) + ' %',
-            couleur: c((S.abri.vie / S.abri.max) * 100)
-          }
-        : {
-            nom: 'Nuit',
-            valeur: minutes(S.duree - S.heure),
-            couleur: S.heure > S.duree - 60 ? '#ffb05a' : ''
-          }
-    ]
-  );
+  ath.bandeau(but ? but.t(S) : n ? 'Aube dans ' + minutes(REGLES.B.nuit - S.vt) : '', [
+    { nom: 'Minerais', valeur: j.minerai, couleur: '#dcc35a' },
+    n
+      ? {
+          nom: 'Abri',
+          valeur: Math.ceil((S.abri.vie / S.abri.max) * 100) + ' %',
+          couleur: c((S.abri.vie / S.abri.max) * 100)
+        }
+      : {
+          nom: 'Nuit',
+          valeur: minutes(S.duree - S.heure),
+          couleur: S.heure > S.duree - 60 ? '#ffb05a' : ''
+        }
+  ]);
   ath.vie(Math.ceil(j.vie), Math.round(REGLES.vieMax(S)));
   barres(j);
   ath.armes(

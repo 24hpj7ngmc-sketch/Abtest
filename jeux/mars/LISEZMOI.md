@@ -1,9 +1,13 @@
-# Premier jour sur Mars (V1.2, 28/12)
+# Premier jour sur Mars (V1.3, 28/12)
 
 Mini-jeu de survie, vu dans les yeux du héros, seul. Les bases d'un jeu de survie connu, mais ni son nom, ni ses dessins, ni ses textes. On y entre par son portail dans la Citadelle, ou seul : `/Abtest/jeux/mars/`.
 
 ## Le jour 1
-Fouiller les caisses, creuser (la pioche), refaire l'oxygène, bâtir (murs, porte, serre, tourelle), tenir 5 vagues la nuit, voir l'aube. Un jour dure 7 min, une partie entière ≈ 9 min. Tous les chiffres sont en haut de `src/regles.js`.
+Fouiller les caisses, creuser (la pioche), refaire l'oxygène, bâtir (murs, porte, serre, tourelle), tenir la nuit (2 min 45, des rôdeurs de temps en temps, un géant au milieu ; pas de vagues), voir l'aube. Un jour dure 7 min, une partie entière ≈ 9 min. Tous les chiffres sont en haut de `src/regles.js`.
+
+## Les bêtes (V1.3)
+- Huit espèces, `dessin/modeles/lobby/mars-betes.js` : rôdeur (`b`), coureur (`ste`), cracheur (`rng`, acide qu'on esquive), gonfleur (`boum`, éclate de près ou abattu), fouisseur (`dig`), volant (`air`), brute (`tank`), géant (`boss`, `boss1` ; `boss3` est une brute géante). Leurs peaux sont sculptées par `outils/sculpte.py` (Blender : l'en-tête dit comment) ; yeux, dents, mouvements à la main dans le modèle.
+- Pas de vagues : `RODEURS` (les groupes et leur jour), `B.rodeursNuit` / `B.rodeursJour` (le rythme), `B.nuit` (sa durée). `S.vague` compte les heures de nuit tenues (0 à 5), c'est ce qui paie.
 
 ## En main (V1.2)
 - La roue : la part « Outils » réunit la pelle (4 coups au même endroit : glace, +14 eau ; un trou sur trois donne des minerais), la pioche (les filons) et le marteau (réparer) ; lâcher sur la part reprend le dernier. Au centre, la main vide (elle frappe).
@@ -11,9 +15,9 @@ Fouiller les caisses, creuser (la pioche), refaire l'oxygène, bâtir (murs, por
 
 ## Les jours d'après (V1.1, « ajoute y des features »)
 - **Le rover** (dès le jour 1, 15 minerais pour le réparer) : on voit de sa cabine, joystick pour avancer et tourner, il écrase les bêtes et a son propre air. On ne tire pas au volant.
-- **À l'aube, « Continuer : jour 2 »** : la base reste, un jour dure 5 min 30, les bêtes sont plus solides, les cuirassées arrivent, le boss change (Titan, Colosse, Golem). Chaque jour est une partie pour l'île (`pret` puis `fin`) : payée 5 vagues au plus, rien à changer côté île.
+- **À l'aube, « Continuer : jour 2 »** : la base reste, un jour dure 5 min 30, les bêtes sont plus solides, les coureurs arrivent, le géant change. Chaque jour est une partie pour l'île (`pret` puis `fin`) : payée 5 heures de nuit au plus, rien à changer côté île.
 - **Un ravitaillement** tombe du ciel chaque jour : minerais et un effet.
-- **Le labo enterré** (la carte rouge vient du Titan) : quatre salles sans air, trois caisses, un gardien ; le cœur donne le plan du **mortier**, puis deux effets les jours suivants. Il est à x = 200 : `REGLES.dedans(x)`.
+- **Le labo enterré** (la carte rouge vient du géant de la première nuit) : quatre salles sans air, trois caisses, un gardien ; le cœur donne le plan du **mortier**, puis deux effets les jours suivants. Il est à x = 200 : `REGLES.dedans(x)`.
 - **La sauvegarde** : à chaque aube, sur le téléphone (`localStorage`, `mars-jour-normal` et `mars-jour-difficile`). Perdu : on reprend à la dernière aube. « Recommencer au jour 1 » est dans la carte, page Partie. Une partie où le menu DEV a servi n'est pas gardée.
 
 ## Les fichiers

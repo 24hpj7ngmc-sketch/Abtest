@@ -3,6 +3,9 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 28/12 : les huit bêtes de Mars (Claude de Frédéric)
+- `dessin/modeles/lobby/mars-betes.js` : rôdeur, coureur, cracheur, gonfleur, fouisseur, volant, brute, géant ; peaux sculptées avec Blender (`jeux/mars/outils/sculpte.py`), 2 100 à 5 000 triangles, animées. Lues directement par Premier jour sur Mars. Pas vérifié : un vrai iPhone.
+
 ## 28/12 : les outils de Mars en main (Claude de Frédéric)
 - `dessin/modeles/lobby/mars-outils.js` : pioche, pelle, marteau, main vide de l'astronaute, et le trou de pelle avec sa glace. Lus directement par Premier jour sur Mars. Pas vérifié : un vrai iPhone.
 

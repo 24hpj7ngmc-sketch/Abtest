@@ -204,7 +204,7 @@ const ok = (n, c, d) => {
   await J(() => {
     const S = __mars.S;
     __mars.REGLES.nuit(S);
-    Object.assign(S, { num: 5, attente: 0, vt: 3, betes: [] });
+    Object.assign(S, { geant: true, vt: __mars.REGLES.B.nuit - 0.3, betes: [] });
   });
   await W(2900);
   ok(

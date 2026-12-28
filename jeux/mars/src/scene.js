@@ -425,14 +425,16 @@ const BATM = {
   };
 const nomBat = b => (b.type === 'mur' && b.metal ? 'mars.murMetal' : BATM[b.type]);
 const BETM = {
-  b: 'enemy.b',
-  air: 'enemy.air',
-  dig: 'enemy.dig',
-  tank: 'enemy.tank',
-  ste: 'enemy.ste',
-  boss: 'boss.2',
-  boss1: 'boss.1',
-  boss3: 'boss.3'
+  b: 'mars.rodeur',
+  ste: 'mars.coureur',
+  rng: 'mars.cracheur',
+  boum: 'mars.gonfleur',
+  dig: 'mars.fouisseur',
+  air: 'mars.volant',
+  tank: 'mars.brute',
+  boss: 'mars.geant',
+  boss1: 'mars.geant',
+  boss3: 'mars.brute'
 };
 const signal = new THREE.MeshBasicMaterial({
   color: 0xff9a4a,
@@ -450,6 +452,17 @@ const OBUS = Array.from({ length: 6 }, () => {
   m.visible = false;
   scene.add(m);
   return m;
+});
+// les crachats d'acide : une goutte verte qui vole, et son ombre qui dit où elle tombe
+const ACIDE = Array.from({ length: 8 }, () => {
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.24, 1), new THREE.MeshBasicMaterial({ color: 0xb9f24a })),
+    o = new THREE.Mesh(
+      new THREE.RingGeometry(0.7, 1.15, 20).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xb9f24a, transparent: true, opacity: 0.7, depthWrite: false })
+    );
+  m.visible = o.visible = false;
+  scene.add(m, o);
+  return [m, o];
 });
 const mourants = [];
 const halo = new THREE.MeshBasicMaterial({
@@ -476,6 +489,15 @@ function vues(S, dt) {
     // en panne : une petite fumée
     if (!R.ok && Math.random() < dt * 3) eclats(R.x, R.y + 1.6, R.z, 0x5a4640, 1, 1.4, 0.3);
   }
+  ACIDE.forEach(([m, o], i) => {
+    const q = S.acide[i];
+    m.visible = o.visible = !!q;
+    if (!q) return;
+    m.position.set(q.x, q.y, q.z);
+    m.scale.set(1, 1 + Math.sin(t * 30) * 0.2, 1);
+    o.position.set(q.x1, REGLES.sol(S, q.x1, q.z1) + 0.12, q.z1);
+    if (Math.random() < dt * 30) eclats(q.x, q.y, q.z, 0xd6ff7a, 1, 0.8, 0.09);
+  });
   OBUS.forEach((m, i) => {
     const q = S.obus[i];
     m.visible = !!q;
@@ -646,9 +668,10 @@ function vues(S, dt) {
           y = va ? Math.abs(Math.sin(t * 5 + ph)) * 0.08 : 0;
         }
         // l'élan qui prévient, puis le coup
-        if (e.arme > 0) rx = -0.35;
+        const enfle = T.eclate && e.arme > 0 ? 1 + (1 - e.arme / T.elan) * 0.45 + Math.sin(t * 40) * 0.05 : 1; // le gonfleur gonfle avant d'éclater
+        if (e.arme > 0) rx = T.eclate ? 0 : -0.35;
         else if (e.cd > T.cd - 0.18) rx = 0.5;
-        m.scale.set(s, s * (e.arme > 0 ? 0.92 : 1), s);
+        m.scale.set(s * enfle, s * enfle * (e.arme > 0 ? 0.92 : 1), s * enfle);
         m.position.y = y - e.ter * T.h * 1.25;
         m.rotation.set(rx, 0, rz);
         v.position.set(e.x, e.y, e.z);
