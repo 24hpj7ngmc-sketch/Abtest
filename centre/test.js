@@ -32,7 +32,7 @@ async function essai(nav, url, appareil) {
   await c.route('**/essai/**', r => {
     const u = r.request().url().split('?')[0].split('/essai/')[1],
       m = /^(\w+)\/(\d+)\.json$/.exec(u),
-      j = u === 'memoire.json' ? { heure: ici(), d: JSON.stringify([{ titre: 'Fiche de A', chantier: 'Chantier a', etat: 'fini', ou: 'La porte est peinte.', suite: 'Peindre le toit.', refuse: ['Le vert.'], maj: ici() }, { titre: 'Projet rangé', etat: 'attend', ou: 'Prêt.', maj: ici() }]) } : u === 'fiche.json' ? [...F].sort((a, b) => (a.heure < b.heure ? 1 : -1))[0] : u === 'fiches.json' ? F.map(f => f.session) : /^fiches\//.test(u) ? F.find(f => u === 'fiches/' + f.session + '.json') : m && L[m[1]][m[2] - 1];
+      j = u === 'memoire.json' ? { heure: ici(), d: JSON.stringify([{ titre: 'Historique', etat: 'fini', faits: ['Le toit est peint', 'La porte est posée', 'Le jardin est semé', 'Le puits est creusé'].map((t, i) => ({ t, c: i ? 'Chantier a' : 'Projet rangé', h: new Date(Date.now() - i * 864e5).toISOString() })) }, { titre: 'Fiche de A', chantier: 'Chantier a', etat: 'fini', ou: 'La porte est peinte.', suite: 'Peindre le toit.', refuse: ['Le vert.'], maj: ici() }, { titre: 'Projet rangé', etat: 'attend', ou: 'Prêt.', maj: ici() }]) } : u === 'fiche.json' ? [...F].sort((a, b) => (a.heure < b.heure ? 1 : -1))[0] : u === 'fiches.json' ? F.map(f => f.session) : /^fiches\//.test(u) ? F.find(f => u === 'fiches/' + f.session + '.json') : m && L[m[1]][m[2] - 1];
     return j ? r.fulfill({ json: j }) : r.fulfill({ status: 404 });
   });
   await p.goto(url, { waitUntil: 'commit' });
@@ -152,8 +152,9 @@ async function essai(nav, url, appareil) {
   dit('le suivi est en haut, replié', n0 === (l ? 2 : 3) && bs.y < vw.height * 0.2 && bs.y + bs.height < vw.height * 0.4 && Math.abs(bs.x + bs.width / 2 - vw.width / 2) < 3, [n0, bs]);
   await p.locator('.suiplus').tap();
   const suivi = await lignes();
-  dit('le suivi : chacun son état et son prochain pas', suivi.length === 5 && suivi.includes('Chantier a | En cours · Peindre le toit.') && suivi.includes('Chantier b | T’attend · Je publie ?') && suivi.includes('Projet rangé | T’attend') && suivi.includes('Chantier c | Fini'), suivi);
-  await p.locator('.suiligne', { hasText: 'Projet rangé' }).tap();
+  dit('l’historique : ce qui vient d’être fait, le plus récent en haut, sans « T’attend »', suivi.length === 4 && /^Le toit est peint \| \d+ h \d\d$/.test(suivi[0]) && suivi[1] === 'La porte est posée | hier' && !/attend|Chantier/.test(suivi.join()), suivi);
+  dit('« Centre de contrôle · … » ne se voit plus', await p.evaluate(() => [...document.querySelectorAll('.diccht>*')].every(e => +getComputedStyle(e).opacity === 0)));
+  await p.locator('.suiligne', { hasText: 'Le toit est peint' }).tap();
   dit('une fiche se lit', /Projet rangé[\s\S]*Prêt\./.test(await p.locator('#feuille').innerText()));
   await p.locator('.feuretour').tap();
   dit('retour au cerveau', !(await p.locator('#feuille').count()));

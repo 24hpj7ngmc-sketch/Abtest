@@ -284,7 +284,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct #sphere .diccht{z-index:1}
 #direct #sphere .diccht>b,#direct #sphere .diccht>span{display:inline;font-size:14px;letter-spacing:-.005em}
 #direct #sphere .diccht>span::before{content:"· ";margin-left:3px}
-#direct #packs{position:absolute;z-index:3;left:50%;top:calc(max(10px,var(--sat)) + 18px);transform:translateX(-50%);display:flex;gap:3px;filter:drop-shadow(0 2px 8px #04070f)}
+#direct #packs{position:absolute;z-index:3;left:50%;top:max(10px,var(--sat));transform:translateX(-50%);display:flex;gap:3px;filter:drop-shadow(0 2px 8px #04070f)}
 #direct #packs button{position:relative;display:flex;align-items:center;gap:5px;height:44px;padding:0 11px;color:#cbd8ef;font-size:14px;font-weight:600;white-space:nowrap;transition:color .3s}
 #direct #packs button::before{content:"";position:absolute;z-index:-1;inset:7px 0;border-radius:15px;background:rgba(8,14,27,.82);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 34%,transparent);transition:background .35s,box-shadow .35s}
 #direct #packs i{color:var(--c);font-style:normal;font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -318,7 +318,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 }
 @media (orientation:portrait){
   #direct .dicentre{--pan:112px}
-  #direct .dicentre .dicc{padding-top:calc(172px + var(--sat))}
+  #direct .dicentre .dicc{padding-top:calc(158px + var(--sat))}
   #direct .dicentre .diccarte[data-n="1"] .diccn{padding:10px 11px 0}
   #direct .dicentre .diccarte[data-n="1"] .diccn b{font-size:14.5px}
 }
@@ -328,7 +328,6 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 /* couché, la place va au cerveau : les boutons disent déjà combien de chantiers */
 @media (orientation:landscape) and (max-height:620px){
   #direct #packs{top:max(4px,calc(var(--sat) - 6px))}
-  #direct #sphere .diccht>:is(b,span){position:absolute;opacity:0}
 }
 /* régler la taille d'un panneau : son coin côté cerveau */
 #direct .dicentre .diccarte{align-self:center}
@@ -356,6 +355,8 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct .diccreste{display:table;margin-top:6px;color:var(--a-tx2);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 #direct .diccreste:empty{display:none}
 @media (orientation:portrait){#direct .diccreste{font-size:12px;margin-top:4px}}
+/* « Centre de contrôle · … » ne se voit plus (28/12, à sa demande) : seulement pour VoiceOver */
+#direct #sphere .diccht>:is(b,span){position:absolute;opacity:0}
 /* le bonhomme pour VoiceOver : le doigt passe au travers */
 #direct .synapse{position:absolute;left:0;top:0;z-index:2;min-height:0;pointer-events:none}
 /* de près dans le cerveau : les panneaux s'effacent (sauf celui qui attend), les noms se lisent (6-vue.js) */
@@ -382,16 +383,12 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #feuille .feupoints li{position:relative;margin:5px 0;padding-left:16px}
 #feuille .feupoints li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#7f90b5}
 #feuille .feucorps>.feudate{margin-top:26px;color:#8c9bbd;font-size:13px}
-#direct .suivi{position:absolute;z-index:4;left:50%;top:calc(max(10px,var(--sat)) + 62px);transform:translateX(-50%);display:flex;width:min(430px,calc(100% - 2*var(--pan) - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));box-sizing:border-box;border-radius:15px;background:rgba(9,15,28,.86);box-shadow:inset 0 0 0 1px rgba(140,170,230,.26);transition:opacity .3s}
+#direct .suivi{position:absolute;z-index:4;left:50%;top:calc(max(10px,var(--sat)) + 46px);transform:translateX(-50%);display:flex;width:min(430px,calc(100% - 2*var(--pan) - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));box-sizing:border-box;border-radius:15px;background:rgba(9,15,28,.86);box-shadow:inset 0 0 0 1px rgba(140,170,230,.26);transition:opacity .3s}
 #direct .suivi[hidden]{display:none}
 #direct .suiliste{flex:1;min-width:0;padding:4px 0}
-#direct .suiligne{display:flex;align-items:baseline;gap:7px;width:100%;min-height:0;height:30px;line-height:30px;padding:0 0 0 13px;text-align:left;color:#eef3ff;border-radius:0}
-#direct .suiligne b{flex:none;max-width:56%;font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#direct .suiligne span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b9c6e2;font-size:13px;font-weight:400}
-#direct .suiligne em{color:#c6d2ec;font-style:normal;font-weight:650}
-#direct .suiligne[data-e=attend] em{color:#fbbf24}
-#direct .suiligne[data-e=encours] em{color:#fff}
-#direct .suiligne[data-e=fini] em{color:#7cf0b4}
+#direct .suiligne{display:flex;align-items:baseline;gap:7px;width:100%;min-height:0;height:30px;line-height:30px;padding:0 13px;text-align:left;color:#eef3ff;border-radius:0}
+#direct .suiligne b{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#direct .suiligne span{flex:none;color:#93a3c6;font-size:12.5px;font-variant-numeric:tabular-nums}
 #direct .suiplus{flex:none;min-width:46px;min-height:44px;padding:0 10px;color:#b9c6e2;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
 #direct .suiplus[hidden]{display:none}
 #direct .suivi.ouvert{z-index:6;width:min(560px,calc(100% - 24px));max-height:calc(100% - 80px - var(--sat));background:#0a1120}

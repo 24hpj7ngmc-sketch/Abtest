@@ -8,7 +8,10 @@ async function lireMemoire() {
     const m = await CH.src.memoire();
     if (!m || m.heure === MEM.heure) return;
     MEM.heure = m.heure;
-    MEM.L = JSON.parse(m.d);
+    const L = JSON.parse(m.d);
+    MEM.faits = (L.find(x => x.faits) || { faits: [] }).faits;
+    MEM.L = L.filter(x => !x.faits);
+    majSuivi();
   } catch (_) {}
 }
 const simple = t => String(t || '').trim().toLowerCase();
@@ -64,7 +67,13 @@ const pastille = e => {
   p.dataset.e = e;
   return p;
 };
-// en haut, au milieu (28/12, « tu me mets le suivi en haut ») : les premières lignes ; « + 6 » déplie tout ; toucher une ligne ouvre son direct, ou sa fiche
+// en haut, au milieu (28/12) : l'historique, « que ce qu'on vient de faire » ; ni « T'attend », ni liste de chantiers. Le plus récent d'abord ; « + 6 »
+// déplie le reste ; toucher une ligne ouvre le direct de son chantier, ou sa fiche
+const quandFait = h => {
+  const d = new Date(h),
+    j = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(h).setHours(0, 0, 0, 0)) / 864e5);
+  return j < 1 ? d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0') : j < 2 ? 'hier' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+};
 function construireSuivi() {
   const el = cree('section', 'suivi'),
     plus = btnAcc('suiplus', () => {
@@ -72,36 +81,34 @@ function construireSuivi() {
       majSuivi();
     });
   el.id = 'suivi';
-  el.setAttribute('aria-label', 'Suivi des chantiers');
+  el.setAttribute('aria-label', 'Ce qu’on vient de faire');
   el.append(cree('div', 'suiliste'), plus);
   return el;
 }
 function majSuivi() {
   const el = $('#suivi'),
     [l, plus] = el.children,
-    L = lignesSuivi(),
+    L = MEM.faits || [],
     ouvert = el.classList.contains('ouvert'),
     n = ouvert ? L.length : innerHeight > innerWidth ? 3 : 2,
-    sig = JSON.stringify([n, L.map(x => [x.titre, x.etat, x.q, x.m && x.m.suite])]);
+    sig = JSON.stringify([n, L.map(x => [x.t, quandFait(x.h)])]);
   el.hidden = !!CC.pack || !L.length;
   if (sig === MEM.sigP) return;
   MEM.sigP = sig;
   l.replaceChildren(
-    ...L.slice(0, n).map(x => {
-      const suite = x.q || (x.m && x.m.suite) || '',
-        p = cree('span'),
-        b = btnAcc('suiligne', () => {
-          if (x.s) ouvrirDemande(x.s) || allerChantier(x.s);
-          else ouvrirFeuille({ m: x.m });
-        }, cree('b', '', x.titre), p);
-      p.append(cree('em', '', x.etat === 'attend' ? 'T’attend' : ETATS_SUIVI[x.etat]), suite ? ' · ' + suite : '');
-      b.dataset.e = x.etat;
-      return b;
-    })
+    ...L.slice(0, n).map(x =>
+      btnAcc('suiligne', () => {
+        const nom = simple(nomChantier({ chantier: x.c })),
+          s = listeChantiers().find(s => simple(champChantier(s, 'fiche').titre) === nom),
+          m = memoiresDe(nom)[0];
+        if (s) allerChantier(s);
+        else if (m) ouvrirFeuille({ m });
+      }, cree('b', '', x.t), cree('span', '', quandFait(x.h)))
+    )
   );
   plus.hidden = !ouvert && L.length <= n;
   plus.textContent = ouvert ? 'Replier' : '+ ' + (L.length - n);
-  plus.setAttribute('aria-label', ouvert ? 'Replier le suivi' : 'Voir les ' + L.length + ' chantiers');
+  plus.setAttribute('aria-label', ouvert ? 'Replier' : 'Voir les ' + L.length + ' dernières choses faites');
 }
 function corpsFiche(c, m) {
   const s = listeChantiers().find(s => simple(champChantier(s, 'fiche').titre) === simple(nomChantier(m))),

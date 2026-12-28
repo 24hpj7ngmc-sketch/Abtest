@@ -135,8 +135,8 @@ function boucleSphere(now) {
   // la couleur du pack ; ambre quand un chantier attend sa réponse
   const cible = SPH.attend && !CC.pack ? [0.98, 0.75, 0.14] : rvb(PACKS[CC.pack].ac);
   LUM.coul = LUM.coul.map((v, i) => v + (cible[i] - v) * Math.min(1, dt * 3.5));
-  // sous le suivi (sa hauteur repliée) ; dans un pack, sous le titre
-  const t = CC.pack ? $('.diccht') : $('#suivi');
+  // sous l'historique (sa hauteur repliée) ; sans lui, sous les packs
+  const t = $('#suivi').hidden ? $('#packs') : $('#suivi');
   if (!t.classList.contains('ouvert')) SPH.haut = t.offsetTop + t.offsetHeight;
   const haut = SPH.haut * dpr,
     libre = h - haut - 6 * dpr,
