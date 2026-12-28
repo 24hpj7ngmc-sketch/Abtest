@@ -64,45 +64,44 @@ const pastille = e => {
   p.dataset.e = e;
   return p;
 };
-// le petit panneau : il se déplace et se règle comme les autres ; plus il est grand, plus il en dit ; toucher une ligne ouvre son direct, ou sa fiche
-function panneauSuivi() {
-  if (MEM.p) return MEM.p;
-  const el = (MEM.p = cree('section', 'diccarte suivi')),
-    l = cree('div', 'suiliste'),
-    coin = cree('span', 'dicccoin');
-  el.style.setProperty('--c', '#dbe6ff');
+// en haut, au milieu (28/12, « tu me mets le suivi en haut ») : les premières lignes ; « + 6 » déplie tout ; toucher une ligne ouvre son direct, ou sa fiche
+function construireSuivi() {
+  const el = cree('section', 'suivi'),
+    plus = btnAcc('suiplus', () => {
+      plus.setAttribute('aria-expanded', el.classList.toggle('ouvert'));
+      majSuivi();
+    });
+  el.id = 'suivi';
   el.setAttribute('aria-label', 'Suivi des chantiers');
-  el.append(cree('div', 'diccfond'), l, coin);
-  glisserCarteChantier(l, el);
-  taillerPanneau(coin, el);
+  el.append(cree('div', 'suiliste'), plus);
   return el;
 }
 function majSuivi() {
-  const el = panneauSuivi(),
-    l = el.children[1],
+  const el = $('#suivi'),
+    [l, plus] = el.children,
     L = lignesSuivi(),
-    sig = JSON.stringify([el.offsetWidth, el.offsetHeight, L.map(x => [x.titre, x.etat, x.q, x.m && x.m.suite])]);
+    ouvert = el.classList.contains('ouvert'),
+    n = ouvert ? L.length : innerHeight > innerWidth ? 3 : 2,
+    sig = JSON.stringify([n, L.map(x => [x.titre, x.etat, x.q, x.m && x.m.suite])]);
+  el.hidden = !!CC.pack || !L.length;
   if (sig === MEM.sigP) return;
   MEM.sigP = sig;
-  const B = L.map(x => {
-    const suite = x.q || (x.m && x.m.suite) || '',
-      p = cree('span'),
-      b = btnAcc('suiligne', () => {
-        if (performance.now() - (+el.dataset.glisse || -1e9) < 300) return;
-        if (x.s) ouvrirDemande(x.s) || allerChantier(x.s);
-        else ouvrirFeuille({ m: x.m });
-      }, cree('b', '', x.titre), p);
-    p.append(cree('em', '', ETATS_SUIVI[x.etat]), suite ? ' · ' + suite : '');
-    b.dataset.e = x.etat;
-    return b;
-  });
-  const reste = cree('i', 'suireste', '');
-  l.replaceChildren(cree('h2', '', 'Suivi'), ...B, reste);
-  // ce qui ne tient pas en entier se compte
-  const bas = l.clientHeight - 20;
-  let n = 0;
-  for (const b of B) if ((b.hidden = b.offsetTop + b.offsetHeight > bas)) n++;
-  reste.textContent = n ? '+ ' + n + (n > 1 ? ' autres' : ' autre') : '';
+  l.replaceChildren(
+    ...L.slice(0, n).map(x => {
+      const suite = x.q || (x.m && x.m.suite) || '',
+        p = cree('span'),
+        b = btnAcc('suiligne', () => {
+          if (x.s) ouvrirDemande(x.s) || allerChantier(x.s);
+          else ouvrirFeuille({ m: x.m });
+        }, cree('b', '', x.titre), p);
+      p.append(cree('em', '', x.etat === 'attend' ? 'T’attend' : ETATS_SUIVI[x.etat]), suite ? ' · ' + suite : '');
+      b.dataset.e = x.etat;
+      return b;
+    })
+  );
+  plus.hidden = !ouvert && L.length <= n;
+  plus.textContent = ouvert ? 'Replier' : '+ ' + (L.length - n);
+  plus.setAttribute('aria-label', ouvert ? 'Replier le suivi' : 'Voir les ' + L.length + ' chantiers');
 }
 function corpsFiche(c, m) {
   const s = listeChantiers().find(s => simple(champChantier(s, 'fiche').titre) === simple(nomChantier(m))),

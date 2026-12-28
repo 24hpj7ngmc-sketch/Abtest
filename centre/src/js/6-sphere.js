@@ -1,14 +1,8 @@
-// Le cerveau (« sphère » dans le code, il a pris sa place) : il vit au milieu de l'écran, dessiné par 6-lumiere.js, bouge avec les chantiers et lit les nouvelles à voix haute.
-// La voix est celle du téléphone (speechSynthesis) ; elle lit, elle n'écoute pas et ne répond pas.
+// Le cerveau (« sphère » dans le code, il a pris sa place) : il vit au milieu de l'écran, dessiné par 6-lumiere.js, bouge avec les chantiers.
 const SPH = {
-  // de 0 (calme) à 1 : ce qui vient d'arriver la réveille, la voix la fait onduler
+  // de 0 (calme) à 1 : ce qui vient d'arriver la réveille
   energie: 0.6,
-  voix: false,
-  parle: false,
-  syllabe: 0,
   dits: new Map(),
-  file: [],
-  frappe: 0,
   t: 0,
   // sa rotation (a, e), l'élan donné par le doigt (va, ve)
   a: 0,
@@ -20,19 +14,13 @@ const SPH = {
   tNouvelles: 0
 };
 function construireSphere(tete) {
-  const b = btnAcc('', null, cree('canvas')),
-    d = cree('p');
+  const b = btnAcc('', null, cree('canvas'));
   b.id = 'sphere';
-  d.id = 'dit';
-  d.setAttribute('aria-live', 'polite');
-  d.append(cree('b', '', 'Touche-moi pour m’entendre'), cree('span', '', ''));
-  // ce qu'elle dit est au-dessus d'elle : rien en bas
-  tete.append(d);
   b.prepend(tete);
   gestesSphere(b);
   return b;
 }
-// un doigt fait tourner le cerveau ou la maquette (ils gardent leur élan) ; deux doigts : 6-vue.js ; toucher une bulle ouvre le direct de son chantier, toucher ailleurs le fait parler
+// un doigt fait tourner le cerveau ou la maquette (ils gardent leur élan) ; deux doigts : 6-vue.js ; toucher une bulle ouvre le direct de son chantier, toucher le bonhomme celui de Synapse
 function gestesSphere(b) {
   let g = null;
   b.addEventListener('pointerdown', e => {
@@ -83,7 +71,7 @@ function gestesSphere(b) {
         s = p && p.g.s;
       if (p && p.mem) ouvrirFeuille({ m: p.mem });
       else if (s) ouvrirDemande(s) || allerChantier(s);
-      else toucherSphere();
+      else if (surBonhomme(e.clientX, e.clientY)) ouvrirSynapse();
     }
   });
 }
@@ -130,9 +118,8 @@ function boucleSphere(now) {
     h = c.height;
   if (!w || !h) return;
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches,
-    but = SPH.parle ? 0.55 : 0.12;
+    but = 0.12;
   SPH.energie += (but - SPH.energie) * Math.min(1, dt * 1.4);
-  SPH.syllabe *= Math.exp(-dt * 7);
   SPH.t += calme ? 0 : dt * (0.6 + SPH.energie * 0.5);
   // l'élan du doigt s'éteint, puis il revient doucement de face
   // (de près, il reste comme on l'a tourné ; il rentre par le plus court)
@@ -148,8 +135,10 @@ function boucleSphere(now) {
   // la couleur du pack ; ambre quand un chantier attend sa réponse
   const cible = SPH.attend && !CC.pack ? [0.98, 0.75, 0.14] : rvb(PACKS[CC.pack].ac);
   LUM.coul = LUM.coul.map((v, i) => v + (cible[i] - v) * Math.min(1, dt * 3.5));
-  const t = $('.diccht'),
-    haut = (t.offsetTop + t.offsetHeight) * dpr,
+  // sous le suivi (sa hauteur repliée) ; dans un pack, sous le titre
+  const t = CC.pack ? $('.diccht') : $('#suivi');
+  if (!t.classList.contains('ouvert')) SPH.haut = t.offsetTop + t.offsetHeight;
+  const haut = SPH.haut * dpr,
     libre = h - haut - 6 * dpr,
     // debout, elle passe un peu derrière les panneaux
     entre = (innerHeight > innerWidth ? innerWidth * 0.78 : largeurLibre()) * dpr,
@@ -198,7 +187,6 @@ function boucleSphere(now) {
       t: SPH.t % 5000,
       t0: calme ? 99 : LUM.intro,
       en: SPH.energie,
-      vo: entendre(dt, SPH.t),
       on: LUM.onde,
       dp: dpr,
       ra: SPH.a + (calme ? 0 : Math.sin(SPH.t * 0.23) * 0.42 * calmeVue),
@@ -223,7 +211,7 @@ function largeurLibre() {
   }
   return SPH.large.v;
 }
-// ---------------------------------------------------------------- ce qu'elle dit
+// ---------------------------------------------------------------- les nouvelles la réveillent
 const phraseChantier = s => {
   const f = champChantier(s, 'fiche'),
     note = champChantier(s, 'G').filter(g => g.no).pop();
@@ -247,59 +235,8 @@ function nouvelles() {
     // à l'ouverture, seulement le dernier qui a bougé
     if (p && (avant || !SPH.montre || String(f.heure) > SPH.montre)) {
       SPH.montre = String(f.heure);
-      montrerPhrase(f.titre, f.etat === 'attend' ? 'J’attends ta réponse. ' + f.pense : p);
-      if (avant && SPH.voix) dire(f.titre + '. ' + p);
+      SPH.energie = 1;
+      LUM.onde = 0;
     }
   }
-}
-function montrerPhrase(titre, p) {
-  const [b, s] = $('#dit').children;
-  SPH.titre = titre;
-  SPH.energie = 1;
-  LUM.onde = 0;
-  if (SPH.voix) b.textContent = titre;
-  clearInterval(SPH.frappe);
-  let n = 0;
-  SPH.frappe = setInterval(() => {
-    n += 2;
-    s.textContent = p.slice(0, n);
-    if (n >= p.length) clearInterval(SPH.frappe);
-  }, 30);
-}
-function dire(texte) {
-  if (!window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(texte),
-    V = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang));
-  u.lang = 'fr-FR';
-  const v = V.find(v => /premium|enhanced|améliorée/i.test(v.name)) || V.find(v => v.lang === 'fr-FR') || V[0];
-  if (v) u.voice = v;
-  u.onstart = () => (SPH.parle = true);
-  u.onboundary = () => (SPH.syllabe = 1);
-  u.onend = u.onerror = () => (SPH.parle = speechSynthesis.pending);
-  // gardée le temps de parler : Safari oublie sinon de prévenir de la fin
-  SPH.enCours = u;
-  speechSynthesis.speak(u);
-}
-// toucher : elle fait le point, puis lit chaque nouvelle ; retoucher : silence
-function toucherSphere() {
-  const b = $('#dit').firstChild;
-  SPH.voix = !SPH.voix;
-  SPH.energie = 1;
-  $('#sphere').setAttribute('aria-pressed', SPH.voix);
-  if (!window.speechSynthesis) return void (b.textContent = 'Ce navigateur n’a pas de voix');
-  speechSynthesis.cancel();
-  SPH.parle = false;
-  if (!SPH.voix) return void (b.textContent = 'Touche-moi pour m’entendre');
-  b.textContent = 'Je te lis les nouvelles. Touche-moi pour couper';
-  const L = listeChantiers(),
-    F = L.map(s => champChantier(s, 'fiche')),
-    A = F.filter(f => f.etat === 'attend').length,
-    C = F.filter(f => !FINIS.includes(f.etat) && f.etat !== 'attend' && !ficheVieille(f)),
-    der = L.slice().sort((a, b) => (champChantier(a, 'fiche').heure < champChantier(b, 'fiche').heure ? 1 : -1))[0];
-  dire(
-    'Grand Dieu tout-puissant. ' +
-      (L.length ? (C.length ? (C.length > 1 ? C.length + ' chantiers sont en cours. ' : 'Un chantier est en cours : ' + C[0].titre + '. ') : 'Aucun chantier ne tourne en ce moment. ') : 'Je ne vois aucun chantier. ') +
-      (A ? (A > 1 ? A + ' chantiers attendent ta réponse. ' : 'Un chantier attend ta réponse. ') : '') +
-      (der ? phraseChantier(der) : '')
-  );
 }

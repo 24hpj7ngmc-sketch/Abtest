@@ -196,7 +196,7 @@ function construireCentre() {
   l.id = 'dicc';
   tout.id = 'dictout';
   h.append(cree('b', '', 'Centre de contrôle'), cree('span', '', ''));
-  m.append(construireSphere(h), l, construirePacks(), construireSynapse());
+  m.append(construireSphere(h), l, construirePacks(), construireSuivi(), construireSynapse());
   pincerPartout(m);
   $('#direct').append(m, tout);
   CC.vues = new IntersectionObserver(L => L.forEach(x => {
@@ -237,7 +237,6 @@ function majMur(L) {
   if (!L.length && CC.pack) return choisirPack(0);
   const T = L.map(s => tuileChantier(s).el);
   // le petit panneau du suivi, dans « En direct » seulement
-  if (!CC.pack) T.push(panneauSuivi());
   if (T.some((x, i) => l.children[i] !== x) || l.children.length !== T.length) {
     const premier = !l.children.length;
     l.replaceChildren(...T);
@@ -248,7 +247,7 @@ function majMur(L) {
   $('#dicmur .diccht>span').textContent = (L.length ? nb(L.length) + (L.length > 1 ? ' chantiers' : ' chantier') : 'Aucun chantier en cours') + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
   majPacks();
   for (const s of L) dansChantier(s, () => majTuile(s));
-  if (!CC.pack) majSuivi();
+  majSuivi();
 }
 const ETATS_CC = { attend: 'T’attend', enligne: 'Validé', fini: 'Terminé', pause: 'En pause', encours: 'En cours' };
 // un chantier fini, vérifié et en ligne (`--en-ligne`) : « Validé », et quand (l'heure, ou le jour si c'est plus vieux)
@@ -427,7 +426,7 @@ function poserLibre(el) {
   el.dataset.cote = t.x + t.w / 2 < 0.5 ? 'g' : 'd';
   if (innerHeight < innerWidth) el.dataset.n = h > 235 ? 1 : h > 140 ? 2 : 3;
 }
-const cleTaille = s => (CC.pack ? 'p' : 't') + (innerHeight > innerWidth ? 'd ' : 'c ') + (s ? champChantier(s, 'fiche').titre || s : 'le suivi');
+const cleTaille = s => (CC.pack ? 'p' : 't') + (innerHeight > innerWidth ? 'd ' : 'c ') + (s ? champChantier(s, 'fiche').titre || s: '');
 const sessionDe = el => ([...CC.tous].find(([, e]) => e.tuile && e.tuile.el === el) || [])[0];
 function poserTaille(el, n) {
   const debout = innerHeight > innerWidth,

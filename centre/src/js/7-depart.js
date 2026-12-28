@@ -27,10 +27,10 @@ setInterval(majDirect, 10000);
 garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
-// l'appli passe seule à la nouvelle version (jamais sous un doigt, ni pendant qu'elle parle) ; une seule fois par version
+// l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version
 const VERSION = '@VERSION@';
 async function passerALaNouvelle() {
-  if (document.visibilityState !== 'visible' || CC.prise || SPH.voix || SYN.micro || DEM.s || MEM.el) return;
+  if (document.visibilityState !== 'visible' || CC.prise || DEM.s || MEM.el) return;
   try {
     const v = (await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json()).v;
     if (!v || v === VERSION || sessionStorage.getItem('centre.version') === v) return;

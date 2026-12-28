@@ -120,14 +120,18 @@ function voyager(g, dt) {
     H = g.P[0],
     N = LUM.noyaux[0],
     pas = (a, b, c, t) => setTimeout(() => {
-      const f = LUM.fils.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+      // sa main n'a pas de fil : c'est celui de son cœur qui s'allume
+      const d = a === BON.main ? (g.moi ? H : N) : a,
+        f = LUM.fils.find(x => (x.a === d && x.b === b) || (x.a === b && x.b === d));
       if (f) f.l = 1;
       LUM.cometes.push({ a, b, k: 0, v: 1.5, c });
     }, t);
   if (!g.P.includes(p)) return;
-  if (!g.moi) pas(N, H, ecrit ? H.c : [1, 1, 1], 0);
-  if (p.D) pas(H, p.D, ecrit ? H.c : [1, 1, 1], 300);
-  pas(p.D || H, p, ecrit ? H.c : [1, 1, 1], 600);
+  // c'est le bonhomme qui l'envoie : le faisceau part de sa main
+  montrer(g.moi ? p : H);
+  if (!g.moi) pas(BON.main, H, ecrit ? H.c : [1, 1, 1], 0);
+  if (p.D) pas(g.moi ? BON.main : H, p.D, ecrit ? H.c : [1, 1, 1], 300);
+  pas(p.D || (g.moi ? BON.main : H), p, ecrit ? H.c : [1, 1, 1], 600);
   setTimeout(() => ((p.eclat = 1), nommer(p, (ecrit ? 'écrit ' : 'lit ') + p.nom)), 1200);
   if (!ecrit) {
     pas(p, p.D || H, H.c, 1500);
@@ -161,7 +165,7 @@ function bulleSous(x, y) {
   if (CC.pack || !n) return null;
   const loin = p => Math.hypot(p.px / LUM.dpr - x, (c.height - p.py) / LUM.dpr - y),
     P = [...LUM.groupes.values()].filter(g => g.vise).flatMap(g => g.P).filter(p => p.a > 0.05).sort((a, b) => loin(a) - loin(b));
-  return P[0] && loin(P[0]) < 24 * Math.sqrt(Math.max(1, VUE.z)) && loin(n) > (LUM.rayon * 0.15) / LUM.dpr ? P[0] : null;
+  return P[0] && loin(P[0]) < 24 * Math.sqrt(Math.max(1, VUE.z)) && !surBonhomme(x, y) ? P[0] : null;
 }
 function oterBulle(g, k, v) {
   g.infos.delete(k);
@@ -247,7 +251,7 @@ const POINT_F = `precision mediump float;varying vec4 k;varying vec2 u;void main
  vec3 c=u.y<1.5?mix(k.rgb*(1.-.16*d),mix(k.rgb,vec3(1.),.78),smoothstep(.5+px,.5-px,d)):k.rgb;
  gl_FragColor=vec4(c*a,a);}`;
 function allumerLumiere(c) {
-  const gl = c.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false });
+  const gl = c.getContext('webgl', { alpha: false, antialias: false, depth: true, stencil: false });
   if (!gl) return null;
   const prog = (v, f, A) => {
       const p = gl.createProgram();
@@ -278,7 +282,8 @@ function allumerLumiere(c) {
   gl.bufferData(gl.ARRAY_BUFFER, (LUM.nuage = LUM.nuage || nuageMaquettes()), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  return { gl, fond, fil, point, maq, nuage, q, b: gl.createBuffer(), d: new Float32Array(8 * 9000) };
+  const bon = allumerBonhomme(gl, prog);
+  return { gl, fond, fil, point, maq, bon, nuage, q, b: gl.createBuffer(), d: new Float32Array(8 * 9000) };
 }
 // S : où il est et comment il va (6-sphere.js) ; dt : le temps passé
 function dessinerLumiere(c, S, dt) {
@@ -292,7 +297,7 @@ function dessinerLumiere(c, S, dt) {
       c.addEventListener('webglcontextrestored', () => (LUM.rate = false));
     }
   }
-  const { gl, fond, fil, point, maq, nuage, q, b, d } = LUM.gl,
+  const { gl, fond, fil, point, maq, bon, nuage, q, b, d } = LUM.gl,
     [cx, cy] = S.cen,
     T = S.R * 0.105,
     doux = (v, k) => 1 - Math.exp(-dt * v * (k || 1)),
@@ -318,8 +323,8 @@ function dessinerLumiere(c, S, dt) {
   // tout part du milieu, à l'arrivée comme pour un nouveau chantier
   let retard = 0;
   for (const p of LUM.noyaux) {
-    p.x = p.bx * (0.9 + S.vo * 0.25);
-    p.y = p.by * (0.9 + S.vo * 0.25);
+    p.x = p.bx * (0.9);
+    p.y = p.by * (0.9);
     p.z = p.bz;
     placer(p, S.vu);
   }
@@ -336,6 +341,8 @@ function dessinerLumiere(c, S, dt) {
       P.push(p);
     });
   }
+  const la = S.vu > 0.02 && LUM.noyaux.length;
+  if (la) animerBonhomme(S, dt);
   let n = 0;
   const som = (x, y, u, w, c, a) => {
     if (n > 8990) return;
@@ -378,10 +385,16 @@ function dessinerLumiere(c, S, dt) {
       som(X - nx, Y - ny, -1, 0, c, a);
     }, S);
   const nFils = n;
-  for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.vo * 2 + S.en)), 0, [0.8, 0.87, 1], p.a * (0.42 + S.en * 0.2 + S.vo * 0.3));
+  for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.en)), 0, [0.8, 0.87, 1], p.a * (0.42 + S.en * 0.2));
   for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * (5.2 + p.eclat * 2.5)), 0, p.c, p.a * p.a * (0.42 + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
   // les plus loin d'abord
-  for (const p of [...P, ...LUM.noyaux].sort((x, y) => x.pz - y.pz)) som(p.px, p.py, T * p.t * p.f * (0.9 + p.eclat * 0.25 + (p.blanc ? S.vo * 0.22 + Math.sin(S.t * 1.6 + p.ph) * 0.025 : 0)), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.45 + 0.55) : p.c, Math.min(1, p.a * 1.15));
+  // le bonhomme tient la place du grand noyau : devant ce qui est derrière lui, derrière ce qui est devant
+  let nDerriere = n;
+  for (const p of [...P, ...LUM.noyaux.slice(1)].sort((x, y) => !!y.blanc - !!x.blanc || x.pz - y.pz)) {
+    som(p.px, p.py, T * p.t * p.f * (0.9 + p.eclat * 0.25 + (p.blanc ? Math.sin(S.t * 1.6 + p.ph) * 0.025 : 0)), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.45 + 0.55) : p.c, Math.min(1, p.a * 1.15));
+    if (p.blanc || p.pz < 0.12) nDerriere = n;
+  }
+  if (la) for (const [x, y, t, a] of BON.points) som(x, y, t * BON.H * 2, 2, [0.85, 0.93, 1], a * S.vu);
   LUM.cometes = LUM.cometes.filter(o => (o.k += dt * o.v) < 1.25);
   for (const o of LUM.cometes)
     for (let i = 0; i < 7; i++) {
@@ -425,5 +438,12 @@ function dessinerLumiere(c, S, dt) {
   gl.drawArrays(gl.TRIANGLES, 0, nFils);
   gl.useProgram(point.p);
   gl.uniform2f(point.res, c.width, c.height);
-  gl.drawArrays(gl.POINTS, nFils, n - nFils);
+  gl.drawArrays(gl.POINTS, nFils, nDerriere - nFils);
+  if (la) dessinerBonhomme(gl, bon, c, S);
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0);
+  gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
+  gl.useProgram(point.p);
+  gl.drawArrays(gl.POINTS, nDerriere, n - nDerriere);
 }

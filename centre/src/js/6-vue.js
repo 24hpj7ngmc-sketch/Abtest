@@ -109,8 +109,10 @@ function choisirNoms(c, dpr) {
     bloc = e => e && !e.hidden && ((r = e.getBoundingClientRect()) => r.width && Q.push([r.left - 4, r.top - 2, r.width + 8, r.height + 4]))();
   let P = [];
   if (!CC.pack && LUM.intro > 1.5) {
-    for (const s of ['#synapse', '#packs', '.bulnom.vu:not(.fixe)', ...(VUE.z > 1.3 ? [] : ['#dit'])]) document.querySelectorAll('#direct ' + s).forEach(bloc);
+    for (const s of ['#packs', '.bulnom.vu:not(.fixe)', ...(VUE.z > 1.3 ? [] : ['#suivi'])]) document.querySelectorAll('#direct ' + s).forEach(bloc);
     if (VUE.z <= 1.3) document.querySelectorAll('#dicc .diccarte').forEach(bloc);
+    // jamais sur le bonhomme : sa tête et ses mains se voient toujours
+    if (BON.H) Q.push([(BON.cx - BON.H * 0.62) / dpr, (c.height - BON.cy - BON.H * 1.1) / dpr, (BON.H * 1.24) / dpr, (BON.H * 1.9) / dpr]);
     for (const g of LUM.groupes.values())
       if (g.vise > 0.1) for (const p of g.P) if (p.nom && !pris.includes(p) && p.a > (la(p) ? 0.06 : 0.14) && (p.dos || p.mem ? VUE.z > (la(p) ? 1.05 : 1.15) || g.vise === 1 : VUE.z > (la(p) ? 1.5 : 1.7))) P.push(p);
     P.sort((a, b) => !!b.mem - !!a.mem || la(b) - la(a) || !!b.dos - !!a.dos || b.pz - a.pz);
