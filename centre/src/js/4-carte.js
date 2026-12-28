@@ -22,7 +22,7 @@ const CARTE = {
 };
 function carteDirect() {
   const B = CH.boite;
-  return !!(CH.on && B && DI.vue.R > CARTE.rayon && B.max[1] - B.min[1] < 0.6 * Math.max(B.max[0] - B.min[0], B.max[2] - B.min[2]));
+  return !!(CH.on && B && !(CH.joue && CH.joue.s.cadre) && DI.vue.R > CARTE.rayon && B.max[1] - B.min[1] < 0.6 * Math.max(B.max[0] - B.min[0], B.max[2] - B.min[2]));
 }
 const minCarte = () => Math.max(18, DI.vue.R * 0.05);
 const maxCarte = () => Math.max(minCarte() * 2, CARTE.tout);

@@ -1691,7 +1691,9 @@ function boucleChantier(now) {
     const c = toileChantier(),
       a = c.clientHeight ? Math.max(0.2, z ? z.w / z.h : c.clientWidth / c.clientHeight) : 1,
       loin = z ? c.clientHeight / z.h : 1,
-      but = { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 * loin },
+      // une partie jouée par le robot dit d'où la regarder (`cadre` de la scène, 28/12) : près de lui, pas toute la map
+      pres = CH.joue && CH.joue.s.cadre,
+      but = pres ? { tx: pres.tx, ty: pres.ty, tz: pres.tz, d: pres.d * loin } : { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 * loin },
       // la caméra va vers la pièce qui monte, si elle monte assez longtemps ; toucher la vue l'arrête, « Centrer » la relance
       x = CH.auto && CH.anim.length && CH.cours && CH.cours.d >= 1000 ? CH.cours.g : null,
       carte = carteDirect(),
@@ -2138,7 +2140,7 @@ const CARTE = {
 };
 function carteDirect() {
   const B = CH.boite;
-  return !!(CH.on && B && DI.vue.R > CARTE.rayon && B.max[1] - B.min[1] < 0.6 * Math.max(B.max[0] - B.min[0], B.max[2] - B.min[2]));
+  return !!(CH.on && B && !(CH.joue && CH.joue.s.cadre) && DI.vue.R > CARTE.rayon && B.max[1] - B.min[1] < 0.6 * Math.max(B.max[0] - B.min[0], B.max[2] - B.min[2]));
 }
 const minCarte = () => Math.max(18, DI.vue.R * 0.05);
 const maxCarte = () => Math.max(minCarte() * 2, CARTE.tout);
@@ -4558,7 +4560,7 @@ garderEcranDirect(true);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version
-const VERSION = 'ba8e8aa6b5ed';
+const VERSION = 'c8d0f6b12afc';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || DEM.s || MEM.el) return;
   try {

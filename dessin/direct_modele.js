@@ -177,7 +177,7 @@ for (const sc of r.scenes || []) {
   sortie.push({
     nom: 'le mouvement « ' + sc.nom + ' »',
     tris: 0,
-    ops: [{ o: 'scene', nom: String(sc.nom), d: sc.duree, n, P }]
+    ops: [{ o: 'scene', nom: String(sc.nom), d: sc.duree, n, P, ...(sc.cadre ? { cadre: sc.cadre } : {}) }]
   });
 }
 process.stdout.write(JSON.stringify(sortie));
