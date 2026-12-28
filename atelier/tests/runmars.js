@@ -87,6 +87,27 @@ const { chromium } = require('playwright'),
     const t = await f.evaluate(() => document.body.innerText);
     await ph('fin');
     ok('l’écran de fin montre la paie de l’île', /victoire/i.test(t) && /éclats/i.test(t), t.slice(-400));
+    // « Continuer » : le jour 2 est une partie de plus, payée elle aussi, et la base est gardée
+    const or1 = await G(() => __g().save.gold);
+    await f.evaluate(() =>
+      [...document.querySelectorAll('button')].find(q => /Continuer : jour 2/.test(q.textContent)).click()
+    );
+    await W(400);
+    const j2 = await f.evaluate(() => {
+      const S = __mars.S,
+        r = { jour: S.jour, phase: S.phase, garde: !!__mars.lisJour(S.mode) };
+      __mars.REGLES.nuit(S);
+      S.st.tues = 40;
+      Object.assign(S, { num: 5, attente: 0, vt: 3, betes: [] });
+      return r;
+    });
+    await W(3000);
+    const or2 = await G(() => __g().save.gold);
+    ok(
+      '« Continuer » : jour 2, base gardée, payé une fois de plus',
+      j2.jour === 2 && j2.phase === 'jour' && j2.garde && or2 > or1,
+      [j2, or1, or2]
+    );
     await f.evaluate(() =>
       [...document.querySelectorAll('button')].find(q => /Retour sur l'île/i.test(q.textContent)).click()
     );

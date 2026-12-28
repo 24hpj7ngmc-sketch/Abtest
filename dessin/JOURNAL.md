@@ -3,6 +3,10 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 28/12 : le labo enterré et le rover de Mars (Claude de Frédéric)
+- `dessin/modeles/lobby/mars-labo.js` : `mars.labo` (quatre salles) et `mars.coeur`. `map-mars.js` : `mars.rover`, refait avec une cabine où l'on s'assoit et six roues qui tournent.
+- Lus directement par le jeu Premier jour sur Mars. Pas vérifié : un vrai iPhone.
+
 ## 28/12 : la map de Mars et ses bâtiments (Claude de Frédéric)
 - `dessin/modeles/lobby/map-mars.js` : `map.mars` et 12 modèles `mars.*` (abri, serre, oxygène, porte, murs, filons, caisses), catégorie « Décors et nature ».
 - Ce fichier est l'original du mini-jeu Premier jour sur Mars : le jeu le lit directement (`python3 jeux/mars/build.py` après un changement).

@@ -49,6 +49,23 @@ PREPS['map.mars|jeu'] = K.prep(MAP, {});
   scene.add(g);
 }
 
+// le labo enterré : loin de la map, dessiné seulement quand on y est
+const LABO = MODELS['mars.labo'](),
+  laboG = new THREE.Group();
+PREPS['mars.labo|'] = K.prep(LABO, {});
+laboG.add(K.inst(PREPS['mars.labo|'], { cast: false, recv: false }));
+laboG.position.x = REGLES.B.laboX;
+laboG.visible = false;
+scene.add(laboG);
+const coeurV = modele('mars.coeur', null, '', { cast: false, recv: false });
+coeurV.position.set(LABO.coeur[0], 0, LABO.coeur[1]);
+laboG.add(coeurV);
+const alarme = new THREE.PointLight(0xff4030, 0, 16, 1.4),
+  violet = new THREE.PointLight(0xa070ff, 0, 24, 1.3);
+alarme.position.set(REGLES.B.laboX, 3.8, -7);
+violet.position.set(REGLES.B.laboX + LABO.coeur[0], 3.4, LABO.coeur[1] + 2.4);
+scene.add(alarme, violet);
+
 // ---- le ciel : un dôme dégradé, les étoiles la nuit, un petit soleil au halo bleu (comme les vrais couchers de soleil de Mars), Phobos
 const CIEL = {
   jour: {
@@ -143,7 +160,7 @@ function lumiere(S, dt) {
   // le soleil descend pendant le jour ; la nuit tombe en quelques secondes si on l'appelle
   const but =
     S.phase === 'jour'
-      ? Math.max(0, (S.heure / REGLES.B.jour - 0.55) / 0.45) * 0.55
+      ? Math.max(0, (S.heure / S.duree - 0.55) / 0.45) * 0.55
       : S.phase === 'fin' && S.gagne
         ? 0.15
         : 1;
@@ -176,6 +193,32 @@ function lumiere(S, dt) {
   soleil.position.copy(U.s.value).multiplyScalar(120).add(soleil.target.position);
   dome.position.copy(c);
   phobos.position.set(c.x - 150, 120, c.z - 190);
+  // sous terre : plus de soleil, les néons, l'alarme qui tourne et le cœur violet
+  const la = REGLES.dedans(S.j.x);
+  laboG.visible = la;
+  dome.visible = phobos.visible = pou.visible = !la;
+  soleil.castShadow = !la;
+  alarme.intensity = violet.intensity = 0;
+  if (!la) {
+    scene.fog.near = 30;
+    return;
+  }
+  const t = S.t;
+  scene.fog.color.setHex(0x120d18);
+  scene.fog.near = 9;
+  scene.fog.far = 46;
+  soleil.intensity = 0;
+  hemi.color.setHex(0xb8c8e8);
+  hemi.groundColor.setHex(0x6a6478);
+  hemi.intensity = 0.95;
+  foyer.intensity = 0;
+  lampe.intensity = 1.1;
+  alarme.intensity = 0.7 + 0.7 * Math.sin(t * 3.4);
+  violet.intensity = S.labo.pris ? 0.25 : 1.1 + 0.25 * Math.sin(t * 2);
+  coeurV.visible = !S.labo.pris;
+  const N = coeurV.userData.nodes;
+  N.body.rotation.y = t * 0.8;
+  N.anneaux.rotation.y = -t * 1.3;
 }
 
 // ---- la poussière dans l'air, autour du héros
@@ -369,9 +412,10 @@ const BATM = {
     porte: 'mars.porte',
     serre: 'mars.serre',
     mur: 'mars.mur',
-    tourelle: 'tower.canon'
+    tourelle: 'tower.canon',
+    mortier: 'tower.mortier'
   },
-  ECH = { tourelle: 0.85 },
+  ECH = { tourelle: 0.85, mortier: 0.85 },
   boite = (m, ...a) => {
     const g = new THREE.Group();
     g.add(m);
@@ -385,8 +429,28 @@ const BETM = {
   air: 'enemy.air',
   dig: 'enemy.dig',
   tank: 'enemy.tank',
-  boss: 'boss.2'
+  ste: 'enemy.ste',
+  boss: 'boss.2',
+  boss1: 'boss.1',
+  boss3: 'boss.3'
 };
+const signal = new THREE.MeshBasicMaterial({
+  color: 0xff9a4a,
+  transparent: true,
+  opacity: 0.28,
+  depthWrite: false,
+  side: THREE.DoubleSide
+});
+const roverV = modele('mars.rover');
+scene.add(roverV);
+let roueA = 0;
+// les obus du mortier : une boule qui monte et retombe
+const OBUS = Array.from({ length: 6 }, () => {
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 1), new THREE.MeshBasicMaterial({ color: 0xffb347 }));
+  m.visible = false;
+  scene.add(m);
+  return m;
+});
 const mourants = [];
 const halo = new THREE.MeshBasicMaterial({
   color: 0xffcf5a,
@@ -395,7 +459,30 @@ const halo = new THREE.MeshBasicMaterial({
   depthWrite: false
 });
 function vues(S, dt) {
-  const t = S.t;
+  const t = S.t,
+    R = S.rover;
+  // le rover : il penche avec le terrain, ses roues tournent, il crache du sable
+  {
+    const N = roverV.userData.nodes,
+      f = [-Math.sin(R.cap), -Math.cos(R.cap)],
+      h = d => REGLES.sol(S, R.x + f[0] * d, R.z + f[1] * d),
+      av = Math.atan2(h(1.6) - h(-1.6), 3.2);
+    roueA -= (R.v * dt) / 0.56;
+    for (let i = 0; i < 6; i++) N['roue' + i].rotation.x = roueA;
+    roverV.position.set(R.x, R.y + (Math.abs(R.v) > 2 ? Math.sin(t * 22) * 0.02 : 0), R.z);
+    roverV.rotation.set(av, R.cap, 0, 'YXZ');
+    if (Math.abs(R.v) > 5 && Math.random() < dt * 40)
+      eclats(R.x - f[0] * 2.2, R.y + 0.2, R.z - f[1] * 2.2, 0xd98a5a, 2, 2.6, 0.22);
+    // en panne : une petite fumée
+    if (!R.ok && Math.random() < dt * 3) eclats(R.x, R.y + 1.6, R.z, 0x5a4640, 1, 1.4, 0.3);
+  }
+  OBUS.forEach((m, i) => {
+    const q = S.obus[i];
+    m.visible = !!q;
+    if (!q) return;
+    const u = 1 - q.t / 1.1;
+    m.position.set(q.b.x + (q.x - q.b.x) * u, 2.4 + Math.sin(u * Math.PI) * 11 - u * 2, q.b.z + (q.z - q.b.z) * u);
+  });
   // bâtiments
   oublie(
     'b',
@@ -418,6 +505,11 @@ function vues(S, dt) {
         const k = u.age < 1 ? 1 - Math.pow(1 - u.age, 3) + Math.sin(u.age * Math.PI) * 0.12 : 1;
         v.scale.set(1, k, 1);
         u.m.position.x = b.flash > 0 ? Math.sin(t * 90) * 0.05 : 0;
+        if (b.type === 'mortier') {
+          const h = u.m.userData.nodes;
+          if (h.head) h.head.rotation.y = b.cap - b.a;
+          u.m.position.y = -Math.max(0, b.cd - 3.1) * 0.5;
+        }
         if (b.type === 'tourelle') {
           const h = u.m.userData.nodes;
           if (h.head) h.head.rotation.y = b.cap - b.a;
@@ -456,7 +548,30 @@ function vues(S, dt) {
         g.rotation.y = c.a || 0;
         return g;
       },
-      (c, v) => (v.userData.m.position.y = 0.04 + Math.abs(Math.sin(t * 2.2)) * 0.12)
+      (c, v) => {
+        v.userData.m.position.y = 0.04 + Math.abs(Math.sin(t * 2.2)) * 0.12;
+        if (!c.largage) return;
+        // le ravitaillement : il tombe sous sa voile, puis une colonne orange le montre de loin
+        const u = v.userData;
+        if (!u.voile) {
+          u.voile = new THREE.Mesh(
+            new THREE.SphereGeometry(2, 12, 5, 0, 6.29, 0, 1.3),
+            new THREE.MeshLambertMaterial({
+              color: 0xff7a2a,
+              side: THREE.DoubleSide,
+              flatShading: true
+            })
+          );
+          u.colonne = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.8, 60, 12, 1, true).translate(0, 30, 0), signal);
+          v.add(u.voile, u.colonne);
+        }
+        const h = Math.max(0, c.chute || 0);
+        u.m.position.y += h * 11;
+        u.voile.position.y = u.m.position.y + 2.6;
+        u.voile.visible = h > 0;
+        u.colonne.visible = h <= 0;
+        v.rotation.z = h > 0 ? Math.sin(t * 2) * 0.08 : 0;
+      }
     )
   );
   oublie(

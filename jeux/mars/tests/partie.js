@@ -182,9 +182,10 @@ const ok = (n, c, d) => {
     'la nuit tenue ouvre l’écran de fin',
     await J(() => /victoire/i.test(document.querySelector('[class^=fin-]').textContent))
   );
-  await J(() => [...document.querySelectorAll('button')].find(q => /Recommencer/.test(q.textContent)).click());
-  await W(300);
-  ok('« Recommencer » repart au jour 1', await J(() => __mars.S.phase === 'jour' && __mars.S.t < 1));
+  ok(
+    'elle propose le jour 2',
+    await J(() => [...document.querySelectorAll('button')].some(q => /Continuer : jour 2/.test(q.textContent)))
+  );
   ok('aucune erreur', !err.length, err.slice(0, 3));
   await b.close();
   console.log(bad ? bad + ' RATÉ(S)' : 'tout est ok');

@@ -1,5 +1,5 @@
 // [regles.js] Les règles de Premier jour sur Mars, sans écran : survie (oxygène, eau, faim), minerais, bâtiments, bêtes, nuit. Tout est pur : le test les joue dans node.
-// REGLES.creer({ map, heros, armes, mode }) rend l'état S ; REGLES.pas(S, dt, cmd) avance ; S.evt reçoit ce que l'écran doit montrer (vidé par l'écran).
+// REGLES.creer({ map, heros, armes, mode }) rend l'état S ; REGLES.pas(S, dt, cmd) avance ; REGLES.demain(S) passe au jour d'après ; garde / reprend : la sauvegarde d'une aube ; S.evt reçoit ce que l'écran doit montrer (vidé par l'écran).
 // Tous les chiffres à régler sont dans B (équilibre), ARMES, BATS, BETES, VAGUES et KITS.
 const REGLES = (() => {
   const { sin, cos, hypot, min, max, floor, atan2, PI } = Math;
@@ -23,7 +23,20 @@ const REGLES = (() => {
     zone: 30, // on bâtit à moins de … m du milieu de la base
     calme: 9, // secondes entre deux vagues
     vagueMax: 60, // une vague qui traîne : la suivante arrive quand même
-    aveugle: 15 // une bête te voit à moins de … m, le jour
+    aveugle: 15, // une bête te voit à moins de … m, le jour
+    jourSuite: 330, // les jours d'après sont plus courts
+    rover: {
+      prix: 15,
+      v: 16,
+      recul: 6,
+      braque: 1.75,
+      r: 1.65,
+      oeil: 2,
+      air: 0.42,
+      choc: 8
+    }, // vitesses en m/s ; choc : dégâts par m/s
+    largage: 35, // le ravitaillement tombe à … s du début du jour
+    laboX: 200 // le labo est loin de la map : tout ce qui a x > 120 est dedans
   };
   // Les six armes communes. d : dégâts d'une balle, c : cadence (s), p : portée, e : écart (radians), n : plombs, z : zoom en visant
   const ARMES = {
@@ -129,6 +142,14 @@ const REGLES = (() => {
       vie: 240,
       r: 1.8,
       d: 'Elle tire toute seule sur les bêtes.'
+    },
+    mortier: {
+      nom: 'Mortier',
+      prix: 45,
+      vie: 260,
+      r: 1.9,
+      plan: true,
+      d: 'Ses obus explosent au milieu des bêtes, de loin.'
     }
   };
   // Les bêtes. s : vitesse, a : portée de l'attaque, cd : repos, r : rayon, h : hauteur du corps
@@ -157,7 +178,43 @@ const REGLES = (() => {
       or: 2
     },
     tank: { vie: 260, d: 24, s: 2.9, a: 2.2, cd: 1.7, r: 1.2, h: 2.5, or: 4 },
-    boss: { vie: 1500, d: 38, s: 3, a: 3.8, cd: 2, r: 2.2, h: 5, or: 25 }
+    ste: { vie: 130, d: 15, s: 5.6, a: 1.7, cd: 1.2, r: 0.9, h: 2, or: 3 }, // à partir du jour 2
+    boss: {
+      nom: 'Titan',
+      vie: 1500,
+      d: 38,
+      s: 3,
+      a: 3.8,
+      cd: 2,
+      r: 2.2,
+      h: 5,
+      or: 25,
+      boss: true
+    },
+    boss1: {
+      nom: 'Colosse',
+      vie: 1500,
+      d: 34,
+      s: 3.7,
+      a: 3.6,
+      cd: 1.6,
+      r: 2,
+      h: 4.8,
+      or: 30,
+      boss: true
+    },
+    boss3: {
+      nom: 'Golem',
+      vie: 2000,
+      d: 50,
+      s: 2.5,
+      a: 4,
+      cd: 2.3,
+      r: 2.4,
+      h: 5.6,
+      or: 40,
+      boss: true
+    }
   };
   // La nuit : cinq vagues
   const VAGUES = [
@@ -167,6 +224,19 @@ const REGLES = (() => {
     { b: 7, tank: 2, dig: 2 },
     { b: 6, air: 3, tank: 1, boss: 1 }
   ];
+  // les nuits d'après : plus de bêtes, les cuirassées en plus, un autre boss chaque nuit
+  const BOSS = ['boss', 'boss1', 'boss3'];
+  function vaguesDe(jour) {
+    if (jour < 2) return VAGUES;
+    const n = jour - 1;
+    return VAGUES.map((V, i) => {
+      const W = {};
+      for (const k in V) if (k !== 'boss') W[k] = Math.round(V[k] * (1 + 0.12 * n));
+      W.ste = min(7, floor((i + 1 + n) / 2));
+      if (V.boss) W[BOSS[n % 3]] = 1;
+      return W;
+    });
+  }
   // Les places des murs autour de la base (18 × 15 m) ; `vide` : les trous du début
   const PLACES = [];
   for (let i = 0; i < 6; i++)
@@ -247,6 +317,55 @@ const REGLES = (() => {
       ou: () => null
     }
   ];
+  // les jours d'après
+  const nuitBut = BUTS[BUTS.length - 1],
+    mursBut = BUTS.find(b => b.id === 'murs'),
+    largageBut = {
+      id: 'largage',
+      t: S =>
+        S.caisses.some(c => c.largage && !c.vide)
+          ? 'Va chercher le ravitaillement'
+          : 'Un ravitaillement va tomber du ciel',
+      ok: S => S.st.largages > 0,
+      ou: S => S.caisses.find(c => c.largage && !c.vide) || null
+    },
+    coeurBut = {
+      id: 'coeur',
+      t: S =>
+        dedans(S.j.x)
+          ? S.betes.some(e => e.gardien)
+            ? 'Abats le gardien du labo'
+            : 'Prends le cœur du labo'
+          : 'Va au labo : tu as la carte rouge',
+      ok: S => S.st.coeur > 0,
+      ou: S => S.labo.coeur
+    },
+    BUTS2 = [
+      {
+        id: 'rover',
+        t: S => (S.rover.ok ? 'Monte dans le rover' : 'Répare le rover, au sud de la base'),
+        ok: S => S.st.roule > 25,
+        ou: S => (S.j.rover ? null : S.rover)
+      },
+      largageBut,
+      coeurBut,
+      {
+        id: 'mortier',
+        t: () => 'Pose un mortier dans ta base',
+        ok: S => S.bats.some(b => b.type === 'mortier'),
+        ou: () => ({ x: 0, z: 0 })
+      },
+      mursBut,
+      nuitBut
+    ],
+    BUTS3 = [largageBut, coeurBut, mursBut, nuitBut];
+  const butsDe = jour => (jour < 2 ? BUTS : jour === 2 ? BUTS2 : BUTS3);
+  // où aller pour le but du moment : par la porte du labo s'il faut entrer ou sortir
+  function ouAller(S) {
+    const b = S.buts[S.but].ou(S);
+    if (!b || !S.labo || dedans(b.x) === dedans(S.j.x)) return b;
+    return dedans(S.j.x) ? S.labo.sortie : S.labo.porte;
+  }
   const prochain = (S, L) =>
     L.reduce((m, o) => (!m || hypot(o.x - S.j.x, o.z - S.j.z) < hypot(m.x - S.j.x, m.z - S.j.z) ? o : m), null);
   const trous = S => PLACES.filter(p => !S.bats.some(b => b.place === p));
@@ -264,6 +383,15 @@ const REGLES = (() => {
       t: 0,
       phase: 'jour', // jour, nuit, fin
       heure: 0, // secondes de jour écoulées
+      jour: 1,
+      t0: 0, // le début du jour en cours
+      buts: BUTS,
+      duree: B.jour,
+      carte: false, // la carte rouge du labo (le boss du jour 1 la lâche)
+      plans: {}, // ce qu'on a appris au labo
+      obus: [],
+      rover: { x: 6.5, z: 12, y: 0, cap: 2.2, v: 0, ok: false, air: 100 },
+      labo: null,
       vague: 0, // vagues repoussées
       num: 0, // la vague en cours (1 à 5)
       attente: 0,
@@ -309,7 +437,8 @@ const REGLES = (() => {
         minerai: 0,
         auSol: true,
         airOk: false,
-        boit: false
+        boit: false,
+        rover: false
       },
       bats: [],
       filons: map.filons.map((f, i) => ({
@@ -346,18 +475,23 @@ const REGLES = (() => {
       betes: [],
       eauXZ: { x: G[0] - 3, z: G[1] + 3, r: 4.6 },
       but: 0,
-      st: {
-        caisses: 0,
-        filons: 0,
-        bu: 0,
-        mange: 0,
-        tues: 0,
-        boss: 0,
-        morts: 0,
-        poses: 0,
-        minerai: 0
-      }
+      st: compteurs()
     };
+    if (o.labo) {
+      const X = B.laboX,
+        L = o.labo,
+        P = map.lieux.labo;
+      S.labo = {
+        boites: L.boites.map(q => [q[0] + X, q[1], q[2], q[3]]),
+        solides: L.solides.map(q => [q[0] + X, q[1], q[2]]),
+        coeur: { x: X + L.coeur[0], z: L.coeur[1] },
+        entree: { x: X + L.entree[0], z: L.entree[1] },
+        sortie: { x: X, z: 7 },
+        porte: { x: P[0] - sin(0.5) * 3.7, z: P[1] + cos(0.5) * 3.7 }, // devant la trappe
+        pris: true
+      };
+    }
+    S.rover.y = map.haut(S.rover.x, S.rover.z);
     // l'abri : le cœur de la base
     S.abri = {
       id: S.id++,
@@ -383,9 +517,28 @@ const REGLES = (() => {
           vie: p.metal ? 320 : 170,
           max: p.metal ? 320 : 170
         });
-    // les bêtes du jour, autour de leurs coins
-    const N = map.lieux.nid,
-      M = map.lieux.mine;
+    peuple(S);
+    S.j.y = map.haut(S.j.x, S.j.z);
+    return S;
+  }
+  const compteurs = () => ({
+    caisses: 0,
+    filons: 0,
+    bu: 0,
+    mange: 0,
+    tues: 0,
+    boss: 0,
+    morts: 0,
+    poses: 0,
+    minerai: 0,
+    largages: 0,
+    coeur: 0,
+    roule: 0
+  });
+  // les bêtes du jour, autour de leurs coins ; à partir du jour 2, le labo a les siennes, trois caisses et son cœur
+  function peuple(S) {
+    const N = S.map.lieux.nid,
+      M = S.map.lieux.mine;
     [
       ['b', N[0] - 11, N[1] - 6],
       ['b', N[0] - 9, N[1] + 6],
@@ -398,14 +551,134 @@ const REGLES = (() => {
       ['air', 28, 6],
       ['b', 4, 24],
       ['b', -38, -14]
-    ].forEach(q => bete(S, q[0], q[1], q[2]));
-    S.j.y = map.haut(S.j.x, S.j.z);
+    ].forEach((q, i) => bete(S, S.jour > 1 && q[0] === 'b' && i % 3 === 0 ? 'ste' : q[0], q[1], q[2]));
+    if (S.jour < 2 || !S.labo) return;
+    const X = B.laboX,
+      L = S.labo;
+    L.pris = false;
+    [
+      ['b', -0.8, -11],
+      ['b', -10, -9.5],
+      ['b', -6, -8.5],
+      ['ste', 9.5, -8],
+      ['b', 7, -7.5],
+      ['b', -5, -23],
+      ['ste', 5.5, -23],
+      ...(S.jour > 2
+        ? [
+            ['ste', -11, -6.2],
+            ['b', 11.5, -8],
+            ['ste', 0, -29]
+          ]
+        : [])
+    ].forEach(q => bete(S, q[0], X + q[1], q[2]));
+    bete(S, 'tank', X, -20).gardien = true;
+    S.caisses = S.caisses.filter(c => !dedans(c.x));
+    S.caisses.push(
+      { x: X - 12, z: -5.4, a: 0.4, c: 'cyan', or: 16, air: 100 },
+      { x: X + 13, z: -8.4, a: -0.3, c: 'vert', or: 16, faim: 60, eau: 50 },
+      { x: X + 8, z: -30, a: 0.6, c: 'orange', or: 30 }
+    );
+  }
+  // ---- le jour d'après : tout ce qu'on a bâti reste, les bêtes reviennent plus fortes
+  function demain(S) {
+    S.jour++;
+    S.t0 = S.t;
+    S.buts = butsDe(S.jour);
+    Object.assign(S, {
+      phase: 'jour',
+      heure: 0,
+      duree: B.jourSuite,
+      vague: 0,
+      num: 0,
+      attente: 0,
+      vt: 0,
+      gagne: null,
+      but: 0,
+      betes: [],
+      obus: [],
+      st: compteurs(),
+      lache: false
+    });
+    S.abri.vie = min(S.abri.max, S.abri.vie + S.abri.max * 0.5);
+    for (const f of S.filons) Object.assign(f, { n: B.coups, t: 0 });
+    const j = S.j;
+    if (dedans(j.x) || j.mort > 0) aLAbri(S);
+    Object.assign(j, {
+      mort: 0,
+      vie: vieMax(S),
+      air: 100,
+      eau: max(60, j.eau),
+      faim: max(60, j.faim)
+    });
+    S.rover.air = 100;
+    peuple(S);
+    S.evt.push({ e: 'jour', n: S.jour });
+  }
+  function aLAbri(S) {
+    Object.assign(S.j, { x: -5, z: 1.6, y: 0.12, vy: 0, rover: false });
+  }
+  // la sauvegarde d'une aube : du texte simple, sans la map ; `reprend` refait l'état au début de ce jour-là
+  function garde(S) {
+    return {
+      v: 1,
+      jour: S.jour,
+      mode: S.mode,
+      j: { minerai: S.j.minerai, eau: S.j.eau, faim: S.j.faim, ult: S.j.ult },
+      plans: Object.assign({}, S.plans),
+      abri: S.abri.vie,
+      rover: { x: S.rover.x, z: S.rover.z, cap: S.rover.cap, ok: S.rover.ok },
+      bats: S.bats
+        .filter(b => b !== S.abri)
+        .map(b => ({
+          type: b.type,
+          metal: !!b.metal,
+          x: b.x,
+          z: b.z,
+          a: b.a,
+          p: b.place ? PLACES.indexOf(b.place) : -1,
+          vie: b.vie,
+          max: b.max
+        }))
+    };
+  }
+  function reprend(o, g) {
+    if (!g || g.v !== 1 || !(g.jour > 1) || !Array.isArray(g.bats)) return null;
+    const S = creer(Object.assign({}, o, { mode: g.mode }));
+    S.jour = floor(g.jour) - 1;
+    S.bats = [S.abri];
+    for (const b of g.bats)
+      if (BATS[b.type])
+        S.bats.push({
+          id: S.id++,
+          type: b.type,
+          metal: b.metal,
+          x: b.x,
+          z: b.z,
+          a: b.a,
+          place: PLACES[b.p] || null,
+          vie: b.vie,
+          max: b.max,
+          cd: 0,
+          cap: 0,
+          mur: 20
+        });
+    S.caisses = [];
+    S.carte = true;
+    S.plans = Object.assign({}, g.plans);
+    Object.assign(S.rover, g.rover);
+    S.rover.y = o.map.haut(S.rover.x, S.rover.z);
+    Object.assign(S.j, g.j);
+    aLAbri(S);
+    demain(S);
+    S.abri.vie = g.abri;
+    S.evt.length = 0;
     return S;
   }
   const ELS = ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'];
   function bete(S, k, x, z, nuit) {
     const T = BETES[k],
-      v = T.vie * S.kV,
+      v = T.vie * S.kV * (1 + 0.16 * (S.jour - 1)),
       e = {
         id: S.id++,
         k,
@@ -417,7 +690,7 @@ const REGLES = (() => {
         cap: S.rnd() * 6.28,
         vie: v,
         max: v,
-        el: k === 'boss' ? 'feu' : ELS[floor(S.rnd() * 6)],
+        el: T.boss ? 'feu' : ELS[floor(S.rnd() * 6)],
         cd: 1,
         arme: 0,
         fige: 0,
@@ -433,9 +706,33 @@ const REGLES = (() => {
   }
 
   // ---- le monde : hauteur, collisions
+  const dedans = x => x > 120;
+  // où un rayon (ou un pas) entre dans une boîte du labo ; Infinity : il la manque
+  function entreBoite(b, x, z, dx, dz) {
+    let t0 = 0,
+      t1 = Infinity;
+    for (const [p, d, c, h] of [
+      [x, dx, b[0], b[2]],
+      [z, dz, b[1], b[3]]
+    ]) {
+      if (Math.abs(d) < 1e-9) {
+        if (Math.abs(p - c) > h) return Infinity;
+        continue;
+      }
+      const a = (c - h - p) / d,
+        e = (c + h - p) / d;
+      t0 = max(t0, min(a, e));
+      t1 = min(t1, max(a, e));
+    }
+    return t0 <= t1 ? t0 : Infinity;
+  }
+  // rien entre deux points du labo ?
+  const seVoient = (S, a, b) => !S.labo.boites.some(q => entreBoite(q, a.x, a.z, b.x - a.x, b.z - a.z) < 1);
   const surDalle = (x, z) => Math.abs(x) < 9 && Math.abs(z) < 7;
   const sol = (S, x, z) =>
-    S.map.haut(x, z) + (surDalle(x, z) ? 0.12 : hypot(x - S.eauXZ.x - 3, z - S.eauXZ.z + 3) < 10 ? 0.3 : 0);
+    dedans(x)
+      ? 0
+      : S.map.haut(x, z) + (surDalle(x, z) ? 0.12 : hypot(x - S.eauXZ.x - 3, z - S.eauXZ.z + 3) < 10 ? 0.3 : 0);
   // pousse un rond hors d'un rond, puis hors d'une boîte de mur ; rend vrai si touché
   function horsRond(o, r, x, z, R) {
     const dx = o.x - x,
@@ -464,6 +761,21 @@ const REGLES = (() => {
   // ce qui arrête un corps ; rend le bâtiment touché (ou null). `soi` : le héros (il passe les portes)
   function bouge(S, o, r, soi) {
     let t = null;
+    if (dedans(o.x)) {
+      for (const s of S.labo.solides) if (horsRond(o, r, s[0], s[1], s[2])) o.bute = true;
+      for (const b of S.labo.boites) {
+        const dx = o.x - b[0],
+          dz = o.z - b[1],
+          hx = b[2] + r,
+          hz = b[3] + r;
+        if (Math.abs(dx) >= hx || Math.abs(dz) >= hz) continue;
+        o.bute = true;
+        if (hx - Math.abs(dx) < hz - Math.abs(dz)) o.x = b[0] + (dx < 0 ? -hx : hx);
+        else o.z = b[1] + (dz < 0 ? -hz : hz);
+      }
+      return null;
+    }
+    if (o !== S.rover && !(soi && S.j.rover) && horsRond(o, r, S.rover.x, S.rover.z, B.rover.r)) o.bute = true;
     if (!(o.passe > 0))
       for (const s of S.map.solides)
         if (Math.abs(o.x - s[0]) < s[2] + r && horsRond(o, r, s[0], s[1], s[2])) o.bute = true;
@@ -490,6 +802,7 @@ const REGLES = (() => {
     if (j.mort > 0 || S.phase === 'fin') return;
     n *= 1 - S.mods.peau;
     if (j.garde > 0) n *= 0.35;
+    if (j.rover && de) n *= 0.5; // la tôle encaisse
     j.vie -= n;
     if (de) {
       j.coup = 0;
@@ -498,6 +811,7 @@ const REGLES = (() => {
     if (j.vie <= 0) {
       j.vie = 0;
       j.mort = B.retour;
+      descend(S);
       S.st.morts++;
       const p = floor(j.minerai / 2);
       if (p > 0) {
@@ -513,32 +827,8 @@ const REGLES = (() => {
     S.st.minerai += n;
     return n;
   }
-  // cmd : { x, z (vitesse voulue, m/s), sprint, saut, accroupi, creuse }
-  function heros(S, dt, cmd) {
+  function marche(S, dt, cmd) {
     const j = S.j;
-    j.coup += dt;
-    j.cd = max(0, j.cd - dt);
-    j.comp = max(0, j.comp - dt);
-    j.garde = max(0, j.garde - dt);
-    j.airOk = j.boit = false;
-    if (j.mort > 0) {
-      j.mort -= dt;
-      if (j.mort <= 0) {
-        Object.assign(j, {
-          mort: 0,
-          vie: vieMax(S),
-          x: -5,
-          z: 1.6,
-          y: 0.12,
-          vy: 0,
-          air: 100,
-          eau: max(45, j.eau),
-          faim: max(45, j.faim)
-        });
-        S.evt.push({ e: 'retour' });
-      }
-      return;
-    }
     const n = max(1, Math.ceil((hypot(cmd.x, cmd.z) * dt) / 0.3));
     for (let i = 0; i < n; i++) {
       j.x += (cmd.x * dt) / n;
@@ -554,12 +844,207 @@ const REGLES = (() => {
     j.auSol = v.auSol;
     if (v.saute) S.evt.push({ e: 'saut' });
     j.oeil = MARCHE.oeil(j.oeil, cmd.accroupi, dt);
+  }
+  // ---- le rover : on s'assoit dedans, le joystick avance et tourne, la cabine a son air, l'avant écrase les bêtes
+  const presRover = S => !S.j.rover && S.j.mort <= 0 && hypot(S.rover.x - S.j.x, S.rover.z - S.j.z) < 3.6;
+  function repareRover(S) {
+    if (S.rover.ok || !presRover(S)) return false;
+    if (S.j.minerai < B.rover.prix) {
+      S.evt.push({
+        e: 'refus',
+        t: 'Il manque ' + (B.rover.prix - S.j.minerai) + ' minerais'
+      });
+      return false;
+    }
+    S.j.minerai -= B.rover.prix;
+    S.rover.ok = true;
+    S.evt.push({ e: 'rover', x: S.rover.x, z: S.rover.z });
+    return true;
+  }
+  function monte(S) {
+    // (un double appui ne fait pas monter puis descendre)
+    if (!S.rover.ok || !presRover(S) || S.phase === 'fin' || S.t < (S.rover.siege || 0)) return false;
+    S.rover.siege = S.t + 0.5;
+    S.j.rover = true;
+    S.rover.v = 0;
+    S.j.yaw = S.rover.cap;
+    S.j.pitch = -0.04;
+    S.evt.push({ e: 'monte' });
+    return true;
+  }
+  function descend(S) {
+    const j = S.j,
+      R = S.rover;
+    if (!j.rover || (j.vie > 0 && S.t < (R.siege || 0))) return false;
+    R.siege = S.t + 0.5;
+    j.rover = false;
+    R.v = 0;
+    // à gauche, à droite, derrière : le premier côté libre
+    for (const [c, a] of [
+      [-2.3, 0],
+      [2.3, 0],
+      [0, 3.4],
+      [0, -3.4]
+    ]) {
+      const q = {
+          x: R.x + cos(R.cap) * c + sin(R.cap) * a,
+          z: R.z - sin(R.cap) * c + cos(R.cap) * a
+        },
+        x = q.x,
+        z = q.z;
+      bouge(S, q, 0.42, true);
+      j.x = q.x;
+      j.z = q.z;
+      if (hypot(q.x - x, q.z - z) < 0.3) break;
+    }
+    j.y = sol(S, j.x, j.z);
+    j.vy = 0;
+    S.evt.push({ e: 'descend' });
+    return true;
+  }
+  // cmd.av : −1 à 1 (gaz, marche arrière), cmd.tourne : −1 à 1 (droite)
+  function conduit(S, dt, cmd) {
+    const j = S.j,
+      R = S.rover,
+      Q = B.rover,
+      av = cmd.av || 0,
+      but = av > 0 ? av * Q.v : av * Q.recul;
+    R.v += (but - R.v) * min(1, dt * (Math.abs(but) < Math.abs(R.v) || but * R.v < 0 ? 2.6 : 1.3));
+    const da = -(cmd.tourne || 0) * Q.braque * dt * max(-1, min(1, R.v / 5));
+    R.cap += da;
+    j.yaw += da;
+    const n = max(1, Math.ceil((Math.abs(R.v) * dt) / 0.3)),
+      x0 = R.x,
+      z0 = R.z;
+    for (let i = 0; i < n; i++) {
+      R.x += (-sin(R.cap) * R.v * dt) / n;
+      R.z += (-cos(R.cap) * R.v * dt) / n;
+      bouge(S, R, Q.r, false);
+    }
+    const fait = hypot(R.x - x0, R.z - z0);
+    S.st.roule += fait;
+    if (Math.abs(R.v) > 2 && fait < Math.abs(R.v) * dt * 0.45) {
+      if (Math.abs(R.v) > 7) S.evt.push({ e: 'choc', v: Math.abs(R.v) });
+      R.v *= 0.3;
+    }
+    R.y += (sol(S, R.x, R.z) - R.y) * min(1, dt * 12);
+    if (Math.abs(R.v) > 4)
+      for (const e of S.betes.slice()) {
+        const T = BETES[e.k],
+          dx = e.x - R.x,
+          dz = e.z - R.z,
+          d = hypot(dx, dz);
+        if (e.mort || e.ter > 0.6 || (e.choc || 0) > S.t || d > T.r + 2.1 || (T.vole && e.y - R.y > 3)) continue;
+        e.choc = S.t + 0.6;
+        const v = Math.abs(R.v);
+        if (!T.boss) {
+          e.x += (dx / (d || 1)) * v * 0.16;
+          e.z += (dz / (d || 1)) * v * 0.16;
+        }
+        e.fige = max(e.fige, T.boss ? 0 : 0.5);
+        tape(S, e, v * Q.choc, {});
+        S.evt.push({ e: 'ecrase', b: e });
+        R.v *= T.boss ? 0.25 : T.r > 1 ? 0.55 : 0.88;
+      }
+    Object.assign(j, {
+      x: R.x,
+      z: R.z,
+      y: R.y,
+      vy: 0,
+      auSol: true,
+      oeil: Q.oeil
+    });
+  }
+
+  // ---- le labo : la carte rouge ouvre la trappe
+  const presPorte = S =>
+      !!S.labo && !S.j.rover && !dedans(S.j.x) && hypot(S.labo.porte.x - S.j.x, S.labo.porte.z - S.j.z) < 3.6,
+    presSortie = S => dedans(S.j.x) && S.j.z > 5.4,
+    presCoeur = S => dedans(S.j.x) && !S.labo.pris && hypot(S.labo.coeur.x - S.j.x, S.labo.coeur.z - S.j.z) < 3.6;
+  function entre(S) {
+    if (!S.carte || !presPorte(S) || S.j.mort > 0) return false;
+    Object.assign(S.j, {
+      x: S.labo.entree.x,
+      z: S.labo.entree.z,
+      y: 0,
+      vy: 0,
+      yaw: 0,
+      pitch: 0
+    });
+    S.evt.push({ e: 'entre' });
+    return true;
+  }
+  function sort(S) {
+    if (!presSortie(S) || S.j.mort > 0) return false;
+    const P = S.labo.porte;
+    Object.assign(S.j, {
+      x: P.x,
+      z: P.z,
+      y: sol(S, P.x, P.z),
+      vy: 0,
+      yaw: PI - 0.5,
+      pitch: 0
+    });
+    S.evt.push({ e: 'sort' });
+    return true;
+  }
+  function prendCoeur(S) {
+    if (!presCoeur(S)) return false;
+    if (S.betes.some(e => e.gardien)) {
+      S.evt.push({ e: 'refus', t: 'Abats d’abord le gardien' });
+      return false;
+    }
+    S.labo.pris = true;
+    S.st.coeur++;
+    const plan = !S.plans.mortier;
+    S.plans.mortier = true;
+    S.evt.push({
+      e: 'coeur',
+      plan,
+      n: gagneOr(S, 45),
+      x: S.labo.coeur.x,
+      z: S.labo.coeur.z
+    });
+    return true;
+  }
+  // cmd : { x, z (vitesse voulue, m/s), sprint, saut, accroupi, creuse } ; au volant : { av, tourne }
+  function heros(S, dt, cmd) {
+    const j = S.j;
+    j.coup += dt;
+    j.cd = max(0, j.cd - dt);
+    j.comp = max(0, j.comp - dt);
+    j.garde = max(0, j.garde - dt);
+    j.airOk = j.boit = false;
+    if (j.mort > 0) {
+      j.mort -= dt;
+      if (j.mort <= 0) {
+        aLAbri(S);
+        Object.assign(j, {
+          mort: 0,
+          vie: vieMax(S),
+          air: 100,
+          eau: max(45, j.eau),
+          faim: max(45, j.faim)
+        });
+        S.evt.push({ e: 'retour' });
+      }
+      return;
+    }
+    if (j.rover) conduit(S, dt, cmd);
+    else marche(S, dt, cmd);
     // respirer, boire, manger
-    j.airOk = S.bats.some(
-      b =>
-        (b.type === 'abri' || b.type === 'oxygene') &&
-        hypot(b.x - j.x, b.z - j.z) < (b.type === 'abri' ? B.airAbri : B.airMachine)
-    );
+    const source = q =>
+      S.bats.some(
+        b =>
+          (b.type === 'abri' || b.type === 'oxygene') &&
+          hypot(b.x - q.x, b.z - q.z) < (b.type === 'abri' ? B.airAbri : B.airMachine)
+      );
+    j.airOk = source(j);
+    const R = S.rover;
+    // la cabine : son réservoir se remplit près de la base (3 m de mieux que toi : il se gare devant les murs)
+    if (source(R) || hypot(R.x, R.z) < 16) R.air = min(100, R.air + 12 * dt);
+    else if (j.rover) R.air = max(0, R.air - B.rover.air * dt);
+    if (j.rover && R.air > 0) j.airOk = true;
     j.air = j.airOk
       ? min(100, j.air + B.airRend * dt)
       : max(0, j.air - B.air * (cmd.sprint ? B.airSprint : 1) * (1 - S.mods.air) * dt);
@@ -590,11 +1075,16 @@ const REGLES = (() => {
     j.vie = min(vieMax(S), j.vie + S.mods.regen * dt);
     // ramasser
     for (const c of S.caisses)
-      if (!c.vide && hypot(c.x - j.x, c.z - j.z) < 2.1) {
+      if (!c.vide && !(c.chute > 0) && hypot(c.x - j.x, c.z - j.z) < (j.rover ? 3.6 : 2.1)) {
         c.vide = true;
         if (c.fusee) S.st.caisses++;
         if (c.air) j.air = min(100, j.air + c.air);
         if (c.faim) j.faim = min(100, j.faim + c.faim);
+        if (c.eau) j.eau = min(100, j.eau + c.eau);
+        if (c.largage) {
+          S.st.largages++;
+          S.evt.push({ e: 'orbe' });
+        }
         S.evt.push({
           e: 'caisse',
           n: gagneOr(S, c.or),
@@ -617,7 +1107,7 @@ const REGLES = (() => {
       }
       return c.t > 0;
     });
-    if (cmd.creuse && j.cd <= 0) {
+    if (cmd.creuse && !j.rover && j.cd <= 0) {
       j.cd = B.pelle;
       creuse(S);
     }
@@ -662,7 +1152,7 @@ const REGLES = (() => {
   // ---- les coups
   function tape(S, e, n, o) {
     const j = S.j,
-      boss = e.k === 'boss';
+      boss = !!BETES[e.k].boss;
     n *= (1 + S.mods.degats) * contre(o.el, e.el);
     const crit = S.rnd() < S.mods.crit;
     if (crit) n *= 2;
@@ -692,11 +1182,17 @@ const REGLES = (() => {
     if (e.mort) return;
     e.mort = true;
     S.st.tues++;
-    if (e.k === 'boss') S.st.boss++;
+    if (BETES[e.k].boss) {
+      S.st.boss++;
+      if (!S.carte && S.labo) {
+        S.carte = true;
+        S.evt.push({ e: 'carte' });
+      }
+    }
     S.j.minerai += BETES[e.k].or;
     S.st.minerai += BETES[e.k].or;
     S.sansOrbe++;
-    if (e.k === 'boss' || S.rnd() < S.sansOrbe * 0.045) {
+    if (BETES[e.k].boss || S.rnd() < S.sansOrbe * 0.045) {
       S.sansOrbe = 0;
       S.orbes.push({ id: S.id++, x: e.x, z: e.z, t: 28 });
     }
@@ -705,7 +1201,13 @@ const REGLES = (() => {
   // la première bête (ou le premier rocher) sur un rayon ; rend { b, d, tete } ou { d }
   function rayon(S, x, y, z, dx, dy, dz, portee, marge) {
     let best = { d: portee, b: null, tete: false };
-    for (const s of S.map.solides) {
+    const ici = dedans(x);
+    if (ici)
+      for (const b of S.labo.boites) {
+        const d = entreBoite(b, x, z, dx, dz);
+        if (d < best.d) best = { d, b: null, tete: false };
+      }
+    for (const s of ici ? S.labo.solides : S.map.solides) {
       const px = s[0] - x,
         pz = s[1] - z,
         h = hypot(dx, dz) || 1e-6,
@@ -714,7 +1216,8 @@ const REGLES = (() => {
         l2 = px * px + pz * pz - t * t;
       if (t <= 0 || l2 > q * q) continue;
       const d = (t - Math.sqrt(q * q - l2)) / h;
-      if (d > 0 && d < best.d && y + dy * d < S.map.haut(s[0], s[1]) + s[2] * 1.3) best = { d, b: null, tete: false };
+      if (d > 0 && d < best.d && (ici || y + dy * d < S.map.haut(s[0], s[1]) + s[2] * 1.3))
+        best = { d, b: null, tete: false };
     }
     for (const e of S.betes) {
       if (e.ter > 0.6 || e.mort) continue;
@@ -739,7 +1242,7 @@ const REGLES = (() => {
   function tire(S, o) {
     const j = S.j,
       A = ARMES[o.arme] || ARMES.pistolet;
-    if (j.cd > 0 || j.mort > 0 || S.phase === 'fin') return false;
+    if (j.cd > 0 || j.mort > 0 || j.rover || S.phase === 'fin') return false;
     j.cd = A.c / (1 + S.mods.cadence);
     const y = j.y + j.oeil,
       T = new Map(),
@@ -766,8 +1269,8 @@ const REGLES = (() => {
     for (const e of S.betes.slice()) {
       const d = hypot(e.x - j.x, e.z - j.z);
       if (d > K.r + BETES[e.k].r || e.mort) continue;
-      if (K.fige) e.fige = max(e.fige, K.fige * (e.k === 'boss' ? 0.35 : 1));
-      if (K.pousse && e.k !== 'boss') {
+      if (K.fige) e.fige = max(e.fige, K.fige * (BETES[e.k].boss ? 0.35 : 1));
+      if (K.pousse && !BETES[e.k].boss) {
         e.x += ((e.x - j.x) / (d || 1)) * K.pousse;
         e.z += ((e.z - j.z) / (d || 1)) * K.pousse;
       }
@@ -812,9 +1315,11 @@ const REGLES = (() => {
       non = t => {
         if (r.ok) Object.assign(r, { ok: false, raison: t });
       };
+    if (T.plan && !S.plans[type]) non('Son plan est dans le labo');
     if (S.j.minerai < T.prix) non('Il manque ' + (T.prix - S.j.minerai) + ' minerais');
     if (hypot(r.x, r.z) > B.zone) non('Trop loin de la base');
     if (!r.place) {
+      if (hypot(S.rover.x - r.x, S.rover.z - r.z) < B.rover.r + R) non('Le rover gêne');
       for (const b of S.bats) {
         const q = { x: r.x, z: r.z };
         if (estMur(b) ? horsMur(q, T.mur ? 0.1 : R, b) : hypot(b.x - r.x, b.z - r.z) < rayonBat(b) + R)
@@ -888,7 +1393,8 @@ const REGLES = (() => {
   function meute(S, dt) {
     const j = S.j;
     for (const e of S.betes) {
-      if (e.mort) continue;
+      // le labo et le dehors ne se mêlent pas : là où le héros n'est pas, les bêtes du jour dorment
+      if (e.mort || (!e.nuit && dedans(e.x) !== dedans(j.x))) continue;
       const T = BETES[e.k];
       e.flash = max(0, (e.flash || 0) - dt);
       e.cd -= dt;
@@ -900,7 +1406,7 @@ const REGLES = (() => {
         continue;
       }
       const dj = hypot(j.x - e.x, j.z - e.z),
-        voit = j.mort <= 0 && dj < (e.nuit ? 9 : e.colere > 0 ? 34 : B.aveugle);
+        voit = j.mort <= 0 && dj < (e.nuit ? 9 : e.colere > 0 ? 34 : B.aveugle) && (!dedans(e.x) || seVoient(S, e, j));
       let c = null, // la cible : { x, z, r, b (bâtiment) | moi }
         bat = null;
       if (voit) c = { x: j.x, z: j.z, r: 0.4, moi: true };
@@ -959,6 +1465,7 @@ const REGLES = (() => {
           e.sur = (e.sur || 0) + dt;
           if (e.sur > 3) {
             if (
+              !dedans(e.x) &&
               hypot(e.x - (e.sx || 0), e.z - (e.sz || 0)) < 2.5 &&
               !bat &&
               !S.bats.some(b => hypot(b.x - e.x, b.z - e.z) < 7)
@@ -978,17 +1485,22 @@ const REGLES = (() => {
         const presMur = T.creuse && S.bats.some(b => estMur(b) && hypot(b.x - e.x, b.z - e.z) < 3);
         e.ter += ((presMur && !(c && d - c.r - T.r < T.a) ? 1 : 0) - e.ter) * min(1, dt * 5);
         // frapper : un élan de 0,35 s qu'on voit venir
-        const aPortee = c && c.moi && d - 0.4 - T.r <= T.a && (T.vole || Math.abs(j.y - sol(S, e.x, e.z)) < 1.6 + T.r);
+        const aPortee =
+          c &&
+          c.moi &&
+          d - (j.rover ? 1.7 : 0.4) - T.r <= T.a &&
+          (T.vole || Math.abs(j.y - sol(S, e.x, e.z)) < 1.6 + T.r);
         if (e.arme > 0) {
           e.arme -= dt;
           if (e.arme <= 0) {
             e.cd = T.cd;
             if (e.vis === 'moi') {
-              if (hypot(j.x - e.x, j.z - e.z) - 0.4 - T.r <= T.a * 1.25) blesse(S, T.d * S.kD, e);
-            } else if (e.vis && e.vis.vie > 0) abime(S, e.vis, T.d * S.kD, e);
+              if (hypot(j.x - e.x, j.z - e.z) - (j.rover ? 1.7 : 0.4) - T.r <= T.a * 1.25)
+                blesse(S, T.d * S.kD * (1 + 0.08 * (S.jour - 1)), e);
+            } else if (e.vis && e.vis.vie > 0) abime(S, e.vis, T.d * S.kD * (1 + 0.08 * (S.jour - 1)), e);
           }
         } else if (e.cd <= 0 && (aPortee || bat)) {
-          e.arme = e.k === 'boss' ? 0.7 : 0.35;
+          e.arme = T.boss ? 0.7 : 0.35;
           e.vis = aPortee ? 'moi' : bat;
           S.evt.push({ e: 'elan', b: e });
         }
@@ -1006,13 +1518,14 @@ const REGLES = (() => {
   function tourelles(S, dt) {
     for (const b of S.bats) {
       if (b.flash > 0) b.flash -= dt;
-      if (b.type !== 'tourelle') continue;
+      if (b.type !== 'tourelle' && b.type !== 'mortier') continue;
+      const gros = b.type === 'mortier';
       b.cd -= dt;
       let m = null,
-        dm = 24;
+        dm = gros ? 38 : 24;
       for (const e of S.betes) {
         const d = hypot(e.x - b.x, e.z - b.z);
-        if (d < dm && e.ter < 0.5 && (e.nuit || e.colere > 0 || d < 16)) {
+        if (d < dm && !(gros && d < 7) && e.ter < 0.5 && (e.nuit || e.colere > 0 || d < 16)) {
           dm = d;
           m = e;
         }
@@ -1021,12 +1534,66 @@ const REGLES = (() => {
       const q = atan2(m.x - b.x, m.z - b.z) - b.cap;
       b.cap += atan2(sin(q), cos(q)) * min(1, dt * 7);
       if (b.cd > 0 || Math.abs(atan2(sin(q), cos(q))) > 0.3) continue;
+      if (gros) {
+        // l'obus monte et retombe là où la bête sera
+        b.cd = 3.4;
+        const q = {
+          x: m.x + sin(m.cap) * (m.v || 0) * 0.9,
+          z: m.z + cos(m.cap) * (m.v || 0) * 0.9,
+          t: 1.1,
+          b
+        };
+        S.obus.push(q);
+        S.evt.push({ e: 'obus', b, q });
+        continue;
+      }
       b.cd = 0.95;
       const n = 24;
       m.vie -= n;
       m.flash = 0.12;
       S.evt.push({ e: 'canon', b, m });
       if (m.vie <= 0) tombe(S, m, false);
+    }
+  }
+
+  function obus(S, dt) {
+    for (const q of S.obus) {
+      q.t -= dt;
+      if (q.t > 0) continue;
+      for (const e of S.betes.slice()) {
+        const d = hypot(e.x - q.x, e.z - q.z);
+        if (e.mort || d > 4.6 + BETES[e.k].r) continue;
+        e.vie -= 95 * (1 - (d / 9) * 0.8);
+        e.flash = 0.12;
+        if (e.vie <= 0) tombe(S, e, false);
+      }
+      S.evt.push({ e: 'boum', q });
+    }
+    S.obus = S.obus.filter(q => q.t > 0);
+  }
+  // le ravitaillement du jour : une caisse tombe loin de la base, dans un coin dégagé
+  function largage(S) {
+    S.lache = true;
+    for (let i = 0; i < 60; i++) {
+      const a = S.rnd() * 6.28,
+        r = 30 + S.rnd() * 16,
+        x = sin(a) * r,
+        z = cos(a) * r;
+      if (S.map.solides.some(s => hypot(s[0] - x, s[1] - z) < s[2] + 2.6)) continue;
+      if (S.filons.some(f => hypot(f.x - x, f.z - z) < 3)) continue;
+      const c = {
+        id: S.id++,
+        x,
+        z,
+        a,
+        c: 'orange',
+        or: 24,
+        largage: true,
+        chute: 5
+      };
+      S.caisses.push(c);
+      S.evt.push({ e: 'largage', c });
+      return;
     }
   }
 
@@ -1040,18 +1607,24 @@ const REGLES = (() => {
   function vague(S) {
     S.num++;
     S.vt = 0;
-    const V = VAGUES[S.num - 1],
+    const V = vaguesDe(S.jour)[S.num - 1],
       a0 = S.rnd() * 6.28;
     let i = 0;
     for (const k in V)
       for (let n = 0; n < V[k]; n++) {
         // deux côtés à la fois, le boss au milieu du premier
-        const a = a0 + (i % 2 ? 2.2 : 0) + (k === 'boss' ? 0 : (S.rnd() - 0.5) * 0.9),
+        const a = a0 + (i % 2 ? 2.2 : 0) + (BETES[k].boss ? 0 : (S.rnd() - 0.5) * 0.9),
           r = 38 + S.rnd() * 8;
         bete(S, k, sin(a) * r, cos(a) * r, true);
         i++;
       }
-    S.evt.push({ e: 'vague', n: S.num, boss: !!V.boss, a: a0 });
+    const chef = BOSS.find(k => V[k]);
+    S.evt.push({
+      e: 'vague',
+      n: S.num,
+      boss: chef ? BETES[chef].nom : '',
+      a: a0
+    });
   }
   function fin(S, gagne) {
     if (S.phase === 'fin') return;
@@ -1066,18 +1639,21 @@ const REGLES = (() => {
     meute(S, dt);
     if (S.phase === 'fin') return;
     tourelles(S, dt);
+    obus(S, dt);
+    for (const c of S.caisses) if (c.chute > 0 && (c.chute -= dt) <= 0) S.evt.push({ e: 'atterrit', c });
     for (const f of S.filons)
       if (!f.n && (f.t -= dt) <= 0) {
         f.n = B.coups;
         S.evt.push({ e: 'repousse', f });
       }
-    while (S.but < BUTS.length - 1 && BUTS[S.but].ok(S)) {
+    while (S.but < S.buts.length - 1 && S.buts[S.but].ok(S)) {
       S.but++;
-      S.evt.push({ e: 'but', n: S.but });
+      S.evt.push({ e: 'but', id: S.buts[S.but - 1].id });
     }
     if (S.phase === 'jour') {
       S.heure += dt;
-      if (S.heure >= B.jour) nuit(S);
+      if (S.jour > 1 && !S.lache && S.heure > B.largage) largage(S);
+      if (S.heure >= S.duree) nuit(S);
       return;
     }
     S.vt += dt;
@@ -1119,7 +1695,23 @@ const REGLES = (() => {
     vieMax,
     bete,
     blesse,
-    estMur
+    estMur,
+    demain,
+    garde,
+    reprend,
+    ouAller,
+    vaguesDe,
+    dedans,
+    presRover,
+    repareRover,
+    monte,
+    descend,
+    presPorte,
+    presSortie,
+    presCoeur,
+    entre,
+    sort,
+    prendCoeur
   };
 })();
 if (typeof module !== 'undefined') module.exports = REGLES;

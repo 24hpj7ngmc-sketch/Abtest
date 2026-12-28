@@ -9,8 +9,10 @@ module.exports = () =>
       ';const MODELS={};' +
       lire('dessin/modeles/lobby/map-mars.js') +
       ';' +
+      lire('dessin/modeles/lobby/mars-labo.js') +
+      ';' +
       lire('atelier/commun/marche.js') +
       ';' +
       lire('jeux/mars/src/regles.js').replace(/if \(typeof module[^\n]*/, '') +
-      ";return{REGLES,MARCHE,map:MODELS['map.mars']({jeu:true})};"
+      ";return{REGLES,MARCHE,map:MODELS['map.mars']({jeu:true}),labo:MODELS['mars.labo']()};"
   )();

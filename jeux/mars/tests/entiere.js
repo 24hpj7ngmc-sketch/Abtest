@@ -1,4 +1,4 @@
-// Une partie entière dans la vraie page : le robot de regles.js joue le jour 1 du réveil à l'aube, tout l'affichage suit (sans dessiner la 3D, sauf les photos).   node jeux/mars/tests/entiere.js [dossier de photos]   (≈ 40 s)
+// Deux jours entiers dans la vraie page : le robot de regles.js joue du réveil à la fin du jour 2, tout l'affichage suit (sans dessiner la 3D, sauf les photos).   node jeux/mars/tests/entiere.js [dossier de photos]   (≈ 40 s)
 const { chromium } = require('playwright'),
   path = require('path'),
   robot = require('./regles');
@@ -24,29 +24,38 @@ const { chromium } = require('playwright'),
             z: (-Math.cos(y) * f - Math.sin(y) * r) * v
           })
         },
-        out = [];
+        out = [],
+        J = [];
       let n = 0,
         ms = 0,
         pire = 0;
-      const S = new Function('return ' + src)()(M.REGLES, marche, M.S, (S, dt, c) => {
-        M.REGLES.pas(S, dt, c);
-        // le module des effets fait ses choix ; on affiche une image sur trois
-        M.EFX.tick(dt);
-        if (++n % 3) return;
-        const t = performance.now();
-        M.montre(dt);
-        const d = performance.now() - t;
-        ms += d;
-        pire = Math.max(pire, d);
-        if (photos && n % 1500 === 0) {
-          window.__sansDessin = false;
-          M.montre(0.001);
-          window.__sansDessin = true;
-          out.push(document.getElementById('game').toDataURL('image/jpeg', 0.8));
-        }
-      });
+      const S = new Function('return ' + src)()(
+        M.REGLES,
+        marche,
+        M.S,
+        (S, dt, c) => {
+          M.REGLES.pas(S, dt, c);
+          // le module des effets fait ses choix ; on affiche une image sur trois
+          M.EFX.tick(dt);
+          if (++n % 3) return;
+          const t = performance.now();
+          M.montre(dt);
+          const d = performance.now() - t;
+          ms += d;
+          pire = Math.max(pire, d);
+          if (photos && n % 1500 === 0) {
+            window.__sansDessin = false;
+            M.montre(0.001);
+            window.__sansDessin = true;
+            out.push(document.getElementById('game').toDataURL('image/jpeg', 0.8));
+          }
+        },
+        2,
+        S => (J.push([S.jour, S.gagne, S.buts[S.but].id]), M.montre(0.03))
+      );
       M.montre(0.03);
       return {
+        jours: J,
         gagne: S.gagne,
         vague: S.vague,
         min: S.t / 60,
@@ -65,13 +74,9 @@ const { chromium } = require('playwright'),
     require('fs').writeFileSync(path.join(process.argv[2], 'p' + i + '.jpg'), Buffer.from(d.split(',')[1], 'base64'))
   );
   delete R.out;
-  const bon = R.gagne !== null && R.but === 7 && !err.length;
+  const bon = R.jours.length === 2 && R.jours[0][2] === 'nuit' && !err.length;
   console.log(
-    (bon ? 'ok   ' : 'RATÉ ') +
-      'une partie entière jusqu’à la fin — ' +
-      JSON.stringify(R) +
-      ' ' +
-      err.slice(0, 3).join(' | ')
+    (bon ? 'ok   ' : 'RATÉ ') + 'deux jours entiers — ' + JSON.stringify(R) + ' ' + err.slice(0, 3).join(' | ')
   );
   await b.close();
   process.exit(bon ? 0 : 1);

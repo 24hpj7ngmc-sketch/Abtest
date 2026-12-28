@@ -58,7 +58,7 @@ const enJeu = () => !!S && S.phase !== 'fin' && !ouvert && !FIN.ouvert(),
 const ath = ATH.creer(stage, {
   surface: cv,
   actif: enJeu,
-  peutViser: () => enJeu() && !outil && !vue && S.j.mort <= 0,
+  peutViser: () => enJeu() && !outil && !vue && !S.j.rover && S.j.mort <= 0,
   couleur: '#c0703c',
   son: () => save.son,
   noms: { sneak: 'Sneak', comp: 'Compétence', ult: 'Ultime' },
@@ -89,6 +89,7 @@ const ath = ATH.creer(stage, {
         ath.finVisee();
         return;
       }
+      if (S && S.j.rover) return;
       if (bas && bati()) return poseIci();
       tirBas = !!bas;
     },
@@ -152,31 +153,33 @@ const EFX = EFFETS.creer({
     }
   ],
   exclus: ['multi', 'perfo', 'ricochet', 'explosif', 'onde', 'pieces', 'chanceux', 'chance'],
-  applique: (k, n, X) => {
-    if (!S) return;
-    const m = S.mods,
-      T = q => X.total(q),
-      v0 = REGLES.vieMax(S);
-    Object.assign(m, {
-      degats: T('degats'),
-      cadence: T('cadence'),
-      crit: 0.04 + T('oeil'),
-      vie: T('sante'),
-      peau: T('peau'),
-      regen: T('regen'),
-      vampire: T('vampire'),
-      vitesse: T('vitesse'),
-      comp: T('comp'),
-      ultime: T('ultime'),
-      grace: T('grace'),
-      air: T('poumons'),
-      mineur: T('mineur')
-    });
-    S.j.vie += Math.max(0, REGLES.vieMax(S) - v0);
-  },
+  applique: () => effetsPoses(),
   son: s => SON.joue(s),
   actif: enJeu
 });
+// ce que valent les effets pris, dans les règles
+function effetsPoses() {
+  if (!S) return;
+  const m = S.mods,
+    T = q => EFX.total(q),
+    v0 = REGLES.vieMax(S);
+  Object.assign(m, {
+    degats: T('degats'),
+    cadence: T('cadence'),
+    crit: 0.04 + T('oeil'),
+    vie: T('sante'),
+    peau: T('peau'),
+    regen: T('regen'),
+    vampire: T('vampire'),
+    vitesse: T('vitesse'),
+    comp: T('comp'),
+    ultime: T('ultime'),
+    grace: T('grace'),
+    air: T('poumons'),
+    mineur: T('mineur')
+  });
+  S.j.vie += Math.max(0, REGLES.vieMax(S) - v0);
+}
 
 // ---- la roue (module commun) : armes, bâtiments, réparer, pelle, vue d'en haut
 const IC = {
@@ -232,24 +235,26 @@ const R = LAROUE.creer(ath.racine, {
   arc(k) {
     if (k === 'bat')
       return {
-        items: Object.keys(REGLES.BATS).map(n => {
-          const T = REGLES.BATS[n],
-            m = T.prix - S.j.minerai;
-          return {
-            id: n,
-            nom: T.nom,
-            img: VIGN[n],
-            photo: true,
-            icone: IC.bat,
-            lis: CHARTE.C.cannelle,
-            fiche: {
-              cap: 'Bâtiment · base',
+        items: Object.keys(REGLES.BATS)
+          .filter(n => !REGLES.BATS[n].plan || S.plans[n])
+          .map(n => {
+            const T = REGLES.BATS[n],
+              m = T.prix - S.j.minerai;
+            return {
+              id: n,
               nom: T.nom,
-              phrase: T.d,
-              puces: [{ t: T.prix + ' minerais', sorte: m > 0 ? 'non' : 'ok' }]
-            }
-          };
-        }),
+              img: VIGN[n],
+              photo: true,
+              icone: IC.bat,
+              lis: CHARTE.C.cannelle,
+              fiche: {
+                cap: 'Bâtiment · base',
+                nom: T.nom,
+                phrase: T.d,
+                puces: [{ t: T.prix + ' minerais', sorte: m > 0 ? 'non' : 'ok' }]
+              }
+            };
+          }),
         sel: bati()
       };
     if (k === 'main')
@@ -321,7 +326,7 @@ function prendOutil(id, garde) {
   ath.enMain(outil ? (bati() ? 'batir' : outil) : null);
 }
 function vueCiel() {
-  if (S.j.mort > 0) return;
+  if (S.j.mort > 0 || REGLES.dedans(S.j.x)) return ath.toast('Impossible ici', { cle: 'refus' });
   const b = bati() || 'mur',
     k = Math.min(1, 14 / (hypot(S.j.x, S.j.z) || 1));
   prendOutil(b);
@@ -410,12 +415,12 @@ function raconte(e) {
   } else if (e.e === 'tue') {
     const v = VUES.get('e' + e.b.id);
     if (v) v.userData.tombe = true;
-    eclats(e.b.x, e.b.y + 0.6, e.b.z, sangs(e.b), e.b.k === 'boss' ? 60 : 14, 5, 0.17);
+    eclats(e.b.x, e.b.y + 0.6, e.b.z, sangs(e.b), REGLES.BETES[e.b.k].boss ? 60 : 14, 5, 0.17);
     SON.joue('tue');
-    if (e.b.k === 'boss') {
+    if (REGLES.BETES[e.b.k].boss) {
       secousse = 1;
       onde(e.b.x, 0.5, e.b.z, 14, 0xffb347, 0.8);
-      gros('Le Titan est tombé');
+      gros('Le ' + REGLES.BETES[e.b.k].nom + ' est tombé');
     }
   } else if (e.e === 'touche-moi') {
     mal = Math.min(1, mal + 0.35 + e.n / 60);
@@ -494,6 +499,86 @@ function raconte(e) {
         0.12
       );
     eclats(e.m.x, e.m.y + 0.8, e.m.z, 0xffb347, 6, 4, 0.13);
+  } else if (e.e === 'obus') {
+    SON.joue('obus');
+    eclats(e.b.x, 2.6, e.b.z, 0xffcf8a, 12, 4, 0.16);
+  } else if (e.e === 'boum') {
+    SON.joue('boum', 80);
+    const y = REGLES.sol(S, e.q.x, e.q.z);
+    onde(e.q.x, y + 0.4, e.q.z, 4.6, 0xff8a3d, 0.4);
+    eclats(e.q.x, y + 0.5, e.q.z, 0xffb347, 22, 8, 0.24);
+    eclats(e.q.x, y + 0.5, e.q.z, 0x8a3f2c, 10, 6, 0.28);
+    if (hypot(e.q.x - j.x, e.q.z - j.z) < 14) secousse = Math.max(secousse, 0.4);
+  } else if (e.e === 'refus') {
+    SON.joue('non');
+    ath.toast(e.t, { cle: 'refus' });
+  } else if (e.e === 'rover') {
+    SON.joue('repare');
+    SON.joue('but');
+    eclats(e.x, 1.8, e.z, 0x7dff9a, 26, 5, 0.14);
+    ath.toast('Le rover est réparé', { marque: 'rec' });
+  } else if (e.e === 'monte') {
+    prendOutil(null);
+    ath.viser(false);
+    SON.joue('porte');
+    ath.toast('Joystick : avancer et tourner. Fonce sur les bêtes.', {
+      duree: 4,
+      cle: 'rover'
+    });
+  } else if (e.e === 'descend') SON.joue('porte');
+  else if (e.e === 'choc' || e.e === 'ecrase') {
+    SON.joue('choc', 150);
+    secousse = Math.max(secousse, e.e === 'choc' ? 0.6 : 0.35);
+    if (e.b) eclats(e.b.x, e.b.y + 0.8, e.b.z, sangs(e.b), 12, 6, 0.18);
+  } else if (e.e === 'carte') {
+    SON.joue('coeur');
+    ath.toast('Carte rouge trouvée : le labo s’ouvrira demain', {
+      marque: 'rec',
+      duree: 5
+    });
+  } else if (e.e === 'entre' || e.e === 'sort') {
+    SON.joue('porte');
+    noirT = 0.9;
+    if (e.e === 'entre') {
+      gros('Le labo enterré');
+      if (S.phase === 'jour')
+        ath.alerte('Tu ne respires pas ici : fais vite', {
+          niveau: 'orange',
+          duree: 4
+        });
+    }
+  } else if (e.e === 'coeur') {
+    SON.joue('coeur');
+    secousse = 0.8;
+    onde(e.x, 2.4, e.z, 9, 0x9b5cff, 0.9);
+    eclats(e.x, 2.4, e.z, 0xc8a0ff, 50, 8, 0.2);
+    ath.toast('+' + e.n + ' minerais', { marque: 'rec' });
+    if (e.plan)
+      ath.alerte('Plan appris : le Mortier. Il est dans la roue.', {
+        niveau: 'orange',
+        duree: 6
+      });
+    else EFX.proposer(2, '');
+  } else if (e.e === 'largage') {
+    SON.joue('vague');
+    ath.alerte('Un ravitaillement tombe du ciel', {
+      niveau: 'orange',
+      duree: 5
+    });
+  } else if (e.e === 'atterrit') {
+    onde(e.c.x, REGLES.sol(S, e.c.x, e.c.z) + 0.3, e.c.z, 5, 0xd98a5a);
+    eclats(e.c.x, REGLES.sol(S, e.c.x, e.c.z) + 0.4, e.c.z, 0xd98a5a, 26, 6, 0.24);
+    if (hypot(e.c.x - j.x, e.c.z - j.z) < 30) SON.joue('choc');
+  } else if (e.e === 'jour') {
+    $('noir').style.opacity = 0;
+    j.pitch = 0;
+    gros('Jour ' + e.n, 3);
+    ath.toast(
+      e.n === 2
+        ? 'Le rover est au sud de la base, et la carte rouge ouvre le labo.'
+        : 'Les bêtes reviennent plus fortes.',
+      { duree: 6 }
+    );
   } else if (e.e === 'comp' || e.e === 'ult') {
     SON.joue(e.e);
     secousse = Math.max(secousse, e.e === 'ult' ? 0.8 : 0.3);
@@ -503,17 +588,17 @@ function raconte(e) {
       eclats(j.x + sin(a) * 2, j.y + 0.8, j.z + cos(a) * 2, EL[HERO].c, 1, e.r * 1.4, 0.2);
   } else if (e.e === 'but') {
     SON.joue('but');
-    ath.toast(BUTFAITS[REGLES.BUTS[e.n - 1].id], { marque: 'rec' });
+    ath.toast(BUTFAITS[e.id], { marque: 'rec' });
   } else if (e.e === 'nuit') {
     SON.joue('nuit');
     gros('La nuit tombe');
-    ath.alerte('Rentre à la base et tiens cinq vagues', {
+    ath.alerte((REGLES.dedans(j.x) ? 'Sors du labo' : 'Rentre à la base') + ' et tiens cinq vagues', {
       niveau: 'orange',
       duree: 5
     });
   } else if (e.e === 'vague') {
     SON.joue('vague');
-    gros(e.boss ? 'Vague 5 · le Titan arrive' : 'Vague ' + e.n);
+    gros(e.boss ? 'Vague 5 · le ' + e.boss + ' arrive' : 'Vague ' + e.n);
   } else if (e.e === 'repoussee') {
     if (e.n < 5) ath.toast('Vague ' + e.n + ' repoussée', { marque: 'rec' });
   } else if (e.e === 'mort') {
@@ -538,13 +623,18 @@ const BUTFAITS = {
   bois: 'Tu as bu',
   serre: 'Premier repas sur Mars',
   murs: 'La base est fermée',
-  tour: 'Tourelle en place'
+  tour: 'Tourelle en place',
+  rover: 'Tu sais conduire le rover',
+  largage: 'Ravitaillement récupéré',
+  coeur: 'Le cœur du labo est à toi',
+  mortier: 'Mortier en place'
 };
 
 // ---- par-dessus la 3D : la vie des bêtes et des murs abîmés, le but du moment
 const tr = $('traits'),
   tg = tr.getContext('2d');
-let mal = 0;
+let mal = 0,
+  noirT = 0; // le noir d'un passage de porte
 function dessus(but) {
   const T = ath.taille(),
     k = Math.min(2, window.devicePixelRatio || 1);
@@ -564,8 +654,8 @@ function dessus(but) {
   };
   for (const e of S.betes) {
     const d = hypot(e.x - S.j.x, e.z - S.j.z);
-    if (e.ter > 0.5 || (e.vie >= e.max && e.k !== 'boss') || d > 45) continue;
-    barre(e.x, e.y + REGLES.BETES[e.k].h * 1.25, e.z, e.vie, e.max, e.k === 'boss' ? 120 : 34, EL[e.el].c);
+    if (e.ter > 0.5 || (e.vie >= e.max && !REGLES.BETES[e.k].boss) || d > 45) continue;
+    barre(e.x, e.y + REGLES.BETES[e.k].h * 1.25, e.z, e.vie, e.max, REGLES.BETES[e.k].boss ? 120 : 34, EL[e.el].c);
   }
   for (const b of S.bats)
     if (b.vie < b.max && hypot(b.x - S.j.x, b.z - S.j.z) < (vue ? 60 : 16))
@@ -612,26 +702,8 @@ const LX = {
   labo: ['Labo', '#ff5a48'],
   nid: ['Nid', '#c98ad8']
 };
-function dessineCarte(g, n, grand) {
-  const c = n / 2,
-    e = grand ? ((n / 2) * 0.94) / 60 : n / 2 / 42, // pixels par mètre
-    ox = grand ? 0 : S.j.x,
-    oz = grand ? 0 : S.j.z,
-    p = (x, z) => ({ x: c + (x - ox) * e, y: c + (z - oz) * e }),
-    rond = (x, z, r, co) => {
-      const q = p(x, z);
-      g.fillStyle = co;
-      g.beginPath();
-      g.arc(q.x, q.y, Math.max(1.5, r), 0, 7);
-      g.fill();
-    };
-  g.clearRect(0, 0, n, n);
-  g.save();
-  g.beginPath();
-  g.arc(c, c, c, 0, 7);
-  g.clip();
-  g.fillStyle = '#5a2e22';
-  g.fillRect(0, 0, n, n);
+// ce qu'on voit de Mars : le relief, la base, le rover, les filons
+function carteMars(g, e, p, rond, grand) {
   rond(0, 0, 56 * e, '#b5583a');
   for (const s of MAP.solides) rond(s[0], s[1], s[2] * e, '#84402c');
   rond(35, -12, 9.5 * e, '#bfe4f0');
@@ -659,13 +731,20 @@ function dessineCarte(g, n, grand) {
         }[b.type]
       );
   }
+  {
+    const q = p(S.rover.x, S.rover.z);
+    g.save();
+    g.translate(q.x, q.y);
+    g.rotate(-S.rover.cap);
+    g.fillStyle = '#ff7a2a';
+    g.fillRect(-1.5 * e, -2.4 * e, 3 * e, 4.8 * e);
+    g.fillStyle = '#e9ecef';
+    g.fillRect(-1 * e, -1.8 * e, 2 * e, 3 * e);
+    g.restore();
+  }
+  for (const c of S.caisses) if (c.largage && !c.vide) rond(c.x, c.z, grand ? 11 : 7, '#ff7a2a');
   for (const f of S.filons)
     if (f.n > 0) rond(f.x, f.z, grand ? 7 : 4.5, { cyan: '#7feaff', or: '#ffcf5a', violet: '#b98aff' }[f.c]);
-  for (const s of S.sacs) rond(s.x, s.z, grand ? 9 : 6, '#ff9a4a');
-  for (const o of S.orbes) rond(o.x, o.z, grand ? 9 : 6, '#ffe08a');
-  for (const m of S.betes)
-    if (m.nuit || hypot(m.x - S.j.x, m.z - S.j.z) < 45)
-      rond(m.x, m.z, (m.k === 'boss' ? 2 : 1) * (grand ? 7 : 5), '#ff3b30');
   if (grand) {
     g.font = "700 24px 'Fira Sans', sans-serif";
     g.textAlign = 'center';
@@ -679,7 +758,55 @@ function dessineCarte(g, n, grand) {
       g.fillText(LX[k][0], q.x, q.y);
     }
   }
-  const but = REGLES.BUTS[S.but].ou(S);
+}
+function dessineCarte(g, n, grand) {
+  const c = n / 2,
+    e = grand ? ((n / 2) * 0.94) / (REGLES.dedans(S.j.x) ? 24 : 60) : n / 2 / (REGLES.dedans(S.j.x) ? 18 : 42), // pixels par mètre
+    la = REGLES.dedans(S.j.x), // au labo : son plan, au lieu de la map
+    ox = grand ? (la ? REGLES.B.laboX : 0) : S.j.x,
+    oz = grand ? (la ? -12 : 0) : S.j.z,
+    p = (x, z) => ({ x: c + (x - ox) * e, y: c + (z - oz) * e }),
+    rond = (x, z, r, co) => {
+      const q = p(x, z);
+      g.fillStyle = co;
+      g.beginPath();
+      g.arc(q.x, q.y, Math.max(1.5, r), 0, 7);
+      g.fill();
+    };
+  g.clearRect(0, 0, n, n);
+  g.save();
+  g.beginPath();
+  g.arc(c, c, c, 0, 7);
+  g.clip();
+  g.fillStyle = la ? '#1c2029' : '#5a2e22';
+  g.fillRect(0, 0, n, n);
+  if (la) {
+    const X = REGLES.B.laboX;
+    g.fillStyle = '#4c5564';
+    for (const [x0, x1, z0, z1] of [
+      [-4, 4, 0, 8],
+      [-2.5, 2.5, -14, 0],
+      [-14, 14, -12, -4],
+      [-10, 10, -32, -14]
+    ]) {
+      const a = p(X + x0, z0);
+      g.fillRect(a.x, a.y, (x1 - x0) * e, (z1 - z0) * e);
+    }
+    g.fillStyle = '#b9c4d4';
+    for (const b of S.labo.boites) {
+      const a = p(b[0] - b[2], b[1] - b[3]);
+      g.fillRect(a.x, a.y, b[2] * 2 * e, b[3] * 2 * e);
+    }
+    for (const s of S.labo.solides) rond(s[0], s[1], s[2] * e, '#7f8ca0');
+    if (!S.labo.pris) rond(S.labo.coeur.x, S.labo.coeur.z, 1.6 * e, '#b98aff');
+    rond(S.labo.sortie.x, S.labo.sortie.z, 0.8 * e, '#58e08a');
+  } else carteMars(g, e, p, rond, grand);
+  for (const s of S.sacs) if (REGLES.dedans(s.x) === la) rond(s.x, s.z, grand ? 9 : 6, '#ff9a4a');
+  for (const o of S.orbes) if (REGLES.dedans(o.x) === la) rond(o.x, o.z, grand ? 9 : 6, '#ffe08a');
+  for (const m of S.betes)
+    if (REGLES.dedans(m.x) === la && (m.nuit || hypot(m.x - S.j.x, m.z - S.j.z) < (la ? 12 : 45)))
+      rond(m.x, m.z, (REGLES.BETES[m.k].boss || m.gardien ? 2 : 1) * (grand ? 7 : 5), '#ff3b30');
+  const but = REGLES.ouAller(S);
   if (but && S.phase === 'jour') {
     const q = p(but.x, but.z),
       d = hypot(q.x - c, q.y - c),
@@ -709,10 +836,12 @@ function dessineCarte(g, n, grand) {
     grand ? { taille: n, echelle: 0.6 } : undefined
   );
 }
-let ong = '';
+let ong = '',
+  jour1 = false; // « Recommencer au jour 1 » se touche deux fois
 function carteOuvre() {
   if (!enJeu()) return;
   ouvert = true;
+  jour1 = false;
   ong = '';
   ath.raz();
   ath.viser(false);
@@ -740,7 +869,7 @@ function carteMaj() {
     sous:
       (S.phase === 'nuit'
         ? 'Nuit · vague ' + Math.max(1, S.num) + '/5'
-        : 'Jour 1 · nuit dans ' + minutes(REGLES.B.jour - S.heure)) +
+        : 'Jour ' + S.jour + ' · nuit dans ' + minutes(S.duree - S.heure)) +
       ' · ' +
       (S.mode === 'difficile' ? 'Difficile' : 'Normal'),
     actif: ong,
@@ -761,7 +890,23 @@ function carteMaj() {
           {
             note: 'Oxygène près de l’abri et des machines, eau au glacier, nourriture dans la serre.'
           },
-          { effets: EFX.page('jour 1') }
+          ...(S.jour > 1
+            ? [
+                {
+                  id: 'jour1',
+                  nom: jour1 ? 'Sûr ? Ta base sera perdue' : 'Recommencer au jour 1',
+                  classe: 'warn',
+                  fait: () => {
+                    if (!jour1) return void (jour1 = true);
+                    oublieJour();
+                    reprendJeu();
+                    demarre();
+                    return false;
+                  }
+                }
+              ]
+            : []),
+          { effets: EFX.page('jour ' + S.jour) }
         ]
       },
       {
@@ -826,6 +971,11 @@ const minutes = s => Math.floor(Math.max(0, s) / 60) + ':' + String(Math.floor(M
     })
   );
   b('Lancer la nuit', () => REGLES.nuit(S));
+  b('Jour suivant', () => {
+    if (S.phase === 'fin') return;
+    S.carte = true;
+    REGLES.demain(S);
+  });
   b('Vider la vague', () => (S.betes = S.betes.filter(e => !e.nuit)));
   b('Un choix d’effet', () => EFX.proposer(1, ''));
   b('10 effets au hasard', () => EFX.hasard(10));
@@ -848,12 +998,14 @@ function finPartie(gagne) {
   SON.joue(gagne ? 'but' : 'casse');
   gros(gagne ? 'Le jour se lève' : 'L’abri est détruit', 3);
   const st = S.st,
-    duree = Math.round(S.t),
+    duree = Math.round(S.t - S.t0),
     n = partie;
+  // une nuit tenue : la base de demain matin est gardée sur ce téléphone ; perdue : on repart de la dernière aube
+  const sauve = gagne ? null : lisJour(S.mode);
   finO = {
     issue: gagne ? 'victoire' : 'defaite',
     jeu: 'Premier jour sur Mars',
-    partie: S.mode === 'difficile' ? 'Difficile' : 'Normal',
+    partie: 'Jour ' + S.jour + ' · ' + (S.mode === 'difficile' ? 'Difficile' : 'Normal'),
     stats: {
       communes: { tues: st.tues, duree, morts: st.morts },
       jeu: [
@@ -864,19 +1016,26 @@ function finPartie(gagne) {
       effets: EFX.stats()
     },
     boutons: [
-      {
-        id: 'encore',
-        texte: 'Recommencer le jour 1',
-        principal: !LOBBY,
-        fait: () => (FIN.fermer(), demarre())
-      }
+      gagne
+        ? {
+            id: 'encore',
+            texte: 'Continuer : jour ' + (S.jour + 1),
+            principal: true,
+            fait: () => (FIN.fermer(), continuer())
+          }
+        : {
+            id: 'encore',
+            texte: sauve ? 'Reprendre le jour ' + sauve.g.jour : 'Recommencer le jour 1',
+            principal: !LOBBY,
+            fait: () => (FIN.fermer(), demarre())
+          }
     ].concat(
       LOBBY
         ? [
             {
               id: 'lobby',
               texte: "Retour sur l'île",
-              principal: true,
+              principal: !gagne,
               fait: () => vers({ mars: 'retour' })
             }
           ]
@@ -920,6 +1079,41 @@ addEventListener('message', e => {
       if (Number.isFinite(+m[k])) document.documentElement.style.setProperty('--enc-' + k, +m[k] + 'px');
 });
 
+// ---- le jour gardé : à chaque aube, la base, les plans et les effets, sur ce téléphone, un par difficulté (l'or et les éclats restent à l'île)
+const CLE = m => 'mars-jour-' + (m === 'difficile' ? 'difficile' : 'normal');
+function lisJour(m) {
+  try {
+    const q = JSON.parse(localStorage.getItem(CLE(m)));
+    return q && q.g && q.g.v === 1 && q.g.jour > 1 ? q : null;
+  } catch (_) {
+    return null;
+  }
+}
+function gardeJour() {
+  if (devVu) return;
+  try {
+    localStorage.setItem(CLE(S.mode), JSON.stringify({ g: REGLES.garde(S), e: EFX.etat() }));
+  } catch (_) {}
+}
+function oublieJour() {
+  try {
+    localStorage.removeItem(CLE(O.mode));
+  } catch (_) {}
+}
+function reprendJeu() {
+  ouvert = false;
+  $('mapV').hidden = true;
+  der = 0;
+}
+// le jour d'après, dans la même partie
+function continuer() {
+  partie++;
+  PONT.recommence();
+  finPaie = null;
+  REGLES.demain(S);
+  gardeJour();
+  vers({ mars: 'pret', heros: HERO, mode: S.mode });
+}
 function demarre() {
   partie++;
   PONT.recommence();
@@ -927,8 +1121,16 @@ function demarre() {
   finPaie = null;
   for (const [k, v] of VUES) (scene.remove(v), VUES.delete(k));
   mourants.splice(0).forEach(v => scene.remove(v));
-  S = REGLES.creer({ map: MAP, heros: HERO, mode: O.mode });
+  const opts = { map: MAP, labo: LABO, heros: HERO, mode: O.mode },
+    q = lisJour(O.mode),
+    suite = q && REGLES.reprend(opts, q.g);
+  S = suite || REGLES.creer(opts);
   EFX.raz();
+  if (suite) {
+    EFX.charger(q.e);
+    effetsPoses();
+    S.j.vie = REGLES.vieMax(S);
+  }
   arme = 0;
   accroupi = false;
   ath.accroupiOn(false);
@@ -936,8 +1138,10 @@ function demarre() {
   nuitK = 0;
   der = 0;
   $('noir').style.opacity = 0;
-  gros('Jour 1', 3);
-  ath.toast('Ta fusée s’est écrasée. La base est à l’est.', { duree: 6 });
+  gros('Jour ' + S.jour, 3);
+  ath.toast(suite ? 'Ta base est comme tu l’as laissée.' : 'Ta fusée s’est écrasée. La base est à l’est.', {
+    duree: 6
+  });
   vers({ mars: 'pret', heros: HERO, mode: S.mode });
 }
 
@@ -987,6 +1191,19 @@ function commandes(dt) {
       sprint: false,
       saut: false,
       creuse: false
+    });
+    return;
+  }
+  if (j.rover) {
+    ath.joyEtat(false);
+    Object.assign(CMD, {
+      x: 0,
+      z: 0,
+      sprint: false,
+      saut: false,
+      creuse: false,
+      av: f,
+      tourne: r
     });
     return;
   }
@@ -1087,6 +1304,12 @@ function montre(dt) {
   for (const e of S.evt.splice(0)) raconte(e);
   affiche(dt);
 }
+const bouton = (id, nom, visible, fait) => ({
+  id,
+  nom,
+  visible: !!visible && S.j.mort <= 0,
+  sur: () => enJeu() && fait()
+});
 function affiche(dt) {
   const j = S.j,
     va = hypot(CMD.x, CMD.z) > 0.5 && j.auSol && j.mort <= 0;
@@ -1100,7 +1323,7 @@ function affiche(dt) {
     cam.position.z += (vue.z + 9 - cam.position.z) * Math.min(1, dt * 9);
     cam.rotation.set(-1.22, 0, 0);
   } else {
-    const p = secousse * secousse * 0.09,
+    const p = secousse * secousse * 0.09 + (j.rover ? Math.min(0.0025, Math.abs(S.rover.v) * 0.0002) : 0),
       m = va ? Math.sin(balance) * 0.022 : 0;
     cam.position.set(j.x, j.y + j.oeil + m - (j.mort > 0 ? Math.min(1.2, (REGLES.B.retour - j.mort) * 1.5) : 0), j.z);
     cam.rotation.set(
@@ -1116,17 +1339,17 @@ function affiche(dt) {
   }
   cam.updateMatrixWorld();
   prendre(outil === 'pelle' ? 'pelle' : outil ? 'marteau' : ARS[arme].arme, outil ? HERO : ARS[arme].el);
-  poseMain(dt, ath.visee, va, CMD.sprint, !!vue || j.mort > 0 || (A().lunette && zoom > 2.4 && !outil));
+  poseMain(dt, ath.visee, va, CMD.sprint, !!vue || j.mort > 0 || j.rover || (A().lunette && zoom > 2.4 && !outil));
   vues(S, dt);
   const F = bati() && enJeu() && j.mort <= 0 ? viseIci() : null;
   fantome(outil, F);
   effets(dt);
   poussiere(dt);
-  fume(S.t);
+  if (!REGLES.dedans(j.x)) fume(S.t);
   lumiere(S, dt);
   if (!window.__sansDessin) ren.render(scene, cam);
   // l'écran
-  const but = S.phase === 'jour' ? REGLES.BUTS[S.but] : null,
+  const but = S.phase === 'jour' ? S.buts[S.but] : null,
     c = v => (v < 12 ? '#ff5a48' : v < 32 ? '#ffb05a' : ''),
     n = S.phase === 'nuit';
   ath.bandeau(
@@ -1154,8 +1377,8 @@ function affiche(dt) {
           }
         : {
             nom: 'Nuit',
-            valeur: minutes(REGLES.B.jour - S.heure),
-            couleur: S.heure > REGLES.B.jour - 60 ? '#ffb05a' : ''
+            valeur: minutes(S.duree - S.heure),
+            couleur: S.heure > S.duree - 60 ? '#ffb05a' : ''
           }
     ]
   );
@@ -1187,10 +1410,17 @@ function affiche(dt) {
       sur: () => {
         if (enJeu()) REGLES.nuit(S);
       }
-    }
+    },
+    bouton('bRover', S.rover.ok ? 'Monter' : 'Réparer · ' + REGLES.B.rover.prix, REGLES.presRover(S), () =>
+      S.rover.ok ? REGLES.monte(S) : REGLES.repareRover(S)
+    ),
+    bouton('bDescend', 'Descendre', j.rover, () => REGLES.descend(S)),
+    bouton('bLabo', 'Entrer', S.carte && S.jour > 1 && REGLES.presPorte(S), () => REGLES.entre(S)),
+    bouton('bSort', 'Sortir', REGLES.presSortie(S), () => REGLES.sort(S)),
+    bouton('bCoeur', 'Prendre le cœur', REGLES.presCoeur(S), () => REGLES.prendCoeur(S))
   ]);
   ath.racine.classList.toggle('roue-batit', !!bati());
-  R.montre(enJeu() && j.mort <= 0);
+  R.montre(enJeu() && j.mort <= 0 && !j.rover);
   R.petit(!!bati());
   R.bouton.style.setProperty('--rrc', CHARTE.OUTILS[roueActuel()].c);
   ath.tic();
@@ -1216,12 +1446,17 @@ function affiche(dt) {
           ? 'Filon'
           : ba
             ? Math.round((ba.vie / ba.max) * 100) + ' % de vie'
-            : hypot(j.x - 22, j.z + 40) < 9
-              ? 'Labo verrouillé'
+            : REGLES.presPorte(S) && !(S.carte && S.jour > 1)
+              ? 'Labo verrouillé · il faut une carte rouge'
               : '',
       false
     );
   }
+  if (noirT > 0) {
+    noirT = Math.max(0, noirT - dt);
+    $('noir').style.opacity = Math.min(1, noirT * 1.6).toFixed(2);
+  }
+  if (j.rover && Math.abs(S.rover.v) > 1) SON.joue('moteur', 230);
   if (grosT > 0 && (grosT -= dt) <= 0) ath.gros('');
   // les annonces de survie, une fois à chaque passage sous la barre
   for (const [k, t] of [
@@ -1256,7 +1491,7 @@ function affiche(dt) {
     j.vie < 30 && j.mort <= 0 ? 0.35 + Math.sin(S.t * 5) * 0.12 : 0,
     j.air <= 0 ? 0.5 : 0
   ).toFixed(2);
-  dessus(but && but.ou(S));
+  dessus(but && REGLES.ouAller(S));
   carteT -= dt;
   if (carteT <= 0) {
     carteT = 0.1;
@@ -1308,5 +1543,7 @@ window.__mars = {
   get outil() {
     return outil;
   },
+  continuer,
+  lisJour,
   regleYaw: y => (S.j.yaw = y)
 };

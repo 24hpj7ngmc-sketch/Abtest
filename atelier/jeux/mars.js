@@ -9,7 +9,7 @@
   genre: 'Survie · base',
   phrase: 'Respire, creuse, bâtis ta base, puis tiens la nuit.',
   guide:
-    'Ta fusée s’est écrasée. Trouve de l’oxygène, creuse des minerais, ferme ta base avant la nuit, puis repousse cinq vagues de bêtes et leur Titan.',
+    'Ta fusée s’est écrasée. Trouve de l’oxygène, creuse des minerais, ferme ta base avant la nuit, puis repousse cinq vagues de bêtes et leur Titan. Le lendemain, conduis le rover et descends au labo enterré.',
   couleur: '#d9683c',
   image: '',
   objet: 'JourSurMars',
@@ -17,7 +17,7 @@
   etat: 'mars',
   enPartie: 'sur Mars',
   modes: [
-    { id: 'normal', nom: 'Normal', sous: 'jour 1 : sept minutes de jour, cinq vagues la nuit' },
+    { id: 'normal', nom: 'Normal', sous: 'cinq vagues chaque nuit ; ta base est gardée d’un jour à l’autre' },
     { id: 'difficile', nom: 'Difficile', sous: 'bêtes plus solides et plus fortes, gains plus gros' }
   ],
   unite: { nom: 'vague', pluriel: 'vagues', max: 5 },
@@ -28,11 +28,12 @@
   ],
   gains: { k: 'niveau' },
   rejouer: true,
-  boutons: ['Recommencer le jour 1', "Retour sur l'île"],
+  boutons: ['Continuer', "Retour sur l'île"],
   regles: [
     'Dehors, ton <b>oxygène</b> descend : respire près de l’abri, ou casse un cristal bleu.',
     'Avec <b>la roue</b> : Pelle pour creuser, Bâtiments pour fermer la base.',
     'La nuit, cinq vagues : si <b>l’abri</b> tombe, c’est perdu.',
+    'Dès le jour 2 : le <b>rover</b> pour foncer, le <b>labo</b> pour le plan du mortier.',
     'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'
   ],
   astuce: 'Astuce : les cristaux bleus rendent de l’oxygène.',

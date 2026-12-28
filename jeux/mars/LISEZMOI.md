@@ -1,25 +1,33 @@
-# Premier jour sur Mars (V1.0, 28/12)
+# Premier jour sur Mars (V1.1, 28/12)
 
 Mini-jeu de survie, vu dans les yeux du héros, seul. Les bases d'un jeu de survie connu, mais ni son nom, ni ses dessins, ni ses textes. On y entre par son portail dans la Citadelle, ou seul : `/Abtest/jeux/mars/`.
 
 ## Le jour 1
 Fouiller les caisses, creuser (Pelle), refaire l'oxygène, bâtir (murs, porte, serre, tourelle), tenir 5 vagues la nuit, voir l'aube. Un jour dure 7 min, une partie entière ≈ 9 min. Tous les chiffres sont en haut de `src/regles.js`.
 
+## Les jours d'après (V1.1, « ajoute y des features »)
+- **Le rover** (dès le jour 1, 15 minerais pour le réparer) : on voit de sa cabine, joystick pour avancer et tourner, il écrase les bêtes et a son propre air. On ne tire pas au volant.
+- **À l'aube, « Continuer : jour 2 »** : la base reste, un jour dure 5 min 30, les bêtes sont plus solides, les cuirassées arrivent, le boss change (Titan, Colosse, Golem). Chaque jour est une partie pour l'île (`pret` puis `fin`) : payée 5 vagues au plus, rien à changer côté île.
+- **Un ravitaillement** tombe du ciel chaque jour : minerais et un effet.
+- **Le labo enterré** (la carte rouge vient du Titan) : quatre salles sans air, trois caisses, un gardien ; le cœur donne le plan du **mortier**, puis deux effets les jours suivants. Il est à x = 200 : `REGLES.dedans(x)`.
+- **La sauvegarde** : à chaque aube, sur le téléphone (`localStorage`, `mars-jour-normal` et `mars-jour-difficile`). Perdu : on reprend à la dernière aube. « Recommencer au jour 1 » est dans la carte, page Partie. Une partie où le menu DEV a servi n'est pas gardée.
+
 ## Les fichiers
 - `src/regles.js` : les règles pures (`REGLES`), sans écran ; `scene.js` : la 3D ; `son.js` ; `jeu.js` : l'ATH, la roue, la carte, les menus, la boucle ; `pont-lobby.js` : ce que l'île appelle (`JourSurMars`).
-- **Aucune copie ici** : `build.py` lit à leur original les modules communs (`atelier/`), les bêtes et la tourelle (`jeux/ile/gfx/models/`), les mains (`jeux/dt/`), la map et les bâtiments (`dessin/modeles/lobby/map-mars.js`, clés `map.mars` et `mars.*`). Un de ces fichiers change : relancer `build.py`.
+- **Aucune copie ici** : `build.py` lit à leur original les modules communs (`atelier/`), les bêtes et la tourelle (`jeux/ile/gfx/models/`), les mains (`jeux/dt/`), la map, les bâtiments et le rover (`dessin/modeles/lobby/map-mars.js`), le labo et son cœur (`mars-labo.js`). Un de ces fichiers change : relancer `build.py`.
 - `map.mars` avec `{ jeu: true }` rend la map sans les pièces à bâtir, plus `haut`, `lieux`, `filons`, `solides`, `rayon`.
 - Dans l'île : la fiche `atelier/jeux/mars.js` et le jeu fabriqué `atelier/mars/mars-pour-lobby.js` (ne pas modifier à la main).
 
 ## Fabriquer et tester
 `python3 jeux/mars/build.py`, puis `cd atelier && ./publier.sh`. Les tests veulent three.js 0.128.0 dans `jeux/mars/construit/three.min.js` (pas dans le dépôt). Tous ensemble, moins d'une minute :
-- `node jeux/mars/tests/regles.js` : les règles, et un robot qui joue 12 parties (3 s) ;
+- `node jeux/mars/tests/regles.js` : les règles, et un robot qui joue 12 parties de quatre jours (15 s) ;
 - `node jeux/mars/tests/partie.js` : vrais gestes sur un iPhone simulé (20 s) ;
-- `node jeux/mars/tests/entiere.js [dossier]` : une partie entière dans la vraie page, photos en option (20 s) ;
+- `node jeux/mars/tests/suite.js` : le rover, le labo, le jour 2, la sauvegarde, au doigt (20 s) ;
+- `node jeux/mars/tests/entiere.js [dossier]` : deux jours entiers dans la vraie page, photos en option (20 s) ;
 - `cd atelier && ./mktest.sh && node tests/runmars.js` : portail, menu, partie, paie, retour.
 
 ## Messages avec l'île
 L'île envoie `{mars:'dev'|'paie'…}`, le jeu répond par le même canal ; détail dans `src/pont-lobby.js` et `atelier/jeux/mars.js`. Marqueurs `/*@MARS_…@*/` : prettier peut changer leurs guillemets, `build.py` s'arrête s'il ne les retrouve pas.
 
 ## Pas fait
-À plusieurs, jours suivants, labo ouvert, rover à conduire, bonus de l'île (arbres). Jamais essayé sur un vrai iPhone.
+À plusieurs, bonus de l'île (arbres). La sauvegarde ne suit pas d'un téléphone à l'autre. Jamais essayé sur un vrai iPhone.

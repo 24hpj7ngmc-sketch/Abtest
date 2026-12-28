@@ -1,7 +1,7 @@
 // PREMIER JOUR SUR MARS (MODELS['map.mars']) : la map du mini-jeu de survie, demande de Grand Dieu tout-puissant, 28/12/2026. Rien n'est branché au jeu.
 // Vue dans les yeux du héros (il regarde vers −Z), 1,70 m d'œil. Mesures en mètres : 124 m d'un bord à l'autre, le sol de la base à y = 0.
 // LIEUX dit où est chaque lieu et le rayon plat autour. Le jeu (jeux/mars/build.py) lit CE fichier, le seul original : `MODELS['map.mars']({ jeu: true })` rend la map sans ce qui
-// bouge ou se casse (filons, murs, abri, serre, oxygène, caisses), que le jeu pose lui-même avec les modèles `mars.…` du bas ; `haut`, `lieux`, `filons` et `solides` ([x, z, rayon]) servent aux règles.
+// bouge ou se casse (filons, murs, abri, serre, oxygène, caisses, rover), que le jeu pose lui-même avec les modèles `mars.…` du bas ; `haut`, `lieux`, `filons` et `solides` ([x, z, rayon]) servent aux règles.
 {
   const PI = Math.PI,
     TAU = PI * 2,
@@ -170,22 +170,37 @@
       } else for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) b.add(K.box(0.7, 0.42, 0.5, 0.94, 0.94), { p: [-1.1 + i * 0.73 + (j % 2) * 0.05, 0.55 + j * 0.43, 0], c: C.roc, c2: C.roc2, jit: 0.1 });
       b.sym(s => b.add(K.box(0.3, 2.25, 0.62), { p: [s * 1.5, 1.1, 0], c: C.fonce }));
     });
-  const rover = b => {
-    b.add(K.box(2.1, 0.5, 3.6, 0.95, 0.95), { p: [0, 0.95, 0], c: C.blanc });
-    b.add(K.box(2.16, 0.14, 3.66), { p: [0, 0.78, 0], c: C.orange });
-    b.add(K.box(1.7, 0.9, 1.5, 0.8, 0.7), { p: [0, 1.6, -0.5], c: 0x2f6f9a, c2: C.cyan, ch: 's' });
-    b.add(K.box(1.8, 0.12, 1.4), { p: [0, 2.08, -0.5], c: C.blanc });
-    b.add(K.box(1.6, 0.5, 1.1), { p: [0, 1.42, 1.15], c: C.gris });
-    b.sym(s => {
-      [-1.25, 0, 1.25].forEach(z => {
-        b.add(K.cyl(0.52, 0.52, 0.42, 12), { p: [s * 1.25, 0.52, z], r: [0, 0, PI / 2], c: C.fonce });
-        b.add(K.cyl(0.24, 0.24, 0.46, 8), { p: [s * 1.25, 0.52, z], r: [0, 0, PI / 2], c: C.orange });
-      });
-      b.add(K.box(0.36, 0.2, 0.08), { p: [s * 0.65, 1.05, -1.82], c: 0xfff2b0, ch: 'g' });
-    });
-    b.add(K.cyl(0.04, 0.04, 1.2, 5), { p: [0.6, 2.3, 1.2], c: C.fonce });
-    b.add(K.sph(0.1, 6, 5), { p: [0.6, 2.95, 1.2], c: C.rouge, ch: 'g' });
+  // le rover (l'avant vers −Z) : une cabine vitrée où l'on s'assoit, six roues à part (dans le jeu, elles tournent)
+  const ROUES = [-1.45, 0, 1.45].flatMap(z => [-1, 1].map(s => [s * 1.3, 0.56, z]));
+  const roue = (b, [x, y, z]) => {
+    b.add(K.cyl(0.56, 0.56, 0.46, 14), { p: [x, y, z], r: [0, 0, PI / 2], c: C.fonce });
+    b.add(K.cyl(0.26, 0.26, 0.5, 8), { p: [x, y, z], r: [0, 0, PI / 2], c: C.orange });
+    for (let i = 0; i < 8; i++) b.add(K.box(0.5, 0.12, 0.16), { p: [x, y + cos((i / 8) * TAU) * 0.55, z + sin((i / 8) * TAU) * 0.55], r: [(i / 8) * TAU, 0, 0], c: K.shade(C.fonce, 0.75) });
   };
+  const caisseRover = b => {
+    b.add(K.box(2.1, 0.5, 4.2, 0.95, 0.95), { p: [0, 1, 0], c: C.blanc });
+    b.add(K.box(2.16, 0.14, 4.26), { p: [0, 0.82, 0], c: C.orange });
+    b.add(K.box(1.1, 0.06, 0.9), { p: [0, 1.27, -1.65], c: C.orange });
+    // la cabine : une bulle de verre, quatre montants, un toit
+    b.add(K.box(1.84, 1.25, 1.9, 0.9, 0.86), { p: [0, 1.87, -0.2], c: 0x2f6f9a, c2: C.cyan, ch: 's' });
+    b.sym(s => [-1.1, 0.7].forEach(z => b.add(K.box(0.09, 1.3, 0.09), { p: [s * 0.88, 1.87, z], r: [z < 0 ? 0.1 : -0.1, 0, s * 0.06], c: C.fonce })));
+    b.add(K.box(1.8, 0.12, 1.8), { p: [0, 2.56, -0.2], c: C.blanc });
+    b.sym(s => b.add(K.box(0.3, 0.16, 0.14), { p: [s * 0.55, 2.62, -1.14], c: 0xfff2b0, ch: 'g' }));
+    // le tableau de bord et le volant
+    b.add(K.box(1.5, 0.3, 0.34), { p: [0, 1.36, -0.98], r: [0.3, 0, 0], c: C.fonce });
+    b.add(K.box(0.5, 0.2, 0.04), { p: [0.42, 1.44, -0.8], r: [-0.4, 0, 0], c: C.cyan, ch: 'g' });
+    b.add(K.box(0.26, 0.2, 0.04), { p: [-0.5, 1.44, -0.8], r: [-0.4, 0, 0], c: C.or, ch: 'g' });
+    b.add(K.torus(0.2, 0.03, 6, 18), { p: [0, 1.46, -0.72], r: [-0.4, 0, 0], c: C.gris });
+    b.add(K.box(0.36, 0.05, 0.03), { p: [0, 1.46, -0.72], r: [-0.4, 0, 0], c: C.gris });
+    // le coffre, l'antenne, les phares, le pare-chocs
+    b.add(K.box(1.7, 0.55, 1.1), { p: [0, 1.5, 1.45], c: C.gris });
+    b.add(K.box(1.74, 0.1, 0.2), { p: [0, 1.6, 1.45], c: C.orange });
+    b.sym(s => b.add(K.box(0.42, 0.22, 0.08), { p: [s * 0.7, 1.05, -2.1], c: 0xfff2b0, ch: 'g' }));
+    b.add(K.box(2.3, 0.26, 0.24), { p: [0, 0.66, -2.2], c: C.fonce });
+    b.add(K.cyl(0.04, 0.04, 1.2, 5), { p: [0.7, 2.3, 1.7], c: C.fonce });
+    b.add(K.sph(0.1, 6, 5), { p: [0.7, 2.95, 1.7], c: C.rouge, ch: 'g' });
+  };
+  const rover = b => (caisseRover(b), ROUES.forEach(q => roue(b, q)));
   // la base : 18 × 15 m, deux trous dans les murs (l'entrée au sud, une brèche à l'est)
   const dalles = b => {
     for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) b.add(K.box(1.94, 0.12, 1.94), { p: [-8 + i * 2, 0.06, -6 + j * 2], c: (i + j) % 2 ? 0x7d8694 : 0x929baa, jit: 0.04 });
@@ -208,10 +223,10 @@
     caisse(b, -8, 5.1, PI / 2, C.cyan, 0.12);
     caisse(b, -6.3, 6, 0, C.vert, 0.12);
   };
-  const dehors = b => {
+  const dehors = (b, jeu) => {
     b.group({ p: [-12.6, 0, -4.4] }, solaire);
     b.group({ p: [-12.6, 0, -0.6] }, solaire);
-    b.group({ p: [6.5, 0, 11.6], r: [0, 2.2, 0] }, rover);
+    if (!jeu) b.group({ p: [6.5, 0, 11.6], r: [0, 2.2, 0] }, rover);
   };
   // le glacier : l'eau
   const glacier = b => {
@@ -315,7 +330,7 @@
     [[-1.7, -1.4, 2.4], [1.7, -1.4, 2.4], [0, -0.4, 1.8], [-4.2, -2.6, 0.4], [4.2, -2.6, 0.4]].forEach(q => S.push([...l(q[0], q[1]), q[2]]));
     for (let i = 0; i < 7; i++) S.push([N[0] + cos((i / 7) * TAU + 0.3) * 7.3, N[1] + sin((i / 7) * TAU + 0.3) * 7.3, 0.7]);
     for (let i = 0; i < 15; i++) S.push([N[0] + cos(i * 2.4) * 5 * Math.sqrt(i / 15), N[1] + sin(i * 2.4) * 5 * Math.sqrt(i / 15), 0.55]);
-    [[-12.6, -4.4, 0.9], [-12.6, -0.6, 0.9], [7.1, 11.2, 1.5], [5.9, 12, 1.5]].forEach(q => S.push(q));
+    [[-12.6, -4.4, 0.9], [-12.6, -0.6, 0.9]].forEach(q => S.push(q));
     return S;
   };
   MODELS['map.mars'] = (ctx = {}) => {
@@ -349,6 +364,21 @@
   piece('abri', abri);
   piece('serre', serre);
   piece('oxygene', oxygene);
+  MODELS['mars.rover'] = () => {
+    const c = K.make(6);
+    caisseRover(c);
+    return {
+      parts: [{ name: 'body', b: c }].concat(
+        ROUES.map((q, i) => {
+          const b = K.make(7);
+          roue(b, q);
+          return { name: 'roue' + i, b, pivot: q };
+        })
+      ),
+      bake: {},
+      scale: 1
+    };
+  };
   piece('porte', porte);
   piece('mur', b => mur(b, 0, 0, 0, 1));
   piece('murMetal', b => mur(b, 0, 0, 0, 2));
@@ -367,6 +397,9 @@
   MODELS['mars.oxygene'].nom = 'La machine à oxygène';
   MODELS['mars.oxygene'].categorie = 'Décors et nature';
   MODELS['mars.oxygene'].origine = { de: 'claude' };
+  MODELS['mars.rover'].nom = 'Le rover de Mars';
+  MODELS['mars.rover'].categorie = 'Décors et nature';
+  MODELS['mars.rover'].origine = { de: 'claude' };
   MODELS['mars.porte'].nom = 'La porte de la base';
   MODELS['mars.porte'].categorie = 'Décors et nature';
   MODELS['mars.porte'].origine = { de: 'claude' };
