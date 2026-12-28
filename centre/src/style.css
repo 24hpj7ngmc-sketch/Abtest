@@ -391,11 +391,6 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #feuille .feudirect{height:36px;margin:4px 0;padding:0 15px;border-radius:18px;background:#e6eeff;color:#0a1120;font-size:14px;font-weight:650}
 #feuille h2{margin:4px 0 14px;font-size:25px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
 #feuille ul{margin:0;padding:0;list-style:none}
-#feuille .feuligne{display:block;width:100%;min-height:56px;padding:13px 0;border-top:1px solid rgba(160,185,235,.17);text-align:left;color:inherit}
-#feuille .feutete{display:flex;align-items:center;gap:10px}
-#feuille .feutete::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:var(--c)}
-#feuille .feutete b{flex:1;min-width:0;font-size:17px;font-weight:650}
-#feuille .feuligne p{margin:5px 0 0 21px;color:#b9c6e2;font-size:15px;line-height:1.4;font-weight:400}
 #feuille .feuetat{flex:none;display:inline-block;padding:4px 10px;border-radius:12px;background:rgba(150,175,225,.16);color:#c6d2ec;font-size:13px;font-weight:650;font-style:normal;line-height:1.2}
 #feuille .feuetat[data-e=attend]{background:#fbbf24;color:#241800}
 #feuille .feuetat[data-e=encours]{background:#dbe6ff;color:#0a1120}
@@ -405,4 +400,15 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #feuille .feupoints li{position:relative;margin:5px 0;padding-left:16px}
 #feuille .feupoints li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#7f90b5}
 #feuille .feucorps>.feudate{margin-top:26px;color:#8c9bbd;font-size:13px}
-#direct #packs .suivi{color:#fde7b0}
+#direct .suiliste{position:absolute;inset:1.5px;overflow:hidden;padding:9px 12px 0;box-sizing:border-box;touch-action:none;container-type:inline-size}
+#direct .suiliste h2{margin:0 0 3px;color:#dbe6ff;font-size:14px;font-weight:650}
+#direct .suiligne{display:block;width:100%;min-height:0;padding:3px 0;text-align:left;color:#eef3ff;border-radius:0;touch-action:none}
+#direct .suiligne[hidden]{display:none}
+#direct .suiligne b{display:block;font-size:14px;line-height:1.25;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#direct .suiligne span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b9c6e2;font-size:12.5px;line-height:1.3;font-weight:400}
+#direct .suiligne em{color:#c6d2ec;font-style:normal;font-weight:650}
+#direct .suiligne[data-e=attend] em{color:#fbbf24}
+#direct .suiligne[data-e=encours] em{color:#fff}
+#direct .suiligne[data-e=fini] em{color:#7cf0b4}
+#direct .suireste{position:absolute;left:12px;bottom:5px;color:#8c9bbd;font-size:12px;font-style:normal}
+@container (max-width:150px){#direct .suiligne b{white-space:normal;font-size:13px}#direct .suiligne span{font-size:0}#direct .suiligne em{font-size:12px}}

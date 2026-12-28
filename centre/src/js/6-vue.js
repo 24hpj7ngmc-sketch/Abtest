@@ -1,7 +1,7 @@
-// Se promener dans le cerveau (28/12, « zoomer, dézoomer librement… voir les dossiers ») : un doigt déplace, deux doigts zooment (et tournent), comme sur
-// une carte ; changer de pack ou retoucher « En direct » remet tout en place. De loin, le nom des dossiers ouverts ; de près, celui des fichiers.
+// Se promener dans le cerveau (28/12, « zoomer, dézoomer librement… voir les dossiers ») : un doigt le fait tourner, comme les
+// maquettes des packs ; deux doigts zooment et déplacent ; changer de pack ou retoucher « En direct » remet tout en place. De loin, le nom des dossiers ouverts ; de près, celui des fichiers.
 const VUE = { z: 1, x: 0, y: 0, vx: 0, vy: 0, doigts: new Map(), base: [0, 0], tour: 0, tNoms: 0, tDoigt: 0, tPince: -1e9, pince: false, noms: [], large: 1, haute: 1, dossiers: new Map() };
-const recadrer = () => Object.assign(VUE, { retour: 1, vx: 0, vy: 0 });
+const recadrer = () => (Object.assign(VUE, { retour: 1, vx: 0, vy: 0 }), (SPH.va = SPH.ve = 0));
 // zoomer en gardant sous les doigts ce qui y est
 function zoomer(k, x, y) {
   const z = Math.max(0.5, Math.min(8, VUE.z * k));
@@ -12,7 +12,7 @@ function zoomer(k, x, y) {
 }
 const pince = () => {
   const [a, b = a] = VUE.doigts.values();
-  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y), an: Math.atan2(b.y - a.y, b.x - a.x) };
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) };
 };
 function bougerVue(e, dt) {
   const d = VUE.doigts.get(e.pointerId),
@@ -27,7 +27,6 @@ function bougerVue(e, dt) {
   VUE.vy = VUE.vy * 0.6 + ((b.y - a.y) / dt) * 0.4;
   if (VUE.doigts.size > 1 && a.d > 20) {
     zoomer(b.d / a.d, b.x, b.y);
-    SPH.a += Math.atan2(Math.sin(b.an - a.an), Math.cos(b.an - a.an));
     VUE.vx = VUE.vy = 0;
   }
 }
@@ -79,7 +78,7 @@ function suivreVue(dt) {
     VUE.z = 1 + (VUE.z - 1) * k;
     VUE.x *= k;
     VUE.y *= k;
-    if (Math.abs(VUE.z - 1) + Math.abs(VUE.x) + Math.abs(VUE.y) < 0.01) VUE.retour = 0;
+    if (Math.abs(VUE.z - 1) + Math.abs(VUE.x) + Math.abs(VUE.y) + Math.abs(SPH.a) + Math.abs(SPH.e) < 0.02) VUE.retour = 0;
   }
   const mx = VUE.large * VUE.z * 1.15,
     my = VUE.haute * VUE.z * 1.05;
@@ -99,27 +98,36 @@ fetch('dossiers.json')
   .catch(() => {});
 const dossierDe = (nom, d) => (d === undefined ? VUE.dossiers.get(nom) : d);
 const nomDossier = d => (d === '.' || d === '' ? 'racine' : d.split('/').slice(-3).join('/')) + '/';
-// quels noms montrer : les dossiers d'abord, puis les fichiers, jamais l'un sur l'autre
+// quels noms montrer : ceux qui sont déjà là restent (sinon ils clignotent), puis les mémoires, les dossiers, les fichiers ; jamais l'un sur l'autre
 function choisirNoms(c, dpr) {
   const m = $('#dicmur'),
     Q = [],
     pris = (LUM.noms || []).filter(e => e.classList.contains('vu')).map(e => e._p),
-    libre = (x, y, l) => Q.every(q => x + l < q[0] || x > q[0] + q[2] || y + 23 < q[1] || y > q[1] + q[3]),
+    // un nom déjà là tolère d'être un peu recouvert avant de céder sa place
+    la = p => VUE.noms.some(e => e._p === p),
+    libre = (x, y, l, m) => Q.every(q => x + l - m < q[0] || x + m > q[0] + q[2] || y + 23 - m < q[1] || y + m > q[1] + q[3]),
     bloc = e => e && !e.hidden && ((r = e.getBoundingClientRect()) => r.width && Q.push([r.left - 4, r.top - 2, r.width + 8, r.height + 4]))();
   let P = [];
   if (!CC.pack && LUM.intro > 1.5) {
-    for (const s of ['#synapse', '#packs', '.bulnom.vu', ...(VUE.z > 1.3 ? [] : ['#dit'])]) document.querySelectorAll('#direct ' + s).forEach(bloc);
+    for (const s of ['#synapse', '#packs', '.bulnom.vu:not(.fixe)', ...(VUE.z > 1.3 ? [] : ['#dit'])]) document.querySelectorAll('#direct ' + s).forEach(bloc);
     if (VUE.z <= 1.3) document.querySelectorAll('#dicc .diccarte').forEach(bloc);
     for (const g of LUM.groupes.values())
-      if (g.vise > 0.1) for (const p of g.P) if (p.nom && !pris.includes(p) && p.a > 0.12 && (p.dos || p.mem ? VUE.z > 1.15 || g.vise === 1 : VUE.z > 1.7)) P.push(p);
-    P.sort((a, b) => !!b.mem - !!a.mem || !!b.dos - !!a.dos || b.pz - a.pz);
+      if (g.vise > 0.1) for (const p of g.P) if (p.nom && !pris.includes(p) && p.a > (la(p) ? 0.06 : 0.14) && (p.dos || p.mem ? VUE.z > (la(p) ? 1.05 : 1.15) || g.vise === 1 : VUE.z > (la(p) ? 1.5 : 1.7))) P.push(p);
+    P.sort((a, b) => !!b.mem - !!a.mem || la(b) - la(a) || !!b.dos - !!a.dos || b.pz - a.pz);
   }
   const garde = [];
   for (const p of P) {
     const l = Math.min(p.mem ? 250 : 200, p.nom.length * 6.9 + 20),
       x = p.px / dpr - l / 2,
       y = (c.height - p.py) / dpr + p.ry;
-    if (garde.length > 27 || x + l < 0 || x > innerWidth || y < 0 || y > innerHeight - 20 || !libre(x, y, l)) continue;
+    if (garde.length > 27 || x + l < 0 || x > innerWidth || y < 0 || y > innerHeight - 20 || !libre(x, y, l, la(p) ? 12 : 0)) {
+      // il ne part que s'il gêne une seconde de suite, et ne revient pas avant quatre
+      if (!la(p) || (p.gene = (p.gene || 0) + 1) > 4) {
+        if (la(p)) p.exil = performance.now();
+        continue;
+      }
+    } else if (!la(p) && performance.now() - (p.exil || -1e9) < 4000) continue;
+    else p.gene = 0;
     Q.push([x, y, l, 23]);
     garde.push(p);
   }

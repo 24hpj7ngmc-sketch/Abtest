@@ -32,7 +32,7 @@ function construireSphere(tete) {
   gestesSphere(b);
   return b;
 }
-// dans le cerveau, on se promène (6-vue.js) ; dans un pack, un doigt fait tourner la maquette (elle garde son élan) ; toucher une bulle ouvre le direct de son chantier, toucher ailleurs le fait parler
+// un doigt fait tourner le cerveau ou la maquette (ils gardent leur élan) ; deux doigts : 6-vue.js ; toucher une bulle ouvre le direct de son chantier, toucher ailleurs le fait parler
 function gestesSphere(b) {
   let g = null;
   b.addEventListener('pointerdown', e => {
@@ -48,16 +48,11 @@ function gestesSphere(b) {
   });
   b.addEventListener('pointermove', e => {
     if (!VUE.doigts.has(e.pointerId)) return;
-    if (!CC.pack) {
-      const d = VUE.doigts.get(e.pointerId);
-      if (g) g.loin += Math.hypot(e.clientX - d.x, e.clientY - d.y);
-      bougerVue(e, Math.max(0.008, (e.timeStamp - VUE.tDoigt) / 1000));
-      VUE.tDoigt = e.timeStamp;
-      return;
-    }
     if (!g || e.pointerId !== g.id) return;
-    const dx = e.clientX - g.x,
-      dy = e.clientY - g.y;
+    // de près, le même doigt tourne moins
+    const k = 1 / Math.sqrt(Math.max(1, VUE.z)),
+      dx = (e.clientX - g.x) * k,
+      dy = (e.clientY - g.y) * k;
     g.loin += Math.hypot(dx, dy);
     g.x = e.clientX;
     g.y = e.clientY;
@@ -140,8 +135,11 @@ function boucleSphere(now) {
   SPH.syllabe *= Math.exp(-dt * 7);
   SPH.t += calme ? 0 : dt * (0.6 + SPH.energie * 0.5);
   // l'élan du doigt s'éteint, puis il revient doucement de face
-  SPH.a += SPH.va * dt - SPH.a * dt * 0.3;
-  SPH.e += SPH.ve * dt - SPH.e * dt * 0.3;
+  // (de près, il reste comme on l'a tourné ; il rentre par le plus court)
+  const face = VUE.retour ? 6 : VUE.doigts.size || (VUE.z > 1.3 && !CC.pack) ? 0 : 0.3;
+  SPH.a += SPH.va * dt - SPH.a * dt * face;
+  if (!VUE.doigts.size) SPH.a = Math.atan2(Math.sin(SPH.a), Math.cos(SPH.a));
+  SPH.e += SPH.ve * dt - SPH.e * dt * face;
   SPH.va *= Math.exp(-dt * 2.2);
   SPH.ve *= Math.exp(-dt * 4);
   LUM.bouge -= dt;

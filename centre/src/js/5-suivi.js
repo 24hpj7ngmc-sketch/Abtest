@@ -1,4 +1,4 @@
-// Le suivi (28/12) : tous les chantiers d'un coup d'œil, leur état et le prochain pas ; et les fiches de la mémoire du projet, lisibles.
+// Le suivi (28/12) : un petit panneau de « En direct », tous les chantiers d'un coup d'œil, leur état et le prochain pas ; et les fiches de la mémoire du projet, lisibles.
 // Les deux viennent de dessin/memoire.py, par la base du Direct. L'état est celui du direct quand il tourne ; un prochain pas inconnu reste vide.
 const MEM = { L: [], t: -1e9, el: null, vue: null, sig: '' };
 async function lireMemoire() {
@@ -47,16 +47,14 @@ function fermerFeuille() {
 // refaite seulement quand quelque chose a changé
 function remplirFeuille() {
   if (!MEM.el) return;
-  const m = MEM.vue.m && (MEM.L.find(x => x.titre === MEM.vue.m.titre) || MEM.vue.m),
-    L = m ? null : lignesSuivi(),
-    sig = JSON.stringify(m || L.map(l => [l.titre, l.etat, l.q, l.m]));
+  const m = MEM.L.find(x => x.titre === MEM.vue.m.titre) || MEM.vue.m,
+    sig = JSON.stringify(m);
   if (sig === MEM.sig) return;
   MEM.sig = sig;
   const c = cree('div', 'feucorps');
-  if (m) corpsFiche(c, m);
-  else corpsSuivi(c, L);
+  corpsFiche(c, m);
   const y = MEM.el.scrollTop;
-  MEM.el.setAttribute('aria-label', m ? m.titre : 'Suivi des chantiers');
+  MEM.el.setAttribute('aria-label', m.titre);
   MEM.el.replaceChildren(c);
   MEM.el.scrollTop = y;
 }
@@ -66,27 +64,50 @@ const pastille = e => {
   p.dataset.e = e;
   return p;
 };
-function corpsSuivi(c, L) {
-  c.append(retourFeuille('Retour', fermerFeuille), cree('h2', '', 'Suivi des chantiers'));
-  const u = cree('ul');
-  for (const l of L) {
-    const tete = cree('div', 'feutete'),
-      suite = l.q || (l.m && l.m.suite) || '',
-      b = btnAcc('feuligne', () => (l.m ? ouvrirFeuille({ m: l.m, suivi: true }) : (fermerFeuille(), ouvrirDemande(l.s) || allerChantier(l.s))), tete);
-    tete.append(cree('b', '', l.titre), pastille(l.etat));
-    if (suite) b.append(cree('p', '', (l.q ? 'Question : ' : 'Prochain pas : ') + suite));
-    b.style.setProperty('--c', teinteSuivi(l.s ? l.titre : nomChantier(l.m)));
-    const li = cree('li');
-    li.append(b);
-    u.append(li);
-  }
-  c.append(L.length ? u : cree('p', '', 'Aucun chantier pour l’instant.'));
+// le petit panneau : il se déplace et se règle comme les autres ; plus il est grand, plus il en dit ; toucher une ligne ouvre son direct, ou sa fiche
+function panneauSuivi() {
+  if (MEM.p) return MEM.p;
+  const el = (MEM.p = cree('section', 'diccarte suivi')),
+    l = cree('div', 'suiliste'),
+    coin = cree('span', 'dicccoin');
+  el.style.setProperty('--c', '#dbe6ff');
+  el.setAttribute('aria-label', 'Suivi des chantiers');
+  el.append(cree('div', 'diccfond'), l, coin);
+  glisserCarteChantier(l, el);
+  taillerPanneau(coin, el);
+  return el;
+}
+function majSuivi() {
+  const el = panneauSuivi(),
+    l = el.children[1],
+    L = lignesSuivi(),
+    sig = JSON.stringify([el.offsetWidth, el.offsetHeight, L.map(x => [x.titre, x.etat, x.q, x.m && x.m.suite])]);
+  if (sig === MEM.sigP) return;
+  MEM.sigP = sig;
+  const B = L.map(x => {
+    const suite = x.q || (x.m && x.m.suite) || '',
+      p = cree('span'),
+      b = btnAcc('suiligne', () => {
+        if (performance.now() - (+el.dataset.glisse || -1e9) < 300) return;
+        if (x.s) ouvrirDemande(x.s) || allerChantier(x.s);
+        else ouvrirFeuille({ m: x.m });
+      }, cree('b', '', x.titre), p);
+    p.append(cree('em', '', ETATS_SUIVI[x.etat]), suite ? ' · ' + suite : '');
+    b.dataset.e = x.etat;
+    return b;
+  });
+  const reste = cree('i', 'suireste', '');
+  l.replaceChildren(cree('h2', '', 'Suivi'), ...B, reste);
+  // ce qui ne tient pas en entier se compte
+  const bas = l.clientHeight - 20;
+  let n = 0;
+  for (const b of B) if ((b.hidden = b.offsetTop + b.offsetHeight > bas)) n++;
+  reste.textContent = n ? '+ ' + n + (n > 1 ? ' autres' : ' autre') : '';
 }
 function corpsFiche(c, m) {
-  const suivi = MEM.vue.suivi,
-    s = listeChantiers().find(s => simple(champChantier(s, 'fiche').titre) === simple(nomChantier(m))),
+  const s = listeChantiers().find(s => simple(champChantier(s, 'fiche').titre) === simple(nomChantier(m))),
     h = cree('div', 'feubarre');
-  h.append(retourFeuille(suivi ? 'Suivi' : 'Retour', () => (suivi ? ouvrirFeuille({}) : fermerFeuille())));
+  h.append(retourFeuille('Retour', fermerFeuille));
   if (s) h.append(btnAcc('feudirect', () => (fermerFeuille(), ouvrirDemande(s) || allerChantier(s)), cree('span', '', 'Voir le direct')));
   const l = lignesSuivi().find(l => l.m === m),
     t = cree('h2', '', m.titre);

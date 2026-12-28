@@ -236,6 +236,8 @@ function majMur(L) {
   // le pack s'est vidé (chantiers rangés) : retour à « Tout »
   if (!L.length && CC.pack) return choisirPack(0);
   const T = L.map(s => tuileChantier(s).el);
+  // le petit panneau du suivi, dans « En direct » seulement
+  if (!CC.pack) T.push(panneauSuivi());
   if (T.some((x, i) => l.children[i] !== x) || l.children.length !== T.length) {
     const premier = !l.children.length;
     l.replaceChildren(...T);
@@ -246,6 +248,7 @@ function majMur(L) {
   $('#dicmur .diccht>span').textContent = (L.length ? nb(L.length) + (L.length > 1 ? ' chantiers' : ' chantier') : 'Aucun chantier en cours') + (A ? ' · ' + nb(A) + (A > 1 ? ' t’attendent' : ' t’attend') : '');
   majPacks();
   for (const s of L) dansChantier(s, () => majTuile(s));
+  if (!CC.pack) majSuivi();
 }
 const ETATS_CC = { attend: 'T’attend', enligne: 'Validé', fini: 'Terminé', pause: 'En pause', encours: 'En cours' };
 // un chantier fini, vérifié et en ligne (`--en-ligne`) : « Validé », et quand (l'heure, ou le jour si c'est plus vieux)
@@ -424,14 +427,14 @@ function poserLibre(el) {
   el.dataset.cote = t.x + t.w / 2 < 0.5 ? 'g' : 'd';
   if (innerHeight < innerWidth) el.dataset.n = h > 235 ? 1 : h > 140 ? 2 : 3;
 }
-const cleTaille = s => (CC.pack ? 'p' : 't') + (innerHeight > innerWidth ? 'd ' : 'c ') + (champChantier(s, 'fiche').titre || s);
+const cleTaille = s => (CC.pack ? 'p' : 't') + (innerHeight > innerWidth ? 'd ' : 'c ') + (s ? champChantier(s, 'fiche').titre || s : 'le suivi');
 const sessionDe = el => ([...CC.tous].find(([, e]) => e.tuile && e.tuile.el === el) || [])[0];
 function poserTaille(el, n) {
   const debout = innerHeight > innerWidth,
     s = sessionDe(el),
-    garde = s && taillesGardees()[cleTaille(s)],
+    garde = taillesGardees()[cleTaille(s)],
     // seul de son côté, il reste petit d'office : la place va au cerveau ou à la maquette
-    t = { ...(n === 1 && !debout ? { l: 0.94, h: 0.48 } : { l: 1, h: 1 }), ...garde },
+    t = { ...(!s && (debout || n === 1) ? { l: debout ? 1 : 0.94, h: Math.min(1, (debout ? 0.36 : 0.56) * n) } : n === 1 && !debout ? { l: 0.94, h: 0.48 } : { l: 1, h: 1 }), ...garde },
     haut = (($('#dicc').clientHeight - 20) / n) * t.h;
   el._n = n;
   el._t = t;
