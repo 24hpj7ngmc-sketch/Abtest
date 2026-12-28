@@ -27,30 +27,13 @@ scene.fog = new THREE.Fog(0xd99a6c, 30, 150);
 
 // ---- un modèle du projet, préparé une fois puis posé autant de fois qu'on veut
 const PREPS = {};
-// le requin et le dragon, préparés par un programme à part (atelier.js) ; sans lui, ou s'ils arrivent avant qu'il ait fini, ici même
-function recu(d) {
-  for (const p of d.p.parts) for (const c in p.gs) p.gs[c] = K.geo(p.gs[c]);
-  if (!PREPS[d.nom]) PREPS[d.nom] = d.p;
-}
-const surPlace = () => new Function('RENDRE', ATELIER_SRC)(recu);
-setTimeout(() => {
-  try {
-    const u = URL.createObjectURL(new Blob(['const RENDRE=(d,L)=>postMessage(d,L);' + ATELIER_SRC], { type: 'text/javascript' })),
-      w = new Worker(u);
-    w.onmessage = e => recu(e.data);
-    w.onerror = e => e.preventDefault();
-  } catch (_) {}
-}, 1500);
 function prepare(nom, ctx, cle) {
-  if (nom === 'mars.requin' || nom === 'mars.dragon') {
-    if (!PREPS[nom]) surPlace();
-    return PREPS[nom];
-  }
   const k = nom + '|' + (cle || '');
   if (!PREPS[k]) {
     const el = (ctx && ctx.el) || 'feu',
       r = MODELS[nom](Object.assign({ K, el, P: K.EL[el] }, ctx));
     PREPS[k] = K.prep(r, typeof r.bake === 'function' ? {} : r.bake || {});
+    PREPS[k].petit = r.petit;
   }
   return PREPS[k];
 }
@@ -457,7 +440,7 @@ const BETM = {
   boss3: 'mars.brute'
 };
 // les bêtes se préparent une par une au début de la partie : leur première venue ne fige pas l'image
-['mars.rodeur', 'mars.volant', 'mars.fouisseur', 'mars.cracheur', 'mars.gonfleur', 'mars.brute', 'mars.coureur', 'mars.geant'].forEach((nom, i) =>
+['mars.rodeur', 'mars.volant', 'mars.fouisseur', 'mars.cracheur', 'mars.gonfleur', 'mars.brute', 'mars.coureur', 'mars.geant', 'mars.requin', 'mars.dragon'].forEach((nom, i) =>
   setTimeout(() => {
     const k = Object.keys(BETM).find(k => BETM[k] === nom),
       el = REGLES.ELB[k] || 'feu';

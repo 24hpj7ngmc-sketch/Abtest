@@ -4,7 +4,8 @@ Une entrée par livraison, la plus récente en haut. Écrite par le Claude du de
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
 ## 2026-12-28 — Mars : les huit monstres en finition « triple A »
-- `dessin/modeles/lobby/mars-betes.js` : mêmes formes, peaux cuites (couleur, relief, brillance, lueur), paupières, yeux mouillés, dents courbes. Requin et dragon : pas encore repris.
+- `dessin/modeles/lobby/mars-betes.js` : mêmes formes, peaux cuites (couleur, relief, brillance, lueur), paupières, yeux mouillés, dents courbes.
+- `mars.requin` et `mars.dragon` : refaits de la même façon, copies pour Mars seulement ; `requin.eau.lisse` et `cel.dragon` ne changent pas.
 
 ## 28/12 : le requin bleu et le dragon dans le bestiaire de Mars (Claude de Frédéric)
 - `dessin/modeles/lobby/mars-betes.js` : `mars.requin` et `mars.dragon` reprennent `requin.eau.lisse` et `cel.dragon` sans retouche (le dragon à 0,33) ; `mars.meute` montre les dix.

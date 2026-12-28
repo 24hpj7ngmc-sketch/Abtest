@@ -15,12 +15,7 @@ JEU = ['jeux/mars/src/' + f for f in ('regles.js', 'son.js', 'scene.js', 'jeu.js
 
 kit = lire('atelier/gfx/kit.js').replace("if(typeof module!=='undefined')module.exports=K;", '')
 js = [kit, 'const MODELS={};']
-# le requin et le dragon de l'Atelier (75 000 triangles, 3 s de calcul) : leur code part en texte, un programme à part les prépare pendant le jeu (scene.js, « atelier »)
 ESB = next((p for p in ('/opt/npm-tools/node_modules/.bin/esbuild', shutil.which('esbuild')) if p and os.path.exists(p)), None)
-lourd = '\n;\n'.join([kit, 'const MODELS={};', lire('jeux/ile/gfx/models/shared.js').replace('var SH=', 'const SH=', 1)] + [lire(p) for p in ('atelier/gfx/models/requin.js', 'atelier/gfx/models/requin-lisse.js', 'atelier/gfx/models/dragon.js')] + [lire('dessin/modeles/lobby/mars-betes.js').split('/*PEAUX*/')[0] + 'const PEAUX={};' + lire('dessin/modeles/lobby/mars-betes.js').split('/*FIN PEAUX*/')[1], lire('jeux/mars/src/atelier.js')])
-if ESB:
-    lourd = subprocess.run([ESB, '--minify', '--charset=utf8', '--target=es2019', '--legal-comments=none'], input='(function(){' + lourd + '\n})();', capture_output=True, text=True, check=True).stdout.strip()
-js.append('const ATELIER_SRC=' + json.dumps(lourd, ensure_ascii=False) + ';')
 for p in MODELES + COMMUNS + JEU:
     s = lire(p)
     if p.endswith('mars-betes.js'):

@@ -1,14 +1,14 @@
-# Premier jour sur Mars (V1.5, 28/12)
+# Premier jour sur Mars (V1.6, 28/12)
 
 Mini-jeu de survie, vu dans les yeux du héros, seul. Les bases d'un jeu de survie connu, mais ni son nom, ni ses dessins, ni ses textes. On y entre par son portail dans la Citadelle, ou seul : `/Abtest/jeux/mars/`.
 
 ## Le jour 1
 Fouiller les caisses, creuser (la pioche), refaire l'oxygène, bâtir (murs, porte, serre, tourelle), tenir la nuit (2 min 45, des rôdeurs de temps en temps, un géant au milieu ; pas de vagues), voir l'aube. Un jour dure 7 min, une partie entière ≈ 9 min. Tous les chiffres sont en haut de `src/regles.js`.
 
-## Les bêtes (V1.5)
+## Les bêtes (V1.6)
 
 - **Peaux (28/12)** : `outils/sculpte.py <nom> 1024` (Blender et numpy, 20 à 110 s) sculpte, déplie et cuit couleur, relief, brillance et lueur ; il range tout dans le bloc `PEAUX` de `mars-betes.js`. `build.py` sort ce bloc dans `peaux.js`, à côté de la page ; sans ce fichier, les bêtes gardent une silhouette simple et le jeu tourne.
-Le requin (`req`) et le dragon (`dra`) sont les modèles de l'Atelier (`requin-lisse.js`, `dragon.js`), sans retouche : pour les changer, changer l'original. Leur code part en texte dans la page (`ATELIER_SRC`, `build.py`) et un Worker les prépare (`src/atelier.js`) ; le corps du dragon suit sa tête (`serpente`, `scene.js`). Un seul de chaque à la fois.
+- **Le requin (`req`) et le dragon (`dra`)** : refaits pour Mars d'après ceux de l'Atelier (`requin-lisse.js`, `dragon.js`, qui ne changent pas). Le dragon : tête et pattes sculptées, un anneau peint répété 16 fois, crinière, crête et flammes en rubans (planche `crin`) ; son corps suit sa tête (`serpente`, `scene.js`). Un seul de chaque à la fois.
 
 - Huit espèces, `dessin/modeles/lobby/mars-betes.js` : rôdeur (`b`), coureur (`ste`), cracheur (`rng`, acide qu'on esquive), gonfleur (`boum`, éclate de près ou abattu), fouisseur (`dig`), volant (`air`), brute (`tank`), géant (`boss`, `boss1` ; `boss3` est une brute géante). Leurs peaux sont sculptées par `outils/sculpte.py` (Blender : l'en-tête dit comment) ; yeux, dents, mouvements à la main dans le modèle.
 - Pas de vagues : `RODEURS` (les groupes et leur jour), `B.rodeursNuit` / `B.rodeursJour` (le rythme), `B.nuit` (sa durée). `S.vague` compte les heures de nuit tenues (0 à 5), c'est ce qui paie.
