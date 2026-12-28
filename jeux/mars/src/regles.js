@@ -17,7 +17,9 @@ const REGLES = (() => {
     soin: 2.2, // vie rendue par seconde, 6 s après le dernier coup, si rien ne manque
     vie: 100,
     retour: 5,
-    pelle: 0.42, // un coup de pelle toutes les … secondes
+    pelle: 0.42, // un coup de pioche toutes les … secondes
+    trou: 4, // coups de pelle pour trouver la glace
+    glace: 14, // l'eau qu'elle donne
     coups: 5, // coups pour vider un filon
     repousse: 130,
     zone: 30, // on bâtit à moins de … m du milieu de la base
@@ -278,7 +280,7 @@ const REGLES = (() => {
     },
     {
       id: 'creuse',
-      t: S => 'Prends la Pelle : creuse des filons ' + min(4, S.st.filons) + '/4',
+      t: S => 'Prends la Pioche : creuse des filons ' + min(4, S.st.filons) + '/4',
       ok: S => S.st.filons >= 4,
       ou: S =>
         prochain(
@@ -441,6 +443,7 @@ const REGLES = (() => {
         rover: false
       },
       bats: [],
+      creux: [], // les trous de la pelle
       filons: map.filons.map((f, i) => ({
         i,
         x: f[0],
@@ -524,6 +527,7 @@ const REGLES = (() => {
   const compteurs = () => ({
     caisses: 0,
     filons: 0,
+    trous: 0,
     bu: 0,
     mange: 0,
     tues: 0,
@@ -601,6 +605,7 @@ const REGLES = (() => {
       lache: false
     });
     S.abri.vie = min(S.abri.max, S.abri.vie + S.abri.max * 0.5);
+    S.creux = [];
     for (const f of S.filons) Object.assign(f, { n: B.coups, t: 0 });
     const j = S.j;
     if (dedans(j.x) || j.mort > 0) aLAbri(S);
@@ -1107,9 +1112,11 @@ const REGLES = (() => {
       }
       return c.t > 0;
     });
-    if (cmd.creuse && !j.rover && j.cd <= 0) {
+    if ((cmd.creuse || cmd.fouille || cmd.frappe) && !j.rover && j.cd <= 0) {
       j.cd = B.pelle;
-      creuse(S);
+      if (cmd.creuse) creuse(S);
+      else if (cmd.fouille) fouille(S);
+      else cogne(S, 10);
     }
   }
   // le filon devant soi (null : aucun à portée)
@@ -1122,21 +1129,59 @@ const REGLES = (() => {
       S.filons.filter(f => f.n > 0 && hypot(f.x - j.x, f.z - j.z) < 3.6 && (f.x - j.x) * fx + (f.z - j.z) * fz > 0.2)
     );
   }
-  function creuse(S) {
-    const f = filonVise(S),
-      j = S.j;
-    if (!f) {
-      // la pelle fait aussi mal aux bêtes, de près
-      const e = S.betes.find(
+  // un coup sur la bête d'en face (n : ses dégâts) ; dans le vide, le geste seul
+  function cogne(S, n) {
+    const j = S.j,
+      e = S.betes.find(
         e =>
           !e.ter &&
           hypot(e.x - j.x, e.z - j.z) < 2.6 + BETES[e.k].r &&
           (e.x - j.x) * -sin(j.yaw) + (e.z - j.z) * -cos(j.yaw) > 0
       );
-      S.evt.push({ e: 'pelle', vide: !e });
-      if (e) tape(S, e, 16, {});
-      return;
+    S.evt.push({ e: 'coup', vide: !e });
+    if (e) tape(S, e, n, {});
+    return !!e;
+  }
+  // la pelle : quatre coups au même endroit, et la glace du sous-sol donne à boire (un trou sur trois cache aussi des minerais)
+  function trouVise(S) {
+    const j = S.j,
+      x = j.x - sin(j.yaw) * 1.7,
+      z = j.z - cos(j.yaw) * 1.7,
+      t = S.creux.find(t => hypot(t.x - x, t.z - z) < 1.5);
+    return {
+      x,
+      z,
+      t,
+      non: dedans(x)
+        ? 'Pas de terre ici'
+        : S.bats.some(b => hypot(b.x - x, b.z - z) < 2.4) ||
+            S.filons.some(f => f.n > 0 && hypot(f.x - x, f.z - z) < 1.4)
+          ? 'Pas la place de creuser'
+          : t && t.n >= B.trou
+            ? 'Trou vide : creuse plus loin'
+            : ''
+    };
+  }
+  function fouille(S) {
+    const j = S.j;
+    if (cogne(S, 16)) return;
+    const v = trouVise(S);
+    if (v.non) return;
+    let t = v.t;
+    if (!t) {
+      S.creux.push((t = { id: S.id++, x: v.x, z: v.z, n: 0 }));
+      if (S.creux.length > 24) S.creux.shift();
     }
+    t.n++;
+    S.evt.push({ e: 'terre', t });
+    if (t.n < B.trou) return;
+    j.eau = min(100, j.eau + B.glace);
+    S.evt.push({ e: 'glace', t, eau: B.glace, n: ++S.st.trous % 3 ? 0 : gagneOr(S, 6) });
+  }
+  function creuse(S) {
+    const f = filonVise(S),
+      j = S.j;
+    if (!f) return void cogne(S, 24);
     f.n--;
     const T = { cyan: [1, 9], or: [3, 0], violet: [5, 0] }[f.c],
       n = gagneOr(S, T[0] + (f.n === 0 ? T[0] : 0));
@@ -1689,6 +1734,7 @@ const REGLES = (() => {
     nuit,
     trous,
     filonVise,
+    trouVise,
     rayon,
     direction,
     sol,

@@ -28,7 +28,13 @@ if (require.main === module) {
   const f = S.filons[0];
   Object.assign(S.j, { x: f.x, z: f.z + 2.2, yaw: 0, minerai: 0 });
   avance(S, 3, { x: 0, z: 0, creuse: true });
-  ok('la pelle vide un filon', f.n === 0 && S.j.minerai >= 5, S.j.minerai);
+  ok('la pioche vide un filon', f.n === 0 && S.j.minerai >= 5, S.j.minerai);
+  Object.assign(S.j, { x: 0, z: 30, yaw: 0, eau: 40 });
+  avance(S, 6, { x: 0, z: 0, fouille: true });
+  ok('la pelle : une fois la glace trouvée, le trou est vide', S.creux.length === 1 && S.j.eau > 50 && S.j.eau < 55, [
+    S.creux.length,
+    S.j.eau
+  ]);
 }
 if (require.main === module) {
   const S = partie();

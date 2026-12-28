@@ -1,4 +1,4 @@
-// [son.js] Les bruits de Mars, fabriqués à la volée (aucun fichier) : le vent, le souffle dans le casque, les armes, la pelle, les bêtes.
+// [son.js] Les bruits de Mars, fabriqués à la volée (aucun fichier) : le vent, le souffle dans le casque, les armes, la pioche, les bêtes.
 const SON = (() => {
   let ac = null,
     out = null,
@@ -91,7 +91,12 @@ const SON = (() => {
     pompe: () => (n(0.32, 0.8, 1700, 110), o(0.2, 0.5, 140, 40)),
     lance: () => n(0.13, 0.2, 900, 500, 'bandpass', 0.6),
     canon: () => (n(0.3, 0.3, 900, 80), o(0.22, 0.35, 120, 36)),
-    creuse: () => (n(0.1, 0.45, 3800, 900, 'highpass'), o(0.07, 0.3, 900, 340, 'triangle')),
+    terre: () => (n(0.16, 0.4, 1500, 260, 'lowpass'), n(0.1, 0.16, 5200, 2600, 'highpass')),
+    creuse: () => (
+      n(0.12, 0.5, 4200, 700, 'highpass'),
+      o(0.05, 0.35, 420, 130, 'square'),
+      o(0.22, 0.14, 2350, 2280, 'triangle')
+    ),
     cristal: () => [1180, 1560, 2090].forEach((f, i) => o(0.35, 0.16, f, f * 0.98, 'sine', i * 0.06)),
     vide: () => n(0.1, 0.12, 900, 300),
     pose: () => (n(0.18, 0.5, 700, 90), o(0.14, 0.4, 150, 60), o(0.25, 0.12, 620, 940, 'triangle', 0.08)),

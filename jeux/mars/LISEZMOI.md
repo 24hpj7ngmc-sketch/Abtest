@@ -1,9 +1,13 @@
-# Premier jour sur Mars (V1.1, 28/12)
+# Premier jour sur Mars (V1.2, 28/12)
 
 Mini-jeu de survie, vu dans les yeux du héros, seul. Les bases d'un jeu de survie connu, mais ni son nom, ni ses dessins, ni ses textes. On y entre par son portail dans la Citadelle, ou seul : `/Abtest/jeux/mars/`.
 
 ## Le jour 1
-Fouiller les caisses, creuser (Pelle), refaire l'oxygène, bâtir (murs, porte, serre, tourelle), tenir 5 vagues la nuit, voir l'aube. Un jour dure 7 min, une partie entière ≈ 9 min. Tous les chiffres sont en haut de `src/regles.js`.
+Fouiller les caisses, creuser (la pioche), refaire l'oxygène, bâtir (murs, porte, serre, tourelle), tenir 5 vagues la nuit, voir l'aube. Un jour dure 7 min, une partie entière ≈ 9 min. Tous les chiffres sont en haut de `src/regles.js`.
+
+## En main (V1.2)
+- La roue : la part « Outils » réunit la pelle (4 coups au même endroit : glace, +14 eau ; un trou sur trois donne des minerais), la pioche (les filons) et le marteau (réparer) ; lâcher sur la part reprend le dernier. Au centre, la main vide (elle frappe).
+- Oxygène, eau, faim : trois barres (`.jauges`, dans `jeu.js`) à la forme de `.ath-vie`, au-dessus d'elle ; le bandeau de Mars n'a plus de fond.
 
 ## Les jours d'après (V1.1, « ajoute y des features »)
 - **Le rover** (dès le jour 1, 15 minerais pour le réparer) : on voit de sa cabine, joystick pour avancer et tourner, il écrase les bêtes et a son propre air. On ne tire pas au volant.
@@ -14,7 +18,7 @@ Fouiller les caisses, creuser (Pelle), refaire l'oxygène, bâtir (murs, porte, 
 
 ## Les fichiers
 - `src/regles.js` : les règles pures (`REGLES`), sans écran ; `scene.js` : la 3D ; `son.js` ; `jeu.js` : l'ATH, la roue, la carte, les menus, la boucle ; `pont-lobby.js` : ce que l'île appelle (`JourSurMars`).
-- **Aucune copie ici** : `build.py` lit à leur original les modules communs (`atelier/`), les bêtes et la tourelle (`jeux/ile/gfx/models/`), les mains (`jeux/dt/`), la map, les bâtiments et le rover (`dessin/modeles/lobby/map-mars.js`), le labo et son cœur (`mars-labo.js`). Un de ces fichiers change : relancer `build.py`.
+- **Aucune copie ici** : `build.py` lit à leur original les modules communs (`atelier/`), les bêtes et la tourelle (`jeux/ile/gfx/models/`), les mains (`jeux/dt/`), la map, les bâtiments et le rover (`dessin/modeles/lobby/map-mars.js`), le labo et son cœur (`mars-labo.js`), les outils en main (`mars-outils.js`). Un de ces fichiers change : relancer `build.py`.
 - `map.mars` avec `{ jeu: true }` rend la map sans les pièces à bâtir, plus `haut`, `lieux`, `filons`, `solides`, `rayon`.
 - Dans l'île : la fiche `atelier/jeux/mars.js` et le jeu fabriqué `atelier/mars/mars-pour-lobby.js` (ne pas modifier à la main).
 

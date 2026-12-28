@@ -538,6 +538,21 @@ function vues(S, dt) {
     )
   );
   oublie(
+    'q',
+    synchro(
+      S.creux,
+      c => 'q' + c.id + (c.n >= REGLES.B.trou ? 'g' : ''),
+      c => {
+        const plein = c.n >= REGLES.B.trou,
+          g = modele('mars.trou', { glace: plein }, plein ? 'g' : 't');
+        g.position.set(c.x, REGLES.sol(S, c.x, c.z), c.z);
+        g.rotation.y = c.id;
+        return g;
+      },
+      (c, v) => v.scale.setScalar(0.45 + 0.14 * c.n)
+    )
+  );
+  oublie(
     'c',
     synchro(
       S.caisses.filter(c => !c.vide).concat(S.sacs),
@@ -725,13 +740,26 @@ function poseMain(dt, a, va, sprint, cache) {
     h.p[2] * q + (A ? A[2] * viseK : 0) + rec * 0.05
   );
   g.rotation.set(h.r[0] * q + rec * 0.09 - 0.3 * c, h.r[1] * q + 0.45 * c, h.r[2] * q + 0.25 * c);
-  // pelle et marteau : le coup part de haut en bas
-  if (!A && coupT < 0.4) {
-    const u = coupT / 0.4,
-      k = u < 0.35 ? u / 0.35 : 1 - (u - 0.35) / 0.65;
-    g.rotation.x -= 1.05 * k;
-    g.position.z -= 0.16 * k;
-    g.position.y -= 0.05 * k;
+  // les outils : la pioche s'abat, la pelle plonge puis soulève, le marteau et le poing partent droit devant
+  if (!A && coupT < 0.42) {
+    const u = coupT / 0.42,
+      k = u < 0.28 ? Math.sin((u / 0.28) * 1.571) : Math.cos(((u - 0.28) / 0.72) * 1.571);
+    if (enMain.nom === 'poing') {
+      g.position.x -= 0.3 * k;
+      g.position.y += 0.12 * k;
+      g.position.z -= 0.22 * k;
+    } else if (enMain.nom === 'pelleMars') {
+      g.rotation.x -= 0.55 * k - 0.3 * Math.sin(u * 3.14) * (u > 0.4 ? 1 : 0);
+      g.position.x -= 0.2 * k;
+      g.position.y -= 0.12 * k;
+      g.position.z -= 0.16 * k;
+    } else {
+      g.rotation.x -= 0.72 * k;
+      g.rotation.z += 0.16 * k;
+      g.position.x -= 0.14 * k;
+      g.position.y -= 0.06 * k;
+      g.position.z -= 0.1 * k;
+    }
   }
   eclair.visible = feuT > 0 && !cache;
   if (eclair.visible) {
@@ -813,5 +841,26 @@ function vignettes() {
     g.drawImage(cv, 0, 0, 160, 160);
     VIGN[k] = rt.toDataURL('image/jpeg', 0.85);
     sc.remove(m);
+  }
+  // les outils : couchés en travers, sans la main
+  for (const [k, nom] of [
+    ['pelle', 'vm.pelleMars'],
+    ['pioche', 'vm.pioche'],
+    ['repare', 'vm.marteauMars']
+  ]) {
+    const m = modele(nom, { seul: true }, 'seul'),
+      p = m.userData.prep,
+      g3 = new THREE.Group();
+    m.position.y = -(p.min[1] + p.max[1]) / 2;
+    g3.add(m);
+    g3.rotation.set(0.2, 1.2, -0.75);
+    sc.add(g3);
+    const l = p.max[1] - p.min[1];
+    c.position.set(0, 0, l * 1.75);
+    c.lookAt(0, 0, 0);
+    ren.render(sc, c);
+    g.drawImage(cv, 0, 0, 160, 160);
+    VIGN[k] = rt.toDataURL('image/jpeg', 0.85);
+    sc.remove(g3);
   }
 }

@@ -131,6 +131,63 @@ body {
   border-radius: 50%;
   border: 1px solid var(--line);
 }
+/* oxygène, eau, faim : la forme de la barre de vie, empilées au-dessus d'elle ; plus de bandeau noir, le texte seul */
+.jauges {
+  position: absolute;
+  left: 50%;
+  bottom: 17px;
+  transform: translateX(-50%);
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+}
+.jauge {
+  position: relative;
+  height: 8px;
+}
+.jauge .ath-vie {
+  bottom: 0;
+}
+.jauge .ath-vie i {
+  background: var(--j);
+  transition: width 0.25s;
+}
+.jauge svg {
+  position: absolute;
+  left: -18px;
+  top: -3px;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--j);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px #000);
+}
+.jauge.bas {
+  animation: jaugebas 0.8s infinite alternate;
+}
+@keyframes jaugebas {
+  to {
+    opacity: 0.35;
+  }
+}
+.ath.ciel .jauges {
+  display: none;
+}
+.ath .ath-band {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 6px rgba(0, 0, 0, 0.8);
+}
 /* la roue remplace la barre d'outils et le sélecteur d'armes, comme sur l'île d'essai (atelier/src/lobby/roue.js) */
 .ath.roue-on .ath-outils,
 .ath.roue-on .ath-sous,

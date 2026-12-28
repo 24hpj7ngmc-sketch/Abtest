@@ -39,7 +39,7 @@ ATH.fit(stage);
 
 let S = null, // l'état des règles
   arme = 0, // la place de l'arme en main
-  outil = null, // null : l'arme ; 'pelle' ; 'repare' ; 'mur', 'porte'… : ce qu'on bâtit
+  outil = null, // null : l'arme ; 'main' : les mains vides ; 'pelle' ; 'pioche' ; 'repare' (le marteau) ; 'mur', 'porte'… : ce qu'on bâtit
   vue = null, // la vue d'en haut : { x, z }
   tirBas = false,
   saut = false,
@@ -181,12 +181,45 @@ function effetsPoses() {
   S.j.vie += Math.max(0, REGLES.vieMax(S) - v0);
 }
 
+// ---- l'oxygène, l'eau, la faim : trois barres de la même forme que la vie (.ath-vie), juste au-dessus d'elle
+const BARRES = {
+  air: ['Oxygène', '#6fdcff', '<path d="M7 9a5 5 0 0 1 10 0v11H7zM12 4V2M9 2h6M7 13h10"/>'],
+  eau: ['Eau', '#4a8dff', '<path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/>'],
+  faim: ['Faim', '#ffa640', '<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 21V3c-2.600 1.500-3.500 5-3.500 9H17"/>']
+};
+const JAUGES = {};
+{
+  const g = document.createElement('div');
+  g.className = 'jauges';
+  for (const k in BARRES) {
+    const l = document.createElement('div');
+    l.className = 'jauge';
+    l.title = BARRES[k][0];
+    l.style.setProperty('--j', BARRES[k][1]);
+    l.innerHTML = '<svg viewBox="0 0 24 24">' + BARRES[k][2] + '</svg><div class="ath-vie"><i></i></div>';
+    g.appendChild(l);
+    JAUGES[k] = { l, i: l.querySelector('i'), v: -1 };
+  }
+  ath.racine.querySelector('.ath-vie').parentNode.appendChild(g);
+}
+function barres(j) {
+  for (const k in JAUGES) {
+    const q = JAUGES[k],
+      v = Math.ceil(j[k]);
+    if (v === q.v) continue;
+    q.v = v;
+    q.i.style.width = v + '%';
+    q.l.classList.toggle('bas', v < 30);
+  }
+}
+
 // ---- la roue (module commun) : armes, bâtiments, réparer, pelle, vue d'en haut
 const IC = {
   main: '<path d="M8 13V6.5a1.4 1.4 0 0 1 2.8 0V12M10.8 11V4.8a1.4 1.4 0 0 1 2.8 0V11M13.6 11V5.8a1.4 1.4 0 0 1 2.8 0V12M16.4 12V8.3a1.4 1.4 0 0 1 2.8 0V14c0 4-2.6 7-6.6 7-2.8 0-4.3-1.3-5.6-3.4L4.7 14"/>',
   bat: '<path d="M3.5 11 12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>',
   repare: '<path d="M4 9.5 9.5 4l4 4-2.2 2.2L20 18.8 18.8 20l-8.6-8.7L8 13.5z"/>',
   pelle: '<path d="M15.5 4.5 19.5 8.5M17.5 6.5l-8 8M6.5 13.5l4 4-2.2 2.2a2.8 2.8 0 0 1-4-4z"/>',
+  pioche: '<path d="M4 10.5C7 5.6 13.4 3.6 20.5 6.4M4 10.5l.8-3.2M13.6 5.8 6 20.4M11.6 4.9l3.8 1.9"/>',
   vue: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
   armes:
     '<path d="M20 4 9.2 14.8M20 4l-1 4.2-8 8M20 4l-4.2 1-8 8M5.6 13l5.4 5.4M8.3 15.7 4 20M4 4l1 4.2 3.2 3.2M4 4l4.2 1 3.2 3.2M14.6 17.2l3.2-3.2M16.2 15.7 20 19.5"/>'
@@ -194,26 +227,33 @@ const IC = {
 const PARTS = {
     main: 'Armes',
     bat: 'Bâtiments',
-    depl: 'Réparer',
-    pelle: 'Pelle',
+    pelle: 'Outils',
     vue: 'Vue d’en haut'
   },
   ICP = {
     main: 'armes',
     bat: 'bat',
-    depl: 'repare',
-    pelle: 'pelle',
+    pelle: 'pioche',
     vue: 'vue'
   },
   PHRASES = {
-    depl: 'Regarde un mur abîmé : 1 minerai rend 30 de vie.',
-    pelle: 'Creuse les filons de cristal.',
+    pelle: 'Pelle, pioche ou marteau.',
     vue: 'Regarde ta base du ciel pour bâtir.',
     main: 'Tes armes choisies au portail.',
     bat: 'Ce que tu peux bâtir.'
   };
-const roueActuel = () =>
-  vue && !bati() ? 'vue' : bati() ? 'bat' : outil === 'pelle' ? 'pelle' : outil === 'repare' ? 'depl' : 'main';
+const roueActuel = () => (vue && !bati() ? 'vue' : bati() ? 'bat' : outil && outil !== 'main' ? 'pelle' : 'main');
+// les trois outils, ensemble dans la même part de la roue ; `outilDer` : le dernier tenu, repris en lâchant sur la part elle-même
+const TROIS = {
+  pelle: {
+    nom: 'Pelle',
+    d: 'Creuse le sable : la glace dessous donne à boire.',
+    p: '4 coups : +' + REGLES.B.glace + ' eau'
+  },
+  pioche: { nom: 'Pioche', d: 'Casse les filons de cristal.', p: 'Minerais, oxygène' },
+  repare: { nom: 'Marteau', d: 'Répare un mur ou un bâtiment abîmé.', p: '1 minerai : +30 de vie' }
+};
+let outilDer = 'pioche';
 const R = LAROUE.creer(ath.racine, {
   outils: Object.keys(PARTS).map(k => ({
     id: k,
@@ -228,11 +268,24 @@ const R = LAROUE.creer(ath.racine, {
     fiche: () => ({
       cap: '',
       nom: 'Main',
-      phrase: 'Ton arme en main.',
+      phrase: 'Range tout : les mains vides.',
       puces: []
     })
   },
   arc(k) {
+    if (k === 'pelle')
+      return {
+        items: Object.keys(TROIS).map(n => ({
+          id: n,
+          nom: TROIS[n].nom,
+          img: VIGN[n],
+          photo: true,
+          icone: IC[n],
+          lis: CHARTE.OUTILS.pelle.c,
+          fiche: { cap: 'Outil', nom: TROIS[n].nom, phrase: TROIS[n].d, puces: [{ t: TROIS[n].p, sorte: 'ok' }] }
+        })),
+        sel: TROIS[outil] ? outil : outilDer
+      };
     if (k === 'bat')
       return {
         items: Object.keys(REGLES.BATS)
@@ -283,7 +336,7 @@ const R = LAROUE.creer(ath.racine, {
     puces: []
   }),
   actuel: roueActuel,
-  aide: k => (k === 'main' || k === 'centre' ? 'un appui court : l’arme suivante' : ''),
+  aide: k => (k === 'main' ? 'un appui court : l’arme suivante' : ''),
   flou: false,
   sur: {
     court() {
@@ -301,11 +354,10 @@ const R = LAROUE.creer(ath.racine, {
           );
         prendOutil(null);
         armeDite();
-      } else if (k === 'depl') prendOutil('repare');
-      else if (k === 'pelle') prendOutil('pelle');
+      } else if (k === 'pelle') prendOutil(it || outilDer);
       else if (k === 'vue') vueCiel();
     },
-    centre: () => prendOutil(null),
+    centre: () => prendOutil('main'),
     ouvre: () => ath.viser(false)
   }
 });
@@ -313,7 +365,8 @@ ath.racine.classList.add('roue-on');
 ath.racine.querySelector('.ath-hd').appendChild(R.bouton);
 const OUTILS = [
   { id: 'pelle', nom: 'Pelle' },
-  { id: 'repare', nom: 'Réparer' },
+  { id: 'pioche', nom: 'Pioche' },
+  { id: 'repare', nom: 'Marteau' },
   { id: 'batir', nom: 'Bâtir' }
 ];
 ath.outils(OUTILS);
@@ -321,6 +374,7 @@ ath.multi(true);
 const armeDite = () => vers({ mars: 'arme', arme: ARS[arme].arme });
 function prendOutil(id, garde) {
   outil = id || null;
+  if (TROIS[id]) outilDer = id;
   tirBas = false;
   if (!garde) vue = null;
   ath.enMain(outil ? (bati() ? 'batir' : outil) : null);
@@ -429,9 +483,9 @@ function raconte(e) {
     if (vue) prendOutil(null);
   } else if (e.e === 'elan') {
     if (hypot(e.b.x - j.x, e.b.z - j.z) < 14) SON.joue('elan', 160);
-  } else if (e.e === 'creuse' || e.e === 'pelle') {
+  } else if (e.e === 'creuse' || e.e === 'coup') {
     coupT = 0;
-    if (e.e === 'pelle') return SON.joue('vide');
+    if (e.e === 'coup') return SON.joue('vide');
     SON.joue('creuse');
     SON.joue('cristal', 200);
     eclats(
@@ -444,6 +498,14 @@ function raconte(e) {
       0.13
     );
     ath.toast('+' + e.n + ' minerais' + (e.air ? ' · +' + e.air + ' oxygène' : ''), { cle: 'or', duree: 1.6 });
+  } else if (e.e === 'terre') {
+    coupT = 0;
+    SON.joue('terre');
+    eclats(e.t.x, REGLES.sol(S, e.t.x, e.t.z) + 0.2, e.t.z, 0xb5512d, 9, 3.4, 0.12);
+  } else if (e.e === 'glace') {
+    SON.joue('cristal', 200);
+    eclats(e.t.x, REGLES.sol(S, e.t.x, e.t.z) + 0.3, e.t.z, 0x9fe4ff, 14, 4, 0.12);
+    ath.toast('De la glace : +' + e.eau + ' eau' + (e.n ? ' · +' + e.n + ' minerais' : ''), { marque: 'rec' });
   } else if (e.e === 'vide') {
     eclats(e.f.x, MAP.haut(e.f.x, e.f.z) + 0.8, e.f.z, COUL[e.f.c], 24, 6, 0.18);
     onde(e.f.x, MAP.haut(e.f.x, e.f.z) + 0.3, e.f.z, 3, COUL[e.f.c]);
@@ -1235,7 +1297,9 @@ function commandes(dt) {
     sprint: spr && mag > 0.2,
     saut: saut || !!T.Space || auto,
     accroupi,
-    creuse: tirBas && outil === 'pelle'
+    creuse: tirBas && outil === 'pioche',
+    fouille: tirBas && outil === 'pelle',
+    frappe: tirBas && outil === 'main'
   });
 }
 function image(now) {
@@ -1338,7 +1402,10 @@ function affiche(dt) {
     cam.updateProjectionMatrix();
   }
   cam.updateMatrixWorld();
-  prendre(outil === 'pelle' ? 'pelle' : outil ? 'marteau' : ARS[arme].arme, outil ? HERO : ARS[arme].el);
+  prendre(
+    outil ? { main: 'poing', pelle: 'pelleMars', pioche: 'pioche' }[outil] || 'marteauMars' : ARS[arme].arme,
+    outil ? HERO : ARS[arme].el
+  );
   poseMain(dt, ath.visee, va, CMD.sprint, !!vue || j.mort > 0 || j.rover || (A().lunette && zoom > 2.4 && !outil));
   vues(S, dt);
   const F = bati() && enJeu() && j.mort <= 0 ? viseIci() : null;
@@ -1361,13 +1428,6 @@ function affiche(dt) {
           : 'Elles arrivent…'
         : '',
     [
-      {
-        nom: 'Oxygène',
-        valeur: Math.ceil(j.air) + ' %',
-        couleur: c(j.air) || '#8fd8ea'
-      },
-      { nom: 'Eau', valeur: Math.ceil(j.eau), couleur: c(j.eau) },
-      { nom: 'Faim', valeur: Math.ceil(j.faim), couleur: c(j.faim) },
       { nom: 'Minerais', valeur: j.minerai, couleur: '#dcc35a' },
       n
         ? {
@@ -1383,6 +1443,7 @@ function affiche(dt) {
     ]
   );
   ath.vie(Math.ceil(j.vie), Math.round(REGLES.vieMax(S)));
+  barres(j);
   ath.armes(
     ARS.map(a => ({
       id: a.arme,
@@ -1424,7 +1485,8 @@ function affiche(dt) {
   R.petit(!!bati());
   R.bouton.style.setProperty('--rrc', CHARTE.OUTILS[roueActuel()].c);
   ath.tic();
-  const fil = outil === 'pelle' && REGLES.filonVise(S),
+  const fil = outil === 'pioche' && REGLES.filonVise(S),
+    creux = outil === 'pelle' && REGLES.trouVise(S),
     ba = outil === 'repare' && REGLES.batVise(S);
   if (F) {
     ath.pad('tir', { texte: 'Poser', go: F.ok, poor: !F.ok });
@@ -1432,7 +1494,9 @@ function affiche(dt) {
     ath.etiquette(F.ok ? REGLES.BATS[outil].nom + ' · ' + REGLES.BATS[outil].prix + ' minerais' : F.raison, !F.ok);
   } else {
     ath.pad('libre', { visible: false });
-    if (outil === 'pelle') ath.pad('tir', { texte: 'Creuser', go: !!fil, idle: !fil });
+    if (outil === 'main') ath.pad('tir', { texte: 'Frapper' });
+    if (outil === 'pioche') ath.pad('tir', { texte: 'Casser', go: !!fil, idle: !fil });
+    if (creux) ath.pad('tir', { texte: 'Creuser', go: !creux.non, idle: !!creux.non });
     if (outil === 'repare')
       ath.pad('tir', {
         texte: 'Réparer',
@@ -1444,11 +1508,15 @@ function affiche(dt) {
         ? 'Tu bois'
         : fil
           ? 'Filon'
-          : ba
-            ? Math.round((ba.vie / ba.max) * 100) + ' % de vie'
-            : REGLES.presPorte(S) && !(S.carte && S.jour > 1)
-              ? 'Labo verrouillé · il faut une carte rouge'
-              : '',
+          : creux
+            ? creux.non || 'Sable' + (creux.t ? ' · ' + creux.t.n + '/' + REGLES.B.trou : '')
+            : ba
+              ? Math.round((ba.vie / ba.max) * 100) + ' % de vie'
+              : REGLES.presPorte(S) && !(S.carte && S.jour > 1)
+                ? S.jour > 1
+                  ? 'Labo verrouillé · il faut une carte rouge'
+                  : 'Labo verrouillé · la carte rouge vient avec la première nuit'
+                : '',
       false
     );
   }

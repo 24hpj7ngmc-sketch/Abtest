@@ -70,16 +70,45 @@ const ok = (n, c, d) => {
   await T('touchMove', [380, 200]);
   await T('touchEnd');
   ok('le doigt tourne le regard', Math.abs((await J(() => __mars.S.j.yaw)) - a.yaw) > 0.1);
-  // la pelle, par la roue
-  await roue('pelle');
-  ok('la roue met la pelle en main', (await J(() => __mars.outil)) === 'pelle', await J(() => __mars.outil));
+  // les trois outils, par la roue ; la main vide, en lâchant au centre
+  const barres = () => J(() => [...document.querySelectorAll('.jauge i')].map(i => parseInt(i.style.width)));
+  ok(
+    'oxygène, eau et faim ont leur barre',
+    (await barres()).length === 3 && (await barres()).every(v => v > 50),
+    await barres()
+  );
+  for (const [i, o] of ['pelle', 'pioche', 'repare'].entries()) {
+    await roue('pelle', i);
+    ok('la roue met en main : ' + o, (await J(() => __mars.outil)) === o, await J(() => __mars.outil));
+  }
+  const cb = await milieu('.rr-bouton');
+  await T('touchStart', cb);
+  await W(420);
+  await T('touchEnd');
+  await W(120);
+  ok(
+    'lâcher sur la main, au centre, vide les mains',
+    (await J(() => __mars.outil)) === 'main',
+    await J(() => __mars.outil)
+  );
+  await roue('pelle', 0);
+  await J(() => Object.assign(__mars.S.j, { x: 0, z: 30, yaw: 0, eau: 40 }));
+  await T('touchStart', [770, 364]);
+  await W(2300);
+  await T('touchEnd');
+  ok(
+    'la pelle trouve de la glace et donne à boire',
+    (await J(() => __mars.S.j.eau)) > 50,
+    await J(() => __mars.S.j.eau)
+  );
+  await roue('pelle', 1);
   await J(() => Object.assign(__mars.S.j, { x: -15, z: -2.2, yaw: 0, minerai: 0 }));
   const tir = [770, 364]; // le quart de rond « Viser » (son rectangle déborde sur Saut)
   await T('touchStart', tir);
   await W(1500);
   await T('touchEnd');
   ok(
-    'garder « Creuser » donne des minerais',
+    'garder « Casser » donne des minerais',
     (await J(() => __mars.S.j.minerai)) >= 3,
     await J(() => __mars.S.j.minerai)
   );

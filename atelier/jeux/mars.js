@@ -31,7 +31,7 @@
   boutons: ['Continuer', "Retour sur l'île"],
   regles: [
     'Dehors, ton <b>oxygène</b> descend : respire près de l’abri, ou casse un cristal bleu.',
-    'Avec <b>la roue</b> : Pelle pour creuser, Bâtiments pour fermer la base.',
+    'Avec <b>la roue</b> : Pioche pour creuser, Bâtiments pour fermer la base.',
     'La nuit, cinq vagues : si <b>l’abri</b> tombe, c’est perdu.',
     'Dès le jour 2 : le <b>rover</b> pour foncer, le <b>labo</b> pour le plan du mortier.',
     'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'
