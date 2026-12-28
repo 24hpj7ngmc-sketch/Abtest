@@ -112,11 +112,11 @@ function nuageMaquettes() {
   for (let i = 0; i < N_FORME; i++) D.push(...I[i].slice(0, 3), ...V[i].slice(0, 3), ...I[i].slice(3), ...V[i].slice(3), h(), h());
   return new Float32Array(D);
 }
-const MAQ_V = `precision highp float;attribute vec3 b,c,cb,cc;attribute vec2 s;uniform vec2 res,cen;uniform float R,t,vo,k,ma,ra,re;varying vec4 co;
+const MAQ_V = `precision highp float;attribute vec3 b,c,cb,cc;attribute vec2 s;uniform vec2 res,cen;uniform float R,t,k,ma,ra,re;varying vec4 co;
 void main(){float g=smoothstep(0.,1.,clamp(k*1.55-s.y*.55,0.,1.)),z=sin(g*3.1416),v=smoothstep(0.,1.,clamp(ma*1.5-s.y*.5,0.,1.));
  vec3 p=mix(b,c,g);p*=1.+z*(.2+s.x*.5)+(1.-v)*(.8+s.x*2.2);float w=z*(1.6+s.y*2.)+(1.-v)*2.4;p.xz=mat2(cos(w),-sin(w),sin(w),cos(w))*p.xz;
  float ca=cos(ra),sa=sin(ra),ce=cos(re),se=sin(re);p=vec3(p.x*ca+p.z*sa,p.y,p.z*ca-p.x*sa);p=vec3(p.x,p.y*ce-p.z*se,p.z*ce+p.y*se);
  float f=3.8/(3.8-p.z),sc=step(.985,fract(s.x*7.+t*.17));
- gl_Position=vec4((cen+p.xy*R*f)/res*2.-1.,0.,1.);gl_PointSize=max(1.4,R*(.0145+sc*.012+vo*.004)*f);
+ gl_Position=vec4((cen+p.xy*R*f)/res*2.-1.,0.,1.);gl_PointSize=max(1.4,R*(.0145+sc*.012)*f);
  co=vec4(mix(mix(cb,cc,g),vec3(1.),sc*.7),v*mix(.16,.95,smoothstep(-.8,.7,p.z)));}`;
 const MAQ_F = 'precision mediump float;varying vec4 co;void main(){float a=smoothstep(1.,.3,length(gl_PointCoord-.5)*2.)*co.a;gl_FragColor=vec4(co.rgb*a,a*.35);}';

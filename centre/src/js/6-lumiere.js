@@ -277,7 +277,7 @@ function allumerLumiere(c) {
   point.res = point.u('res');
   const maq = prog(MAQ_V, MAQ_F, ['b', 'c', 'cb', 'cc', 's']),
     nuage = gl.createBuffer();
-  maq.U = Object.fromEntries(['res', 'cen', 'R', 't', 'vo', 'k', 'ma', 'ra', 're'].map(n => [n, maq.u(n)]));
+  maq.U = Object.fromEntries(['res', 'cen', 'R', 't', 'k', 'ma', 'ra', 're'].map(n => [n, maq.u(n)]));
   gl.bindBuffer(gl.ARRAY_BUFFER, nuage);
   gl.bufferData(gl.ARRAY_BUFFER, (LUM.nuage = LUM.nuage || nuageMaquettes()), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
@@ -422,7 +422,7 @@ function dessinerLumiere(c, S, dt) {
     gl.uniform1f(maq.U.ra, S.tour);
     gl.uniform1f(maq.U.re, S.re + 0.42);
     gl.uniform1f(maq.U.R, S.R * 1.12);
-    for (const k of ['t', 'vo', 'k', 'ma']) gl.uniform1f(maq.U[k], S[k]);
+    for (const k of ['t', 'k', 'ma']) gl.uniform1f(maq.U[k], S[k]);
     gl.bindBuffer(gl.ARRAY_BUFFER, nuage);
     [3, 3, 3, 3, 2].forEach((l, i) => (gl.enableVertexAttribArray(i), gl.vertexAttribPointer(i, l, gl.FLOAT, false, 56, i * 12)));
     gl.drawArrays(gl.POINTS, 0, N_FORME);
