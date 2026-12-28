@@ -85,7 +85,7 @@ function allegerPhotos() {
 }
 function imageFilm(g, now) {
   const N = g.film.length,
-    i = Math.floor(now / g.pas) % Math.max(1, 2 * N - 2);
+    i = Math.floor(now / g.pas) % (g.suite ? N : Math.max(1, 2 * N - 2));
   return g.film[i < N ? i : 2 * N - 2 - i];
 }
 function filmerDans(im, s, now) {

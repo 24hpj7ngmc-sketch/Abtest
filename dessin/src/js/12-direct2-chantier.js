@@ -253,15 +253,42 @@ function viderChantier() {
   if (CH.racine) while (CH.racine.children.length) CH.racine.remove(CH.racine.children[0]);
   CH.parts.clear();
   CH.scenes.clear();
+  fermerPartie();
   CH.scene = CH.joue = null;
   Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null, neuf: true, cours: null, gVu: undefined, tImg: -1e9 });
+}
+// une partie jouée par le robot (direct_film.py, 28/12, « je veux voir le direct de sa simulation ») : ses images à la suite, la dernière reçue seulement
+function garderPartie(g, L, pas) {
+  fermerPartie();
+  g.suite = true;
+  const U = L.filter(u => String(u).startsWith('data:image/')).map(u => URL.createObjectURL(new Blob([octetsB64(u.split(',')[1])], { type: 'image/jpeg' })));
+  CH.partie = { g, U, V: U.map(u => Object.assign(new Image(), { src: u })), pas: Math.max(40, +pas || 120) };
+}
+function fermerPartie() {
+  if (CH.partie) CH.partie.U.forEach(u => URL.revokeObjectURL(u));
+  CH.partie = null;
+}
+// la partie reste à l'écran tant que rien d'autre ne s'est montré après elle
+const partieVue = k => {
+  const g = CH.G.slice(0, k).filter(x => x.img || x.P.length).pop();
+  return g && g.suite ? g : null;
+};
+function jouerPartie(now) {
+  const p = CH.partie,
+    im = $('#dichimg');
+  if (!p || im.hidden || im._g !== p.g || !p.V.every(v => v.complete)) return;
+  const u = p.U[Math.floor((now - (p.t0 ??= now)) / p.pas) % p.U.length];
+  if (im.src !== u) im.src = u;
 }
 function ajouterGroupe(g) {
   const n = CH.G.length + 1;
   g.P = [];
   g.ote = [];
   for (const o of g.o || []) {
-    if (o.o === 'img') g.img = String(o.src).startsWith('data:image/') ? o.src : '';
+    if (o.o === 'img') {
+      g.img = String(o.src).startsWith('data:image/') ? o.src : '';
+      if (o.suite && Array.isArray(o.film)) garderPartie(g, o.film, o.pas);
+    }
     if (o.o === 'parts') poserParts(o.L);
     if (o.o === 'tex') CH_PEAUX.set(o.nom, matierePeau(o));
     if (o.o === 'scene') {
@@ -615,6 +642,7 @@ function dureeGroupe() {
 function boucleChantier(now) {
   const dt = Math.min(0.1, (now - CH.tPrec) / 1000 || 0);
   CH.tPrec = now;
+  jouerPartie(now);
   const N = CH.G.length;
   // une image reste 3 secondes à l'écran avant la pièce suivante
   const g = CH.G[CH.kVu - 1];
@@ -1067,9 +1095,12 @@ function majChantier() {
   const im = $('#dichimg'),
     // un chantier sans pièce 3D (une appli, 26/12) : sa dernière image reste à l'écran, au lieu d'un fond vide
     seule = !CH.P.length,
-    s = (g && g.img) || (seule && CH.G.slice(0, k).reduce((x, y) => y.img || x, '')) || '';
-  if (s && im.src !== s) im.src = s;
+    film = partieVue(k),
+    s = (g && g.img) || (film && film.img) || (seule && CH.G.slice(0, k).reduce((x, y) => y.img || x, '')) || '';
+  // un film prend la suite de sa première image
+  im._g = film;
+  if (s && im._s !== s) im.src = im._s = s;
   // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
-  im.hidden = !s || (!seule && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
+  im.hidden = !s || (!seule && !film && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }
 window.CHANTIER = { CH, DI, bouger: bougerParts, verifier: verifierChantier, ranger: () => CH.ranger && CH.ranger() };

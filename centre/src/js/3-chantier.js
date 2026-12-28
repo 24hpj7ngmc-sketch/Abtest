@@ -238,6 +238,7 @@ function ajouterGroupe(g) {
     if (o.o === 'img') {
       g.img = String(o.src).startsWith('data:image/') ? o.src : '';
       if (Array.isArray(o.film)) garderFilm(g, o.film, o.pas);
+      g.suite = !!o.suite;
     }
     if (o.o === 'vm') g.vm = { id: o.id, i: o.i, d: o.d };
     if (o.o === 'dem') garderDemande(g, o);
@@ -1041,12 +1042,15 @@ function majChantier() {
   const im = $('#dichimg'),
     // un chantier sans pièce 3D (une appli, 26/12) : sa dernière image reste à l'écran, au lieu d'un fond vide
     seule = !CH.P.length,
-    s = (g && g.img) || (seule && CH.G.slice(0, k).reduce((x, y) => y.img || x, '')) || '';
+    // la partie jouée par le robot reste à l'écran tant que rien d'autre ne s'est montré après elle (28/12)
+    vu = CH.G.slice(0, k).filter(x => x.img || x.P.length).pop(),
+    film = vu && vu.suite,
+    s = (g && g.img) || (film && vu.img) || (seule && CH.G.slice(0, k).reduce((x, y) => y.img || x, '')) || '';
   // un film prend la suite de sa première image
   if (s && im._s !== s) im.src = im._s = s;
   // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
   $('#diattente').hidden = !seule || !!s;
   $('#dicv').hidden = seule;
-  im.hidden = !s || (!seule && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
+  im.hidden = !s || (!seule && !film && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }
 window.CHANTIER = { CH, DI, bouger: bougerParts, verifier: verifierChantier, ranger: () => CH.ranger && CH.ranger() };

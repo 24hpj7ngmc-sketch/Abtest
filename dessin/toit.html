@@ -8013,7 +8013,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=248;
+const NUMERO_ATELIER=249;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -9963,7 +9963,7 @@ const jumeau = r => (PAS_PAREILS.includes(r) ? r : r.slice(r.indexOf('|') + 1));
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = '4ad1bc647b29d9f8';
+const EMPREINTE_PAGE = '34a7a131e2d29e3c';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -12222,15 +12222,42 @@ for (const a of CH.anim) a.mesh.geometry.dispose();
 if (CH.racine) while (CH.racine.children.length) CH.racine.remove(CH.racine.children[0]);
 CH.parts.clear();
 CH.scenes.clear();
+fermerPartie();
 CH.scene = CH.joue = null;
 Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, sol: null, boite: null, neuf: true, cours: null, gVu: undefined, tImg: -1e9 });
+}
+// une partie jouée par le robot (direct_film.py, 28/12, « je veux voir le direct de sa simulation ») : ses images à la suite, la dernière reçue seulement
+function garderPartie(g, L, pas) {
+fermerPartie();
+g.suite = true;
+const U = L.filter(u => String(u).startsWith('data:image/')).map(u => URL.createObjectURL(new Blob([octetsB64(u.split(',')[1])], { type: 'image/jpeg' })));
+CH.partie = { g, U, V: U.map(u => Object.assign(new Image(), { src: u })), pas: Math.max(40, +pas || 120) };
+}
+function fermerPartie() {
+if (CH.partie) CH.partie.U.forEach(u => URL.revokeObjectURL(u));
+CH.partie = null;
+}
+// la partie reste à l'écran tant que rien d'autre ne s'est montré après elle
+const partieVue = k => {
+const g = CH.G.slice(0, k).filter(x => x.img || x.P.length).pop();
+return g && g.suite ? g : null;
+};
+function jouerPartie(now) {
+const p = CH.partie,
+im = $('#dichimg');
+if (!p || im.hidden || im._g !== p.g || !p.V.every(v => v.complete)) return;
+const u = p.U[Math.floor((now - (p.t0 ??= now)) / p.pas) % p.U.length];
+if (im.src !== u) im.src = u;
 }
 function ajouterGroupe(g) {
 const n = CH.G.length + 1;
 g.P = [];
 g.ote = [];
 for (const o of g.o || []) {
-if (o.o === 'img') g.img = String(o.src).startsWith('data:image/') ? o.src : '';
+if (o.o === 'img') {
+g.img = String(o.src).startsWith('data:image/') ? o.src : '';
+if (o.suite && Array.isArray(o.film)) garderPartie(g, o.film, o.pas);
+}
 if (o.o === 'parts') poserParts(o.L);
 if (o.o === 'tex') CH_PEAUX.set(o.nom, matierePeau(o));
 if (o.o === 'scene') {
@@ -12584,6 +12611,7 @@ return Math.max(120, Math.min(2500, (6000 * CH.G[CH.kVu].u) / u));
 function boucleChantier(now) {
 const dt = Math.min(0.1, (now - CH.tPrec) / 1000 || 0);
 CH.tPrec = now;
+jouerPartie(now);
 const N = CH.G.length;
 // une image reste 3 secondes à l'écran avant la pièce suivante
 const g = CH.G[CH.kVu - 1];
@@ -13036,10 +13064,13 @@ majCode();
 const im = $('#dichimg'),
 // un chantier sans pièce 3D (une appli, 26/12) : sa dernière image reste à l'écran, au lieu d'un fond vide
 seule = !CH.P.length,
-s = (g && g.img) || (seule && CH.G.slice(0, k).reduce((x, y) => y.img || x, '')) || '';
-if (s && im.src !== s) im.src = s;
+film = partieVue(k),
+s = (g && g.img) || (film && film.img) || (seule && CH.G.slice(0, k).reduce((x, y) => y.img || x, '')) || '';
+// un film prend la suite de sa première image
+im._g = film;
+if (s && im._s !== s) im.src = im._s = s;
 // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
-im.hidden = !s || (!seule && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
+im.hidden = !s || (!seule && !film && CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }
 window.CHANTIER = { CH, DI, bouger: bougerParts, verifier: verifierChantier, ranger: () => CH.ranger && CH.ranger() };
 // ---------------------------------------------------------------- une grande scène du Direct (une ville, une île) se parcourt comme une carte
