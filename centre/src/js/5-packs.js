@@ -2,7 +2,7 @@
 // Un chantier va dans un pack d'après son titre, ou parce qu'il vient de l'Atelier ; les autres (ce centre) ne sont que dans « En direct ».
 const PACKS = [
   { cle: 'tout', nom: 'En direct', ac: '#e6eeff' },
-  { cle: 'jeu', nom: 'Jeu', ac: '#c58bff', titres: /\b(ile|iles|atelier|jeu|toit|lobby|hall|dragon|horloge|studio|bibliotheque)\b/ },
+  { cle: 'jeu', nom: 'Jeu', ac: '#c58bff', titres: /\b(ile|iles|atelier|jeu|toit|lobby|hall|dragon|mars|horloge|studio|bibliotheque)\b/ },
   { cle: 'livraison', nom: 'Livraison', ac: '#5eeaf5', titres: /\b(cd test|livraison|livreur|hennebont|ville)\b/ }
 ];
 CC.pack = 0;

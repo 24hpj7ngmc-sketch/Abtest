@@ -399,3 +399,13 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 @media (orientation:portrait){#direct .suivi{width:calc(100% - 20px)}}
 @media (orientation:landscape) and (max-height:620px){#direct .suivi{top:calc(max(4px,var(--sat) - 6px) + 40px)}}
 
+/* une tâche d'un chantier : son nom en gras, le chantier au-dessus, et la même couleur que lui (couleurDe) */
+#direct .diccn b[data-projet]::before{content:attr(data-projet);display:block;color:color-mix(in srgb,var(--c) 45%,#fff);font-size:12px;font-weight:600;line-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#direct .diccarte[data-n="3"] .diccn b[data-projet]::before{display:none}
+#direct .diccarte.sans .diccn b[data-projet]+p{display:none!important}
+
+/* une panne : un petit triangle jaune « Réparation en cours », le temps qu'elle dure (28/12) */
+#direct[data-panne] .dietat.dietat{width:auto!important;height:24px;padding:0 9px 0 7px;gap:6px;background:rgba(56,40,4,.9);color:#fde68a;font-size:12px;letter-spacing:0;text-transform:none;white-space:nowrap}
+#direct[data-panne] .dietat .dipoint{width:15px;height:15px;border-radius:0;box-shadow:none;animation:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.2 22 20.5H2z' fill='%23fbbf24' stroke='%23fbbf24' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12 9.5v5M12 17.4v.2' stroke='%23201400' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#direct .diccarte[data-panne] .diccetat.diccetat{color:#fde68a}
+#direct .diccarte[data-panne] .diccetat.diccetat::before{flex:none;width:14px;height:14px;border-radius:0;animation:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.2 22 20.5H2z' fill='%23fbbf24' stroke='%23fbbf24' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12 9.5v5M12 17.4v.2' stroke='%23201400' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}

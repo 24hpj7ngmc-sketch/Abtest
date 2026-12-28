@@ -3,7 +3,7 @@
 # « direct_blender.py --blend … --modele atelier/gfx/models/cel-hall.js --cle cel.hall », il s'arrête à --fin (ou après 3 h sans changement).
 # Il ne regarde que ce fichier : à chaque enregistrement, les lignes changées et les seules pièces 3D qui ont changé partent (sans Blender).
 # Une ligne « //: J'agrandis les ailes pour qu'on les voie de loin. » dans le fichier part dans le journal de bord, avant la pièce.
-import difflib, fcntl, hashlib, json, os, re, subprocess, sys, time
+import difflib, fcntl, hashlib, json, os, re, select, subprocess, sys, time
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
@@ -43,7 +43,7 @@ def guetter(sac, dossier):
             fcntl.flock(v, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             return  # il guette déjà
-        texte = None
+        texte, illisible = None, 0
         while time.time() < fin:
             m = lire_json(etat, {})
             if m.get('fini'):
@@ -54,7 +54,10 @@ def guetter(sac, dossier):
             except OSError:
                 vu = m.get('fait')
             if m.get('fait') == vu:
-                time.sleep(0.15)
+                # illisible depuis dix secondes : plus une retouche en cours, une vraie panne
+                if illisible and time.time() - illisible > 10:
+                    dire_panne(sac, dossier, True)
+                time.sleep(0.5 if illisible else 0.15)
                 continue
             fin = time.time() + 3 * 3600
             with open(f, encoding='utf-8') as x:
@@ -81,7 +84,10 @@ def guetter(sac, dossier):
                 print('Direct : modèle illisible pour l’instant (%s)' % r.stderr.decode() and next((l for l in r.stderr.decode().split('\n') if 'Error' in l), '')[:200], flush=True)
                 ecrire_json(etat, m)
                 lancer_facteur(sac, {'dossier': dossier})
+                illisible = illisible or time.time()
                 continue
+            illisible = 0
+            dire_panne(sac, dossier, False)
             envoyes, L, la = m.setdefault('envoyes', {}), [], set()
             for p in json.loads(r.stdout):
                 k = 'm' + hashlib.md5(p['nom'].encode()).hexdigest()[:9]
@@ -125,6 +131,42 @@ def fichiers(chemins):
             if f.lower().endswith(TEXTE) and q.st_size < 400000 or f.lower().endswith(IMAGE) and q.st_size < 520000:
                 V[f] = q.st_mtime_ns
     return V
+
+
+def confiee(sac):
+    # vrai pour un fichier confié à une tâche (--tache) : c'est le panneau de la tâche qui le montre, pas celui du grand travail
+    C = [c for L in lire_json(os.path.join(sac, 'taches.json'), {}).values() for c in L]
+    return lambda f: any(f == c or f.startswith(c.rstrip('/') + '/') for c in C)
+
+
+def dire_panne(sac, dossier, oui):
+    # le petit triangle jaune « Réparation en cours » sur ce direct (28/12) : il s'allume et s'éteint tout seul, sans rien d'autre à dire
+    f = derniere_fiche(sac)
+    if f and bool(f.get('panne')) != bool(oui):
+        ajouter_ligne(sac, 'F', dict(f, panne=int(bool(oui)), heure=maintenant()))
+        lancer_facteur(sac, {'dossier': dossier})
+
+
+def reste_a_partir(sac):
+    # des pièces attendent dans le sac (un envoi refusé, une coupure) : le facteur est à relancer
+    try:
+        return lire_json(os.path.join(sac, 'poste.json'), {}).get('de', 0) < os.path.getsize(os.path.join(sac, 'lignes'))
+    except OSError:
+        return False
+
+
+def tenir(travail, sac, dossier):
+    # le guetteur ne meurt pas d'une erreur (28/12, « que ça n'arrive jamais ») : triangle, et il reprend, de moins en moins vite s'il retombe
+    attente, t = 2, time.time()
+    while True:
+        try:
+            return travail(sac, dossier)
+        except Exception as x:
+            print('Direct : le guetteur repart (%s)' % repr(x)[:200], flush=True)
+            dire_panne(sac, dossier, True)
+            attente = min(60, attente * 2) if time.time() - t < 120 else 2
+            time.sleep(attente)
+            t = time.time()
 
 
 def derniere_fiche(sac):
@@ -235,6 +277,11 @@ class Photographe:
                 self.p = subprocess.Popen(['nice', '-n', '10', 'node', os.path.join(ICI, 'direct_photo.js'), self.page] + [self.avant or ''] + (['couche'] if self.couche else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
             self.p.stdin.write('film\n' if film else '\n')
             self.p.stdin.flush()
+            # une page qui ne répond plus n'arrête pas le direct : ce navigateur se ferme, un neuf prendra la photo suivante
+            if not select.select([self.p.stdout], [], [], 45)[0]:
+                self.p.kill()
+                self.p = None
+                return None
             b = self.p.stdout.readline().strip()
         except OSError:
             return None
@@ -286,8 +333,17 @@ def suivre(sac, dossier):
         page = re.sub(r'[?#].*$', '', m.get('page') or '')
         datee = lambda: os.path.getmtime(page) if page and os.path.isfile(page) else 0
         faite = datee()
-        lectures, ou, veille, ne = None, None, False, os.stat(__file__).st_mtime_ns
+        lectures, ou, veille, ne, relance, repris = None, None, False, os.stat(__file__).st_mtime_ns, time.time(), 0
         while time.time() < fin:
+            if time.time() - relance > 20:
+                # toutes les 20 secondes, le lien avec la base se vérifie : ce qui attend encore part
+                relance = time.time()
+                if reste_a_partir(sac):
+                    lancer_facteur(sac, {'dossier': dossier})
+                elif not repris:
+                    repris = 1
+                    if not os.path.exists(os.path.join(sac, 'modele.json')):
+                        dire_panne(sac, dossier, False)
             m = lire_json(etat, {})
             if m.get('fini'):
                 if photo:
@@ -299,7 +355,8 @@ def suivre(sac, dossier):
                     photo = None
                 # fini, mais il veille (28/12, « je vois le direct terminé ») : si le travail reprend sans le dire, le panneau se rallume seul
                 la = fichiers(m['chemins'])
-                neufs = [f for f in la if (vus or {}).get(f) != la[f] and f.lower().endswith(TEXTE)]
+                ailleurs = confiee(sac)
+                neufs = [f for f in la if (vus or {}).get(f) != la[f] and f.lower().endswith(TEXTE) and not ailleurs(f)]
                 if not veille or vus is None:
                     veille, vus, V, voulu = True, dict(vus or {}, **la), [None] * 3, 0
                     fin = time.time() + 3 * 3600
@@ -337,11 +394,15 @@ def suivre(sac, dossier):
                 # ce que le guetteur vient de relire lui-même n'est pas une lecture de Claude
                 lectures.nouvelles()
                 lectures.L, lectures.vus = [], {}
-            G = []
+            G, ailleurs = [], confiee(sac)
             for f in sorted(la, key=lambda f: (f.lower().endswith(IMAGE), la[f])):
                 if vus.get(f) == la[f]:
                     continue
                 vus[f] = la[f]
+                if ailleurs(f):
+                    if f.lower().endswith(TEXTE):
+                        T[f] = lire(f)
+                    continue
                 if f.lower().endswith(IMAGE):
                     with open(f, 'rb') as x:
                         G.append({'t': maintenant(), 'o': [{'o': 'img', 'src': 'data:image/%s;base64,%s' % (f.lower().rsplit('.', 1)[1].replace('jpg', 'jpeg'), base64.b64encode(x.read()).decode())}]})
@@ -372,6 +433,6 @@ def suivre(sac, dossier):
 
 if __name__ == '__main__':
     if len(sys.argv) > 3:
-        suivre(sys.argv[1], sys.argv[2] or None)
+        tenir(suivre, sys.argv[1], sys.argv[2] or None)
         sys.exit()
-    guetter(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+    tenir(guetter, sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

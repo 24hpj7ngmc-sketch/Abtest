@@ -239,6 +239,13 @@ def vider_sac(lignes, poste, sortie):
         time.sleep(max(0, 1 - (time.time() - t0)))
 
 
+def confier(sac, titre, chemins):
+    # les fichiers d'une tâche ne se montrent plus dans le panneau du grand travail, même la tâche finie : retouchés, c'est son panneau à elle qui se rallume
+    p = os.path.join(sac, 'taches.json')
+    os.makedirs(sac, exist_ok=True)
+    ecrire_json(p, dict(lire_json(p, {}), **{titre: [os.path.abspath(c) for c in chemins]}))
+
+
 class Chantier:
     def __init__(self, titre, qui='Claude', sac=None, dossier=None, ou=None):
         # sac : gardé à côté du .blend, le même chantier continue d'un lancement à l'autre ; sinon un sac neuf
@@ -264,7 +271,18 @@ class Chantier:
         s = lire_json(os.path.join(self.sac, 'suivi.json'), {})
         if s.get('page') and not os.path.isabs(s['page']):
             f.update(page=s['page'], avant=s.get('avant') or '', couche=int(bool(s.get('couche'))))
+        # une panne en cours reste dite (le triangle jaune) : seul le guetteur l'éteint (direct_guetteur.py, dire_panne)
+        if etat in ('encours', 'pense') and self.panne():
+            f['panne'] = 1
         self.ligne('F', f)
+
+    def panne(self):
+        try:
+            with open(self.lignes, 'rb') as g:
+                g.seek(max(0, os.path.getsize(self.lignes) - 3000000))
+                return json.loads([l for l in g.read().splitlines() if l[:1] == b'F'][-1][1:]).get('panne')
+        except (OSError, IndexError, ValueError):
+            return 0
 
     def facteur(self):
         lancer_facteur(self.sac, {'dossier': self.dossier})
@@ -559,6 +577,7 @@ if __name__ == '__main__':
     a.add_argument('--ecran', nargs='+', metavar='BOUTON', help='avec --page : les boutons à toucher pour arriver à l’écran travaillé (« "#abiblio" »), ou « premier » ; à redonner seul quand on change d’écran')
     a.add_argument('--couche', action='store_true', help='avec --page : le téléphone est couché')
     a.add_argument('--chantier', metavar='TITRE', help='tout en un : ce titre, et tout ce qui change dans le dépôt se voit')
+    a.add_argument('--tache', metavar='NOM', help='avec --chantier : une tâche de ce travail, en même temps que d’autres : son panneau à elle, qui ne suit que ses fichiers (--suivre, --page ou --modele)')
     a.add_argument('--nouveau', action='store_true', help='avec --chantier : c’est vraiment un nouveau travail, il lui faut son panneau (sinon reprendre le titre d’un panneau existant)')
     a.add_argument('--ranger', metavar='TITRE', help='sortir ce chantier de l’écran du centre de contrôle, sans rien effacer')
     a.add_argument('--ou', choices=['atelier', 'centre'], help='d’où vient le chantier (sinon deviné : un modèle 3D ou un fichier de dessin/ est à l’Atelier) ; le centre de contrôle montre tout')
@@ -574,6 +593,9 @@ if __name__ == '__main__':
     if a.ranger:
         sys.exit(print('Direct : %d chantier(s) rangé(s).' % Firestore().ranger(a.ranger)))
     if a.chantier:
+        parent = a.chantier
+        if a.tache:
+            a.chantier = parent + ' · ' + a.tache.strip()
         depot, b = sac_du_chantier(a.chantier)
         a.titre, a.blend = a.chantier, a.blend or b
         if not a.nouveau and not a.dossier and not os.path.exists(a.blend + '.direct/chantier.json'):
@@ -582,11 +604,19 @@ if __name__ == '__main__':
                 T = sorted({f.get('titre', '') for f in Firestore().panneaux()})
             except (OSError, ValueError):
                 T = []
-            if T and meme(a.chantier) not in map(meme, T):
+            if T and not {meme(a.chantier), meme(parent)} & set(map(meme, T)):
                 sys.exit('Direct : aucun panneau ne s’appelle « %s ». Un même travail garde son panneau : reprends un de ces titres (%s), ou ajoute --nouveau si c’est vraiment un nouveau travail. Rien n’est branché.' % (a.chantier, ' ; '.join('« %s »' % t for t in T)))
         # la suite d'un chantier déjà branché (une note, la fin) ne le rebranche pas
         s = lire_json(a.blend + '.direct/suivi.json', {})
-        if not s or a.page or a.suivre or (s.get('fini') and not (a.fin or a.en_ligne)):
+        if a.tache:
+            # une tâche ne montre que ce qui est à elle ; le panneau du grand travail garde le reste (direct_guetteur.py, taches.json)
+            if a.page and not (a.suivre or s.get('chemins')) and not os.path.isfile(a.page):
+                sys.exit('Direct : pour une tâche, dis aussi quels fichiers sont à elle : --suivre <fichiers ou dossiers>.')
+            if a.page or (s.get('fini') and not (a.fin or a.en_ligne)):
+                a.suivre = a.suivre or s.get('chemins') or [a.page]
+            if a.suivre or a.modele:
+                confier(sac_du_chantier(parent)[1] + '.direct', a.chantier, a.suivre or [a.modele])
+        elif not s or a.page or a.suivre or (s.get('fini') and not (a.fin or a.en_ligne)):
             a.suivre = a.suivre or [depot]
     if a.ecran:
         # toucher chaque bouton, dès qu'il est là (4 s au plus)
