@@ -9,7 +9,9 @@ const auHasard = g => () => ((g = (g * 16807 + 11) % 2147483647) % 1e6) / 1e6;
 const grainDe = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 99991, 7);
 // chaque chantier garde sa couleur (d'après son titre), jamais deux fois la même à l'écran
 const TEINTES = new Map();
-function couleurDe(titre) {
+function couleurDe(entier) {
+  // une tâche porte la couleur de son chantier
+  const titre = projetDe(entier) || entier;
   if (titre === MOI) return '#dbe6ff';
   if (!TEINTES.has(titre)) {
     let i = grainDe(titre) % COULEURS.length;
@@ -34,7 +36,9 @@ function grappe(s, titre) {
   g.P.push(pointCerveau({ dx: 0, dy: 0, dz: 0, t: titre === MOI ? 0.01 : 1.4, c: rvb(couleurDe(titre)), place: 0, g, centre: titre === MOI }, g.h));
   g.F.push(filCerveau(LUM.noyaux[0], g.P[0], 0.3));
   // quelques fils entre les cœurs des grappes
-  for (const o of LUM.groupes.values()) g.F.push(filCerveau(o.P[0], g.P[0], 0.1));
+  // les tâches d'un même chantier sont reliées pour de vrai, d'un fil bien visible
+  const famille = t => projetDe(t) || t;
+  for (const o of LUM.groupes.values()) g.F.push(filCerveau(o.P[0], g.P[0], famille(o.titre) === famille(titre) ? 0.75 : 0.1));
   return g;
 }
 // une information de plus : sa bulle naît du cœur de la grappe ; au-delà de vingt-deux, la plus ancienne s'en va.

@@ -65,7 +65,7 @@ function sourceChantier() {
     const base = new URL(r.slice(8).replace(/\/*$/, '/'), location.href);
     if (base.origin !== location.origin) return null;
     const lire = async f => {
-      const x = await fetch(base + f + '?t=' + Date.now(), { cache: 'no-store' });
+      const x = await chercher(base + f + '?t=' + Date.now(), { cache: 'no-store' });
       if (x.status === 404) return null;
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return x.json();
@@ -84,14 +84,14 @@ function sourceChantier() {
     champs = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, val(v)]));
   return {
     fiche: async () => {
-      const x = await fetch(doc, { cache: 'no-store' });
+      const x = await chercher(doc, { cache: 'no-store' });
       if (x.status === 404) return null;
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return champs(await x.json());
     },
     // la mémoire du projet (5-suivi.js), un seul document
     memoire: async () => {
-      const x = await fetch(doc + '/memoire/tout', { cache: 'no-store' });
+      const x = await chercher(doc + '/memoire/tout', { cache: 'no-store' });
       return x.ok ? champs(await x.json()) : null;
     },
     // les fiches de tous les chantiers (direct4) : celles qui ont bougé depuis
@@ -102,7 +102,7 @@ function sourceChantier() {
         limit: 40
       };
       if (depuis) q.where = { fieldFilter: { field: { fieldPath: 'heure' }, op: 'GREATER_THAN', value: { stringValue: depuis } } };
-      const x = await fetch(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
+      const x = await chercher(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return (await x.json()).filter(r => r.document).map(r => champs(r.document));
     },
@@ -113,11 +113,21 @@ function sourceChantier() {
         orderBy: [{ field: { fieldPath: 'n' } }],
         limit: 20
       };
-      const x = await fetch(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
+      const x = await chercher(doc + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) });
       if (!x.ok) throw new Error('HTTP ' + x.status);
       return (await x.json()).filter(r => r.document).map(r => champs(r.document));
     }
   };
+}
+// une lecture qui ne répond pas est coupée (12 s ; 40 s pour les gros envois) et refaite : une coupure de réseau ne fige jamais le Direct
+function chercher(url, o) {
+  const c = new AbortController(),
+    t = setTimeout(() => c.abort(), o.method ? 40000 : 12000);
+  return fetch(url, { ...o, signal: c.signal }).then(async r => {
+    const texte = await r.text();
+    clearTimeout(t);
+    return { ok: r.ok, status: r.status, json: async () => JSON.parse(texte), text: async () => texte };
+  });
 }
 // une boucle simple : trois fois plus vite que Uint8Array.from sur un film
 function octetsB64(b) {
@@ -130,16 +140,40 @@ async function ouvrirLot(d) {
   const f = new Blob([octetsB64(d)]).stream().pipeThrough(new DecompressionStream('gzip'));
   return JSON.parse(await new Response(f).text());
 }
+// la connexion se surveille toute seule (28/12, « que ça n'arrive jamais ») : aucune demande ne reste sans réponse, et un raté se retente vite,
+// puis toutes les 10 secondes au plus. Au bout de 3 secondes sans succès, le triangle jaune ; il part dès que ça remarche.
+const PANNE = { rates: 0, depuis: 0, attente: 0 };
+function connexion(ok) {
+  if (ok) return void Object.assign(PANNE, { rates: 0, depuis: 0, attente: 0 });
+  PANNE.depuis = PANNE.depuis || Date.now();
+  PANNE.attente = Date.now() + Math.min(10000, 1000 * 2 ** PANNE.rates++);
+}
+const enPanne = f => (PANNE.depuis > 0 && Date.now() - PANNE.depuis > 3000) || (!!f && (!!f.trou || (!!f.panne && !['fini', 'enligne'].includes(f.etat) && Date.now() - Date.parse(f.heure) < 12e5)));
+// le réseau ou l'appli revient : tout de suite
+for (const [o, n] of [[window, 'online'], [document, 'visibilitychange']])
+  o.addEventListener(n, () => {
+    PANNE.attente = 0;
+    if (document.visibilityState === 'visible') verifierChantier();
+  });
+// un lot manque : attendu dix secondes (triangle au bout de trois), puis sauté ; un trou n'arrête jamais le direct
+function trouDuDirect(e, n) {
+  const t = Date.now();
+  if (e.trouA !== e.lu) Object.assign(e, { trouA: e.lu, trouT: t });
+  if (t - e.trouT > 10000) e.lu = n;
+  return t - e.trouT > 3000 && t - e.trouT <= 10000;
+}
 async function verifierChantier() {
-  if (!DI.on || CH.occupe || document.visibilityState !== 'visible') return;
+  if (!DI.on || CH.occupe || Date.now() < PANNE.attente || document.visibilityState !== 'visible') return;
   if (!CH.src) CH.src = sourceChantier();
   if (!CH.src) return proposerRelier();
   CH.occupe = true;
   try {
     await lireChantiers();
     CH.lue = true;
+    connexion(true);
   } catch (e) {
     CH.reseau = 'horsligne';
+    connexion(false);
   } finally {
     CH.occupe = false;
     majDirect();
@@ -750,7 +784,7 @@ function bullesChantier() {
         return n === 'note' ? { x: E.d - w - 10, y: E.h + 10, w, h: 62 } : { x: E.d - w - 10, y: E.o - 128, w, h: 118 };
       }
       const w = E.d - E.g - 20;
-      return n === 'note' ? { x: E.g + 10, y: E.o - 91, w, h: 83 } : { x: E.g + 10, y: E.h + 66, w, h: 134 };
+      return n === 'note' ? { x: E.g + 10, y: E.o - 91, w, h: 83 } : { x: E.g + 10, y: E.h + 104, w, h: 134 };
     },
     borne = (x, a, b) => Math.round(Math.max(a, Math.min(b, x))),
     placer = () => {
@@ -914,15 +948,17 @@ function majChantier() {
   const N = CH.G.length,
     k = CH.kVu,
     g = CH.G[k - 1],
-    hors = CH.reseau === 'horsligne',
+    panne = enPanne(f),
+    hors = CH.reseau === 'horsligne' || panne,
     vieux = ficheVieille(f),
     et = hors ? 'horsligne' : (FINIS.includes(f.etat) || vieux) && !(k < N && CH.mode === 'direct') ? 'fini' : 'encours';
   p.dataset.etat = et;
+  p.toggleAttribute('data-panne', panne);
   const valide = et === 'fini' && f.etat === 'enligne';
   p.toggleAttribute('data-valide', valide);
   $('#diouvrir').hidden = !valide || !pageDe(f);
   p.classList.toggle('sansmodele', !k);
-  $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? (valide ? 'Validé' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
+  $('#dietat').lastChild.textContent = hors ? (panne ? 'Réparation en cours' : 'Reconnexion') : et === 'fini' ? (valide ? 'Validé' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
   $('#dinom').textContent = f.titre || 'Direct';
   // tout ce qui est fait est montré, et la suite s'écrit : on dit que ça réfléchit, à quoi, et depuis quand
   const pense = f.etat === 'pense' && et === 'encours' && k === N && CH.mode === 'direct' && !(CH.cours && performance.now() < CH.cours.fin);

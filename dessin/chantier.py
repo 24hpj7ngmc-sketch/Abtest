@@ -3,6 +3,9 @@
 #   python3 dessin/chantier.py "Ville de Hennebont" "Commencé : j'allège la ville, puis je l'agrandis."
 #   python3 dessin/chantier.py "Ville de Hennebont" "Je lis comment les maisons sont dessinées."
 # Le panneau et la phrase partent tout de suite, sans photo ni code. Si ce travail a déjà montré un écran, il revient seul juste après.
+# Plusieurs choses en même temps (28/12) : une tâche, un panneau à elle, qui ne suit que ses fichiers ; ils se regardent ensemble (« Diviser » au centre).
+#   python3 dessin/chantier.py "Premier jour sur Mars" "Je sculpte le crabe." --tache "Les monstres" --suivre jeux/mars/monstres --page jeux/mars/monstres.html --ecran premier
+#   python3 dessin/chantier.py "Premier jour sur Mars" "Les huit monstres sont faits." --tache "Les monstres" --fin
 # Le reste se passe à direct_blender.py : --nouveau, --ou atelier, --en-ligne… ; changer d'écran : direct_blender.py --chantier … --page … --ecran …
 import os, subprocess, sys
 
@@ -25,16 +28,23 @@ if __name__ == '__main__':
     if len(sys.argv) < 3 or sys.argv[1].startswith('--'):
         sys.exit('Direct : python3 dessin/chantier.py "Titre du grand travail" "ce que je fais, en une phrase simple"')
     titre, phrase, reste = sys.argv[1], sys.argv[2], sys.argv[3:]
-    depot, blend = sac_du_chantier(titre)
+    # une tâche : son nom s'ajoute au titre, et son panneau a sa mémoire à lui
+    entier, tache = titre, []
+    if '--tache' in reste[:-1]:
+        i = reste.index('--tache')
+        tache = reste[i:i + 2]
+        del reste[i:i + 2]
+        entier = titre + ' · ' + tache[1].strip()
+    depot, blend = sac_du_chantier(entier)
     os.chdir(depot)
     suivi = lire_json(blend + '.direct/suivi.json', {})
     eteint = (not suivi or suivi.get('fini')) and not {'--en-ligne', '--fin', '--page', '--dossier'} & set(reste)
-    ecran = ecran_retenu(titre, suivi) if eteint else {}
-    lance = lambda *o: subprocess.run([sys.executable, os.path.join(ICI, 'direct_blender.py'), '--chantier', titre, *o]).returncode
+    ecran = ecran_retenu(entier, suivi) if eteint else {}
+    lance = lambda *o: subprocess.run([sys.executable, os.path.join(ICI, 'direct_blender.py'), '--chantier', titre, *tache, *o]).returncode
     if lance('--note', phrase, *reste):
         sys.exit(1)
-    print('Direct : le panneau « %s » est allumé.' % titre if eteint else 'Direct : étape affichée.', flush=True)
+    print('Direct : le panneau « %s » est allumé.' % entier if eteint else 'Direct : étape affichée.', flush=True)
     if ecran and lance('--page', ecran['page'], '--avant', ecran.get('avant') or '', *(['--couche'] if ecran.get('couche') else [])):
         print('Direct : l’écran d’avant n’a pas pu être photographié, donne le tien (--page … --ecran …).')
-    elif eteint and not ecran:
+    elif eteint and not ecran and not tache:
         print('Direct : dès que tu sais quel écran tu travailles : direct_blender.py --chantier "%s" --page … --ecran "#bouton".' % titre)

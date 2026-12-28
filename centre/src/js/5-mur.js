@@ -16,7 +16,7 @@ const CC = {
   cle: 'centre.direct.ordre',
   max: 6
 };
-const CLES_CH = ['fiche', 'lu', 'G', 'P', 'vivant', 'blocs', 'anim', 'k', 'kVu', 'mode', 'auto', 'sol', 'boite', 'neuf', 'cours', 'gVu', 'tImg', 'parts', 'scenes', 'scene', 'joue', 'ecrit', 'racine', 'tris', 'cadre', 'suit', 'ox', 'oy', 'libre', 'tPrec'];
+const CLES_CH = ['fiche', 'lu', 'G', 'P', 'vivant', 'blocs', 'anim', 'k', 'kVu', 'mode', 'auto', 'sol', 'boite', 'neuf', 'cours', 'gVu', 'tImg', 'parts', 'scenes', 'scene', 'joue', 'ecrit', 'trouA', 'trouT', 'racine', 'tris', 'cadre', 'suit', 'ox', 'oy', 'libre', 'tPrec'];
 const FINIS = ['fini', 'enligne'];
 function chantierNeuf(f) {
   return {
@@ -73,6 +73,8 @@ function garderFiche(f) {
   e.fiche = f;
   if (CC.ici === f.session) CH.fiche = f;
 }
+// « Premier jour sur Mars · Les monstres » : une tâche, et le chantier auquel elle est reliée
+const projetDe = t => (/^(.+?) · ./.exec(t || '') || [])[1] || '';
 function ordreGarde() {
   try {
     return JSON.parse(localStorage.getItem(CC.cle)) || [];
@@ -100,15 +102,23 @@ const chantiersFinis = () => listeChantiers().every(s => FINIS.includes(champCha
 // ---------------------------------------------------------------- relire
 async function lireChantiers() {
   const f = await CH.src.fiche();
+  let manque = false;
   CH.reseau = 'ok';
   if (!f || !f.session) return;
   const sig = [f.session, f.heure, f.n, f.etat].join();
-  if (sig !== CC.derniere) {
+  // une fois par minute, toutes les fiches récentes sont revues, même si rien ne semble avoir bougé : une nouvelle manquée se rattrape
+  const revue = Date.now() - (CC.revue || 0) > 60000;
+  if (sig !== CC.derniere || revue) {
     // quelque chose a bougé : les fiches des autres, seulement celles qui ont changé (une minute de marge entre les horloges)
-    const L = CH.src.fiches ? await CH.src.fiches(CC.depuis).catch(() => []) : [];
+    const L = CH.src.fiches ? await CH.src.fiches(revue && CC.depuis ? new Date(Date.parse(CC.depuis) - 540000).toISOString() : CC.depuis).catch(() => null) : [];
     for (const x of [...(Array.isArray(L) ? L : []), f]) garderFiche(x);
-    CC.derniere = sig;
-    CC.depuis = new Date(Date.parse(f.heure) - 60000).toISOString();
+    // les autres n'ont pas pu être lues : elles se redemandent au tour suivant
+    manque = !L;
+    if (L) {
+      CC.derniere = sig;
+      CC.revue = Date.now();
+      CC.depuis = new Date(Date.parse(f.heure) - 60000).toISOString();
+    }
     if (!CC.ici) entrerChantier(f.session);
     if (!CH.on) basculerChantier();
   }
@@ -116,6 +126,7 @@ async function lireChantiers() {
   if (!CH.on) return;
   // celui qu'on regarde d'abord ; sur le mur, tous
   await Promise.all((CC.on ? listeChantiers() : [CC.ici]).map(lireLots));
+  if (manque) throw new Error('fiches');
 }
 async function lireLots(s) {
   const e = CC.tous.get(s);
@@ -126,11 +137,18 @@ async function lireLots(s) {
     // les lots se suivent : un trou (un lot pas encore lisible) attend la relecture suivante
     for (const l of L) {
       if (l.n !== lu + T.length + 1) break;
-      T.push(await ouvrirLot(l.d));
+      T.push(await ouvrirLot(l.d).catch(() => []));
     }
+    dansChantier(s, () => (CH.fiche.trou = !T.length && trouDuDirect(CH, L.length ? L[0].n - 1 : CH.fiche.n)));
     if (!T.length) break;
     dansChantier(s, () => {
-      for (const G of T) for (const g of G) ajouterGroupe(g);
+      for (const G of T)
+        for (const g of G) {
+          // une pièce abîmée se passe : le reste continue
+          try {
+            ajouterGroupe(g);
+          } catch (_) {}
+        }
       CH.lu = lu + T.length;
     });
   }
@@ -173,6 +191,26 @@ function disposerCentre() {
   lireMemoire();
   remplirFeuille();
   if (mur) majMur(listePack());
+  else majAutres();
+}
+// dans un direct ouvert en grand, les autres qui tournent, et Synapse : un toucher passe de l'un à l'autre (28/12, « switch d'un chantier à l'autre »)
+function majAutres() {
+  const n = $('#dicautres'),
+    m = sessionMoi(),
+    L = [...listeChantiers().filter(enDirect), ...(m ? [m] : [])].filter(s => s !== CC.seul),
+    nom = s => champChantier(s, 'fiche').titre || 'Chantier',
+    cle = L.map(s => s + nom(s)).join();
+  if (n._cle !== cle) {
+    n._cle = cle;
+    n.replaceChildren(...L.map(s => {
+      const t = nom(s),
+        b = btnAcc('', () => ouvrirDemande(s) || allerChantier(s), cree('i'), cree('span', '', projetDe(t) ? t.slice(projetDe(t).length + 3) : t));
+      b.setAttribute('aria-label', 'Passer à ' + t);
+      b.style.setProperty('--c', couleurDe(t));
+      return b;
+    }));
+  }
+  [...n.children].forEach((b, i) => b.classList.toggle('panne', enPanne(champChantier(L[i], 'fiche'))));
 }
 // d'une carte au plein cadre, et retour : le navigateur fond l'une dans l'autre (sans lui, on y est tout de suite)
 function allerChantier(s) {
@@ -198,7 +236,10 @@ function construireCentre() {
   h.append(cree('b', '', 'Centre de contrôle'), cree('span', '', ''));
   m.append(construireSphere(h), l, construirePacks(), construireSuivi(), construireSynapse());
   pincerPartout(m);
-  $('#direct').append(m, tout);
+  const autres = cree('nav', 'dicautres');
+  autres.id = 'dicautres';
+  autres.setAttribute('aria-label', 'Les autres directs');
+  $('#direct').append(m, tout, autres);
   CC.vues = new IntersectionObserver(L => L.forEach(x => {
     const e = [...CC.tous.values()].find(e => e.tuile && e.tuile.el === x.target);
     if (!e) return;
@@ -284,8 +325,13 @@ function majTuile(s) {
     mettre = (n, x) => n.textContent !== x && (n.textContent = x);
   t.el.style.setProperty('--c', couleurDe(f.titre || 'Chantier'));
   t.el.dataset.etat = CH.reseau === 'horsligne' ? 'pause' : et;
-  mettre(t.n.children[0], CH.reseau === 'horsligne' ? 'Hors ligne' : et === 'encours' ? rythmeChantier(s) : et === 'enligne' ? valideLe(f) : ETATS_CC[et]);
-  mettre(t.n.children[1], f.titre || 'Chantier');
+  const panne = enPanne(f);
+  t.el.toggleAttribute('data-panne', panne);
+  mettre(t.n.children[0], panne ? 'Réparation en cours' : CH.reseau === 'horsligne' ? 'Reconnexion' : et === 'encours' ? rythmeChantier(s) : et === 'enligne' ? valideLe(f) : ETATS_CC[et]);
+  // une tâche d'un chantier (chantier.py --tache) : son nom en gras, le chantier au-dessus
+  const projet = projetDe(f.titre);
+  mettre(t.n.children[1], projet ? f.titre.slice(projet.length + 3) : f.titre || 'Chantier');
+  if (projet) t.n.children[1].dataset.projet = projet;
   mettre(t.n.children[2], et === 'attend' ? f.pense : (et === 'encours' && f.pense) || (note && note.no) || (g && g.ph) || (CH.G.length || FINIS.includes(et) ? '' : 'Le travail commence…'));
   const tr = travailDe(f);
   mettre(t.n.children[3], dureeTravail(tr));
@@ -378,13 +424,25 @@ function glisserCarteChantier(b, el) {
 }
 // d'office : à gauche, à droite, à gauche… ; de chaque côté, les panneaux se partagent la hauteur
 function placerPanneaux() {
-  const L = [...$('#dicc').children];
-  L.forEach((el, i) => {
-    const n = Math.ceil((L.length - (i % 2)) / 2),
+  const L = [...$('#dicc').children],
+    moitie = Math.ceil(L.length / 2),
+    C = [[], []],
+    ou = {};
+  // les cartes d'un même chantier se suivent, du même côté tant qu'il y a la place (28/12, « au final, tout est lié »)
+  for (const el of L) {
+    const t = champChantier(sessionDe(el), 'fiche').titre || '',
+      p = projetDe(t) || t,
+      c = p in ou && C[ou[p]].length < moitie ? ou[p] : +(C[0].length > C[1].length);
+    ou[p] = c;
+    C[c].push(el);
+  }
+  L.forEach(el => {
+    const i = +C[1].includes(el),
+      n = C[i].length,
       h = 6 / n,
-      k = i >> 1;
-    el.style.gridArea = `${1 + k * h} / ${i % 2 ? 3 : 1} / span ${h}`;
-    el.dataset.cote = i % 2 ? 'd' : 'g';
+      k = C[i].indexOf(el);
+    el.style.gridArea = `${1 + k * h} / ${i ? 3 : 1} / span ${h}`;
+    el.dataset.cote = i ? 'd' : 'g';
     poserTaille(el, n);
     poserLibre(el);
   });

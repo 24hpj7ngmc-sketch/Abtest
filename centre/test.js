@@ -29,7 +29,9 @@ async function essai(nav, url, appareil) {
     const s = { speak: u => (DITS.push(u.text), u.onstart && u.onstart(), setTimeout(() => u.onend && u.onend(), 200)), cancel() {}, getVoices: () => [], pending: false };
     Object.defineProperty(window, 'speechSynthesis', { value: s });
   });
+  let coupe = false;
   await c.route('**/essai/**', r => {
+    if (coupe) return setTimeout(() => r.abort().catch(() => {}), 9000);
     const u = r.request().url().split('?')[0].split('/essai/')[1],
       m = /^(\w+)\/(\d+)\.json$/.exec(u),
       j = u === 'memoire.json' ? { heure: ici(), d: JSON.stringify([{ titre: 'Historique', etat: 'fini', faits: ['Le toit est peint', 'La porte est posée', 'Le jardin est semé', 'Le puits est creusé'].map((t, i) => ({ t, c: i ? 'Chantier a' : 'Projet rangé', h: new Date(Date.now() - i * 864e5).toISOString() })) }, { titre: 'Fiche de A', chantier: 'Chantier a', etat: 'fini', ou: 'La porte est peinte.', suite: 'Peindre le toit.', refuse: ['Le vert.'], maj: ici() }, { titre: 'Projet rangé', etat: 'attend', ou: 'Prêt.', maj: ici() }]) } : u === 'fiche.json' ? [...F].sort((a, b) => (a.heure < b.heure ? 1 : -1))[0] : u === 'fiches.json' ? F.map(f => f.session) : /^fiches\//.test(u) ? F.find(f => u === 'fiches/' + f.session + '.json') : m && L[m[1]][m[2] - 1];
@@ -194,7 +196,7 @@ async function essai(nav, url, appareil) {
   await p.locator('#dictout').tap();
   await p.waitForTimeout(700);
   // à côté de lui, tout en bas : le vide ne fait rien ; ni voix, ni micro, ni invitation à toucher
-  await p.touchscreen.tap(vw.width / 2, vw.height - 26);
+  await p.touchscreen.tap(l ? vw.width - 60 : vw.width / 2, vw.height - 26);
   await p.waitForTimeout(300);
   dit('le vide ne fait rien, plus de voix ni de micro', await p.evaluate(() => document.querySelector('#direct').classList.contains('centre') && !DITS.length && !document.querySelector('#dit, .synoreille') && !/m’entendre/.test(document.body.innerText)));
   // ouvrir en grand, revenir
@@ -252,6 +254,31 @@ async function essai(nav, url, appareil) {
   F.push({ session: 'd', titre: 'Tout nouveau', qui: 'Claude', etat: 'encours', pense: '', n: 0, heure: ici() });
   L.d = [];
   await attend('un nouveau chantier apparaît tout seul', () => document.querySelectorAll('.diccarte').length === 4 && /Tout nouveau/.test([...document.querySelectorAll('.diccarte')].map(e => e.textContent).join()));
+  // une tâche d'un chantier : sa carte et sa bulle, à la couleur du chantier ; en panne, le petit triangle jaune, qui part tout seul
+  F[4].titre = 'Chantier a · Les monstres';
+  F[4].panne = 1;
+  F[4].heure = ici();
+  await attend('une tâche : sa carte, reliée à son chantier (nom et couleur)', () => ((T = [...document.querySelectorAll('.diccarte')], t = T.find(e => e.querySelector('.diccn b').textContent === 'Les monstres'), a = T.find(e => e.querySelector('.diccn b').textContent === 'Chantier a')) => t && a && t.querySelector('.diccn b').dataset.projet === 'Chantier a' && t.style.getPropertyValue('--c') === a.style.getPropertyValue('--c'))());
+  await attend('une panne : le triangle jaune sur sa carte seulement', () => ((T = [...document.querySelectorAll('[data-panne] .diccetat')]) => T.length === 1 && T[0].textContent === 'Réparation en cours')());
+  F[4].titre = 'Tout nouveau';
+  F[4].panne = 0;
+  F[4].heure = ici();
+  await attend('réparée : le triangle s’en va', () => !document.querySelector('[data-panne]'));
+  // d'un direct ouvert, passer à un autre d'un toucher
+  await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('.diccouvrir').tap();
+  await p.waitForTimeout(500);
+  await p.locator('#dicautres button', { hasText: 'Tout nouveau' }).tap();
+  await attend('d’un direct ouvert, un toucher passe à un autre', () => document.querySelector('#dinom').textContent === 'Tout nouveau' && !document.querySelector('#direct').matches('.centre') && ![...document.querySelectorAll('#dicautres button')].some(b => /Tout nouveau/.test(b.textContent)) && [...document.querySelectorAll('#dicautres button')].some(b => /Synapse/.test(b.textContent)));
+  await p.locator('#dictout').tap();
+  await p.waitForTimeout(700);
+  // la base ne répond plus du tout : le triangle, puis tout reprend seul
+  coupe = true;
+  await attend('coupure : le triangle, même quand rien ne répond', () => document.querySelectorAll('.diccarte[data-panne]').length === document.querySelectorAll('.diccarte').length, null, 15000);
+  coupe = false;
+  F[4].pense = 'Je suis revenu.';
+  F[4].heure = ici();
+  await attend('le réseau revient : elle reprend seule, sans triangle', () => !document.querySelector('[data-panne]') && /Je suis revenu/.test(document.body.textContent), null, 12000);
+  F[4].pense = '';
   // une question avec sa vidéo et ses choix : elle s'ouvre seule, une fois ; répondue, elle s'en va
   L.d.push(lot(1, [0, 1].map(i => ({ t: ici(), o: [{ o: 'vm', id: 'z', i, d: 'AAAA' }] }))), lot(2, [{ t: ici(), o: [{ o: 'img', src: GIF('A') }, { o: 'dem', id: 'z', n: 2, q: 'A ou B ?', choix: [{ titre: 'A · Un', texte: 'Le premier.' }, { titre: 'B · Deux', texte: 'Le second.' }], conseil: 2 }] }]));
   Object.assign(F[4], { etat: 'attend', pense: 'A ou B ?', n: 2, heure: ici() });
