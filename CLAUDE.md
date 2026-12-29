@@ -10,6 +10,7 @@ Jeu mobile en 3D (une seule page HTML, servie par GitHub Pages) : un lobby « î
 - `jeux/dt/` : Dernier Toit. `jeux/ile/` : L'Île des Cinq (chacun avec ses règles, ses modèles `gfx/models/` et ses tests).
 - `jeux/mars/` : Premier jour sur Mars, voir son `LISEZMOI.md`.
 - `livraison/` : appli à part du jeu (GPS pour livreurs, simulation), voir son `LISEZMOI.md`.
+- `ef-test/` : démo d'un site de boutique avec film 3D, projet à part, voir son `LISEZMOI.md`.
 - `centre/` : « Centre de contrôle », appli à part qui montre tous les chantiers en direct autour d'une sphère, voir son `LISEZMOI.md`.
 - `dessin/` : la visionneuse 3D des modèles (en ligne : `/dessin/`), le journal et les images de l'ami dessinateur.
 
