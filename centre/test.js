@@ -1,4 +1,4 @@
-// Les tests de l'appli « Centre de contrôle » : timeout 60 node centre/test.js (des chantiers d'essai, sans réseau, couché et debout ensemble).
+// Les tests de l'appli « Centre de contrôle » : timeout 115 node centre/test.js (des chantiers d'essai, sans réseau, couché et debout ensemble).
 const http = require('http'),
   fs = require('fs'),
   path = require('path'),
@@ -12,7 +12,7 @@ const t0 = Date.now(),
   lot = (n, G) => ({ n, d: zlib.gzipSync(JSON.stringify(G)).toString('base64') }),
   ici = () => new Date().toISOString(),
   GIF = c => 'data:image/gif;base64,R0lGODlhAQABAIAA' + c + 'AAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-async function essai(nav, url, appareil) {
+async function essai(nav, url, appareil, onglets) {
   const dit = (n, v, d) => (v ? ok++ : (rates++, console.log('RATÉ ' + appareil + ' : ' + n, d === undefined ? '' : JSON.stringify(d)))),
     c = await nav.newContext({ ...devices[appareil], deviceScaleFactor: 1 }),
     p = await c.newPage(),
@@ -42,6 +42,12 @@ async function essai(nav, url, appareil) {
   await p.goto('about:blank');
   await p.goto(url + '#direct=dossier:/essai', { waitUntil: 'commit' });
   await attend('trois chantiers, un panneau chacun', () => document.querySelectorAll('.diccarte').length === 3);
+  // les onglets, dans une fenêtre à part, en même temps que le reste
+  if (onglets) {
+    await lesOnglets(p, { dit, attend, F, L, l: appareil.includes('landscape'), vw: p.viewportSize() });
+    dit('aucune erreur dans les onglets', !erreurs.length, erreurs);
+    return c.close();
+  }
   await p.waitForTimeout(700);
   const lieu = await p.evaluate(() => [...document.querySelectorAll('.diccarte')].map(e => ((r = e.getBoundingClientRect()) => [e.querySelector('.diccn b').textContent, r.left, r.right, r.top, r.bottom])()));
   const l = appareil.includes('landscape'),
@@ -136,12 +142,12 @@ async function essai(nav, url, appareil) {
   await p.mouse.up();
   const r1 = await pa.boundingBox();
   dit('le coin rétrécit le panneau, et c’est gardé', r1.width < r0.width - 3 && r1.height < r0.height - 20 && (await p.evaluate(() => Object.keys(JSON.parse(localStorage['centre.tailles'])).length === 1)), [r0, r1]);
-  // les packs : « Jeu » ne garde que ce qui vient de l'Atelier, « En direct » ramène tout le monde, un pack vide ne se montre pas
+  // les packs : « AB Test » ne garde que ce qui vient de l'Atelier, « En direct » ramène tout le monde, un pack vide ne se montre pas
   const pack = i => p.locator('#packs button').nth(i),
     titres = () => p.evaluate(() => [...document.querySelectorAll('.diccarte .diccn b')].map(b => b.textContent));
   dit('un bouton par pack rempli', (await pack(1).isVisible()) && !(await pack(2).isVisible()));
   await pack(1).tap();
-  dit('le pack Jeu : son seul chantier', (await titres()).join() === 'Chantier c', await titres());
+  dit('l’onglet AB Test : son seul chantier', (await titres()).join() === 'Chantier c', await titres());
   await p.waitForTimeout(700);
   await pack(0).tap();
   dit('« En direct » les ramène tous', (await titres()).length === 3, await titres());
@@ -362,6 +368,28 @@ async function essai(nav, url, appareil) {
   dit('aucune erreur', !erreurs.length, erreurs);
   await c.close();
 }
+async function lesOnglets(p, { dit, attend, F, L, l, vw }) {
+  const pack = i => p.locator('#packs button').nth(i),
+    titres = () => p.evaluate(() => [...document.querySelectorAll('.diccarte .diccn b')].map(b => b.textContent));
+  // les onglets portent le nom des projets (29/12) : chacun ne montre que les siens, la barre se glisse jusqu'au dernier, sa maquette se forme
+  for (const [i, t] of ['Appli CD Test', 'EF Test', 'Atelier des sites', 'Synapse, le cerveau général', 'Premier jour sur Mars'].entries()) {
+    L['o' + i] = [];
+    F.push({ session: 'o' + i, titre: t, ou: 'centre', qui: 'Claude', etat: 'pense', pense: '', n: 0, heure: ici() });
+  }
+  await attend('six onglets, au nom des projets', () => [...document.querySelectorAll('#packs button')].filter(b => !b.hidden).map(b => b.firstChild.textContent).join() === 'En direct,AB Test,CD Test,EF Test,Sites,Synapse', null, 14000);
+  for (const [i, t] of [[2, 'Appli CD Test'], [3, 'EF Test'], [4, 'Atelier des sites'], [5, 'Synapse,Synapse, le cerveau général']]) {
+    await pack(i).tap();
+    dit('onglet ' + i + ' : seulement les siens', (await titres()).sort().join() === t, await titres());
+    await p.waitForTimeout(process.env.PHOTOS ? 2600 : 500);
+    const b = await pack(i).boundingBox();
+    dit('onglet ' + i + ' : entier à l’écran', b.x >= 0 && b.x + b.width <= vw.width, b);
+    if (process.env.PHOTOS) await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + i + '.png') });
+  }
+  await pack(1).tap();
+  dit('l’onglet AB Test ne prend pas l’Atelier des sites', (await titres()).includes('Premier jour sur Mars') && !(await titres()).includes('Atelier des sites'), await titres());
+  await pack(0).tap();
+  if (process.env.PHOTOS) await p.waitForTimeout(1500), await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + '0.png') });
+}
 (async () => {
   const srv = http.createServer((q, r) => {
     const f = path.join(__dirname, '..', q.url.split(/[?#]/)[0].replace(/\/$/, '/index.html'));
@@ -371,7 +399,7 @@ async function essai(nav, url, appareil) {
   });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  await Promise.all(['iPhone 13 landscape', 'iPhone 13'].map(a => essai(nav, 'http://127.0.0.1:' + srv.address().port + '/centre/', a)));
+  await Promise.all(['iPhone 13 landscape', 'iPhone 13'].flatMap(a => [0, 1].map(o => essai(nav, 'http://127.0.0.1:' + srv.address().port + '/centre/', a, o))));
   await nav.close();
   srv.close();
   console.log('Centre : ' + ok + ' OK, ' + rates + ' ratés, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');

@@ -1,16 +1,20 @@
 // Les packs (27/12) : « En direct » est l'écran principal, ce qui tourne en ce moment ; un pack ne montre que ses chantiers, avec sa couleur, et sa maquette de points à la place du cerveau.
-// Un chantier va dans un pack d'après son titre, ou parce qu'il vient de l'Atelier ; les autres (ce centre) ne sont que dans « En direct ».
+// Un chantier va dans un pack d'après son titre, ou parce qu'il vient de l'Atelier ; un titre inconnu n'est que dans « En direct ».
+// 29/12, sa demande : les onglets restent en haut et portent le nom des projets. `titres` : le premier pack qui reconnaît le titre gagne, `sauf` l'écarte.
 const PACKS = [
   { cle: 'tout', nom: 'En direct', ac: '#e6eeff' },
-  { cle: 'jeu', nom: 'Jeu', ac: '#c58bff', titres: /\b(ile|iles|atelier|jeu|toit|lobby|hall|dragon|mars|horloge|studio|bibliotheque)\b/ },
-  { cle: 'livraison', nom: 'Livraison', ac: '#5eeaf5', titres: /\b(cd test|livraison|livreur|hennebont|ville)\b/ }
+  { cle: 'jeu', nom: 'AB Test', ac: '#c58bff', sauf: /\bsites\b/, titres: /\b(ile|iles|atelier|jeu|toit|lobby|hall|dragon|mars|horloge|studio|bibliotheque)\b/ },
+  { cle: 'livraison', nom: 'CD Test', ac: '#5eeaf5', titres: /\b(cd test|livraison|livreur|hennebont|ville)\b/ },
+  { cle: 'boutique', nom: 'EF Test', ac: '#ffb27a', titres: /\b(ef test|purple store|boutique)\b/ },
+  { cle: 'sites', nom: 'Sites', ac: '#86efac', titres: /\bsites?\b/ },
+  { cle: 'synapse', nom: 'Synapse', ac: '#93b4ff', titres: /\b(synapse|centre de controle)\b/ }
 ];
 CC.pack = 0;
 // le chantier « Centre de contrôle » est Claude lui-même : Synapse, au cœur du cerveau (6-synapse.js), sans panneau
 const MOI = 'Synapse';
 function packDe(f) {
   const t = String(f.titre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
-    i = PACKS.findIndex(p => p.titres && p.titres.test(t));
+    i = PACKS.findIndex(p => p.titres && p.titres.test(t) && !(p.sauf && p.sauf.test(t)));
   return i > 0 ? i : f.ou === 'atelier' ? 1 : 0;
 }
 // « En direct » (27/12, sa demande) : seulement ce qui tourne ou l'attend. Un chantier validé y montre sa coche dix minutes, puis n'est plus
@@ -53,6 +57,10 @@ function choisirPack(i) {
   recadrer();
   if (i === CC.pack || CC.prise) return;
   CC.pack = i;
+  // la barre se glisse du doigt : l'onglet choisi vient se placer en entier
+  const n = $('#packs'),
+    b = n.children[i];
+  n.scrollTo({ left: b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
   $('#dicmur').style.setProperty('--a-ac', PACKS[i].ac);
   majMur(listePack());
   changerForme();

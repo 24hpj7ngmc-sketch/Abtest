@@ -161,7 +161,18 @@ function boucleSphere(now) {
   LUM.vu = doux(LUM.vu, CC.pack ? 0 : 1);
   LUM.maq = calme ? +!!CC.pack : Math.max(0, Math.min(1, LUM.maq + (CC.pack ? dt : -dt) / 1.4));
   // d'une maquette à l'autre, les points volent ; depuis « En direct », c'est tout de suite la bonne
-  if (CC.pack) LUM.forme = LUM.maq < 0.05 || calme ? CC.pack - 1 : Math.max(0, Math.min(1, LUM.forme + (CC.pack === 2 ? dt : -dt) / 1.5));
+  if (CC.pack) {
+    const v = CC.pack - 1;
+    if (LUM.maq < 0.05 || calme) (LUM.de = LUM.vers = v), (LUM.forme = 1);
+    else if (v !== LUM.vers) {
+      // retour en plein vol : elle repart d'où elle est ; sinon, de la forme la plus proche
+      if (v === LUM.de) LUM.forme = 1 - LUM.forme;
+      else LUM.forme = 0;
+      LUM.de = LUM.vers;
+      LUM.vers = v;
+    }
+    LUM.forme = Math.min(1, LUM.forme + dt / 1.5);
+  }
   LUM.centre = { px: cen[0], py: cen[1], f: 1, a: 1 };
   VUE.base = [cen[0] / dpr, (h - cen[1]) / dpr];
   VUE.large = rx / dpr;
@@ -180,6 +191,8 @@ function boucleSphere(now) {
       vu: LUM.vu,
       ma: LUM.maq,
       k: LUM.forme,
+      de: LUM.de,
+      vers: LUM.vers,
       tour: SPH.t * 0.28 + SPH.a,
       R: R * gros,
       rx: rx * VUE.z,

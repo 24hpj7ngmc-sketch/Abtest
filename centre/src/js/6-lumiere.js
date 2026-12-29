@@ -2,7 +2,7 @@
 // panneau. Rien n'y est inventé : chaque bulle est une vraie information de ce chantier (un fichier lu ou écrit, une étape, une image), et un
 // faisceau ne part que quand Claude lit ou écrit vraiment un fichier. Il n'est que sur « En direct » ; un pack montre sa maquette (6-maquettes.js).
 // Le téléphone calcule la place d'une centaine de points, la carte graphique dessine tout en trois ou quatre fois.
-const LUM = { gl: null, groupes: new Map(), noyaux: [], fils: [], cometes: [], onde: 9, dpr: 0, lent: 0, intro: 0, coul: [0.8, 0.88, 1], bouge: 0, maq: 0, forme: 0, vu: 1 };
+const LUM = { gl: null, groupes: new Map(), noyaux: [], fils: [], cometes: [], onde: 9, dpr: 0, lent: 0, intro: 0, coul: [0.8, 0.88, 1], bouge: 0, maq: 0, forme: 1, de: 0, vers: 0, vu: 1 };
 const COULEURS = ['#5eeaf5', '#c58bff', '#7cf0b4', '#f77fd6', '#ffb84d', '#ff7a8f', '#fdf07a', '#86a8ff'];
 const rvb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const auHasard = g => () => ((g = (g * 16807 + 11) % 2147483647) % 1e6) / 1e6;
@@ -458,7 +458,8 @@ function dessinerLumiere(c, S, dt) {
     gl.uniform1f(maq.U.R, S.R * 1.12);
     for (const k of ['t', 'k', 'ma']) gl.uniform1f(maq.U[k], S[k]);
     gl.bindBuffer(gl.ARRAY_BUFFER, nuage);
-    [3, 3, 3, 3, 2].forEach((l, i) => (gl.enableVertexAttribArray(i), gl.vertexAttribPointer(i, l, gl.FLOAT, false, 56, i * 12)));
+    const T = N_FORME * 24;
+    [[3, S.de * T], [3, S.vers * T], [3, S.de * T + 12], [3, S.vers * T + 12], [2, FORMES.length * T]].forEach(([l, o], i) => (gl.enableVertexAttribArray(i), gl.vertexAttribPointer(i, l, gl.FLOAT, false, l === 3 ? 24 : 8, o)));
     gl.drawArrays(gl.POINTS, 0, N_FORME);
     for (let i = 2; i < 5; i++) gl.disableVertexAttribArray(i);
   }

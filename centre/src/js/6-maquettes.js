@@ -1,4 +1,4 @@
-// Les deux maquettes de points des packs, dans une boule de rayon 1 (27/12) : une liste de points [x, y, z, rouge, vert, bleu]. Elles sont
+// Les maquettes de points des packs, dans une boule de rayon 1 (27/12) : une liste de points [x, y, z, rouge, vert, bleu]. Elles sont
 // posées une fois dans la carte graphique, qui les fait tourner seule (6-lumiere.js) ; sans sphère autour, à sa demande.
 // une île qui flotte : l'herbe et sa colline, la roche dessous, la tour, les arbres, la cascade et quatre îlots
 function formeIle(n) {
@@ -102,15 +102,95 @@ function formeVille(n) {
   }
   return P;
 }
-const N_FORME = 6400;
-// chaque point garde deux places (l'île, la ville) : en changeant de pack, il va de l'une à l'autre
+// un point au hasard sur une boîte, ses arêtes plus nettes que ses faces
+function surBoite(h, x, y, z, l, t, p) {
+  const v = [h() * 2 - 1, h() * 2 - 1, h() * 2 - 1],
+    i = (h() * 3) | 0;
+  v[i] = Math.sign(v[i]);
+  if (h() < 0.45) v[(i + 1) % 3] = Math.sign(v[(i + 1) % 3]);
+  return [x + v[0] * l, y + v[1] * t, z + v[2] * p];
+}
+// une boutique : la façade, le store rayé, la vitrine et ses étagères garnies, la porte
+function formeBoutique(n) {
+  const h = auHasard(7),
+    P = [];
+  while (P.length < n) {
+    const u = h();
+    if (u < 0.3) P.push([...surBoite(h, 0, 0, -0.08, 0.68, 0.5, 0.34), 0.85, 0.5, 0.36]);
+    else if (u < 0.52) {
+      const k = (h() * 9) | 0,
+        v = h(),
+        x = -0.74 + ((k + h()) * 1.48) / 9;
+      P.push([x, 0.3 - v * 0.17 - (v > 0.94 ? h() * 0.05 : 0), 0.27 + v * 0.27, 1, k % 2 ? 0.95 : 0.5, k % 2 ? 0.88 : 0.3]);
+    } else if (u < 0.62) P.push([...surBoite(h, 0, 0.42, 0.3, 0.46, 0.065, 0.02), 1, 0.86, 0.55]);
+    else if (u < 0.84) {
+      const e = (h() * 3) | 0,
+        k = (h() * 6) | 0;
+      if (h() < 0.25) P.push([-0.58 + h() * 0.76, -0.38 + e * 0.17, 0.24, 1, 0.9, 0.7]);
+      else P.push([...surBoite(h, -0.52 + k * 0.128, -0.32 + e * 0.17, 0.24, 0.036, 0.05, 0.03), ...[[1, 0.72, 0.35], [0.6, 0.95, 0.6], [1, 0.55, 0.6]][(k + e) % 3]]);
+    } else if (u < 0.94) P.push([...surBoite(h, 0.44, -0.19, 0.27, 0.14, 0.31, 0.012), 1, 0.8, 0.5]);
+    else P.push([(h() * 2 - 1) * 0.8, -0.51, (h() * 2 - 1) * 0.62, 0.55, 0.36, 0.34]);
+  }
+  return P;
+}
+// trois pages de site l'une derrière l'autre : la barre du haut, la grande image, les lignes et les vignettes
+function formeSites(n) {
+  const h = auHasard(7),
+    P = [],
+    C = [[0.5, 1, 0.68], [0.45, 0.85, 1], [1, 0.8, 0.5]];
+  while (P.length < n) {
+    const k = (h() * 3) | 0,
+      c = C[k],
+      u = h(),
+      l = 0.42,
+      t = 0.56;
+    let x = h() * 2 - 1,
+      y = h() * 2 - 1,
+      b = 1;
+    if (u < 0.3) h() < 0.5 ? (x = Math.sign(x)) : (y = Math.sign(y));
+    else if (u < 0.4) y = 0.84;
+    else if (u < 0.45) (x = -0.86 + ((h() * 3) | 0) * 0.12 + h() * 0.03), (y = 0.91 + h() * 0.03);
+    else if (u < 0.68) (x *= 0.84), (y = 0.46 + y * 0.28), (b = 0.75);
+    else if (u < 0.82) (y = 0.02 - ((h() * 3) | 0) * 0.12), (x = -0.84 + h() * (y < -0.2 ? 0.9 : 1.6));
+    else (x = -0.58 + ((h() * 3) | 0) * 0.58 + x * 0.22), (y = -0.65 + y * 0.2), (b = 0.85);
+    P.push([x * l + (k - 1) * 0.36, y * t + (1 - k) * 0.1, (k - 1) * 0.4, c[0] * b, c[1] * b, c[2] * b]);
+  }
+  return P;
+}
+// un cerveau : deux moitiés plissées, le cervelet et le tronc
+function formeCerveau(n) {
+  const h = auHasard(7),
+    P = [];
+  while (P.length < n) {
+    const u = h(),
+      a = h() * 6.2832,
+      y = h() * 2 - 1,
+      r = Math.sqrt(1 - y * y);
+    let x = Math.cos(a) * r,
+      z = Math.sin(a) * r;
+    if (u < 0.84) {
+      const s = x < 0 ? -1 : 1,
+        pli = Math.sin(z * 11 + Math.sin(y * 7) * 2.2 + s) * Math.sin(y * 10 + Math.sin(z * 6) * 2);
+      // les creux restent sombres et vides : ce sont eux qui dessinent les plis
+      if (Math.abs(pli) < 0.2 && h() < 0.85) continue;
+      const g = 1 + 0.05 * Math.abs(pli),
+        c = Math.min(1, 0.45 + Math.abs(pli) * 0.75);
+      P.push([s * 0.035 + x * 0.5 * g, 0.1 + (y < 0 ? y * 0.36 : y * 0.5) * g, z * 0.7 * g, 0.6 * c, 0.74 * c, c]);
+    } else if (u < 0.94) P.push([x * 0.3, -0.27 + y * 0.15, -0.44 + z * 0.2, 0.75, 0.6, 1]);
+    else P.push([x * 0.07, -0.46 + y * 0.2, -0.2 + z * 0.07, 0.7, 0.85, 1]);
+  }
+  return P;
+}
+const N_FORME = 6400,
+  // dans l'ordre des packs, après « En direct »
+  FORMES = [formeIle, formeVille, formeBoutique, formeSites, formeCerveau];
+// les maquettes à la suite (place et couleur de chaque point), puis deux hasards par point : en changeant de pack, chaque point vole de l'une à l'autre
 function nuageMaquettes() {
   const h = auHasard(11),
-    I = formeIle(N_FORME),
-    V = formeVille(N_FORME),
-    D = [];
-  for (let i = 0; i < N_FORME; i++) D.push(...I[i].slice(0, 3), ...V[i].slice(0, 3), ...I[i].slice(3), ...V[i].slice(3), h(), h());
-  return new Float32Array(D);
+    D = new Float32Array(N_FORME * (FORMES.length * 6 + 2));
+  FORMES.forEach((f, i) => f(N_FORME).forEach((p, j) => D.set(p, (i * N_FORME + j) * 6)));
+  for (let i = N_FORME * FORMES.length * 6; i < D.length; i++) D[i] = h();
+  return D;
 }
 const MAQ_V = `precision highp float;attribute vec3 b,c,cb,cc;attribute vec2 s;uniform vec2 res,cen;uniform float R,t,k,ma,ra,re;varying vec4 co;
 void main(){float g=smoothstep(0.,1.,clamp(k*1.55-s.y*.55,0.,1.)),z=sin(g*3.1416),v=smoothstep(0.,1.,clamp(ma*1.5-s.y*.5,0.,1.));

@@ -284,8 +284,11 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct #sphere .diccht{z-index:1}
 #direct #sphere .diccht>b,#direct #sphere .diccht>span{display:inline;font-size:14px;letter-spacing:-.005em}
 #direct #sphere .diccht>span::before{content:"· ";margin-left:3px}
-#direct #packs{position:absolute;z-index:3;left:50%;top:max(10px,var(--sat));transform:translateX(-50%);display:flex;gap:3px;filter:drop-shadow(0 2px 8px #04070f)}
-#direct #packs button{position:relative;display:flex;align-items:center;gap:5px;height:44px;padding:0 11px;color:#cbd8ef;font-size:14px;font-weight:600;white-space:nowrap;transition:color .3s}
+#direct #packs{position:absolute;z-index:3;left:50%;top:max(10px,var(--sat));transform:translateX(-50%);display:flex;gap:3px;max-width:100%;box-sizing:border-box;padding:0 10px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x}
+#direct #packs::-webkit-scrollbar{display:none}
+/* couché, « En direct » a des panneaux jusqu'en haut : la barre reste entre eux et se glisse */
+@media (orientation:landscape) and (max-height:620px){#direct #packs:has(>:first-child[aria-pressed=true]){max-width:41vw}}
+#direct #packs button{position:relative;z-index:0;flex:none;display:flex;align-items:center;gap:5px;height:44px;padding:0 11px;color:#cbd8ef;font-size:14px;font-weight:600;white-space:nowrap;transition:color .3s}
 #direct #packs button::before{content:"";position:absolute;z-index:-1;inset:7px 0;border-radius:15px;background:rgba(8,14,27,.82);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 34%,transparent);transition:background .35s,box-shadow .35s}
 #direct #packs i{color:var(--c);font-style:normal;font-size:12.5px;font-variant-numeric:tabular-nums}
 #direct #packs [aria-pressed=true]{color:#04100b}
