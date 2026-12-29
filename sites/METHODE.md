@@ -38,3 +38,5 @@ Tirée d'EF Test (29/12). Les scripts sont dans `sites/fabrique/`, l'exemple viv
 - Dire « démo », sans paiement, avec `noindex`, tant que photos et textes viennent d'une vraie boutique.
 
 Les scripts gardent leurs chemins d'origine (`/tmp/film`) : à adapter en tête de fichier.
+
+**Page ouverte depuis une icône d'iPhone : pas de bande noire en bas** (confirmé sur son iPhone, 29/12). Avec `black-translucent` et `viewport-fit=cover`, l'iPhone n'agrandit la page que si elle est déjà aussi haute que l'écran : dans l'appli (`navigator.standalone`), `html` et `body` font `100lvh`, sans `overflow:hidden`, et rien ne change cette hauteur ensuite. Exemple : `html.appli`, `centre/src/style.css`.
