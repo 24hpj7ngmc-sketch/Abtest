@@ -15,6 +15,15 @@ export const page = (titre, corps, etat = 200, entetes = {}) => {
 };
 export { net };
 
+// 32 signes au moins : trop long pour être deviné, donc pas de compteur d'essais
+export async function cleBonne(req, env) {
+  const vraie = env.CLE || '',
+    dite = req.headers.get('x-synapse-cle');
+  if (vraie.length < 32 || !dite) return false;
+  const [a, b] = await Promise.all([hache(dite), hache(vraie)]);
+  return crypto.subtle.timingSafeEqual(a, b);
+}
+
 const PAR_QUI = 5,
   PAR_TOUS = 60,
   FERME = 15 * 6e4;

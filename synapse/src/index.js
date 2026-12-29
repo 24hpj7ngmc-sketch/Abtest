@@ -2,7 +2,7 @@
 import { AuthorizationError, CimdFetchError, OAuthProvider } from '@cloudflare/workers-oauth-provider';
 import { preparer, sujets } from './memoire.js';
 import { repondre } from './outils.js';
-import { net, page, verifier } from './porte.js';
+import { cleBonne, net, page, verifier } from './porte.js';
 
 const PORTEE = 'memoire';
 // un jeton ne part que vers Claude, ou vers Claude Code sur l'ordinateur de la personne
@@ -62,7 +62,10 @@ const reste = {
 export default {
   async fetch(req, env, ctx) {
     await preparer(env.BASE);
-    const o = new URL(req.url).origin;
+    const u = new URL(req.url),
+      o = u.origin;
+    // chemin de secours des sessions Claude Code en ligne : une clé à part, ajoutée par leur environnement ; éteint tant que CLE n'est pas réglée
+    if (u.pathname === '/mcp' && (await cleBonne(req, env))) return repondre(req, env.BASE);
     return new OAuthProvider({
       apiRoute: '/mcp',
       apiHandler: { fetch: r => repondre(r, env.BASE) },

@@ -8,11 +8,12 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 const PORT = 8791,
   U = `http://localhost:${PORT}`,
   PHRASE = 'essai-seulement-local',
+  CLE = 'cle-d-essai-seulement-locale-0123456789',
   D = mkdtempSync(join(tmpdir(), 'synapse-'));
 let ok = 0,
   rates = 0;
 const dit = (n, v, d) => (v ? ok++ : (rates++, console.log('RATÉ : ' + n, d === undefined ? '' : JSON.stringify(d)))),
-  w = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--persist-to', D, '--var', 'PHRASE:' + PHRASE, '--var', 'INSCRIPTION:1'], { env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' }, detached: true });
+  w = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--persist-to', D, '--var', 'PHRASE:' + PHRASE, '--var', 'CLE:' + CLE, '--var', 'INSCRIPTION:1'], { env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' }, detached: true });
 let sortie = '';
 for (const s of [w.stdout, w.stderr]) s.on('data', d => (sortie += d));
 const poste = (chemin, corps, entetes = {}) => fetch(U + chemin, { method: 'POST', redirect: 'manual', body: new URLSearchParams(corps), headers: entetes });
@@ -98,6 +99,11 @@ try {
   a.g.t = { ...a.g.t, access_token: 'perime' };
   const b2 = await brancher(a);
   dit('l’accès se renouvelle seul', !b2.e && a.g.t.access_token !== 'perime', String(b2.e));
+  // le chemin de secours : une seule demande, avec la clé
+  const direct = cle => fetch(U + '/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...(cle && { 'x-synapse-cle': cle }) }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'synapse_lire', arguments: {} } }) });
+  const dr = await direct(CLE);
+  dit('la clé ouvre le chemin direct', dr.status === 200 && JSON.parse((await dr.json()).result.content[0].text).sujets.length === 2);
+  dit('sans la clé, ou avec une fausse : fermé', (await direct()).status === 401 && (await direct(CLE + 'x')).status === 401 && (await direct(PHRASE)).status === 401);
   // la page
   const p = await (await poste('/', { phrase: PHRASE })).text();
   dit('la page donne l’adresse du branchement', p.includes(U + '/mcp') && p.includes('2 sujets'), p.slice(-300));
