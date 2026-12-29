@@ -8,3 +8,4 @@ Démo d'un site de boutique (29/12), projet à part : ni le jeu, ni l'Atelier, n
 - Voir en local : `python3 -m http.server` dans le dossier (le film ne se charge pas en `file://`).
 - Scripts du film, du détourage et des tests : fichiers du projet Claude, `ef-test/sources/`.
 - Photos, noms et textes viennent d'une vraie boutique : à remplacer avant tout usage commercial.
+- `versions/` : les versions côte à côte, morceau par morceau (vidéos de `clips/`), chacune ouvrable en vrai (`versions/1/` film au doigt, `2/` menu géant, `3/` boutique d'abord). Copies figées qui partagent le film, `p/` et les polices du site : ne pas les renommer ni les modifier sans vérifier `versions/`. Nouvelle version publiée : l'ajouter ici aussi.

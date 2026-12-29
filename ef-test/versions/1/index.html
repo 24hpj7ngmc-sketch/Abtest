@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>EF Test, version 1</title>
+<meta name="claude:search" content="Démo d'un site de boutique de chanvre et CBD : un film 3D d'une fleur avance quand on fait défiler la page, puis les produits se recomposent en plein écran sous une lumière violette. On y parcourt les rayons, on choisit une quantité et on remplit un panier d'essai, sans paiement. Fond noir, lettres hautes et étroites, accent orange.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css"></head><body>
+<a class="saut" href="#fleurs">Voir les fleurs</a>
+<header id="haut"><a href="#accueil" class="logo" aria-label="EF Test, accueil">EF Test</a>
+<nav><a href="#fleurs">Fleurs</a><a href="#resines">Résines</a><a href="#boutiques">Boutiques</a></nav>
+<button id="bpanier" type="button">Panier <b id="nb">0</b></button></header>
+<p id="demo">Démo, aucune vente · version 1 <a href="../">Comparer</a></p>
+
+<main id="v-accueil">
+<section id="film" aria-label="Film"><div class="colle"><canvas id="ecran" width="640" height="1388" role="img" aria-label="Une fleur de chanvre filmée de tout près sous une lumière violette"></canvas>
+ <div id="grain" aria-hidden="true"></div><div class="voile"></div>
+ <div class="acte" id="a1"><p>Votre nouveau site internet EF Test</p><h1><span><i>Vos produits préférés</i></span><span><i>en boutique</i></span><span><i>comme</i></span><span><i>en ligne</i></span></h1>
+  <div class="choix"><a class="plein" href="#fleurs">Voir les fleurs</a><a class="trait" href="#resines">Voir les résines</a></div></div>
+ <p class="acte" id="a2">Retrouver à nouveau tous les produits disponible en boutique en ligne également. N'hésitez pas en profiter dès aujourd'hui</p>
+ <div class="acte" id="a3"><p>Les incontournables</p><h2><span>Nos</span><span>meilleures ventes</span></h2><p>Les produits que le réseau vend le plus, disponibles en retrait immédiat.</p></div>
+ <div id="fil" aria-hidden="true"><i></i></div></div></section>
+
+<section id="ventes" aria-label="Nos meilleures ventes"><div class="colle"><div id="noms" aria-hidden="true"></div><canvas id="relief" aria-hidden="true"></canvas><div id="fiches"></div></div></section>
+
+<section id="bande" aria-label="Rayons"><div id="ruban"></div></section>
+
+<section id="retrait">
+ <div class="tete"><p>Le retrait en boutique</p><h2>Commandé en ligne, retiré en boutique</h2><p>Le stock affiché est celui de la boutique que vous choisissez, vérifié en continu.</p></div>
+ <article class="pas" style="--f:#6a35f0;--e:#0a0710"><div><h3>Choisissez votre boutique</h3><p>Le site n'affiche que ce qui est réellement en rayon chez elle.</p></div><div class="villes" role="group" aria-label="Choisir ma boutique"><button type="button" data-ville="Lorient">Lorient</button><button type="button" data-ville="Quimper">Quimper</button></div></article>
+ <article class="pas" style="--f:#f0642a;--e:#0a0710"><div><h3>Commandez en 3 clics</h3><p>Retrait gratuit en boutique, ou livraison partout en France.</p></div><div class="clics" aria-hidden="true"><i></i><i></i><i></i></div></article>
+ <article class="pas" style="--f:#efeae2;--e:#0a0710"><div><h3>Retirez le jour même</h3><p>Présentez votre QR code en boutique, c'est tout.</p></div><canvas id="qr" width="580" height="580" role="img" aria-label="Un QR code dessiné, pour l'exemple"></canvas></article>
+ <div class="tete fin"><h2>Retrait en boutique gratuit</h2><p>Commandé en ligne, prêt le jour même dans la boutique de votre choix — ou livré en France métropolitaine.</p></div>
+</section>
+
+<section id="reseau"><div class="tete"><p>Le réseau</p><h2>Trouvez votre boutique</h2><p>Née en Bretagne, l'enseigne compte 2 boutiques en France.</p></div>
+ <a class="ville" href="#boutiques">Lorient</a><a class="ville" href="#boutiques">Quimper</a>
+ <a class="toutes" href="#boutiques"><b>Toutes les boutiques</b> Horaires, adresses et stock disponible</a></section>
+</main>
+
+<main id="v-rayon" hidden></main><main id="v-produit" hidden></main><main id="v-boutiques" hidden></main>
+
+<footer><p class="enseigne" aria-hidden="true">EF Test</p>
+ <p class="gros">Chanvre &amp; CBD — commandez en ligne, retirez en boutique ou faites-vous livrer en France métropolitaine.</p><p class="age">Vente interdite aux moins de <b>18</b> ans</p>
+ <div class="liens" id="liens"></div>
+ <p class="petit">EF Test — Produits de bien-être conformes à la réglementation française et européenne. Produits non destinés aux mineurs ni aux femmes enceintes ou allaitantes. Ne pas conduire après consommation. Tenir hors de portée des enfants.</p>
+ <p class="petit">© 2026 EF Test — Tous droits réservés.</p>
+ <p class="petit"><b>Cette page est une démo.</b> Elle ne vend rien et n'enregistre aucune coordonnée. Photos, textes et prix d'exemple, à remplacer avant toute vraie vente.</p></footer>
+
+<dialog id="panier" aria-labelledby="tp"><div class="ph"><h2 id="tp">Votre panier</h2><button type="button" id="fermer" aria-label="Fermer le panier">Fermer</button></div><div id="lignes"></div></dialog>
+<script>{const l=new URLSearchParams(location.search).get('lieu');if(l)try{l==='0'?localStorage.removeItem('ps1-lieu'):localStorage.setItem('ps1-lieu',JSON.stringify(l))}catch{}}if(location.search.includes('panier')&&(localStorage.getItem('ps1-panier')||'{}')==='{}'){localStorage.setItem('ps1-panier','{"cali-x":3,"dry-ice-x":2}')}if(location.search.includes('panier'))addEventListener('load',()=>setTimeout(()=>document.querySelector('#bpanier').click(),500))}</script><script src="produits.js"></script><script src="relief.js"></script><script src="site.js"></script></body></html>
