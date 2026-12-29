@@ -15,13 +15,15 @@ export const page = (titre, corps, etat = 200, entetes = {}) => {
 };
 export { net };
 
-// 32 signes au moins : trop long pour être deviné, donc pas de compteur d'essais
-export async function cleBonne(req, env) {
-  const vraie = env.CLE || '',
-    dite = req.headers.get('x-synapse-cle');
-  if (vraie.length < 32 || !dite) return false;
-  const [a, b] = await Promise.all([hache(dite), hache(vraie)]);
-  return crypto.subtle.timingSafeEqual(a, b);
+// La clé du chemin de secours : tirée au sort, montrée une seule fois ; seule son empreinte est gardée. En créer une autre éteint la précédente.
+export async function creerCle(b) {
+  const cle = 'syn_' + hexa(crypto.getRandomValues(new Uint8Array(24)));
+  await b.prepare("INSERT INTO cles (nom, empreinte) VALUES ('code', ?1) ON CONFLICT (nom) DO UPDATE SET empreinte = ?1").bind(hexa(await hache(cle))).run();
+  return cle;
+}
+export async function cleBonne(req, b) {
+  const dite = /^Bearer (syn_[0-9a-f]{48})$/.exec(req.headers.get('authorization') || '')?.[1];
+  return !!dite && !!(await b.prepare("SELECT 1 FROM cles WHERE nom = 'code' AND empreinte = ?").bind(hexa(await hache(dite))).first());
 }
 
 const PAR_QUI = 5,

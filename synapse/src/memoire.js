@@ -12,7 +12,8 @@ export const preparer = b =>
       b.prepare('CREATE TABLE IF NOT EXISTS sujets (cle TEXT PRIMARY KEY, titre TEXT NOT NULL, projet TEXT, origine TEXT, etat TEXT, voulu TEXT, fait TEXT, reste TEXT, lien TEXT, maj TEXT NOT NULL, retire INTEGER NOT NULL DEFAULT 0)'),
       b.prepare('CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY AUTOINCREMENT, cle TEXT NOT NULL, heure TEXT NOT NULL, origine TEXT, voulu TEXT, fait TEXT, reste TEXT, cherche TEXT NOT NULL)'),
       b.prepare('CREATE INDEX IF NOT EXISTS notes_cle ON notes (cle, id)'),
-      b.prepare('CREATE TABLE IF NOT EXISTS essais (qui TEXT PRIMARY KEY, n INTEGER NOT NULL, fin INTEGER NOT NULL)')
+      b.prepare('CREATE TABLE IF NOT EXISTS essais (qui TEXT PRIMARY KEY, n INTEGER NOT NULL, fin INTEGER NOT NULL)'),
+      b.prepare('CREATE TABLE IF NOT EXISTS cles (nom TEXT PRIMARY KEY, empreinte TEXT NOT NULL)')
     ])
     .catch(e => {
       prete = null;

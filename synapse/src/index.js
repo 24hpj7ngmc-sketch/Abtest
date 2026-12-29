@@ -2,7 +2,7 @@
 import { AuthorizationError, CimdFetchError, OAuthProvider } from '@cloudflare/workers-oauth-provider';
 import { preparer, sujets } from './memoire.js';
 import { repondre } from './outils.js';
-import { cleBonne, net, page, verifier } from './porte.js';
+import { cleBonne, creerCle, net, page, verifier } from './porte.js';
 
 const PORTEE = 'memoire';
 // un jeton ne part que vers Claude, ou vers Claude Code sur l'ordinateur de la personne
@@ -43,10 +43,13 @@ async function autoriser(req, env) {
 }
 const repartir = vers => new Response(null, { status: 302, headers: { location: String(vers), 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
 async function accueil(req, env) {
-  const saisie = mal => `<h1>Synapse</h1><p>Ta mémoire privée.</p>${mal ? `<p class="mal" role="alert">${net(mal)}</p>` : ''}<form method="post"><input type="password" name="phrase" aria-label="Ta phrase secrète" placeholder="Ta phrase secrète" autocomplete="current-password"><button>Entrer</button></form>`;
+  const saisie = mal => `<h1>Synapse</h1><p>Ta mémoire privée.</p>${mal ? `<p class="mal" role="alert">${net(mal)}</p>` : ''}<form method="post"><input type="password" name="phrase" aria-label="Ta phrase secrète" placeholder="Ta phrase secrète" autocomplete="current-password"><button name="choix" value="entrer">Entrer</button><button class="non" name="choix" value="cle">Créer la clé de Claude Code</button></form>`;
   if (req.method !== 'POST') return page('Synapse', saisie());
-  const mal = await verifier(req, env, (await req.formData()).get('phrase'));
+  const f = await req.formData(),
+    mal = await verifier(req, env, f.get('phrase'));
   if (mal) return page('Synapse', saisie(mal), 403);
+  if (f.get('choix') === 'cle')
+    return page('Synapse', `<h1>La clé de Claude Code</h1><p>Copie-la maintenant : elle ne s’affichera plus. Colle-la seulement dans les réglages de Claude, jamais dans une discussion.</p><code>${net(await creerCle(env.BASE))}</code>`);
   const n = (await sujets(env.BASE, 1000)).length;
   return page('Synapse', `<h1>Synapse est prête</h1><p>${n ? n + (n > 1 ? ' sujets gardés.' : ' sujet gardé.') : 'Elle est encore vide.'}</p><p>L’adresse à donner à Claude :</p><code>${net(new URL(req.url).origin)}/mcp</code>`);
 }
@@ -64,8 +67,8 @@ export default {
     await preparer(env.BASE);
     const u = new URL(req.url),
       o = u.origin;
-    // chemin de secours des sessions Claude Code en ligne : une clé à part, ajoutée par leur environnement ; éteint tant que CLE n'est pas réglée
-    if (u.pathname === '/mcp' && (await cleBonne(req, env))) return repondre(req, env.BASE);
+    // chemin de secours des sessions Claude Code en ligne : une clé à part, ajoutée par leur environnement
+    if (u.pathname === '/mcp' && (await cleBonne(req, env.BASE))) return repondre(req, env.BASE);
     return new OAuthProvider({
       apiRoute: '/mcp',
       apiHandler: { fetch: r => repondre(r, env.BASE) },
