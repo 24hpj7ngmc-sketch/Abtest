@@ -122,6 +122,8 @@ function dessinerChefs(gl, p, q, c, S, dt) {
     gl.uniform1f(U.ty, x.car.signe);
     gl.uniform1f(U.ye, 1.3);
     gl.uniform3f(U.fe, 0, 0, 0);
+    gl.uniform4f(U.go, 0, 0, 0, 0);
+    gl.uniform1f(U.bo, 0);
     baguette(gl, U, x, X, Y, H, 2 * S.dp);
     gl.uniform4f(U.te, v.tete[0], v.tete[1], v.tete[2], 0);
     gl.uniform4f(U.ma, v.d[0], v.d[1], v.g[0], v.g[1]);

@@ -99,15 +99,15 @@ function voyager(g, dt) {
   if (!g.file || !g.file.length || (g.pause = (g.pause || 0) - dt) > 0) return;
   // rien ne part tant que l'arbre n'est pas en place
   if (!g.P[0].par) return;
-  g.pause = 0.55;
+  g.pause = ELAN + 0.4;
   const [p, ecrit] = g.file.shift();
   if (!g.P.includes(p) || !p.par) return;
   const R = routeVers(p),
     bout = R[R.length - 1],
     blanc = [1, 1, 1];
   const fin = () => ((bout.eclat = 1), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom));
-  // il écrit : trois éclairs portent ce qu'il écrit ; il lit : un éclair va chercher, deux rapportent
-  if (ecrit) for (let i = 0; i < 3; i++) eclair(R, i ? p.c : blanc, { attente: i * 0.17, fin: i ? () => (bout.eclat = 1) : fin });
+  // il écrit : une goutte porte ce qu'il écrit (6-spectacle.js) ; il lit : une goutte va chercher, deux rapportent
+  if (ecrit) eclair(R, blanc, { fin });
   else {
     eclair(R, blanc, { fin });
     for (let i = 0; i < 2; i++) eclair(R, p.c, { retour: true, attente: R.length / 4.6 + 0.25 + i * 0.17 });
@@ -116,7 +116,8 @@ function voyager(g, dt) {
 // pendant qu'un fichier s'écrit, lettre par lettre, les éclairs ne cessent de courir jusqu'à lui
 function courir(g, nom) {
   const p = (nom && g.infos.get(nom)) || g.P[0];
-  if (!p.par) return;
+  // un geste est en route : celui-là suffit
+  if (!p.par || BON.envoi || LUM.eclairs.some(e => !e.retour && e.attente > 0)) return;
   const R = routeVers(p),
     bout = R[R.length - 1];
   eclair(R, p.c, { fin: () => (bout.eclat = Math.max(bout.eclat, 0.7)) });

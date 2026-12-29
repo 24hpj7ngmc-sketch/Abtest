@@ -4016,7 +4016,7 @@ function toucherBulle(p) {
 // rien ne tourne. Tout le gaz est calculé par la carte graphique dans un seul petit carré, à sa taille : rien d'autre n'est redessiné.
 // Autour de lui, un vide (ecarter) : ni bulle, ni fil, ni nom ne le traverse, quel que soit l'angle ou le zoom.
 const BON = { etat: 'repos', H: 0, vide: 0, main: { px: 0, py: 0, f: 1, a: 1 }, v: null, clin: 2, t: 0, traine: 0, points: [], bat: null };
-const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif,ty,ye;uniform vec4 te,ma,oe;uniform vec3 co,ba,fe;
+const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif,ty,ye;uniform vec4 te,ma,oe;uniform vec3 co,ba,fe,gc;uniform vec4 go;uniform float bo;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float b(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
 float n(vec2 p){return b(p)*.6+b(p*2.1+7.)*.4;}
@@ -4045,24 +4045,29 @@ void main(){vec2 p=(gl_FragCoord.xy-cen)/H;p*=vec2(1.+fe.z*.7,1.-fe.z*.8);vec2 m
  else if(fe.x>.02){float F=fe.x,o1=sin(t*5.)*.07,o2=sin(t*6.3+2.)*.06;
   float A=min(s(g,vec2(0.,.3),vec2(o1,.38+.5*F),.2,.015),min(s(g,vec2(-.2,.24),vec2(-.3+o2,.3+.36*F),.15,.012),s(g,vec2(.2,.24),vec2(.3+o1,.3+.34*F),.15,.012)));
   d=u(d,A+m.y*.16*F+(1.-F)*.05,.09);}
+ // la goutte qu'il envoie : la même matière que lui, à la couleur du projet, soudée tant qu'elle est proche
+ float gd=9.;if(go.z>.004){gd=length(w-go.xy)-go.z;d=u(d,gd,go.w);}
+ float gt=smoothstep(.22,-.02,gd)*.85;vec3 co2=mix(co,gc,gt);
  float q=n(p*4.2+m*2.+vec2(0.,-t*.8)),e=smoothstep(.07,-.13,d)*(1.-.75*bas*(1.-q)),r=exp(-pow((d+.035)*13.,2.)),a=exp(-max(d,0.)*6.5);
- vec3 z=co*e*(.26+.62*q)+mix(co,vec3(1.),.5)*r*(.34+.5*q)*(1.-.5*bas)+co*a*(.12+.12*vif)*(1.-e);
+ vec3 z=co2*e*(.26+.62*q)+mix(co2,vec3(1.),.5)*r*(.34+.5*q)*(1.-.5*bas)+co2*a*(.12+.12*vif)*(1.-e);
  // son cœur : il se charge pendant l'élan, puis bat ; de fins filets de lumière tournent dedans
- if(fe.x+fe.y>.02){vec2 C=p-vec2(0.,-.2);float D=length(C),V=.5+.5*sin(atan(C.y,C.x)*3.+D*22.-t*7.);z+=mix(co,vec3(1.),.65)*(exp(-D*D*(26.-14.*fe.y))*(.12*fe.x+.62*fe.y)+e*V*exp(-D*4.5)*.3*max(fe.x,fe.y))+co*a*(1.-e)*.3*(fe.x+fe.y);}
+ if(fe.x+fe.y>.02){vec2 C=p-vec2(0.,-.2);float D=length(C),V=.5+.5*sin(atan(C.y,C.x)*3.+D*22.-t*7.);z+=mix(mix(co,gc,fe.y),vec3(1.),.35)*(exp(-D*D*(26.-14.*fe.y))*(.12*fe.x+.62*fe.y)+e*V*exp(-D*4.5)*.3*max(fe.x,fe.y))+co*a*(1.-e)*.3*(fe.x+fe.y);}
  // la lumière vient d'en haut à gauche, comme sur les bulles
  z+=vec3(.75,.85,1.)*e*.3*smoothstep(.75,0.,length(g-vec2(-.2,.2)));
+ // le fichier : une bulle de verre, la même que celles de l'arbre
+ float bi=0.;if(go.z>.004){vec2 N=(p-go.xy)/go.z;float L=length(N);bi=smoothstep(1.,.86,L);vec3 G=gc*(.34+.5*smoothstep(1.1,-.9,N.y-N.x)+.55*pow(min(L,1.),4.))+mix(gc,vec3(1.),.6)*.8*exp(-dot(N-vec2(.3,-.42),N-vec2(.3,-.42))*5.)+vec3(1.)*exp(-dot(N-vec2(-.36,.42),N-vec2(-.36,.42))*26.);z=mix(z,G,bi)+gc*exp(-max(L-1.,0.)*3.4)*(1.-bi)*.55;}
  // deux yeux, une bouche ; fermés, ils font deux petits arcs
  vec2 E=vec2(abs(v.x-oe.x)-.18*mix(1.,ye,.35),v.y-oe.y)/ye;E.y+=(1.-oe.z)*(E.x*E.x*7.-.02);
- float o=el(E,vec2(.074,max(.026,.13*oe.z)),.2),f=v.x-oe.x*1.1,M=el(vec2(f,v.y-oe.y*.5+.2-f*f*4.),vec2(.07,.02),.3);
+ float o=el(E,vec2(.074,max(.026,.13*oe.z)),.2),f=v.x-oe.x*1.1,M=el(vec2(f,v.y-oe.y*.5+.2-f*f*4.),mix(vec2(.07,.02),vec2(.055,.065),bo),.3);
  z=mix(z,vec3(.02,.05,.13),.62*el(E,vec2(.13,.07+.13*oe.z),.45)*e);z+=vec3(1.)*(o+M*.75);
  // sa baguette de chef d'orchestre : un trait de lumière au bout de la main
  if(ba.z>.01){float B=s(p,ma.xy,ma.xy+ba.xy,.02,.007);z+=ba.z*(vec3(1.,.98,.92)*smoothstep(.022,-.004,B)+mix(co,vec3(1.),.5)*exp(-max(B,0.)*20.)*.4+vec3(1.,.93,.78)*exp(-length(p-ma.xy-ba.xy)*15.)*.9);}
  // le code qu'il tape : une nappe de lumière sous ses mains
  z+=vec3(.35,.85,1.)*cl*exp(-abs(p.y+.37+m.y*.05)*34.)*smoothstep(.5,.1,abs(p.x))*(.55+.45*sin(p.x*46.+t*14.));
- float l=ty>.5?smoothstep(1.62,1.45,length(p)):smoothstep(1.95,1.5,length(p));gl_FragColor=vec4(z*al*l,min(.9,e*.8+o)*al*l);}`;
+ float l=ty>.5?smoothstep(1.62,1.45,length(p)):smoothstep(1.95,1.5,length(p));gl_FragColor=vec4(z*al*l,max(bi,min(.9,e*.8+o))*al*l);}`;
 function allumerBonhomme(gl, prog) {
   const p = prog(FOND_V, GAZ_F, ['q']);
-  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co', 'ty', 'ye', 'ba', 'fe'].map(n => [n, p.u(n)]));
+  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co', 'ty', 'ye', 'ba', 'fe', 'go', 'gc', 'bo'].map(n => [n, p.u(n)]));
   return p;
 }
 // ce que Claude fait vraiment, en ce moment
@@ -4070,7 +4075,7 @@ function attitude() {
   const s = sessionMoi(),
     f = s && champChantier(s, 'fiche');
   if (f && f.etat === 'attend') return 'attend';
-  if ((BON.bat && performance.now() - BON.bat.t < 1500) || BON.charge) return 'dirige';
+  if ((BON.bat && performance.now() - BON.bat.t < 1500) || BON.envoi) return 'dirige';
   // au repos, il fait signe si un autre chantier attend une réponse
   if (!f || FINIS.includes(f.etat) || Date.now() - Date.parse(f.heure) > 12e5) return SPH.attend ? 'attend' : 'repos';
   return rythmeChantier(s) === 'Écrit le code' ? 'code' : 'pense';
@@ -4127,7 +4132,7 @@ function poseBonhomme(t, S) {
     e = BON.etat,
     // il suit un peu le cerveau qui tourne, mais nous montre toujours son visage
     r = Math.sin(S.ra) * 0.1,
-    P = { d: [0.4, -0.36 + s(t * 1.1) * 0.04], g: [-0.4, -0.36 + s(t * 1.1 + 1) * 0.04], tete: [r * 0.4, 0.44, s(t * 0.5) * 0.05], yeux: [r, 0.02, 1], clavier: 0, baton: 0, y: s(t * 1.3) * 0.05 };
+    P = { d: [0.4, -0.36 + s(t * 1.1) * 0.04], g: [-0.4, -0.36 + s(t * 1.1 + 1) * 0.04], tete: [r * 0.4, 0.44, s(t * 0.5) * 0.05], yeux: [r, 0.02, 1], clavier: 0, baton: 0, bouche: 0, y: s(t * 1.3) * 0.05 };
   if (e === 'repos') {
     P.d = [0.24, -0.34];
     P.g = [-0.24, -0.34];
@@ -4146,7 +4151,8 @@ function poseBonhomme(t, S) {
     P.yeux = [s(t * 2.3) * 0.07, -0.06, 0.8];
     P.clavier = 1;
   } else if (e === 'dirige') {
-    if (BON.bat) dirige(P, BON, BON.cx, BON.cy);
+    if (BON.envoi) poseEnvoi(P);
+    else if (BON.bat) dirige(P, BON, BON.cx, BON.cy);
     if (BON.charge) {
       // l'élan : les mains ramassent la lumière contre son cœur, les yeux fermés
       P.d = [0.26, -0.12];
@@ -4180,10 +4186,10 @@ function animerBonhomme(S, dt) {
   // à l'échelle du cerveau, posé au milieu : lui ne tourne pas autour, c'est tout le reste qui tourne
   animerSpectacle(dt);
   // il grandit avec le travail
-  B.H = S.R * 0.235 * (1 + 0.17 * B.feu + 0.35 * Math.max(0, B.res));
+  B.H = S.R * 0.235 * (1 + 0.17 * B.feu + 0.35 * Math.max(0, B.res)) * (1 + 0.34 * (B.grand || 0));
   B.cx = cx;
   const P = poseBonhomme(t, S),
-    k = 1 - Math.exp(-dt * (B.etat === 'code' || B.etat === 'attend' || B.etat === 'dirige' ? 16 : 6));
+    k = 1 - Math.exp(-dt * (B.etat === 'code' || B.etat === 'attend' || B.envoi ? 42 : B.etat === 'dirige' ? 10 : 6));
   if (!B.v) B.v = P;
   // d'une attitude à l'autre, il glisse
   for (const n in P) B.v[n] = Array.isArray(P[n]) ? P[n].map((x, i) => B.v[n][i] + (x - B.v[n][i]) * k) : B.v[n] + (P[n] - B.v[n]) * k;
@@ -4224,6 +4230,9 @@ function dessinerBonhomme(gl, p, q, c, S) {
   gl.uniform1f(U.ty, 0);
   gl.uniform1f(U.ye, 1);
   gl.uniform3f(U.fe, B.feu, B.charge, B.res);
+  gl.uniform4f(U.go, ...B.go);
+  gl.uniform3fv(U.gc, B.gc);
+  gl.uniform1f(U.bo, v.bouche || 0);
   baguette(gl, U, B, B.cx, B.cy, B.H, 2.6 * S.dp);
   gl.uniform1f(U.t, B.t % 1000);
   gl.uniform1f(U.al, Math.min(1, S.vu * 1.2) * Math.min(1, S.t0));
@@ -4382,6 +4391,8 @@ function dessinerChefs(gl, p, q, c, S, dt) {
     gl.uniform1f(U.ty, x.car.signe);
     gl.uniform1f(U.ye, 1.3);
     gl.uniform3f(U.fe, 0, 0, 0);
+    gl.uniform4f(U.go, 0, 0, 0, 0);
+    gl.uniform1f(U.bo, 0);
     baguette(gl, U, x, X, Y, H, 2 * S.dp);
     gl.uniform4f(U.te, v.tete[0], v.tete[1], v.tete[2], 0);
     gl.uniform4f(U.ma, v.d[0], v.d[1], v.g[0], v.g[1]);
@@ -4495,15 +4506,15 @@ function voyager(g, dt) {
   if (!g.file || !g.file.length || (g.pause = (g.pause || 0) - dt) > 0) return;
   // rien ne part tant que l'arbre n'est pas en place
   if (!g.P[0].par) return;
-  g.pause = 0.55;
+  g.pause = ELAN + 0.4;
   const [p, ecrit] = g.file.shift();
   if (!g.P.includes(p) || !p.par) return;
   const R = routeVers(p),
     bout = R[R.length - 1],
     blanc = [1, 1, 1];
   const fin = () => ((bout.eclat = 1), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom));
-  // il écrit : trois éclairs portent ce qu'il écrit ; il lit : un éclair va chercher, deux rapportent
-  if (ecrit) for (let i = 0; i < 3; i++) eclair(R, i ? p.c : blanc, { attente: i * 0.17, fin: i ? () => (bout.eclat = 1) : fin });
+  // il écrit : une goutte porte ce qu'il écrit (6-spectacle.js) ; il lit : une goutte va chercher, deux rapportent
+  if (ecrit) eclair(R, blanc, { fin });
   else {
     eclair(R, blanc, { fin });
     for (let i = 0; i < 2; i++) eclair(R, p.c, { retour: true, attente: R.length / 4.6 + 0.25 + i * 0.17 });
@@ -4512,7 +4523,8 @@ function voyager(g, dt) {
 // pendant qu'un fichier s'écrit, lettre par lettre, les éclairs ne cessent de courir jusqu'à lui
 function courir(g, nom) {
   const p = (nom && g.infos.get(nom)) || g.P[0];
-  if (!p.par) return;
+  // un geste est en route : celui-là suffit
+  if (!p.par || BON.envoi || LUM.eclairs.some(e => !e.retour && e.attente > 0)) return;
   const R = routeVers(p),
     bout = R[R.length - 1];
   eclair(R, p.c, { fin: () => (bout.eclat = Math.max(bout.eclat, 0.7)) });
@@ -5255,123 +5267,176 @@ function faireParler(c, dpr) {
   }
 }
 
-// Le grand jeu de Synapse (29/12, « une animation impressionnante ») : lui seul, pas les chefs. Rien ne part sans une vraie lecture ou écriture :
-// il aspire la lumière (BON.elan), son corps se ramasse, puis il la lance : une onde, des étincelles vers le vaisseau, et un anneau à la couleur du
-// projet se met à tourner autour de lui. Trois projets au travail : trois anneaux. Plus ça travaille, plus il grandit et s'embrase (BON.feu) ; ça retombe seul.
-const ELAN = 0.36;
-Object.assign(BON, { feu: 0, elan: -1e9, anneaux: [], ondes: [], grains: [], res: 0, vres: 0, devant: [], vuBat: 0 });
+// L'envoi (29/12, « l'animation de Synapse quand il envoie les fichiers est très bas de gamme ») : un seul geste, lisible, de la préparation au vaisseau. Le fichier est
+// une goutte de sa lumière, à la couleur du projet. ESSAI : trois façons (A le lancer, B le souffle, C il se divise), une seule restera.
+const ENVOI = window.VERSION_ENVOI || 'C',
+  ELAN = { A: 0.56, B: 0.7, C: 0.86 }[ENVOI];
+Object.assign(BON, { feu: 0, res: 0, vres: 0, devant: [], envoi: null, go: [0, 0, 0, 0], gc: [1, 1, 1], souffle: [] });
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
-// un éclair va partir : il prend son élan, une fois pour ceux qui partent ensemble
-function prendreElan() {
-  const t = performance.now();
-  if (t - BON.elan < 300) return;
-  BON.elan = t;
-  for (let i = 0; i < 26; i++) BON.grains.push({ g: 0, k: -Math.random() * 0.35, v: 1 / ELAN, a: Math.random() * 6.283, r: 1.7 + Math.random() * 1.1, s: 0.6 + Math.random() });
-}
-// l'éclair est parti : tout se relâche, vers ce vaisseau
-function lacher(b) {
-  const B = BON,
-    c = b.p.c,
-    a = Math.atan2(b.p.py - B.cy, b.p.px - B.cx);
-  B.vres += 5.2;
-  B.feu = Math.min(1, B.feu + 0.38);
-  if (B.ondes.length < 5) B.ondes.push({ k: 0, a, c });
-  for (let i = 0; i < 20 && B.grains.length < 120; i++) B.grains.push({ g: 1, k: -Math.random() * 0.12, v: 0.8 + Math.random() * 0.9, a: a + (Math.random() - 0.5) * 1.5, r: 0.9 + Math.random() * 1.7, s: 0.5 + Math.random(), t: (Math.random() - 0.5) * 2.4, c });
-  // l'anneau de ce projet : il se ravive, ou prend la place du plus éteint
-  let o = B.anneaux.find(o => o.cle === b.p.cle);
-  if (!o) {
-    if (B.anneaux.length > 2) B.anneaux.splice(B.anneaux.reduce((m, q, i, L) => (q.vie < L[m].vie ? i : m), 0), 1);
-    const libre = [0, 1, 2].find(i => !B.anneaux.some(q => q.i === i));
-    B.anneaux.push((o = { cle: b.p.cle, i: libre, vie: 0, f: 0, a: a }));
-  }
-  Object.assign(o, { c, vie: 1 });
+// de a à b, sans à-coup ; et avec un petit dépassement, comme un vrai bras
+const doucement = (t, a, b) => ((t = nette((t - a) / (b - a), 0, 1)), t * t * (3 - 2 * t)),
+  vite = (t, a, b) => ((t = nette((t - a) / (b - a), 0, 1)), t * t * t),
+  freine = (t, a, b) => 1 - Math.pow(1 - nette((t - a) / (b - a), 0, 1), 3),
+  mele = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
+// un fichier va partir vers ce projet : un geste, une fois pour ceux qui partent ensemble
+function prendreElan(route) {
+  const E = BON.envoi,
+    p = route[0];
+  if (calme.matches || !p || (E && E.t < ELAN)) return;
+  BON.envoi = { t: 0, p, c: p.c, dx: 0, dy: 1, parti: 0 };
 }
 function animerSpectacle(dt) {
   const B = BON,
-    e = (performance.now() - B.elan) / 1000,
-    charge = e < ELAN ? e / ELAN : 0;
-  if (B.bat && B.bat.t !== B.vuBat) {
-    B.vuBat = B.bat.t;
-    if (!calme.matches) lacher(B.bat);
+    E = B.envoi;
+  B.go = [0, 0, 0, 0];
+  B.charge = 0;
+  let but = 0;
+  if (E) {
+    E.t += Math.min(dt, 0.05);
+    const l = Math.hypot(E.p.px - B.cx, E.p.py - B.cy) || 1;
+    E.dx = (E.p.px - B.cx) / l;
+    E.dy = (E.p.py - B.cy) / l;
+    // du côté du vaisseau ; tout droit : la main droite
+    E.cote = E.cote || (E.dx < -0.25 ? -1 : 1);
+    B.gc = E.c;
+    if (!E.parti && E.t >= ELAN) (E.parti = 1), (B.vres += ENVOI === 'C' ? -2.6 : ENVOI === 'A' ? 1.2 : -1.4);
+    but = E.parti ? 0 : ENVOI === 'A' ? -0.12 : ENVOI === 'B' ? 0.16 * doucement(E.t, 0, 0.42) : 0.05;
+    if (E.t > ELAN + 0.95) B.envoi = null;
   }
-  B.charge = charge;
-  // un ressort : il se ramasse, bondit, puis se pose
+  // un ressort : son corps a du poids, il dépasse un peu puis se pose
   const pas = Math.min(dt, 0.05) / 4;
   for (let i = 0; i < 4; i++) {
-    B.vres += ((-0.2 * charge - B.res) * 170 - B.vres * 11) * pas;
+    B.vres += ((but - B.res) * 150 - B.vres * 13) * pas;
     B.res += B.vres * pas;
   }
-  B.res = Math.max(-0.26, Math.min(0.3, B.res));
-  const but = B.etat === 'code' ? 0.5 : 0;
-  B.feu += (but - B.feu) * (1 - Math.exp(-dt * (but > B.feu ? 2 : 0.32)));
-  for (const o of B.anneaux) {
-    o.vie -= dt / 9;
-    o.f += (Math.min(1, Math.max(0, o.vie * 2.5)) - o.f) * (1 - Math.exp(-dt * 5));
-    o.a += dt * (1.5 + 2.6 * B.feu) * (o.i === 1 ? -1 : 1);
-  }
-  B.anneaux = B.anneaux.filter(o => o.vie > -0.4);
-  B.ondes = B.ondes.filter(o => (o.k += dt * 1.15) < 1);
-  B.grains = B.grains.filter(o => (o.k += dt * o.v) < 1);
+  B.res = nette(B.res, -0.24, 0.26);
+  // il s'avance vers nous le temps du geste
+  B.grand = (B.grand || 0) + ((E && E.t < ELAN + 0.5 ? 1 : 0) - (B.grand || 0)) * (1 - Math.exp(-dt * (E ? 9 : 4)));
+  const f = B.etat === 'code' && !E ? 0.22 : 0;
+  B.feu += (f - B.feu) * (1 - Math.exp(-dt * 2));
 }
-// S : la scène ; som : poser un point de lumière. Ce qui passe devant lui est gardé dans BON.devant, et dessiné après lui
-const INCLINE = [[0.34, -0.32], [0.3, 0.62], [0.42, 1.62]];
+// la pose du geste, instant par instant ; E.dx, E.dy : la direction du vaisseau
+function poseEnvoi(P) {
+  const E = BON.envoi,
+    t = E.t,
+    { dx, dy, cote: s } = E,
+    va = [dx, dy],
+    loin = r => va.map(v => v * r);
+  P.baton = 0;
+  if (ENVOI === 'A') {
+    // il arme loin derrière, tient, fouette ; le bras passe et retombe
+    const arme = [s * 0.86 - dx * 0.22, -dy * 0.52 + 0.04],
+      haut = [s * 1.02, 0.1 + dy * 0.25],
+      a = freine(t, 0, 0.3),
+      f = vite(t, 0.34, ELAN),
+      r = doucement(t, ELAN + 0.12, ELAN + 0.85);
+    let m = mele([s * 0.4, -0.36], arme, a);
+    // le fouet passe par le haut : une courbe, pas une ligne
+    if (f > 0) m = mele(mele(arme, haut, f), mele(haut, loin(0.92), f), f);
+    if (t > ELAN) m = mele(loin(0.92), [dx * 0.5 - s * 0.2, dy * 0.6 - 0.25], freine(t, ELAN, ELAN + 0.4));
+    m = mele(m, [s * 0.4, -0.36], r);
+    const autre = mele([-s * 0.4, -0.36], mele(loin(0.75).map((v, i) => v + (i ? 0.1 : -s * 0.25)), [-s * 0.62, 0.05], f), a * (1 - r));
+    (P.d = s > 0 ? m : autre), (P.g = s > 0 ? autre : m);
+    const pen = (-0.13 * a * (1 - f) + 0.2 * f) * (1 - r);
+    P.tete = [dx * pen + s * 0.02 * f, 0.44 + dy * pen * 0.5 - 0.05 * a * (1 - f), -(dx || s * 0.4) * pen * 1.5];
+    P.yeux = [dx * 0.12, dy * 0.09, 1 + 0.25 * f * (1 - r)];
+    P.y = (-0.1 * a * (1 - f) + 0.09 * f) * (1 - r);
+    const g = freine(t, 0.06, 0.34);
+    if (t < ELAN) BON.go = [m[0], m[1] + 0.05, 0.18 * g, 0.08];
+  } else if (ENVOI === 'B') {
+    // il inspire, la tête en arrière ; retient ; puis souffle longtemps, tout le corps derrière
+    const a = doucement(t, 0, 0.42),
+      f = doucement(t, 0.5, 0.68),
+      r = doucement(t, ELAN + 0.45, ELAN + 0.95),
+      pen = (-0.12 * a * (1 - f) + 0.15 * f) * (1 - r);
+    P.d = mele([0.4, -0.36], mele([0.5, 0.12], [0.3 - Math.max(0, -dx) * 0.2, -0.5], f), a * (1 - r));
+    P.g = mele([-0.4, -0.36], mele([-0.5, 0.12], [-0.3 + Math.max(0, dx) * 0.2, -0.5], f), a * (1 - r));
+    P.tete = [dx * pen, 0.44 + (0.07 * a * (1 - f) + Math.min(0, dy) * 0.08 * f) * (1 - r), -dx * pen * 2];
+    P.yeux = [dx * 0.13 * f, 0.04 * a + dy * 0.08 * f, 1 - 0.9 * a * (1 - f) - 0.45 * f * (1 - r)];
+    P.y = (0.07 * a - 0.1 * f) * (1 - r);
+    P.bouche = f * (1 - r);
+    // la bulle se gonfle à sa bouche, comme une bulle de savon, puis le souffle l'emporte
+    const q = doucement(t, 0.4, 0.62),
+      l = vite(t, 0.6, ELAN + 0.02),
+      b = 0.34 + Math.abs(dy) * 0.12 + 0.6 * l;
+    if (t < ELAN) BON.go = [P.tete[0] + dx * b, P.tete[1] - 0.16 * (1 - l) * (1 - Math.max(0, dy)) + dy * b, 0.2 * q, 0.06];
+  } else {
+    // sa lumière se rassemble au cœur, un bourgeon pousse, s'étire, se détache
+    const a = doucement(t, 0, 0.34),
+      f = doucement(t, 0.3, 0.74),
+      l = vite(t, 0.7, ELAN),
+      r = doucement(t, ELAN + 0.25, ELAN + 0.95),
+      pen = -0.12 * f * (1 - r),
+      d = 0.1 + 0.52 * f + 0.42 * l,
+      x = dx * d,
+      y = -0.2 * (1 - f) + dy * d,
+      n = [-dy, dx];
+    BON.go = t < ELAN ? [x, y, 0.19 * a, 0.26 - 0.18 * l] : [0, 0, 0, 0];
+    BON.charge = 0.35 * a * (1 - f);
+    // les mains l'accompagnent, puis s'ouvrent
+    const ou = c => mele(mele([c * 0.4, -0.36], [c * 0.26, -0.2], a), [x * 0.62 + n[0] * c * -0.3 * (dy < 0 ? -1 : 1) + c * 0.05, y * 0.62 + n[1] * c * -0.3 * (dy < 0 ? -1 : 1)], f),
+      ouvre = freine(t, ELAN - 0.04, ELAN + 0.25) * (1 - r);
+    P.d = mele(mele(ou(1), [0.66, 0.16], ouvre), [0.4, -0.36], r);
+    P.g = mele(mele(ou(-1), [-0.66, 0.16], ouvre), [-0.4, -0.36], r);
+    P.tete = [dx * pen, 0.44 - 0.05 * a * (1 - f) + dy * pen * 0.4, -dx * pen * 1.2];
+    P.yeux = [dx * 0.13 * f, -0.07 * a * (1 - f) + dy * 0.1 * f, 0.55 + 0.45 * f + 0.2 * ouvre];
+    P.y = (-0.05 * a * (1 - f) - dy * 0.06 * f) * (1 - r);
+  }
+  if (BON.go[2]) E.bout = Math.max(0, BON.go[0] * dx + BON.go[1] * dy + P.y * dy);
+}
+// S : la scène ; som : poser un point de lumière. BON.devant est dessiné après lui
 function dessinerSpectacle(S, som) {
   const B = BON,
-    { cx, cy, H } = B,
-    dp = S.dp,
-    vu = S.vu;
+    E = B.envoi,
+    H = B.H;
   B.devant.length = 0;
-  for (const o of B.anneaux) {
-    const [pl, an] = INCLINE[o.i],
-      ca = Math.cos(an),
-      sa = Math.sin(an),
-      R = (1.22 + o.i * 0.16) * (0.55 + 0.45 * o.f) * (1 - 0.16 * B.charge),
-      pose = (a, u, c, al) => {
-        const w = 1 + 0.035 * Math.sin(a * 5 + B.t * 2.2 + o.i * 2),
-          x = Math.cos(a) * R * w,
-          z = Math.sin(a),
-          y = z * R * pl * w,
-          pres = 1 - z * 0.28,
-          L = [cx + (x * ca - y * sa) * H, cy + (x * sa + y * ca - 0.12) * H, u * pres * dp, 3, c, al * o.f * vu * (0.72 + 0.28 * -z)];
-        z < 0 ? B.devant.push(L) : som(...L);
-      };
-    for (let i = 0; i < 72; i++) pose((i / 72) * 6.2832, 4.6, o.c, 0.26 + 0.14 * Math.sin(i * 0.52 - B.t * 3));
-    // deux têtes de lumière, opposées, avec leur traîne
-    const sens = o.i === 1 ? -1 : 1;
-    for (let h = 0; h < 2; h++)
-      for (let j = 26; j >= 0; j--) {
-        const q = 1 - j / 27;
-        pose(o.a + h * 3.1416 - sens * j * 0.055, 3 + 5.5 * q * q, o.c.map(v => v + (1 - v) * 0.6 * Math.pow(q, 6)), q * q * 0.7);
-      }
-  }
-  // l'onde : un cercle de vapeur, plus fort du côté où il lance
-  for (const o of B.ondes) {
-    const k = 1 - (1 - o.k) * (1 - o.k),
-      R = (0.55 + 2.2 * k) * H,
-      n = 84;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * 6.2832,
-        v = 0.35 + 0.65 * Math.max(0, Math.cos(a - o.a)),
-        w = 1 + 0.03 * Math.sin(a * 7 + o.k * 9) + 0.02 * Math.sin(a * 13 - o.k * 6);
-      som(cx + Math.cos(a) * R * w, cy + Math.sin(a) * R * w, (7 + 15 * k) * dp, 3, o.c.map(x => x + (1 - x) * 0.2 * (1 - k)), (1 - o.k) * (1 - o.k) * 0.34 * v * vu);
+  if (!E) return;
+  const pos = (x, y) => [B.cx + x * H, B.cy + y * H];
+  if (ENVOI === 'A') {
+    // la traînée du bras : un voile continu, large à la goutte, qui s'effile derrière elle
+    const R = (E.fil = E.fil || []);
+    if (E.t < ELAN) R.push([...pos(B.go[0], B.go[1]), E.t]);
+    for (let i = 1; i < R.length; i++) {
+      const age = (E.t - R[i][2]) / 0.26;
+      if (age > 1) continue;
+      const [x, y] = R[i],
+        [X, Y] = R[i - 1],
+        n = Math.min(14, Math.ceil(Math.hypot(x - X, y - Y) / (3 * S.dp)));
+      for (let j = 0; j < n; j++) som(X + ((x - X) * j) / n, Y + ((y - Y) * j) / n, H * 0.36 * (1 - age * 0.8), 3, E.c, Math.pow(1 - age, 2) * 0.22 * S.vu);
     }
   }
-  for (const o of B.grains) {
-    if (o.k < 0) continue;
-    if (o.g) {
-      // une étincelle s'échappe en s'enroulant
-      const e = 1 - Math.pow(1 - o.k, 2.4),
-        a = o.a + o.t * o.k * o.k,
-        r = (0.45 + o.r * e) * H;
-      B.devant.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, (2 + 4 * o.s * (1 - o.k)) * dp, 3, o.c.map(x => x + (1 - x) * (1 - o.k) * 0.45), (1 - o.k) * vu]);
-    } else
-      for (let j = 0; j < 4; j++) {
-        // la lumière aspirée, en spirale, jusqu'à son cœur
-        const k = Math.max(0, o.k - j * 0.05),
-          r = o.r * (1 - k * k) * H,
-          a = o.a + k * k * 2.2;
-        som(cx + Math.cos(a) * r, cy + (Math.sin(a) * r - 0.1 * H), (2 + 3 * o.s) * dp, 3, [0.78, 0.88, 1], Math.min(1, k * 3) * (1 - j * 0.24) * 0.5 * vu);
+  if (ENVOI === 'B') {
+    // le ruban de souffle, de sa bouche à l'entrée du vaisseau : large et enroulé, puis pris par le vaisseau
+    const f = doucement(E.t, 0.52, 0.72),
+      z = doucement(E.t, ELAN + 0.3, ELAN + 0.75),
+      [x0, y0] = pos(B.v.tete[0] + E.dx * 0.5, B.v.tete[1] + E.dy * 0.44),
+      x1 = B.cx + E.dx * H * 1.9,
+      y1 = B.cy + E.dy * H * 1.9,
+      nx = -(y1 - y0),
+      ny = x1 - x0;
+    for (let v = 0; v < 3; v++)
+      for (let i = 0; i < 46; i++) {
+        const k = i / 45;
+        if (k > f || k < z) continue;
+        // du bord de sa tête, il rejoint le vaisseau et le suit
+        const w = doucement(k, 0, 0.45),
+          V = E.p.fil && E.p.fil.pts ? surVaisseau(E.p.fil, k * 0.62) : [x1, y1],
+          bx = x0 + (V[0] - x0) * w,
+          by = y0 + (V[1] - y0) * w,
+          e = Math.sin(Math.PI * Math.pow(k, 0.75)) * 0.1 * Math.sin(k * 7 - E.t * 13 + v * 2.1);
+        B.devant.push([bx + nx * e, by + ny * e, H * (0.13 + 0.3 * Math.sin(Math.PI * Math.min(1, k * 1.15 + 0.08))) * (v ? 0.8 : 1.15), 3, mele([0.55, 0.74, 1], E.c, Math.min(1, k * 1.6)), (v ? 0.1 : 0.14) * Math.min(1, (f - k) * 6 + 0.15) * Math.min(1, (k - z) * 6 + 0.1) * S.vu]);
       }
+    // l'air qu'il prend : trois longs filets qui glissent vers lui
+    const a = E.t / 0.46;
+    if (a < 1)
+      for (let v = 0; v < 5; v++)
+        for (let j = 0; j < 16; j++) {
+          const q = Math.min(1, a * 1.3 - j * 0.013 - v * 0.05);
+          if (q <= 0) continue;
+          const an = Math.atan2(E.dy, E.dx) + (v - 2) * 0.42 + (1 - q) * 0.5 * (v % 2 ? 1 : -1),
+            r = (1 - q * q) * 2 + 0.12;
+          som(B.cx + Math.cos(an) * r * H, B.cy + (Math.sin(an) * r + 0.3 * q) * H, H * 0.17 * (1 - j / 18), 3, [0.7, 0.84, 1], Math.sin(Math.PI * q) * (1 - j / 16) * 0.3 * S.vu);
+        }
   }
 }
 
@@ -5789,13 +5854,17 @@ function dessinerVaisseaux(S, dt, d, n) {
         tl = Math.hypot(tx, ty) || 1,
         coup = battement((f.coeur = i ? f.coeur : ((f.coeur || 0) + dt * 0.62 * Math.sqrt(V.vite)) % 1000) - (loin + l) / (520 * S.dp));
       let eclair = 0;
-      if (f.imps) for (const q of f.imps) eclair = Math.max(eclair, 1 - Math.abs(k - q) / 0.3);
+      if (f.imps) for (const q of f.imps) {
+        // le fichier gonfle le vaisseau là où il passe : net devant, long derrière
+        const e = ((k - q.k) * f.long * q.s) / S.dp;
+        eclair = Math.max(eclair, Math.exp(-Math.pow(e / (e > 0 ? 11 : 34), 2)));
+      }
       // l'avancement, quand il est connu : plein jusque-là, un liseré clair au bout, pâle au-delà
       const plein = V.avance === undefined ? 1 : k < V.avance ? 1.25 : 0.55,
         front = V.avance > 0 && V.avance < 1 ? Math.max(0, 1 - Math.abs(k - V.avance) / 0.09) : 0;
-      const L = large * (V.avance === undefined ? 1 : plein > 1 ? 1.12 : 0.72) * (1.12 - 0.3 * k) * (0.88 + coup * 0.3 + eclair * 1.1),
-        a = al * (0.8 * plein + coup * 0.35 + eclair * 1.6 + front * 0.7) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + (B.niv ? 0.25 : 0.05)) : 1),
-        c = [0, 1, 2].map(j => (cA[j] + (cB[j] - cA[j]) * Math.min(1, k * 1.4)) * (1 - Math.max(eclair, front) * 0.6) + Math.max(eclair, front) * 0.6),
+      const L = large * (V.avance === undefined ? 1 : plein > 1 ? 1.12 : 0.72) * (1.12 - 0.3 * k) * (0.88 + coup * 0.3 + eclair * 0.9),
+        a = al * (0.8 * plein + coup * 0.35 + eclair * 0.1 + front * 0.7) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + (B.niv ? 0.25 : 0.05)) : 1),
+        c = [0, 1, 2].map(j => (cA[j] + (cB[j] - cA[j]) * Math.min(1, k * 1.4)) * (1 - Math.max(eclair * 0.12, front) * 0.6) + Math.max(eclair * 0.12, front) * 0.6),
         // le sens du flux est dans le signe et la valeur de w ; les bords dans u
         m = { x1: x - (ty / tl) * L, y1: y + (tx / tl) * L, x2: x + (ty / tl) * L, y2: y - (tx / tl) * L, w: l / pas - base, c, a: Math.min(3.9, a) + actif * 4 };
       if (o) {
@@ -5823,7 +5892,13 @@ function eclair(route, c, o) {
   $('#sphere').dataset.eclairs = LUM.partis = (LUM.partis || 0) + 1;
   LUM.eclairs.push({ route, c, s: 0, attente: 0, ...o });
   // Synapse prend son élan avant de lancer (6-spectacle.js)
-  if (!o.retour) LUM.eclairs[LUM.eclairs.length - 1].attente += ELAN;
+  // (un geste à la fois : le suivant attend que son bras soit libre)
+  if (!o.retour) {
+    const e = LUM.eclairs[LUM.eclairs.length - 1],
+      t = performance.now() / 1000;
+    BON.libre = Math.max(t, (BON.libre || 0)) + ELAN + 0.4;
+    e.attente += BON.libre - 0.4 - t;
+  }
 }
 // de Synapse à la bulle, étage par étage ; une branche fermée s'arrête à la dernière bulle visible
 function routeVers(p) {
@@ -5835,8 +5910,16 @@ function routeVers(p) {
 function avancerEclairs(dt) {
   LUM.eclairs = LUM.eclairs.filter(e => {
     if ((e.attente -= dt) > 0) {
-      if (!e.retour && !e.pris && e.attente <= ELAN) (e.pris = 1), prendreElan();
+      if (!e.retour && !e.pris && e.attente <= ELAN) (e.pris = 1), prendreElan(e.route);
       return true;
+    }
+    // la bulle entre dans le vaisseau là où son geste l'a menée, sans saut
+    if (!e.lance) {
+      e.lance = 1;
+      const f = e.route[0] && e.route[0].fil,
+        E = BON.envoi;
+      if (!e.retour && E && f && f.long) e.s = nette(((E.bout || 0) * BON.H - BON.vide * 0.6) / f.long, 0, 0.5);
+      if (E) (E.t = Math.max(E.t, ELAN)), (BON.go = [0, 0, 0, 0]);
     }
     const n = e.route.length;
     // un étage en un cinquième de seconde ; un étage retiré entre-temps l'éteint
@@ -5856,7 +5939,7 @@ function avancerEclairs(dt) {
         if (chef) chef.bat = { p, t: performance.now(), n: ((chef.bat && chef.bat.n) || 0) + 1 };
       }
       if (p.fil) {
-        (p.fil.imps = p.fil.imps || []).push(e.retour ? 1 - k : k);
+        (p.fil.imps = p.fil.imps || []).push({ k: e.retour ? 1 - k : k, s: e.retour ? -1 : 1 });
         p.fil.l = 1;
       }
       // il passe par un chef : le chef le sent (6-chefs.js)
@@ -5880,7 +5963,11 @@ function dessinerEclairs(S, som) {
       const [x, y] = surVaisseau(f, e.retour ? 1 - (s - i) : s - i),
         q = 1 - j / 14;
       if (!j) (e.x = x), (e.y = y);
-      som(x, y, Math.max(3, (3 + 13 * q * q) * S.dp), 3, e.c.map(v => v * (0.75 - q * 0.45) + 0.25 + q * 0.45), q * q * Math.min(1, p.a + 0.3));
+      // le fichier : une bulle de verre à la couleur du projet, qui roule dans le vaisseau, et sa traîne
+      const a = Math.min(1, p.a + 0.3),
+        c = e.route[0].c;
+      if (j > 1) som(x, y, (3 + 15 * q * q) * S.dp, 3, c, q * q * 0.36 * a);
+      if (!j) som(x, y, 40 * S.dp, 0, c, 0.7 * a), som(x, y, 15.5 * S.dp, 1, c, a);
     }
   }
 }
@@ -6207,7 +6294,7 @@ try {
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version
-const VERSION = 'a3f7a9e0740c';
+const VERSION = '2ac65f46f4cf';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || DEM.s || MEM.el) return;
   try {

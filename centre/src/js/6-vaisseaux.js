@@ -111,13 +111,17 @@ function dessinerVaisseaux(S, dt, d, n) {
         tl = Math.hypot(tx, ty) || 1,
         coup = battement((f.coeur = i ? f.coeur : ((f.coeur || 0) + dt * 0.62 * Math.sqrt(V.vite)) % 1000) - (loin + l) / (520 * S.dp));
       let eclair = 0;
-      if (f.imps) for (const q of f.imps) eclair = Math.max(eclair, 1 - Math.abs(k - q) / 0.3);
+      if (f.imps) for (const q of f.imps) {
+        // le fichier gonfle le vaisseau là où il passe : net devant, long derrière
+        const e = ((k - q.k) * f.long * q.s) / S.dp;
+        eclair = Math.max(eclair, Math.exp(-Math.pow(e / (e > 0 ? 11 : 34), 2)));
+      }
       // l'avancement, quand il est connu : plein jusque-là, un liseré clair au bout, pâle au-delà
       const plein = V.avance === undefined ? 1 : k < V.avance ? 1.25 : 0.55,
         front = V.avance > 0 && V.avance < 1 ? Math.max(0, 1 - Math.abs(k - V.avance) / 0.09) : 0;
-      const L = large * (V.avance === undefined ? 1 : plein > 1 ? 1.12 : 0.72) * (1.12 - 0.3 * k) * (0.88 + coup * 0.3 + eclair * 1.1),
-        a = al * (0.8 * plein + coup * 0.35 + eclair * 1.6 + front * 0.7) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + (B.niv ? 0.25 : 0.05)) : 1),
-        c = [0, 1, 2].map(j => (cA[j] + (cB[j] - cA[j]) * Math.min(1, k * 1.4)) * (1 - Math.max(eclair, front) * 0.6) + Math.max(eclair, front) * 0.6),
+      const L = large * (V.avance === undefined ? 1 : plein > 1 ? 1.12 : 0.72) * (1.12 - 0.3 * k) * (0.88 + coup * 0.3 + eclair * 0.9),
+        a = al * (0.8 * plein + coup * 0.35 + eclair * 0.1 + front * 0.7) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + (B.niv ? 0.25 : 0.05)) : 1),
+        c = [0, 1, 2].map(j => (cA[j] + (cB[j] - cA[j]) * Math.min(1, k * 1.4)) * (1 - Math.max(eclair * 0.12, front) * 0.6) + Math.max(eclair * 0.12, front) * 0.6),
         // le sens du flux est dans le signe et la valeur de w ; les bords dans u
         m = { x1: x - (ty / tl) * L, y1: y + (tx / tl) * L, x2: x + (ty / tl) * L, y2: y - (tx / tl) * L, w: l / pas - base, c, a: Math.min(3.9, a) + actif * 4 };
       if (o) {
@@ -145,7 +149,13 @@ function eclair(route, c, o) {
   $('#sphere').dataset.eclairs = LUM.partis = (LUM.partis || 0) + 1;
   LUM.eclairs.push({ route, c, s: 0, attente: 0, ...o });
   // Synapse prend son élan avant de lancer (6-spectacle.js)
-  if (!o.retour) LUM.eclairs[LUM.eclairs.length - 1].attente += ELAN;
+  // (un geste à la fois : le suivant attend que son bras soit libre)
+  if (!o.retour) {
+    const e = LUM.eclairs[LUM.eclairs.length - 1],
+      t = performance.now() / 1000;
+    BON.libre = Math.max(t, (BON.libre || 0)) + ELAN + 0.4;
+    e.attente += BON.libre - 0.4 - t;
+  }
 }
 // de Synapse à la bulle, étage par étage ; une branche fermée s'arrête à la dernière bulle visible
 function routeVers(p) {
@@ -157,8 +167,16 @@ function routeVers(p) {
 function avancerEclairs(dt) {
   LUM.eclairs = LUM.eclairs.filter(e => {
     if ((e.attente -= dt) > 0) {
-      if (!e.retour && !e.pris && e.attente <= ELAN) (e.pris = 1), prendreElan();
+      if (!e.retour && !e.pris && e.attente <= ELAN) (e.pris = 1), prendreElan(e.route);
       return true;
+    }
+    // la bulle entre dans le vaisseau là où son geste l'a menée, sans saut
+    if (!e.lance) {
+      e.lance = 1;
+      const f = e.route[0] && e.route[0].fil,
+        E = BON.envoi;
+      if (!e.retour && E && f && f.long) e.s = nette(((E.bout || 0) * BON.H - BON.vide * 0.6) / f.long, 0, 0.5);
+      if (E) (E.t = Math.max(E.t, ELAN)), (BON.go = [0, 0, 0, 0]);
     }
     const n = e.route.length;
     // un étage en un cinquième de seconde ; un étage retiré entre-temps l'éteint
@@ -178,7 +196,7 @@ function avancerEclairs(dt) {
         if (chef) chef.bat = { p, t: performance.now(), n: ((chef.bat && chef.bat.n) || 0) + 1 };
       }
       if (p.fil) {
-        (p.fil.imps = p.fil.imps || []).push(e.retour ? 1 - k : k);
+        (p.fil.imps = p.fil.imps || []).push({ k: e.retour ? 1 - k : k, s: e.retour ? -1 : 1 });
         p.fil.l = 1;
       }
       // il passe par un chef : le chef le sent (6-chefs.js)
@@ -202,7 +220,11 @@ function dessinerEclairs(S, som) {
       const [x, y] = surVaisseau(f, e.retour ? 1 - (s - i) : s - i),
         q = 1 - j / 14;
       if (!j) (e.x = x), (e.y = y);
-      som(x, y, Math.max(3, (3 + 13 * q * q) * S.dp), 3, e.c.map(v => v * (0.75 - q * 0.45) + 0.25 + q * 0.45), q * q * Math.min(1, p.a + 0.3));
+      // le fichier : une bulle de verre à la couleur du projet, qui roule dans le vaisseau, et sa traîne
+      const a = Math.min(1, p.a + 0.3),
+        c = e.route[0].c;
+      if (j > 1) som(x, y, (3 + 15 * q * q) * S.dp, 3, c, q * q * 0.36 * a);
+      if (!j) som(x, y, 40 * S.dp, 0, c, 0.7 * a), som(x, y, 15.5 * S.dp, 1, c, a);
     }
   }
 }
