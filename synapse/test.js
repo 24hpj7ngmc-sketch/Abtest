@@ -17,13 +17,13 @@ let sortie = '';
 for (const s of [w.stdout, w.stderr]) s.on('data', d => (sortie += d));
 const poste = (chemin, corps, entetes = {}) => fetch(U + chemin, { method: 'POST', redirect: 'manual', body: new URLSearchParams(corps), headers: entetes });
 // ce que fait la personne sur la page d'autorisation
-async function ouvrir(url, phrase, choix = 'oui') {
+async function ouvrir(url, phrase, choix = 'oui', fois = 1) {
   const r = await fetch(url, { redirect: 'manual' }),
     h = await r.text(),
-    handle = /name="handle" value="([^"]+)"/.exec(h)?.[1];
-  if (!handle) return { r, h };
-  const cookie = r.headers.getSetCookie().map(c => c.split(';')[0]).join('; '),
-    p = await poste(new URL(url).pathname + new URL(url).search, { handle, phrase, choix }, { cookie, origin: U });
+    envoi = () => poste(new URL(url).pathname + new URL(url).search, { phrase, choix });
+  if (!/name="phrase"/.test(h)) return { r, h };
+  if (fois > 1) return Promise.all(Array.from({ length: fois }, envoi));
+  const p = await envoi();
   return { r: p, h, page: r, lieu: p.headers.get('location') };
 }
 function acces(retour = 'https://claude.ai/api/mcp/auth_callback') {
@@ -53,6 +53,14 @@ try {
   dit('mauvaise phrase : refusée', faux.r.status === 403 && !faux.lieu);
   dit('la page ne se laisse ni piéger ni encadrer', !faux.h.includes('<b>essai</b>') && /frame-ancestors 'none'/.test(faux.page.headers.get('content-security-policy')), faux.page.headers.get('content-security-policy'));
   dit('refuser ne donne pas de code', !/[?&]code=/.test((await ouvrir(a.g.u, PHRASE, 'non')).lieu || ''));
+  const refus = new URL((await ouvrir(a.g.u, PHRASE, 'non')).lieu);
+  dit('refuser prévient Claude', refus.host === 'claude.ai' && refus.searchParams.get('error') === 'access_denied');
+  dit('double toucher sur iPhone, sans cookie : les deux envois repartent vers Claude', (await ouvrir(a.g.u, PHRASE, 'oui', 2)).every(r => r.status === 302 && /^https:\/\/claude\.ai\/.*[?&]code=/.test(r.headers.get('location'))));
+  dit('l’envoi direct d’une autre application est refusé, même avec la phrase', (await poste(new URL(mechant.g.u).pathname + new URL(mechant.g.u).search, { phrase: PHRASE, choix: 'oui' })).status === 403);
+  const truque = new URL(a.g.u);
+  truque.searchParams.set('redirect_uri', 'https://mechant.example/retour');
+  const t2 = await poste(truque.pathname + truque.search, { phrase: PHRASE, choix: 'oui' });
+  dit('un retour truqué est refusé', t2.status === 400 && !t2.headers.get('location'), t2.status);
   const bon = await ouvrir(a.g.u, PHRASE),
     code = bon.lieu && new URL(bon.lieu).searchParams.get('code');
   dit('bonne phrase : l’accès part vers claude.ai', /^https:\/\/claude\.ai\/api\/mcp\/auth_callback\?/.test(bon.lieu) && !!code, [bon.r.status, bon.lieu]);
