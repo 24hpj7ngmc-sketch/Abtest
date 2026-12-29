@@ -93,12 +93,12 @@ async function essai(nav, url, appareil, onglets) {
   dit('deux doigts déplacent', avantGlisse - apresGlisse > 40 && avantGlisse - apresGlisse < 56, [avantGlisse, apresGlisse]);
   // sans y toucher, aucun nom ne s'allume et ne s'éteint sans arrêt
   const change = await p.evaluate(() => new Promise(fini => {
-    let n = 0;
-    const o = new MutationObserver(L => (n += L.filter(m => /\bvu\b/.test(m.oldValue) !== m.target.classList.contains('vu')).length));
+    // la vue finit de glisser : un nom peut arriver ou partir une fois ; clignoter, c'est le même qui revient
+    const C = {}, o = new MutationObserver(L => L.forEach(m => /\bvu\b/.test(m.oldValue) !== m.target.classList.contains('vu') && (C[m.target.textContent] = (C[m.target.textContent] || 0) + 1)));
     document.querySelectorAll('.bulnom.fixe').forEach(e => o.observe(e, { attributes: true, attributeOldValue: true, attributeFilter: ['class'] }));
-    setTimeout(() => (o.disconnect(), fini(n)), 2000);
+    setTimeout(() => (o.disconnect(), fini(Math.max(0, ...Object.values(C)))), 3000);
   }));
-  dit('les noms ne clignotent pas', change < 5, change);
+  dit('les noms ne clignotent pas', change < 3, change);
   const ecarts = () => p.evaluate(() => [...document.querySelectorAll('.bulnom:is(.fixe,.arb).vu')].map(e => [e.textContent, e.getBoundingClientRect().left - document.querySelector('#synapse').getBoundingClientRect().left])),
     e0 = await ecarts(),
     c0 = await coeur();

@@ -63,6 +63,8 @@ function poseChef(p, t, S) {
     P.tete[1] = 0.47;
     P.y = 0.12;
   }
+  // ce qui passe attire l'œil ; puis son geste du moment (6-vie.js)
+  if (e === 'calme') suivreEclair(p.px, p.py, P);
   // il parle : la main accompagne ; celui à qui on parle le regarde, et lui aussi (6-paroles.js)
   const avec = PAROLE.qui === p ? PAROLE.aQui : PAROLE.aQui === p ? PAROLE.qui : undefined;
   if (avec !== undefined && e !== 'sent') {
@@ -75,6 +77,7 @@ function poseChef(p, t, S) {
       P.tete[1] += s(t * 9) * 0.02;
     }
   }
+  if (e !== 'sent') jouerGeste(p, P);
   return P;
 }
 function dessinerChefs(gl, p, q, c, S, dt) {

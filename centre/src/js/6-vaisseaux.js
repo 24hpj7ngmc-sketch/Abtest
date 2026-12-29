@@ -198,6 +198,7 @@ function dessinerEclairs(S, som) {
       if (!f || !f.vu || !f.pts) continue;
       const [x, y] = surVaisseau(f, e.retour ? 1 - (s - i) : s - i),
         q = 1 - j / 14;
+      if (!j) (e.x = x), (e.y = y);
       som(x, y, Math.max(3, (3 + 13 * q * q) * S.dp), 3, e.c.map(v => v * (0.75 - q * 0.45) + 0.25 + q * 0.45), q * q * Math.min(1, p.a + 0.3));
     }
   }

@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Centre de contrôle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0e1014">
-<script>try{if(navigator.standalone){const e=document.documentElement,f=()=>{const E=innerHeight>innerWidth?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),m=E-innerHeight,c=m>24&&m<120;e.classList.toggle('court',c);e.style.setProperty('--ec',E+'px');e.style.setProperty('--em',m+'px')};e.classList.add('appli');f();addEventListener('resize',f);addEventListener('scroll',()=>e.classList.contains('court')&&(scrollX||scrollY)&&scrollTo(0,0))}}catch(e){}</script>
+<script>try{if(navigator.standalone){document.documentElement.classList.add('appli');addEventListener('scroll',()=>(scrollX||scrollY)&&scrollTo(0,0))}}catch(e){}</script>
 <!-- pas de manifeste : l'icône de l'iPhone garde alors l'adresse entière, avec le code du Direct (voir LISEZMOI.md) -->
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" type="image/png" href="icone.png">
@@ -18,13 +18,11 @@
 :root{color-scheme:dark;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--a-bg:#04070f;--a-s1:#0a1120;--a-s2:#121b2e;--a-s3:#1c2942;--a-bd:#1f2d47;--a-tx:#eef3ff;--a-tx2:#9fb0cc;--a-tx3:#6d7f9e;--a-ac:#e6eeff}
 html.appli{--sat:calc(env(safe-area-inset-top) + min(20px, env(safe-area-inset-top)))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-/* l'iPhone rend parfois l'appli posée sur l'écran d'accueil plus courte que l'écran (WebKit 313800) : une bande reste en bas, où rien ne peut se dessiner.
-   html.court (page.html) : le décor descend quand même jusqu'au bout de l'écran (--ec), dans le document et non « fixed », que l'iPhone coupe avant la bande ;
-   tout ce qui se touche reste au-dessus (--em). Si l'iPhone ne dessine rien là, la bande a la couleur du bas du décor. */
+/* l'iPhone ouvre l'appli posée sur l'écran d'accueil avec une page plus courte que l'écran (WebKit 301108) tant que la page elle-même n'est pas aussi haute que
+   lui : ici, elle l'est toujours, sans calcul, et le reste (« fixed ») suit quand il l'agrandit. Ne pas remettre 100% ou 100dvh, ni une hauteur qui change en route. */
 html,body{margin:0;height:100%;background:var(--a-bg);overflow:hidden;overscroll-behavior:none}
-html.court{--sab:calc(var(--em) + 6px)}
-html.court,html.court body{height:var(--ec);overflow:visible;background:#040407}
-html.court #direct{position:absolute;inset:0 auto auto 0;width:100%;height:var(--ec);touch-action:none}
+html.appli,html.appli body{height:100vh;min-height:100vh;overflow:visible;background:#040407}
+@supports (height:100lvh){html.appli,html.appli body{height:100lvh;min-height:100lvh}}
 button{font:inherit;color:inherit;background:transparent;border:0;border-radius:10px;padding:0;margin:0;min-width:0;min-height:44px;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--a-ac);outline-offset:-2px}
 .ico{display:block;flex:none;width:20px;height:20px}
@@ -460,6 +458,9 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct #dicmur.ouvre .diccarte{opacity:0!important;pointer-events:none!important}
 @media (orientation:portrait){#direct #dicmur.arbre .dicc{padding-top:calc(100vh - 330px)}#direct #dicmur.arbre .diccarte:not(.libre){max-height:168px;align-self:end}}
 @media (orientation:landscape) and (max-height:620px){#direct #dicmur.ouvre .suivi{opacity:0;pointer-events:none}}
+/* effacé, il ne prend plus le doigt, son bouton non plus */
+#direct #dicmur.pres .suivi *{pointer-events:none}
+@media (orientation:landscape) and (max-height:620px){#direct #dicmur.ouvre .suivi *{pointer-events:none}}
 /* deux touchers sur un panneau : l'image seule, ni titre, ni texte, ni code (toucherPanneau, poserTaille) ; sans image encore, une lueur à sa couleur respire */
 #direct .diccarte.nue :is(.dicck,.diccn){display:none!important}
 #direct .dicentre .diccarte.nue>:is(canvas,img){inset:1.5px!important;width:calc(100% - 3px)!important;height:calc(100% - 3px)!important;border-radius:18.5px!important}
@@ -477,6 +478,12 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct .bulnom.arb{transform-origin:0 0}
 #feuille .feuchem{margin:2px 0 12px;color:var(--a-tx3);font-size:13px;overflow-wrap:anywhere}
 #feuille .feucode{margin:0;padding:14px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s1);color:#cfe0ff;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+/* il cherche ses mots, puis il parle */
+#direct .parole.cherche{animation:trouve .75s linear}
+#direct .parole.cherche::after{content:"•••";position:absolute;inset:0;display:grid;place-items:center;color:color-mix(in srgb,var(--c) 70%,#fff);letter-spacing:3px;opacity:0;animation:cherche .75s linear}
+@keyframes trouve{0%,84%{color:transparent}100%{color:#f2f6ff}}
+@keyframes cherche{0%{opacity:0}15%,40%{opacity:1}55%{opacity:.45}75%{opacity:1}88%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#direct .parole.cherche,#direct .parole.cherche::after{animation:none}}
 </style>
 </head>
 <body>
@@ -3594,83 +3601,110 @@ function cheminArbre() {
   return C;
 }
 const nette = (v, a, b) => Math.max(a, Math.min(b, v));
-// où pousse chaque bulle (29/12, « trop ordonné… ça s'expand pas assez… il va être immense ») : un monde sans bord autour de Synapse, en points de l'écran quand
-// VUE.z vaut 1. Chaque branche part à sa façon (le hasard vient de son nom : elle repousse toujours pareil), puis tout s'écarte assez pour ne pas se toucher.
-// Ouvrir un étage ne range plus rien : la vue vole jusqu'à lui (viser), et ses branches continuent de là.
+// où pousse chaque bulle (29/12, « trop ordonné… il va être immense », puis « trop brouillon, les couleurs se mélangent ») : un monde sans bord autour de Synapse,
+// en points de l'écran quand VUE.z vaut 1. Chaque projet a SON quartier, une part du cercle où lui seul pousse : ses branches n'en sortent jamais. Dedans, chaque
+// sujet a son îlot, posé librement (le hasard vient de son nom : il repousse toujours pareil). Ouvrir un étage ne range rien : la vue vole jusqu'à lui (viser).
 function pousser(debout) {
   const P = ARB.projets,
-    pose = [],
     // le hasard d'une bulle, toujours le même
     h = p => (p.hz = p.hz || auHasard(grainDe(p.cle || p.nom || '') + 17)()),
     h2 = p => (p.hy = p.hy || auHasard(grainDe((p.cle || p.nom || '') + '·') + 5)()),
-    met = (p, x, y, d, marge) => (Object.assign(p, { mx: x, my: y, d, marge }), pose.push(p)),
-    tour = p => p.enf.length + p.enf.reduce((n, q) => n + q.enf.length * 0.35, 0),
-    poids = P.map(p => Math.max(2.4, Math.min(9, tour(p)))),
+    // un îlot : le sujet et tout ce qu'il porte, tourné vers la droite, puis le rond qui l'entoure
+    ilot = s => {
+      const L = [],
+        met = (p, x, y, an, par) => {
+          Object.assign(p, { d: p.niv === 1 ? 17 + Math.min(9, (p.gros || 1) * 4) : p.enf.length || p.plein || p.mem || p.dir ? 13 : 9.5, marge: p.niv === 1 ? 24 : 12 });
+          const o = { p, x, y, par };
+          L.push(o);
+          const E = p.enf,
+            n = E.length,
+            // beaucoup de fichiers : une couronne qui s'élargit en tournant, comme un tournesol
+            foule = n > 9,
+            ouvre = par ? Math.min(2.4, 0.8 * (n - 1)) : Math.min(3.9, 0.85 * (n - 1));
+          E.forEach((q, i) => {
+            const a = foule ? an + i * 2.39996 : an + (n > 1 ? (i / (n - 1) - 0.5) * ouvre : 0) + (h(q) - 0.5) * (n > 1 ? Math.min(0.5, ouvre / n) : 0.5),
+              r = foule ? 34 + 15.5 * Math.sqrt(i + 1) : Math.max(q.niv === 1 ? 70 : par ? 28 : 34, n > 3 ? (n * 23) / ouvre : 0) + h2(q) * (par ? 16 : 24);
+            met(q, x + Math.cos(a) * r, y + Math.sin(a) * r, a, o);
+          });
+        };
+      met(s, 0, 0, 0, null);
+      for (let t = 0; t < 40; t++)
+        for (let i = 0; i < L.length; i++)
+          for (let j = i + 1; j < L.length; j++) {
+            const a = L[i],
+              b = L[j],
+              m = (a.p.d + b.p.d + a.p.marge + b.p.marge) / 2,
+              dx = b.x - a.x,
+              dy = b.y - a.y,
+              l = Math.hypot(dx, dy) || 0.01;
+            if (l >= m) continue;
+            const f = ((m - l) / l) * (i ? 0.5 : 1);
+            if (i) (a.x -= dx * f), (a.y -= dy * f);
+            (b.x += dx * f), (b.y += dy * f);
+          }
+      const X = L.map(o => o.x),
+        Y = L.map(o => o.y),
+        cx = (Math.min(...X) + Math.max(...X)) / 2,
+        cy = (Math.min(...Y) + Math.max(...Y)) / 2;
+      return { s, L, cx, cy, R: Math.max(...L.map(o => Math.hypot(o.x - cx, o.y - cy) + o.p.d / 2)) + 5 };
+    },
+    Q = P.map(p => ({ p, I: p.enf.map(ilot) })),
+    // la part de chacun : ce qu'il porte ; un sujet déplié ne pousse pas les voisins, il va plus loin
+    poids = Q.map(q => 130 + q.I.reduce((n, o) => n + Math.min(80, o.R), 0)),
     tot = poids.reduce((a, b) => a + b, 0) || 1,
-    // plus de projets : un monde plus large
-    large = Math.max(1, Math.sqrt(P.length / 5.5));
-  const branches = (p, an) => {
-    const L = p.enf,
-      n = L.length;
-    if (!n) return;
-    const loinDe = p.niv === 0 ? 112 : p.niv === 1 ? 62 : 46,
-      // beaucoup de fichiers : une couronne qui s'élargit en tournant, comme un tournesol
-      foule = n > 9,
-      ouvre = p.niv === 0 ? Math.min(3.9, 0.95 * (n - 1)) : Math.min(4.4, 0.8 * (n - 1));
-    L.forEach((q, j) => {
-      const a = foule ? an + j * 2.39996 : an + (n > 1 ? (j / (n - 1) - 0.5) * ouvre : 0) + (h(q) - 0.5) * 0.7,
-        r = foule ? 34 + 15.5 * Math.sqrt(j + 1) : loinDe * (0.66 + h2(q) * 1.3) + (p.niv === 0 ? Math.min(60, q.enf.length * 5) : 0),
-        x = p.mx + Math.cos(a) * r,
-        y = p.my + Math.sin(a) * r;
-      met(q, x, y, q.niv === 1 ? 17 + Math.min(9, (q.gros || 1) * 4) : q.enf.length || q.plein || q.mem || q.dir ? 13 : 9.5, q.niv === 1 ? 24 : foule ? 9 : 12);
-      branches(q, foule ? a : Math.atan2(y - p.my, x - p.mx));
-    });
-  };
-  let a = debout ? -Math.PI / 2 - (poids[0] / tot) * Math.PI : Math.PI - (poids[0] / tot) * Math.PI;
-  P.forEach((p, i) => {
+    // plus de projets : les chefs s'écartent, pour que deux voisins ne se touchent pas
+    large = Math.max(1, (84 / 112) / Math.max(0.1, (Math.min(...poids) / tot) * 2 * Math.PI));
+  let a = (debout ? -Math.PI / 2 : Math.PI) - (poids[0] / tot) * Math.PI,
+    bout = 200;
+  Q.forEach(({ p, I }, i) => {
     const part = (poids[i] / tot) * 2 * Math.PI,
-      b = a + part / 2 + (h(p) - 0.5) * Math.min(0.55, part * 0.4),
-      r = large * (0.86 + h2(p) * 0.42);
+      libre = Math.min(2.7, part - Math.min(0.16, part * 0.14)),
+      b = a + part / 2 + (h(p) - 0.5) * (part - libre) * 0.6,
+      [A, B] = debout ? [112, 136] : [176, 88],
+      r = (large * (0.92 + h2(p) * 0.22)) / Math.hypot(Math.cos(b) / A, Math.sin(b) / B);
     a += part;
-    met(p, Math.cos(b) * r * (debout ? 112 : 176), Math.sin(b) * r * (debout ? 136 : 88), 46, 34);
-    branches(p, b);
-  });
-  // chacun pousse ses voisins, son vaisseau le retient ; Synapse garde son vide
-  const L0 = pose.map(p => (p.par && p.par.mx !== undefined ? Math.hypot(p.mx - p.par.mx, p.my - p.par.my) : 0)),
-    tours = pose.length > 260 ? 34 : 60;
-  for (let t = 0; t < tours; t++) {
-    for (let i = 0; i < pose.length; i++) {
-      const p = pose[i];
-      for (let j = i + 1; j < pose.length; j++) {
-        const q = pose[j],
-          m = (p.d + q.d) / 2 + (p.marge + q.marge) / 2,
-          dx = q.mx - p.mx,
-          dy = q.my - p.my;
-        if (dx > m || dx < -m || dy > m || dy < -m) continue;
-        const l = Math.hypot(dx, dy) || 0.01;
-        if (l >= m) continue;
-        const f = ((m - l) / l) * 0.5,
-          // un gros bouge moins qu'un petit
-          k = q.d / (p.d + q.d);
-        p.mx -= dx * f * k;
-        p.my -= dy * f * k;
-        q.mx += dx * f * (1 - k);
-        q.my += dy * f * (1 - k);
+    Object.assign(p, { mx: Math.cos(b) * r, my: Math.sin(b) * r, d: 46, marge: 34 });
+    // chaque îlot se pose au plus près de son chef, dans son quartier, sans toucher un autre îlot ni barrer le chemin de personne
+    const mis = [],
+      seg = (x, y, X, Y) => {
+        // à quelle distance passe la branche qui va du chef à (X, Y)
+        const dx = X - p.mx,
+          dy = Y - p.my,
+          k = nette(((x - p.mx) * dx + (y - p.my) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+        return Math.hypot(x - p.mx - dx * k, y - p.my - dy * k);
+      };
+    for (const o of I) {
+      let x = 0,
+        y = 0,
+        mieux = 1e9;
+      for (let d = r + 30 + o.R * 0.8; d < mieux; d += 9) {
+        const demi = Math.asin(Math.min(1, o.R / d)),
+          bord = libre / 2 - demi;
+        if (bord < 0) continue;
+        // les angles possibles, en commençant à un endroit bien à lui
+        for (let t = 0; t < 15; t++) {
+          const an = b + (((h(o.s) + t / 15) % 1) * 2 - 1) * bord,
+            X = Math.cos(an) * d,
+            Y = Math.sin(an) * d;
+          if (Math.hypot(X - p.mx, Y - p.my) < o.R + 54 || mis.some(q => Math.hypot(q.x - X, q.y - Y) < q.R + o.R)) continue;
+          // passer à travers un îlot coûte un détour : il préfère aller un peu plus loin
+          const cout = d + mis.reduce((n, q) => n + (seg(q.x, q.y, X, Y) < q.R * 0.7 ? 170 : 0) + (seg(X, Y, q.x, q.y) < o.R * 0.7 ? 170 : 0), 0);
+          if (cout < mieux) (mieux = cout), (x = X), (y = Y);
+        }
       }
-      if (L0[i]) {
-        const dx = p.mx - p.par.mx,
-          dy = p.my - p.par.my,
-          l = Math.hypot(dx, dy) || 1,
-          f = l > L0[i] * 1.25 ? ((L0[i] * 1.25 - l) / l) * 0.25 : 0;
-        p.mx += dx * f;
-        p.my += dy * f;
+      mis.push({ x, y, R: o.R });
+      const tour = Math.atan2(y - p.my, x - p.mx) + (h2(o.s) - 0.5) * 0.6,
+        C = Math.cos(tour),
+        S = Math.sin(tour);
+      for (const q of o.L) {
+        const X = q.x - o.cx,
+          Y = q.y - o.cy;
+        Object.assign(q.p, { mx: x + X * C - Y * S, my: y + X * S + Y * C });
       }
-      const l = Math.hypot(p.mx, p.my) || 1,
-        v = 62 + p.d / 2;
-      if (l < v) (p.mx *= v / l), (p.my *= v / l);
+      bout = Math.max(bout, Math.hypot(x, y) + o.R);
     }
-  }
-  ARB.bout = Math.max(200, ...pose.map(p => Math.hypot(p.mx, p.my)));
+  });
+  ARB.bout = bout;
 }
 function ranger() {
   const W = innerWidth,
@@ -3815,7 +3849,19 @@ function placerEtiquettes(Z) {
   const m = $('#dicmur'),
     vue = ARB.vue || { z: 1, x: ARB.sx, y: ARB.sy, ex: ARB.sx, ey: ARB.sy },
     // là où elles seront, la vue arrivée
-    ou = p => [vue.ex + (p.X - vue.x) * vue.z, vue.ey + (p.Y - vue.y) * vue.z],
+    // (près de Synapse, elles s'écartent de son vide : ecarter, 6-bonhomme.js)
+    vide = ((BON.vide || 0) / (LUM.dpr || 1)) * Math.pow(vue.z / VUE.z, 0.55),
+    ou = p => {
+      const x = vue.ex + (p.X - vue.x) * vue.z,
+        y = vue.ey + (p.Y - vue.y) * vue.z,
+        cx = vue.ex + (ARB.sx - vue.x) * vue.z,
+        cy = vue.ey + (ARB.sy - vue.y) * vue.z,
+        m = vide + ((p.d || 0) * Math.pow(vue.z, 0.55)) / 2,
+        d = Math.hypot(x - cx, y - cy);
+      if (!p.d || d >= m * 2.3 || d < 0.01) return [x, y];
+      const k = (m + d * (1 - 1 / 2.3)) / d;
+      return [cx + (x - cx) * k, cy + (y - cy) * k];
+    },
     [sx, sy] = ou({ X: ARB.sx, Y: ARB.sy }),
     gr = Math.pow(vue.z, 0.55),
     pris = [[sx - 36, sy - 44, 72, 92]],
@@ -4114,6 +4160,13 @@ function poseBonhomme(t, S) {
     P.tete = [0, 0.45, s(t * 1.6) * 0.08];
     P.yeux = [0, 0.03, 1.15];
   }
+  // il écoute celui qui lui parle, et répond d'un geste (6-vie.js)
+  if (PAROLE.aQui === null && PAROLE.qui && (e === 'repos' || e === 'pense')) {
+    const q = PAROLE.qui,
+      l = Math.hypot(q.px - BON.cx, q.py - BON.cy) || 1;
+    P.yeux = [((q.px - BON.cx) / l) * 0.11, ((q.py - BON.cy) / l) * 0.07, 1];
+  }
+  if (e !== 'dirige') jouerGeste(BON, P);
   return P;
 }
 function animerBonhomme(S, dt) {
@@ -4270,6 +4323,8 @@ function poseChef(p, t, S) {
     P.tete[1] = 0.47;
     P.y = 0.12;
   }
+  // ce qui passe attire l'œil ; puis son geste du moment (6-vie.js)
+  if (e === 'calme') suivreEclair(p.px, p.py, P);
   // il parle : la main accompagne ; celui à qui on parle le regarde, et lui aussi (6-paroles.js)
   const avec = PAROLE.qui === p ? PAROLE.aQui : PAROLE.aQui === p ? PAROLE.qui : undefined;
   if (avec !== undefined && e !== 'sent') {
@@ -4282,6 +4337,7 @@ function poseChef(p, t, S) {
       P.tete[1] += s(t * 9) * 0.02;
     }
   }
+  if (e !== 'sent') jouerGeste(p, P);
   return P;
 }
 function dessinerChefs(gl, p, q, c, S, dt) {
@@ -4474,7 +4530,7 @@ function suivreNoms(c, dpr) {
   const pris = [];
   // le plus récent d'abord : un nom plus ancien qui se retrouve dessous s'en va
   for (const e of [...(LUM.noms || [])].sort((a, b) => (b._t || 0) - (a._t || 0))) {
-    let vu = e._p && performance.now() - e._t < 5000 && !CC.pack;
+    let vu = e._p && performance.now() - e._t < 5000 && !CC.pack && VUE.z > 0.6;
     if (vu) {
       const l = e.offsetWidth,
         [X, Y] = placeNom(e._p, l, c.height, dpr),
@@ -4496,7 +4552,8 @@ function bulleSous(x, y) {
   if (CC.pack || !n) return null;
   // son nom compte comme elle
   const nom = p => p.elVu && x > p.bx0 - 4 && x < p.bx0 + p.l + 4 && y > p.by0 - 4 && y < p.by0 + p.h + 4,
-    loin = p => (nom(p) ? 0 : Math.hypot(p.px / LUM.dpr - x, (c.height - p.py) / LUM.dpr - y) + (p.enf.length ? 0 : 3)),
+    // deux noms qui se frôlent : celui dont le milieu est sous le doigt
+    loin = p => (nom(p) ? Math.abs(x - p.bx0 - p.l / 2) / (p.l || 1) + Math.abs(y - p.by0 - p.h / 2) / (p.h || 1) - 2 : Math.hypot(p.px / LUM.dpr - x, (c.height - p.py) / LUM.dpr - y) + (p.enf.length ? 0 : 3)),
     P = ARB.N.filter(p => p.a > 0.05 && p.voir1 > 0.3).sort((a, b) => loin(a) - loin(b));
   return P[0] && loin(P[0]) < 24 * Math.sqrt(Math.max(1, VUE.z)) && !surBonhomme(x, y) ? P[0] : null;
 }
@@ -4727,7 +4784,7 @@ function dessinerLumiere(c, S, dt) {
   n = dessinerVaisseaux(S, dt, d, n);
   const nFils = n;
   for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.en)), 0, [0.55, 0.7, 1], p.a * (0.3 + S.en * 0.2));
-  for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * (5.2 + p.eclat * 2.5)), 0, p.c, p.a * p.a * (0.42 + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
+  for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * ((p.niv > 1 ? 4 : 5.2) + p.eclat * 2.5)), 0, p.c, p.a * p.a * ((p.niv > 1 ? 0.28 : 0.42) + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
   // la lumière qui traverse chaque bulle tombe derrière elle, de sa couleur
   for (const p of P) if (p.niv && p.a > 0.03) som(p.px + T * p.t * p.f * 0.91, p.py - T * p.t * p.f * 1.31, Math.min(500, T * p.t * p.f * 3.2), 4, p.c, p.a * p.a * (0.5 + p.eclat * 0.4));
   // les plus loin d'abord
@@ -4738,7 +4795,7 @@ function dessinerLumiere(c, S, dt) {
     som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.25 + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.76 + 0.22) : p.c, Math.min(1, p.a * 1.15));
   }
   if (la) for (const [x, y, t, a] of BON.points) som(x, y, t * 2, 3, [0.6, 0.8, 1], a * S.vu);
-  if (la) dessinerSpectacle(S, som);
+  if (la) dessinerSpectacle(S, som), animerVie(dt), dessinerVie(S, som);
   dessinerBaguettes(S, som);
   dessinerEclairs(S, som);
   LUM.cometes = LUM.cometes.filter(o => (o.k += dt * o.v) < 1.25);
@@ -5011,7 +5068,7 @@ const MAQ_F = 'precision mediump float;varying vec4 co;void main(){float a=smoot
 // Les chefs se parlent (29/12, « les chefs qui parlent, qui communiquent entre eux aussi, ça met une petite ambiance ») : de temps en temps, l'un demande des
 // nouvelles à un autre, qui répond. Les politesses sont de l'ambiance ; tout ce qui raconte le travail est vrai : la phrase du chantier, sa question, ou la
 // dernière chose faite (la mémoire). Une phrase nouvelle passe tout de suite. Aucun éclair ne part pour une parole : ils restent aux vraies lectures et écritures.
-const PAROLE = { t: 0, a: 0, pause: 2.5, file: [], els: [], dits: new Map(), dernier: null, tour: 0 };
+const PAROLE = { t: 0, a: 0, pause: 2.5, file: [], els: [], dits: new Map(), dernier: null, tour: 0, recents: [] };
 const tirer1 = L => L[Math.floor(Math.random() * L.length)];
 const raccourcir = (t, n = 84) => ((t = String(t).trim()), t.length <= n ? t : t.slice(0, n).replace(/[\s,;:.]+\S*$/, '') + '…');
 // ce qu'un chef peut dire de vrai
@@ -5031,20 +5088,74 @@ function nouvellesDe(p) {
   }
   return { k: 'rien', t: 'Rien de neuf, je me repose.' };
 }
-// une petite conversation : [qui parle, à qui, quoi, ambre] ; qui = null : Synapse, au milieu
+// une petite conversation : [qui parle, à qui, quoi, ambre, son geste] ; qui = null : Synapse, au milieu
+// Chacun a sa façon de parler ; rien ne se redit tant que les dernières phrases sont fraîches
+const PARLER = {
+  jeu: { oui: ['Trop bien !', 'Allez, on y va !'], calme: ['J’ai envie de jouer, moi.', 'Je saute sur place, là.'] },
+  livraison: { oui: ['Bien reçu.', 'C’est noté, je file.'], calme: ['Je surveille la route.', 'Rien à livrer, je me promène.'] },
+  boutique: { oui: ['Ravissant.', 'J’adore.'], calme: ['Je range la vitrine.', 'Je soigne les détails.'] },
+  atelier: { oui: ['Propre.', 'Ça, c’est du bon travail.'], calme: ['J’affûte mes outils.', 'Je réfléchis à une forme.'] },
+  synapse: { oui: ['Je m’en souviendrai.', 'C’est gardé en mémoire.'], calme: ['Je relis nos souvenirs.', 'J’écoute tout le monde.'] },
+  autres: { oui: ['Ah, chouette.', 'D’accord !'], calme: ['Je flotte.', 'Tout est calme par ici.'] }
+};
+const inedit = L => {
+  const N = L.filter(t => !PAROLE.recents.includes(t)),
+    t = tirer1(N.length ? N : L);
+  PAROLE.recents = [...PAROLE.recents, t].slice(-24);
+  return t;
+};
+const parlerDe = p => PARLER[(PACKS[p.rang] || {}).cle] || PARLER.autres;
+// des échanges sur ce qui est vrai en ce moment : l'heure, ce qui est fini aujourd'hui, le temps passé, l'avancement ; null si rien à dire
+const SUJETS = [
+  (P, a, b) => {
+    const h = new Date().getHours();
+    if (h < 22 && h > 5) return h < 10 ? [[a, b, inedit(['Bien dormi, ' + b.nom + ' ?', 'Bonjour ' + b.nom + ' !']), 0, 'salue'], [b, a, inedit(['Comme un nuage.', 'Bonjour ! En forme.']), 0, 'etire']] : null;
+    return [[a, b, inedit(['Il se fait tard, ' + b.nom + '…', 'Déjà ' + h + ' h, ' + b.nom + ' !']), 0, 'baille'], [b, a, inedit(['Encore un petit effort.', 'Chut, je tiens le coup.', 'La nuit, je suis plus brillant.']), 0, 'rit']];
+  },
+  (P, a, b) => {
+    const n = (MEM.faits || []).filter(x => new Date(x.h).toDateString() === new Date().toDateString()).length;
+    return n > 1 ? [[a, b, inedit(['Tu as compté ? ' + nb(n) + ' choses finies aujourd’hui.', nb(n) + ' choses finies aujourd’hui, quand même !']), 0, 'songe'], [b, a, inedit(parlerDe(b).oui), 0, 'applaudit'], [null, b, inedit(['Je suis fier de vous.', 'Belle équipe.', 'On continue.']), 0, 'hoche']] : null;
+  },
+  (P, a, b) => {
+    const f = chantiersDe(b).map(s => champChantier(s, 'fiche')).sort((x, y) => travailDe(y) - travailDe(x))[0],
+      t = f ? travailDe(f) : 0;
+    return t > 3600 ? [[a, b, inedit(['Tu passes tes journées sur « ' + raccourcir(f.titre, 34) + ' », non ?', 'Dis, « ' + raccourcir(f.titre, 34) + ' », ça fait longtemps ?']), 0, 'songe'], [b, a, dureeTravail(t) + ' de travail, mine de rien.', 0, 'hausse'], [a, b, inedit(['Respect.', 'Ah oui, quand même !', 'Et ça se voit.']), 0, 'hoche']] : null;
+  },
+  (P, a, b) => {
+    const f = chantiersDe(b).map(s => champChantier(s, 'fiche')).find(f => f.avance > 0 && !FINIS.includes(f.etat) && !ficheVieille(f));
+    return f ? [[a, b, inedit(['C’est bientôt fini, ' + b.nom + ' ?', 'Tu en es à combien, ' + b.nom + ' ?'])], [b, a, f.avance + ' % sur « ' + raccourcir(f.titre, 34) + ' ».', 0, 'hoche'], [a, b, f.avance > 70 ? inedit(['La fin est proche !', 'Plus qu’un petit bout.']) : inedit(['Prends ton temps.', 'On est avec toi.']), 0, 'salue']] : null;
+  },
+  (P, a, b) => ([a, b].some(p => p.etat !== 'calme') ? null : [[a, b, inedit(['Tu fais quoi, ' + b.nom + ' ?', 'Tout va bien, ' + b.nom + ' ?'])], [b, a, inedit(parlerDe(b).calme), 0, 'hausse'], [a, b, inedit(parlerDe(a).calme), 0, 'rit']]),
+  (P, a, b) => (P.length > 2 ? [[null, a, inedit(['Tout le monde est là ?', 'On m’entend, là-bas ?']), 0, 'salue'], [a, null, inedit(['Présent !', 'Toujours là.']), 0, 'saute'], [b, null, inedit(['Ici aussi !', 'Fidèle au poste.']), 0, 'salue']] : null)
+];
+function chantiersDe(p) {
+  const G = [],
+    voir = q => (q.g.s && q.niv === 1 && G.push(q.g.s), q.niv < 1 && q.enf.forEach(voir));
+  voir(p);
+  return G;
+}
 function conversation() {
   const P = ARB.projets.filter(p => p.voir > 0.6 && p.et);
   if (!P.length) return [];
   const N = P.map(p => [p, nouvellesDe(p)]),
-    neuf = N.find(([p, n]) => (n.k === 'cours' || n.k === 'attend') && PAROLE.dits.get(p.cle) !== n.t),
-    // sinon chacun son tour
-    [b, n] = neuf || N[PAROLE.tour++ % N.length],
+    neuf = N.find(([p, n]) => (n.k === 'cours' || n.k === 'attend') && PAROLE.dits.get(p.cle) !== n.t);
+  // rien de neuf : deux fois sur trois, ils parlent d'autre chose
+  if (!neuf && P.length > 1 && Math.random() < 0.66) {
+    const b = tirer1(P),
+      a = tirer1(P.filter(p => p !== b));
+    for (const S of [...SUJETS].sort(() => Math.random() - 0.5)) {
+      const C = S(P, a, b);
+      if (C) return C;
+    }
+  }
+  // sinon chacun son tour
+  const [b, n] = neuf || N[PAROLE.tour++ % N.length],
     autres = P.filter(p => p !== b),
     a = autres.length && Math.random() < 0.65 ? tirer1(autres) : null;
   PAROLE.dits.set(b.cle, n.t);
-  const demande = tirer1(n.k === 'rien' ? [b.nom + ', tu dors ?', 'Ça va, ' + b.nom + ' ?'] : ['Et toi, ' + b.nom + ', tu en es où ?', b.nom + ', quoi de neuf ?', 'Ça avance, ' + b.nom + ' ?']),
-    fin = { attend: ['Grand Dieu tout-puissant, c’est pour toi !'], cours: ['Bon courage !', 'Continue comme ça.', 'Montre-moi quand c’est fini !'], fait: ['Joli !', 'Bravo !', 'Beau travail.'], rien: ['Repose-toi bien.'] }[n.k];
-  return [[a, b, demande], [b, a, n.t, n.k === 'attend'], [a, b, tirer1(fin)]];
+  const demande = inedit(n.k === 'rien' ? [b.nom + ', tu dors ?', 'Ça va, ' + b.nom + ' ?'] : ['Et toi, ' + b.nom + ', tu en es où ?', b.nom + ', quoi de neuf ?', 'Ça avance, ' + b.nom + ' ?', 'Raconte, ' + b.nom + ' ?']),
+    fin = { attend: ['Grand Dieu tout-puissant, c’est pour toi !'], cours: ['Bon courage !', 'Continue comme ça.', 'Montre-moi quand c’est fini !', ...(a ? parlerDe(a).oui : [])], fait: ['Joli !', 'Bravo !', 'Beau travail.', ...(a ? parlerDe(a).oui : [])], rien: ['Repose-toi bien.', 'Profite.'] }[n.k];
+  return [[a, b, demande, 0, 'salue'], [b, a, n.t, n.k === 'attend', { fait: 'saute', rien: 'baille', cours: 'hoche' }[n.k]], [a, b, n.k === 'attend' ? fin[0] : inedit(fin), 0, { fait: 'applaudit', rien: 'rit', cours: 'hoche', attend: 'salue' }[n.k]]];
 }
 // où se tient celui qui parle, en points de l'écran
 function placeDe(p, c, dpr) {
@@ -5107,7 +5218,7 @@ function faireParler(c, dpr) {
   if ((PAROLE.pause -= dt) <= 0) {
     const suite = PAROLE.file.shift();
     if (suite && (!suite[0] || ARB.N.includes(suite[0]))) {
-      const [p, a, t, ambre] = suite,
+      const [p, a, t, ambre, geste] = suite,
         e = PAROLE.els[(PAROLE.t = 1 - PAROLE.t)];
       // celui qui a parlé juste avant reste lisible le temps de la réponse ; le même ne parle pas deux fois à la fois
       for (const o of PAROLE.els) if (o !== e && o.p === p) taire(o);
@@ -5117,6 +5228,10 @@ function faireParler(c, dpr) {
       e.el.style.setProperty('--c', ambre ? '#fbbf24' : p ? `rgb(${p.c.map(v => Math.round(v * 255))})` : '#93b4ff');
       poserParole(e, c, dpr);
       e.el.classList.add('vu');
+      // il cherche ses mots, un instant, avant de répondre
+      e.el.classList.remove('cherche');
+      if (PAROLE.qui !== undefined) (e.el.offsetWidth, e.el.classList.add('cherche'));
+      if (geste) gester(p || BON, geste);
       PAROLE.qui = p;
       PAROLE.aQui = a;
       PAROLE.pause = nette(1.5 + t.length * 0.055, 2.2, 6);
@@ -5126,7 +5241,7 @@ function faireParler(c, dpr) {
       PAROLE.qui = PAROLE.aQui = undefined;
       PAROLE.file = suite || PAROLE.repos ? conversation() : [];
       PAROLE.repos = !PAROLE.file.length;
-      PAROLE.pause = PAROLE.repos ? 5 + Math.random() * 4 : 0.2;
+      PAROLE.pause = PAROLE.repos ? 3.5 + Math.random() * 5 : 0.2;
     }
   }
   for (const e of PAROLE.els) {
@@ -5758,7 +5873,125 @@ function dessinerEclairs(S, som) {
       if (!f || !f.vu || !f.pts) continue;
       const [x, y] = surVaisseau(f, e.retour ? 1 - (s - i) : s - i),
         q = 1 - j / 14;
+      if (!j) (e.x = x), (e.y = y);
       som(x, y, Math.max(3, (3 + 13 * q * q) * S.dp), 3, e.c.map(v => v * (0.75 - q * 0.45) + 0.25 + q * 0.45), q * q * Math.min(1, p.a + 0.3));
+    }
+  }
+}
+
+// La vie des chefs (29/12, « rajoute-moi un peu de vie dans tout ça, fais en sorte que ce soit naturel ») : des gestes, des regards, une balle de vapeur qu'ils
+// se lancent, et de vraies réactions. Les manies et les jeux sont de l'ambiance ; ce qui se fête est vrai : un chantier vient d'être validé.
+const VIE = { etats: null, balles: [], confettis: [], t: 0 };
+// un geste : ce qu'il change dans une pose (mains, tête, yeux, hauteur) ; a : depuis quand, en secondes ; durée en secondes
+const GESTES = {
+  salue: [1.7, (P, a) => ((P.d = [0.62 + Math.sin(a * 11) * 0.13, 0.56]), (P.tete[2] -= 0.08), (P.yeux[2] = 1.1))],
+  applaudit: [2.2, (P, a) => ((k = Math.abs(Math.sin(a * 10))) => ((P.d = [0.1 + 0.26 * k, 0.04]), (P.g = [-0.1 - 0.26 * k, 0.04]), (P.y += 0.05 * k), (P.yeux[2] = 0)))()],
+  hoche: [1.1, (P, a) => ((P.tete[1] -= 0.07 * Math.max(0, Math.sin(a * 11))), (P.yeux[2] = 0.85))],
+  rit: [1.5, (P, a) => ((P.y += Math.abs(Math.sin(a * 13)) * 0.07), (P.tete[2] += Math.sin(a * 6.5) * 0.1), (P.yeux[2] = 0), (P.d = [0.2, -0.16]), (P.g = [-0.2, -0.16]))],
+  etire: [2.3, (P, a) => ((k = Math.sin(Math.min(1, a / 2.3) * Math.PI)) => ((P.d = [0.4 - 0.08 * k, -0.34 + 1.25 * k]), (P.g = [-0.4 + 0.08 * k, -0.34 + 1.25 * k]), (P.tete[1] += 0.06 * k), (P.y += 0.13 * k), (P.yeux[2] = k > 0.35 ? 0 : 1)))()],
+  hausse: [1.4, P => ((P.d = [0.62, 0.02]), (P.g = [-0.62, 0.02]), (P.tete[2] += 0.16), (P.tete[1] -= 0.03))],
+  saute: [1.6, (P, a) => ((P.y += Math.abs(Math.sin(a * 5.9)) * 0.36), (P.d = [0.5, 0.62]), (P.g = [-0.5, 0.62]), (P.yeux[2] = 0))],
+  songe: [2, (P, a) => ((P.d = [0.17, 0.08]), (P.tete[2] -= 0.1), (P.yeux = [0.09 + Math.sin(a * 2) * 0.02, 0.1, 0.95]))],
+  baille: [1.9, (P, a) => ((k = Math.sin(Math.min(1, a / 1.9) * Math.PI)) => ((P.d = [0.4 - 0.32 * k, -0.34 + 0.52 * k]), (P.tete[1] += 0.05 * k), (P.tete[2] += 0.12 * k), (P.yeux[2] = 1 - Math.min(1, k * 1.4))))()],
+  tourne: [1.3, (P, a) => ((q = Math.min(1, a / 1.3) * 6.283) => ((P.tete[0] += Math.sin(q) * 0.16), (P.yeux[0] += Math.sin(q) * 0.24), (P.d = [Math.cos(q) * 0.5, -0.1]), (P.g = [-Math.cos(q) * 0.5, -0.1]), (P.traine = Math.sin(q) * 0.5)))()],
+  lance: [0.7, (P, a) => (P.d = a < 0.28 ? [0.3, -0.42] : [0.66, 0.5])],
+  attrape: [0.8, (P, a) => ((P.d = [0.3, 0.3 - Math.min(0.3, a * 0.9)]), (P.g = [-0.3, 0.3 - Math.min(0.3, a * 0.9)]), (P.yeux[2] = 1.25))]
+};
+// à chacun ses manies, quand rien ne presse
+const MANIES = { jeu: ['saute', 'tourne', 'rit'], livraison: ['tourne', 'etire', 'songe'], boutique: ['tourne', 'songe', 'salue'], atelier: ['songe', 'etire', 'hoche'], synapse: ['songe', 'salue', 'etire'], autres: ['baille', 'etire', 'songe'] };
+const gester = (q, n) => q && GESTES[n] && (q.geste = { n, t: performance.now() });
+function jouerGeste(q, P) {
+  const g = q.geste;
+  if (!g) return;
+  const a = (performance.now() - g.t) / 1000,
+    [duree, fn] = GESTES[g.n];
+  if (a > duree) return void (q.geste = null);
+  if (a >= 0) fn(P, a);
+}
+// un éclair passe : on le suit des yeux
+function suivreEclair(x, y, P) {
+  let b = null,
+    m = 1e9;
+  for (const e of LUM.eclairs) {
+    if (!(e.attente <= 0) || e.x === undefined) continue;
+    const l = Math.hypot(e.x - x, e.y - y);
+    if (l < m) (m = l), (b = e);
+  }
+  if (!b || m > innerWidth * LUM.dpr) return;
+  P.yeux = [((b.x - x) / (m || 1)) * 0.12, ((b.y - y) / (m || 1)) * 0.08, 1.15];
+  P.tete[0] += ((b.x - x) / (m || 1)) * 0.05;
+}
+const libreDeJouer = p => p.etat === 'calme' && !p.geste && PAROLE.qui !== p && PAROLE.aQui !== p;
+function animerVie(dt) {
+  const P = ARB.projets;
+  // ce qui vient d'être validé se fête ; au premier regard, rien
+  const vus = new Map();
+  for (const s of CC.tous.keys()) {
+    const f = champChantier(s, 'fiche');
+    if (!f || f.range || f.titre === MOI) continue;
+    vus.set(s, f.etat);
+    const avant = VIE.etats && VIE.etats.get(s);
+    if (avant && avant !== f.etat && f.etat === 'enligne') feter(f, P);
+  }
+  if (vus.size) VIE.etats = vus;
+  for (const o of VIE.balles) {
+    o.k += dt / 0.95;
+    if (o.k > 0.8 && !o.pris) (o.pris = 1), gester(o.b, 'attrape');
+    if (o.k >= 1 && o.reste-- > 0) Object.assign(o, { a: o.b, b: o.a, k: -0.35, pris: 0 }), gester(o.a, 'lance');
+  }
+  VIE.balles = VIE.balles.filter(o => o.k < 1 && P.includes(o.a) && P.includes(o.b));
+  VIE.confettis = VIE.confettis.filter(o => (o.k += dt * o.v) < 1);
+  if (calme.matches || CC.pack || (VIE.t -= dt) > 0) return;
+  VIE.t = 1.6 + Math.random() * 2.6;
+  const L = P.filter(p => p.car && p.voir > 0.6 && libreDeJouer(p));
+  if (!L.length) return;
+  const p = tirer1(L),
+    amis = L.filter(q => q !== p),
+    q = amis.length && tirer1(amis),
+    r = Math.random();
+  if (q && r < 0.16 && !VIE.balles.length) (VIE.balles = [{ a: p, b: q, k: -0.3, reste: 1 + Math.floor(Math.random() * 3) }]), gester(p, 'lance');
+  // un signe, que l'autre rend
+  else if (q && r < 0.34) gester(p, 'salue'), (q.geste = { n: 'salue', t: performance.now() + 700 });
+  // un bâillement s'attrape
+  else if (q && r < 0.42) gester(p, 'baille'), (q.geste = { n: 'baille', t: performance.now() + 1500 });
+  else gester(p, tirer1(MANIES[(PACKS[p.rang] || {}).cle] || MANIES.autres));
+}
+function feter(f, P) {
+  const p = P.find(q => q.rang === packDe(f)) || P.find(q => q.nom === 'Autres');
+  if (!p) return;
+  for (const q of P) q !== p && gester(q, 'applaudit');
+  gester(p, 'saute');
+  gester(BON, 'applaudit');
+  if (!calme.matches) for (let i = 0; i < 46; i++) VIE.confettis.push({ p, k: -Math.random() * 0.25, v: 0.45 + Math.random() * 0.4, a: Math.random() * 6.283, r: 0.6 + Math.random() * 2.6, c: tirer1(P).c });
+  PAROLE.file = [[p, null, 'C’est validé : ' + raccourcir(f.titre, 50) + ' !', 0, 'saute'], [null, p, tirer1(['Bravo ', 'Magnifique, ', 'Beau travail, ']) + p.nom + ' !', 0, 'applaudit']];
+  PAROLE.pause = 0.1;
+}
+// som : poser un point de lumière (6-lumiere.js)
+function dessinerVie(S, som) {
+  for (const o of VIE.balles) {
+    const k = Math.max(0, o.k),
+      H = o.a.rr * 0.9,
+      dx = o.b.px - o.a.px,
+      dy = o.b.py - o.a.py,
+      haut = Math.min(H * 3, Math.hypot(dx, dy) * 0.35);
+    for (let j = 6; j >= 0; j--) {
+      const q = Math.max(0, k - j * 0.025),
+        [x, y] = ecarter(o.a.px + dx * q, o.a.py + dy * q + H * 0.6 + Math.sin(q * Math.PI) * haut, H * 0.3);
+      som(x, y, H * (0.75 - j * 0.07), 3, o.a.c.map((v, i) => v + (o.b.c[i] - v) * q), (j ? 0.22 : 0.85) * S.vu);
+    }
+  }
+  for (const o of VIE.confettis) {
+    if (o.k < 0) continue;
+    const H = o.p.rr,
+      e = 1 - Math.pow(1 - o.k, 3);
+    som(o.p.px + Math.cos(o.a) * o.r * e * H, o.p.py + (Math.sin(o.a) * o.r * e + e * 0.9 - o.k * o.k * 1.6) * H, (5 - 2 * o.k) * S.dp, 3, o.c, (1 - o.k) * S.vu);
+  }
+  // celui qui dort : trois bouffées qui montent
+  for (const p of ARB.projets) {
+    if (p.etat !== 'dort' || p.geste || p.a < 0.4) continue;
+    for (let i = 0; i < 3; i++) {
+      const k = (S.t * 0.16 + p.ph + i / 3) % 1;
+      som(p.px + (0.5 + k * 0.7 + Math.sin(S.t * 0.8 + i * 2 + p.ph) * 0.1) * p.rr, p.py + (0.8 + k * 1.3) * p.rr, (0.16 + k * 0.3) * p.rr, 3, p.c.map(v => v * 0.6 + 0.4), Math.sin(k * Math.PI) * 0.42 * p.a * S.vu);
     }
   }
 }
@@ -5968,7 +6201,7 @@ try {
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version
-const VERSION = '7cd22edea87b';
+const VERSION = 'f0ad14cf09fb';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || DEM.s || MEM.el) return;
   try {

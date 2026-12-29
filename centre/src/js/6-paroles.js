@@ -1,7 +1,7 @@
 // Les chefs se parlent (29/12, « les chefs qui parlent, qui communiquent entre eux aussi, ça met une petite ambiance ») : de temps en temps, l'un demande des
 // nouvelles à un autre, qui répond. Les politesses sont de l'ambiance ; tout ce qui raconte le travail est vrai : la phrase du chantier, sa question, ou la
 // dernière chose faite (la mémoire). Une phrase nouvelle passe tout de suite. Aucun éclair ne part pour une parole : ils restent aux vraies lectures et écritures.
-const PAROLE = { t: 0, a: 0, pause: 2.5, file: [], els: [], dits: new Map(), dernier: null, tour: 0 };
+const PAROLE = { t: 0, a: 0, pause: 2.5, file: [], els: [], dits: new Map(), dernier: null, tour: 0, recents: [] };
 const tirer1 = L => L[Math.floor(Math.random() * L.length)];
 const raccourcir = (t, n = 84) => ((t = String(t).trim()), t.length <= n ? t : t.slice(0, n).replace(/[\s,;:.]+\S*$/, '') + '…');
 // ce qu'un chef peut dire de vrai
@@ -21,20 +21,74 @@ function nouvellesDe(p) {
   }
   return { k: 'rien', t: 'Rien de neuf, je me repose.' };
 }
-// une petite conversation : [qui parle, à qui, quoi, ambre] ; qui = null : Synapse, au milieu
+// une petite conversation : [qui parle, à qui, quoi, ambre, son geste] ; qui = null : Synapse, au milieu
+// Chacun a sa façon de parler ; rien ne se redit tant que les dernières phrases sont fraîches
+const PARLER = {
+  jeu: { oui: ['Trop bien !', 'Allez, on y va !'], calme: ['J’ai envie de jouer, moi.', 'Je saute sur place, là.'] },
+  livraison: { oui: ['Bien reçu.', 'C’est noté, je file.'], calme: ['Je surveille la route.', 'Rien à livrer, je me promène.'] },
+  boutique: { oui: ['Ravissant.', 'J’adore.'], calme: ['Je range la vitrine.', 'Je soigne les détails.'] },
+  atelier: { oui: ['Propre.', 'Ça, c’est du bon travail.'], calme: ['J’affûte mes outils.', 'Je réfléchis à une forme.'] },
+  synapse: { oui: ['Je m’en souviendrai.', 'C’est gardé en mémoire.'], calme: ['Je relis nos souvenirs.', 'J’écoute tout le monde.'] },
+  autres: { oui: ['Ah, chouette.', 'D’accord !'], calme: ['Je flotte.', 'Tout est calme par ici.'] }
+};
+const inedit = L => {
+  const N = L.filter(t => !PAROLE.recents.includes(t)),
+    t = tirer1(N.length ? N : L);
+  PAROLE.recents = [...PAROLE.recents, t].slice(-24);
+  return t;
+};
+const parlerDe = p => PARLER[(PACKS[p.rang] || {}).cle] || PARLER.autres;
+// des échanges sur ce qui est vrai en ce moment : l'heure, ce qui est fini aujourd'hui, le temps passé, l'avancement ; null si rien à dire
+const SUJETS = [
+  (P, a, b) => {
+    const h = new Date().getHours();
+    if (h < 22 && h > 5) return h < 10 ? [[a, b, inedit(['Bien dormi, ' + b.nom + ' ?', 'Bonjour ' + b.nom + ' !']), 0, 'salue'], [b, a, inedit(['Comme un nuage.', 'Bonjour ! En forme.']), 0, 'etire']] : null;
+    return [[a, b, inedit(['Il se fait tard, ' + b.nom + '…', 'Déjà ' + h + ' h, ' + b.nom + ' !']), 0, 'baille'], [b, a, inedit(['Encore un petit effort.', 'Chut, je tiens le coup.', 'La nuit, je suis plus brillant.']), 0, 'rit']];
+  },
+  (P, a, b) => {
+    const n = (MEM.faits || []).filter(x => new Date(x.h).toDateString() === new Date().toDateString()).length;
+    return n > 1 ? [[a, b, inedit(['Tu as compté ? ' + nb(n) + ' choses finies aujourd’hui.', nb(n) + ' choses finies aujourd’hui, quand même !']), 0, 'songe'], [b, a, inedit(parlerDe(b).oui), 0, 'applaudit'], [null, b, inedit(['Je suis fier de vous.', 'Belle équipe.', 'On continue.']), 0, 'hoche']] : null;
+  },
+  (P, a, b) => {
+    const f = chantiersDe(b).map(s => champChantier(s, 'fiche')).sort((x, y) => travailDe(y) - travailDe(x))[0],
+      t = f ? travailDe(f) : 0;
+    return t > 3600 ? [[a, b, inedit(['Tu passes tes journées sur « ' + raccourcir(f.titre, 34) + ' », non ?', 'Dis, « ' + raccourcir(f.titre, 34) + ' », ça fait longtemps ?']), 0, 'songe'], [b, a, dureeTravail(t) + ' de travail, mine de rien.', 0, 'hausse'], [a, b, inedit(['Respect.', 'Ah oui, quand même !', 'Et ça se voit.']), 0, 'hoche']] : null;
+  },
+  (P, a, b) => {
+    const f = chantiersDe(b).map(s => champChantier(s, 'fiche')).find(f => f.avance > 0 && !FINIS.includes(f.etat) && !ficheVieille(f));
+    return f ? [[a, b, inedit(['C’est bientôt fini, ' + b.nom + ' ?', 'Tu en es à combien, ' + b.nom + ' ?'])], [b, a, f.avance + ' % sur « ' + raccourcir(f.titre, 34) + ' ».', 0, 'hoche'], [a, b, f.avance > 70 ? inedit(['La fin est proche !', 'Plus qu’un petit bout.']) : inedit(['Prends ton temps.', 'On est avec toi.']), 0, 'salue']] : null;
+  },
+  (P, a, b) => ([a, b].some(p => p.etat !== 'calme') ? null : [[a, b, inedit(['Tu fais quoi, ' + b.nom + ' ?', 'Tout va bien, ' + b.nom + ' ?'])], [b, a, inedit(parlerDe(b).calme), 0, 'hausse'], [a, b, inedit(parlerDe(a).calme), 0, 'rit']]),
+  (P, a, b) => (P.length > 2 ? [[null, a, inedit(['Tout le monde est là ?', 'On m’entend, là-bas ?']), 0, 'salue'], [a, null, inedit(['Présent !', 'Toujours là.']), 0, 'saute'], [b, null, inedit(['Ici aussi !', 'Fidèle au poste.']), 0, 'salue']] : null)
+];
+function chantiersDe(p) {
+  const G = [],
+    voir = q => (q.g.s && q.niv === 1 && G.push(q.g.s), q.niv < 1 && q.enf.forEach(voir));
+  voir(p);
+  return G;
+}
 function conversation() {
   const P = ARB.projets.filter(p => p.voir > 0.6 && p.et);
   if (!P.length) return [];
   const N = P.map(p => [p, nouvellesDe(p)]),
-    neuf = N.find(([p, n]) => (n.k === 'cours' || n.k === 'attend') && PAROLE.dits.get(p.cle) !== n.t),
-    // sinon chacun son tour
-    [b, n] = neuf || N[PAROLE.tour++ % N.length],
+    neuf = N.find(([p, n]) => (n.k === 'cours' || n.k === 'attend') && PAROLE.dits.get(p.cle) !== n.t);
+  // rien de neuf : deux fois sur trois, ils parlent d'autre chose
+  if (!neuf && P.length > 1 && Math.random() < 0.66) {
+    const b = tirer1(P),
+      a = tirer1(P.filter(p => p !== b));
+    for (const S of [...SUJETS].sort(() => Math.random() - 0.5)) {
+      const C = S(P, a, b);
+      if (C) return C;
+    }
+  }
+  // sinon chacun son tour
+  const [b, n] = neuf || N[PAROLE.tour++ % N.length],
     autres = P.filter(p => p !== b),
     a = autres.length && Math.random() < 0.65 ? tirer1(autres) : null;
   PAROLE.dits.set(b.cle, n.t);
-  const demande = tirer1(n.k === 'rien' ? [b.nom + ', tu dors ?', 'Ça va, ' + b.nom + ' ?'] : ['Et toi, ' + b.nom + ', tu en es où ?', b.nom + ', quoi de neuf ?', 'Ça avance, ' + b.nom + ' ?']),
-    fin = { attend: ['Grand Dieu tout-puissant, c’est pour toi !'], cours: ['Bon courage !', 'Continue comme ça.', 'Montre-moi quand c’est fini !'], fait: ['Joli !', 'Bravo !', 'Beau travail.'], rien: ['Repose-toi bien.'] }[n.k];
-  return [[a, b, demande], [b, a, n.t, n.k === 'attend'], [a, b, tirer1(fin)]];
+  const demande = inedit(n.k === 'rien' ? [b.nom + ', tu dors ?', 'Ça va, ' + b.nom + ' ?'] : ['Et toi, ' + b.nom + ', tu en es où ?', b.nom + ', quoi de neuf ?', 'Ça avance, ' + b.nom + ' ?', 'Raconte, ' + b.nom + ' ?']),
+    fin = { attend: ['Grand Dieu tout-puissant, c’est pour toi !'], cours: ['Bon courage !', 'Continue comme ça.', 'Montre-moi quand c’est fini !', ...(a ? parlerDe(a).oui : [])], fait: ['Joli !', 'Bravo !', 'Beau travail.', ...(a ? parlerDe(a).oui : [])], rien: ['Repose-toi bien.', 'Profite.'] }[n.k];
+  return [[a, b, demande, 0, 'salue'], [b, a, n.t, n.k === 'attend', { fait: 'saute', rien: 'baille', cours: 'hoche' }[n.k]], [a, b, n.k === 'attend' ? fin[0] : inedit(fin), 0, { fait: 'applaudit', rien: 'rit', cours: 'hoche', attend: 'salue' }[n.k]]];
 }
 // où se tient celui qui parle, en points de l'écran
 function placeDe(p, c, dpr) {
@@ -97,7 +151,7 @@ function faireParler(c, dpr) {
   if ((PAROLE.pause -= dt) <= 0) {
     const suite = PAROLE.file.shift();
     if (suite && (!suite[0] || ARB.N.includes(suite[0]))) {
-      const [p, a, t, ambre] = suite,
+      const [p, a, t, ambre, geste] = suite,
         e = PAROLE.els[(PAROLE.t = 1 - PAROLE.t)];
       // celui qui a parlé juste avant reste lisible le temps de la réponse ; le même ne parle pas deux fois à la fois
       for (const o of PAROLE.els) if (o !== e && o.p === p) taire(o);
@@ -107,6 +161,10 @@ function faireParler(c, dpr) {
       e.el.style.setProperty('--c', ambre ? '#fbbf24' : p ? `rgb(${p.c.map(v => Math.round(v * 255))})` : '#93b4ff');
       poserParole(e, c, dpr);
       e.el.classList.add('vu');
+      // il cherche ses mots, un instant, avant de répondre
+      e.el.classList.remove('cherche');
+      if (PAROLE.qui !== undefined) (e.el.offsetWidth, e.el.classList.add('cherche'));
+      if (geste) gester(p || BON, geste);
       PAROLE.qui = p;
       PAROLE.aQui = a;
       PAROLE.pause = nette(1.5 + t.length * 0.055, 2.2, 6);
@@ -116,7 +174,7 @@ function faireParler(c, dpr) {
       PAROLE.qui = PAROLE.aQui = undefined;
       PAROLE.file = suite || PAROLE.repos ? conversation() : [];
       PAROLE.repos = !PAROLE.file.length;
-      PAROLE.pause = PAROLE.repos ? 5 + Math.random() * 4 : 0.2;
+      PAROLE.pause = PAROLE.repos ? 3.5 + Math.random() * 5 : 0.2;
     }
   }
   for (const e of PAROLE.els) {

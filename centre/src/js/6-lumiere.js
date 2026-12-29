@@ -134,7 +134,7 @@ function suivreNoms(c, dpr) {
   const pris = [];
   // le plus récent d'abord : un nom plus ancien qui se retrouve dessous s'en va
   for (const e of [...(LUM.noms || [])].sort((a, b) => (b._t || 0) - (a._t || 0))) {
-    let vu = e._p && performance.now() - e._t < 5000 && !CC.pack;
+    let vu = e._p && performance.now() - e._t < 5000 && !CC.pack && VUE.z > 0.6;
     if (vu) {
       const l = e.offsetWidth,
         [X, Y] = placeNom(e._p, l, c.height, dpr),
@@ -156,7 +156,8 @@ function bulleSous(x, y) {
   if (CC.pack || !n) return null;
   // son nom compte comme elle
   const nom = p => p.elVu && x > p.bx0 - 4 && x < p.bx0 + p.l + 4 && y > p.by0 - 4 && y < p.by0 + p.h + 4,
-    loin = p => (nom(p) ? 0 : Math.hypot(p.px / LUM.dpr - x, (c.height - p.py) / LUM.dpr - y) + (p.enf.length ? 0 : 3)),
+    // deux noms qui se frôlent : celui dont le milieu est sous le doigt
+    loin = p => (nom(p) ? Math.abs(x - p.bx0 - p.l / 2) / (p.l || 1) + Math.abs(y - p.by0 - p.h / 2) / (p.h || 1) - 2 : Math.hypot(p.px / LUM.dpr - x, (c.height - p.py) / LUM.dpr - y) + (p.enf.length ? 0 : 3)),
     P = ARB.N.filter(p => p.a > 0.05 && p.voir1 > 0.3).sort((a, b) => loin(a) - loin(b));
   return P[0] && loin(P[0]) < 24 * Math.sqrt(Math.max(1, VUE.z)) && !surBonhomme(x, y) ? P[0] : null;
 }
@@ -387,7 +388,7 @@ function dessinerLumiere(c, S, dt) {
   n = dessinerVaisseaux(S, dt, d, n);
   const nFils = n;
   for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.en)), 0, [0.55, 0.7, 1], p.a * (0.3 + S.en * 0.2));
-  for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * (5.2 + p.eclat * 2.5)), 0, p.c, p.a * p.a * (0.42 + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
+  for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * ((p.niv > 1 ? 4 : 5.2) + p.eclat * 2.5)), 0, p.c, p.a * p.a * ((p.niv > 1 ? 0.28 : 0.42) + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
   // la lumière qui traverse chaque bulle tombe derrière elle, de sa couleur
   for (const p of P) if (p.niv && p.a > 0.03) som(p.px + T * p.t * p.f * 0.91, p.py - T * p.t * p.f * 1.31, Math.min(500, T * p.t * p.f * 3.2), 4, p.c, p.a * p.a * (0.5 + p.eclat * 0.4));
   // les plus loin d'abord
@@ -398,7 +399,7 @@ function dessinerLumiere(c, S, dt) {
     som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.25 + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.76 + 0.22) : p.c, Math.min(1, p.a * 1.15));
   }
   if (la) for (const [x, y, t, a] of BON.points) som(x, y, t * 2, 3, [0.6, 0.8, 1], a * S.vu);
-  if (la) dessinerSpectacle(S, som);
+  if (la) dessinerSpectacle(S, som), animerVie(dt), dessinerVie(S, som);
   dessinerBaguettes(S, som);
   dessinerEclairs(S, som);
   LUM.cometes = LUM.cometes.filter(o => (o.k += dt * o.v) < 1.25);

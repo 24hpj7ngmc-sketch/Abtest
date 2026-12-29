@@ -114,83 +114,110 @@ function cheminArbre() {
   return C;
 }
 const nette = (v, a, b) => Math.max(a, Math.min(b, v));
-// où pousse chaque bulle (29/12, « trop ordonné… ça s'expand pas assez… il va être immense ») : un monde sans bord autour de Synapse, en points de l'écran quand
-// VUE.z vaut 1. Chaque branche part à sa façon (le hasard vient de son nom : elle repousse toujours pareil), puis tout s'écarte assez pour ne pas se toucher.
-// Ouvrir un étage ne range plus rien : la vue vole jusqu'à lui (viser), et ses branches continuent de là.
+// où pousse chaque bulle (29/12, « trop ordonné… il va être immense », puis « trop brouillon, les couleurs se mélangent ») : un monde sans bord autour de Synapse,
+// en points de l'écran quand VUE.z vaut 1. Chaque projet a SON quartier, une part du cercle où lui seul pousse : ses branches n'en sortent jamais. Dedans, chaque
+// sujet a son îlot, posé librement (le hasard vient de son nom : il repousse toujours pareil). Ouvrir un étage ne range rien : la vue vole jusqu'à lui (viser).
 function pousser(debout) {
   const P = ARB.projets,
-    pose = [],
     // le hasard d'une bulle, toujours le même
     h = p => (p.hz = p.hz || auHasard(grainDe(p.cle || p.nom || '') + 17)()),
     h2 = p => (p.hy = p.hy || auHasard(grainDe((p.cle || p.nom || '') + '·') + 5)()),
-    met = (p, x, y, d, marge) => (Object.assign(p, { mx: x, my: y, d, marge }), pose.push(p)),
-    tour = p => p.enf.length + p.enf.reduce((n, q) => n + q.enf.length * 0.35, 0),
-    poids = P.map(p => Math.max(2.4, Math.min(9, tour(p)))),
+    // un îlot : le sujet et tout ce qu'il porte, tourné vers la droite, puis le rond qui l'entoure
+    ilot = s => {
+      const L = [],
+        met = (p, x, y, an, par) => {
+          Object.assign(p, { d: p.niv === 1 ? 17 + Math.min(9, (p.gros || 1) * 4) : p.enf.length || p.plein || p.mem || p.dir ? 13 : 9.5, marge: p.niv === 1 ? 24 : 12 });
+          const o = { p, x, y, par };
+          L.push(o);
+          const E = p.enf,
+            n = E.length,
+            // beaucoup de fichiers : une couronne qui s'élargit en tournant, comme un tournesol
+            foule = n > 9,
+            ouvre = par ? Math.min(2.4, 0.8 * (n - 1)) : Math.min(3.9, 0.85 * (n - 1));
+          E.forEach((q, i) => {
+            const a = foule ? an + i * 2.39996 : an + (n > 1 ? (i / (n - 1) - 0.5) * ouvre : 0) + (h(q) - 0.5) * (n > 1 ? Math.min(0.5, ouvre / n) : 0.5),
+              r = foule ? 34 + 15.5 * Math.sqrt(i + 1) : Math.max(q.niv === 1 ? 70 : par ? 28 : 34, n > 3 ? (n * 23) / ouvre : 0) + h2(q) * (par ? 16 : 24);
+            met(q, x + Math.cos(a) * r, y + Math.sin(a) * r, a, o);
+          });
+        };
+      met(s, 0, 0, 0, null);
+      for (let t = 0; t < 40; t++)
+        for (let i = 0; i < L.length; i++)
+          for (let j = i + 1; j < L.length; j++) {
+            const a = L[i],
+              b = L[j],
+              m = (a.p.d + b.p.d + a.p.marge + b.p.marge) / 2,
+              dx = b.x - a.x,
+              dy = b.y - a.y,
+              l = Math.hypot(dx, dy) || 0.01;
+            if (l >= m) continue;
+            const f = ((m - l) / l) * (i ? 0.5 : 1);
+            if (i) (a.x -= dx * f), (a.y -= dy * f);
+            (b.x += dx * f), (b.y += dy * f);
+          }
+      const X = L.map(o => o.x),
+        Y = L.map(o => o.y),
+        cx = (Math.min(...X) + Math.max(...X)) / 2,
+        cy = (Math.min(...Y) + Math.max(...Y)) / 2;
+      return { s, L, cx, cy, R: Math.max(...L.map(o => Math.hypot(o.x - cx, o.y - cy) + o.p.d / 2)) + 5 };
+    },
+    Q = P.map(p => ({ p, I: p.enf.map(ilot) })),
+    // la part de chacun : ce qu'il porte ; un sujet déplié ne pousse pas les voisins, il va plus loin
+    poids = Q.map(q => 130 + q.I.reduce((n, o) => n + Math.min(80, o.R), 0)),
     tot = poids.reduce((a, b) => a + b, 0) || 1,
-    // plus de projets : un monde plus large
-    large = Math.max(1, Math.sqrt(P.length / 5.5));
-  const branches = (p, an) => {
-    const L = p.enf,
-      n = L.length;
-    if (!n) return;
-    const loinDe = p.niv === 0 ? 112 : p.niv === 1 ? 62 : 46,
-      // beaucoup de fichiers : une couronne qui s'élargit en tournant, comme un tournesol
-      foule = n > 9,
-      ouvre = p.niv === 0 ? Math.min(3.9, 0.95 * (n - 1)) : Math.min(4.4, 0.8 * (n - 1));
-    L.forEach((q, j) => {
-      const a = foule ? an + j * 2.39996 : an + (n > 1 ? (j / (n - 1) - 0.5) * ouvre : 0) + (h(q) - 0.5) * 0.7,
-        r = foule ? 34 + 15.5 * Math.sqrt(j + 1) : loinDe * (0.66 + h2(q) * 1.3) + (p.niv === 0 ? Math.min(60, q.enf.length * 5) : 0),
-        x = p.mx + Math.cos(a) * r,
-        y = p.my + Math.sin(a) * r;
-      met(q, x, y, q.niv === 1 ? 17 + Math.min(9, (q.gros || 1) * 4) : q.enf.length || q.plein || q.mem || q.dir ? 13 : 9.5, q.niv === 1 ? 24 : foule ? 9 : 12);
-      branches(q, foule ? a : Math.atan2(y - p.my, x - p.mx));
-    });
-  };
-  let a = debout ? -Math.PI / 2 - (poids[0] / tot) * Math.PI : Math.PI - (poids[0] / tot) * Math.PI;
-  P.forEach((p, i) => {
+    // plus de projets : les chefs s'écartent, pour que deux voisins ne se touchent pas
+    large = Math.max(1, (84 / 112) / Math.max(0.1, (Math.min(...poids) / tot) * 2 * Math.PI));
+  let a = (debout ? -Math.PI / 2 : Math.PI) - (poids[0] / tot) * Math.PI,
+    bout = 200;
+  Q.forEach(({ p, I }, i) => {
     const part = (poids[i] / tot) * 2 * Math.PI,
-      b = a + part / 2 + (h(p) - 0.5) * Math.min(0.55, part * 0.4),
-      r = large * (0.86 + h2(p) * 0.42);
+      libre = Math.min(2.7, part - Math.min(0.16, part * 0.14)),
+      b = a + part / 2 + (h(p) - 0.5) * (part - libre) * 0.6,
+      [A, B] = debout ? [112, 136] : [176, 88],
+      r = (large * (0.92 + h2(p) * 0.22)) / Math.hypot(Math.cos(b) / A, Math.sin(b) / B);
     a += part;
-    met(p, Math.cos(b) * r * (debout ? 112 : 176), Math.sin(b) * r * (debout ? 136 : 88), 46, 34);
-    branches(p, b);
-  });
-  // chacun pousse ses voisins, son vaisseau le retient ; Synapse garde son vide
-  const L0 = pose.map(p => (p.par && p.par.mx !== undefined ? Math.hypot(p.mx - p.par.mx, p.my - p.par.my) : 0)),
-    tours = pose.length > 260 ? 34 : 60;
-  for (let t = 0; t < tours; t++) {
-    for (let i = 0; i < pose.length; i++) {
-      const p = pose[i];
-      for (let j = i + 1; j < pose.length; j++) {
-        const q = pose[j],
-          m = (p.d + q.d) / 2 + (p.marge + q.marge) / 2,
-          dx = q.mx - p.mx,
-          dy = q.my - p.my;
-        if (dx > m || dx < -m || dy > m || dy < -m) continue;
-        const l = Math.hypot(dx, dy) || 0.01;
-        if (l >= m) continue;
-        const f = ((m - l) / l) * 0.5,
-          // un gros bouge moins qu'un petit
-          k = q.d / (p.d + q.d);
-        p.mx -= dx * f * k;
-        p.my -= dy * f * k;
-        q.mx += dx * f * (1 - k);
-        q.my += dy * f * (1 - k);
+    Object.assign(p, { mx: Math.cos(b) * r, my: Math.sin(b) * r, d: 46, marge: 34 });
+    // chaque îlot se pose au plus près de son chef, dans son quartier, sans toucher un autre îlot ni barrer le chemin de personne
+    const mis = [],
+      seg = (x, y, X, Y) => {
+        // à quelle distance passe la branche qui va du chef à (X, Y)
+        const dx = X - p.mx,
+          dy = Y - p.my,
+          k = nette(((x - p.mx) * dx + (y - p.my) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+        return Math.hypot(x - p.mx - dx * k, y - p.my - dy * k);
+      };
+    for (const o of I) {
+      let x = 0,
+        y = 0,
+        mieux = 1e9;
+      for (let d = r + 30 + o.R * 0.8; d < mieux; d += 9) {
+        const demi = Math.asin(Math.min(1, o.R / d)),
+          bord = libre / 2 - demi;
+        if (bord < 0) continue;
+        // les angles possibles, en commençant à un endroit bien à lui
+        for (let t = 0; t < 15; t++) {
+          const an = b + (((h(o.s) + t / 15) % 1) * 2 - 1) * bord,
+            X = Math.cos(an) * d,
+            Y = Math.sin(an) * d;
+          if (Math.hypot(X - p.mx, Y - p.my) < o.R + 54 || mis.some(q => Math.hypot(q.x - X, q.y - Y) < q.R + o.R)) continue;
+          // passer à travers un îlot coûte un détour : il préfère aller un peu plus loin
+          const cout = d + mis.reduce((n, q) => n + (seg(q.x, q.y, X, Y) < q.R * 0.7 ? 170 : 0) + (seg(X, Y, q.x, q.y) < o.R * 0.7 ? 170 : 0), 0);
+          if (cout < mieux) (mieux = cout), (x = X), (y = Y);
+        }
       }
-      if (L0[i]) {
-        const dx = p.mx - p.par.mx,
-          dy = p.my - p.par.my,
-          l = Math.hypot(dx, dy) || 1,
-          f = l > L0[i] * 1.25 ? ((L0[i] * 1.25 - l) / l) * 0.25 : 0;
-        p.mx += dx * f;
-        p.my += dy * f;
+      mis.push({ x, y, R: o.R });
+      const tour = Math.atan2(y - p.my, x - p.mx) + (h2(o.s) - 0.5) * 0.6,
+        C = Math.cos(tour),
+        S = Math.sin(tour);
+      for (const q of o.L) {
+        const X = q.x - o.cx,
+          Y = q.y - o.cy;
+        Object.assign(q.p, { mx: x + X * C - Y * S, my: y + X * S + Y * C });
       }
-      const l = Math.hypot(p.mx, p.my) || 1,
-        v = 62 + p.d / 2;
-      if (l < v) (p.mx *= v / l), (p.my *= v / l);
+      bout = Math.max(bout, Math.hypot(x, y) + o.R);
     }
-  }
-  ARB.bout = Math.max(200, ...pose.map(p => Math.hypot(p.mx, p.my)));
+  });
+  ARB.bout = bout;
 }
 function ranger() {
   const W = innerWidth,
@@ -335,7 +362,19 @@ function placerEtiquettes(Z) {
   const m = $('#dicmur'),
     vue = ARB.vue || { z: 1, x: ARB.sx, y: ARB.sy, ex: ARB.sx, ey: ARB.sy },
     // là où elles seront, la vue arrivée
-    ou = p => [vue.ex + (p.X - vue.x) * vue.z, vue.ey + (p.Y - vue.y) * vue.z],
+    // (près de Synapse, elles s'écartent de son vide : ecarter, 6-bonhomme.js)
+    vide = ((BON.vide || 0) / (LUM.dpr || 1)) * Math.pow(vue.z / VUE.z, 0.55),
+    ou = p => {
+      const x = vue.ex + (p.X - vue.x) * vue.z,
+        y = vue.ey + (p.Y - vue.y) * vue.z,
+        cx = vue.ex + (ARB.sx - vue.x) * vue.z,
+        cy = vue.ey + (ARB.sy - vue.y) * vue.z,
+        m = vide + ((p.d || 0) * Math.pow(vue.z, 0.55)) / 2,
+        d = Math.hypot(x - cx, y - cy);
+      if (!p.d || d >= m * 2.3 || d < 0.01) return [x, y];
+      const k = (m + d * (1 - 1 / 2.3)) / d;
+      return [cx + (x - cx) * k, cy + (y - cy) * k];
+    },
     [sx, sy] = ou({ X: ARB.sx, Y: ARB.sy }),
     gr = Math.pow(vue.z, 0.55),
     pris = [[sx - 36, sy - 44, 72, 92]],

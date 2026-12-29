@@ -147,6 +147,13 @@ function poseBonhomme(t, S) {
     P.tete = [0, 0.45, s(t * 1.6) * 0.08];
     P.yeux = [0, 0.03, 1.15];
   }
+  // il écoute celui qui lui parle, et répond d'un geste (6-vie.js)
+  if (PAROLE.aQui === null && PAROLE.qui && (e === 'repos' || e === 'pense')) {
+    const q = PAROLE.qui,
+      l = Math.hypot(q.px - BON.cx, q.py - BON.cy) || 1;
+    P.yeux = [((q.px - BON.cx) / l) * 0.11, ((q.py - BON.cy) / l) * 0.07, 1];
+  }
+  if (e !== 'dirige') jouerGeste(BON, P);
   return P;
 }
 function animerBonhomme(S, dt) {
