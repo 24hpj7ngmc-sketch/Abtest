@@ -1,13 +1,17 @@
 /* Centre de contrôle. Le bas de la feuille vient du Direct de l'Atelier (26/12) ; la sphère et le mur sont ici. */
-:root{color-scheme:dark;--sat:env(safe-area-inset-top);--a-bg:#04070f;--a-s1:#0a1120;--a-s2:#121b2e;--a-s3:#1c2942;--a-bd:#1f2d47;--a-tx:#eef3ff;--a-tx2:#9fb0cc;--a-tx3:#6d7f9e;--a-ac:#e6eeff}
+:root{color-scheme:dark;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--a-bg:#04070f;--a-s1:#0a1120;--a-s2:#121b2e;--a-s3:#1c2942;--a-bd:#1f2d47;--a-tx:#eef3ff;--a-tx2:#9fb0cc;--a-tx3:#6d7f9e;--a-ac:#e6eeff}
 html.appli{--sat:calc(env(safe-area-inset-top) + min(20px, env(safe-area-inset-top)))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* l'iPhone rend parfois l'appli posée sur l'écran d'accueil plus courte que l'écran (WebKit 313800) : une bande reste en bas, où rien ne peut se dessiner.
+   html.court (page.html) : la barre de l'iPhone est déjà dans cette bande, rien à laisser en plus, et le décor se fond dans sa couleur */
+html.court{--sab:0px}
+html.court #sphere::after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(transparent,var(--a-bg));pointer-events:none}
 html,body{margin:0;height:100%;background:var(--a-bg);overflow:hidden;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:transparent;border:0;border-radius:10px;padding:0;margin:0;min-width:0;min-height:44px;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--a-ac);outline-offset:-2px}
 .ico{display:block;flex:none;width:20px;height:20px}
 #direct{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-tx);
-  font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;touch-action:pan-y;padding-bottom:env(safe-area-inset-bottom)}
+  font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;touch-action:pan-y;padding-bottom:var(--sab)}
 #direct[hidden],#direct [hidden]{display:none!important}
 #direct .ditete{flex:none;display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left))}
 #direct .dil1{display:flex;align-items:center;gap:10px;min-width:0}
@@ -37,15 +41,15 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #discene .ico{flex:none}
 #discene.on{color:var(--a-ac)}
 #discene[hidden],#direct.sansmodele #discene{display:none}
-#direct.plein #discene{left:calc(10px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;max-width:calc(100% - 226px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+#direct.plein #discene{left:calc(10px + env(safe-area-inset-left));bottom:calc(12px + var(--sab));z-index:6;max-width:calc(100% - 226px - env(safe-area-inset-left) - env(safe-area-inset-right))}
 #direct.plein{display:block;z-index:60;padding-bottom:0}
 #direct.plein .divue{position:absolute;inset:0;margin:0;border:0;border-radius:0}
 #direct.plein .ditete{position:absolute;left:0;right:0;top:0;z-index:2;padding:calc(10px + var(--sat)) calc(16px + env(safe-area-inset-right)) 26px calc(16px + env(safe-area-inset-left));background:linear-gradient(rgba(14,16,20,.82),rgba(14,16,20,.5) 62%,rgba(14,16,20,0));pointer-events:none}
 #direct.plein .dihisto{display:none}
-#direct.plein .dioutils{right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:3}
+#direct.plein .dioutils{right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + var(--sab));z-index:3}
 #direct.plein.sansmodele .dioutils{display:flex}
-#direct.plein .dimsg,#direct.plein .diancien{top:auto;bottom:calc(118px + env(safe-area-inset-bottom))}
-#direct.plein .dineuf{top:auto;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3}
+#direct.plein .dimsg,#direct.plein .diancien{top:auto;bottom:calc(118px + var(--sab))}
+#direct.plein .dineuf{top:auto;bottom:calc(70px + var(--sab));z-index:3}
 #direct .dineuf{position:absolute;left:50%;top:12px;padding:7px 13px;border-radius:999px;background:var(--a-ac);color:#fff;font-size:13px;font-weight:600;opacity:0;transform:translate(-50%,8px);pointer-events:none}
 #direct .dineuf.vu{animation:dineuf 2.6s ease-out}
 @keyframes dineuf{0%{opacity:0;transform:translate(-50%,8px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
@@ -120,7 +124,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct .diccht button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
 #direct .diccht .ico:last-child,#direct.plein .diccht .ico:first-child{display:none}
 #direct.plein .diccht .ico:last-child{display:block}
-#direct .dicc{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));overflow:hidden auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;scroll-snap-type:y proximity;scroll-padding:0 8px}
+#direct .dicc{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 calc(8px + env(safe-area-inset-right)) calc(8px + var(--sab)) calc(8px + env(safe-area-inset-left));overflow:hidden auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;scroll-snap-type:y proximity;scroll-padding:0 8px}
 #direct .dicc::-webkit-scrollbar{display:none}
 #direct .diccarte{position:relative;flex:0 0 calc(50% - 4px);min-height:190px;border-radius:20px;overflow:hidden;background:#20242d;scroll-snap-align:start;isolation:isolate}
 #direct .dicc[data-n="3"] .diccarte{flex-basis:calc(46% - 4px)}
@@ -173,7 +177,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct #sphere .diccht>span{display:block;font-size:13px}
 #direct #sphere{touch-action:none}
 #direct .dicentre{--pan:clamp(200px,29vw,360px)}
-#direct .dicentre .dicc{position:absolute;inset:0;display:grid;grid-template-columns:var(--pan) minmax(0,1fr) var(--pan);grid-template-rows:repeat(6,minmax(0,1fr));gap:0;margin:0;padding:max(10px,var(--sat)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:visible;pointer-events:none;touch-action:none}
+#direct .dicentre .dicc{position:absolute;inset:0;display:grid;grid-template-columns:var(--pan) minmax(0,1fr) var(--pan);grid-template-rows:repeat(6,minmax(0,1fr));gap:0;margin:0;padding:max(10px,var(--sat)) max(10px,env(safe-area-inset-right)) max(10px,var(--sab)) max(10px,env(safe-area-inset-left));overflow:visible;pointer-events:none;touch-action:none}
 #direct .dicentre .diccarte{min-height:0;margin:4px 0;border-radius:18px;background:rgba(9,15,28,.86);box-shadow:inset 0 0 0 1px rgba(140,170,230,.22);pointer-events:auto}
 #direct .dicentre .diccarte.tenue{box-shadow:0 0 0 2px var(--a-ac),0 18px 40px rgba(0,0,0,.6)}
 #direct .dicentre .diccarte[data-etat=attend]{box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.75)}
@@ -199,12 +203,12 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
   #direct .diccarte[data-n="3"] .dicck b{display:none}
   #direct .diccarte[data-n="3"] .dicck pre{max-height:36px}
 }
-#direct .dicentre .direlier{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(480px,calc(100% - 32px));padding:0;z-index:3}
+#direct .dicentre .direlier{position:absolute;left:50%;bottom:max(24px,var(--sab));transform:translateX(-50%);width:min(480px,calc(100% - 32px));padding:0;z-index:3}
 #direct .direlier button{color:#04140b}
 @media (orientation:portrait){
   #direct .dicentre{--pan:112px}
   #direct #sphere .diccht{width:calc(100% - 32px);top:calc(12px + var(--sat))}
-  #direct .dicentre .dicc{padding:calc(150px + var(--sat)) 8px max(16px,env(safe-area-inset-bottom))}
+  #direct .dicentre .dicc{padding:calc(150px + var(--sat)) 8px max(16px,var(--sab))}
   #direct .diccn{padding:8px 10px 18px}
   #direct .diccn b{font-size:13.5px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   #direct .diccn p{display:none}
@@ -215,9 +219,9 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 /* ce qu'un chantier demande : le croquis ou la vidéo en grand, la question et les choix (5-demande.js) */
 #direct.chantier>#demande{position:absolute;inset:0;z-index:70;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);background:var(--a-bg);animation:demarrive .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes demarrive{from{opacity:0;transform:scale(.985)}}
-#demande .demvue{position:relative;min-width:0;min-height:0;margin:max(10px,var(--sat)) 0 max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border-radius:16px;overflow:hidden;background:#000}
+#demande .demvue{position:relative;min-width:0;min-height:0;margin:max(10px,var(--sat)) 0 max(10px,var(--sab)) max(10px,env(safe-area-inset-left));border-radius:16px;overflow:hidden;background:#000}
 #demande .demvue>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#demande .demtexte{min-width:0;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:max(10px,var(--sat)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) 16px}
+#demande .demtexte{min-width:0;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:max(10px,var(--sat)) max(16px,env(safe-area-inset-right)) max(14px,var(--sab)) 16px}
 #demande .demtete{display:flex;justify-content:space-between;gap:8px;margin-left:-8px}
 #demande .demtete button{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;color:var(--a-tx2);font-size:14px;font-weight:600}
 #demande .demtitre{margin:6px 0 2px;color:#fcd34d;font-size:13.5px;font-weight:600}
@@ -373,7 +377,7 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct .bulnom.memoire{max-width:250px;font-weight:700;color:#0a1120;background:rgba(226,234,255,.9)}
 /* le suivi et les fiches de mémoire (5-suivi.js) */
 #feuille{position:absolute;inset:0;z-index:70;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#060a14;color:#eef3ff;animation:demarrive .24s cubic-bezier(.2,.8,.2,1)}
-#feuille .feucorps{width:min(680px,100%);box-sizing:border-box;margin:0 auto;padding:calc(max(10px,var(--sat)) + 4px) max(18px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+#feuille .feucorps{width:min(680px,100%);box-sizing:border-box;margin:0 auto;padding:calc(max(10px,var(--sat)) + 4px) max(18px,env(safe-area-inset-right)) max(28px,var(--sab)) max(18px,env(safe-area-inset-left))}
 #feuille .feubarre{display:flex;justify-content:space-between}
 #feuille .feuretour{display:flex;align-items:center;gap:4px;height:44px;margin-left:-8px;padding:0 10px 0 2px;color:#b9c6e2;font-size:15px;font-weight:600}
 #feuille .feudirect{height:36px;margin:4px 0;padding:0 15px;border-radius:18px;background:#e6eeff;color:#0a1120;font-size:14px;font-weight:650}

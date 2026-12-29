@@ -29,3 +29,5 @@ L'appli à part de Grand Dieu tout-puissant (26/12) : une sphère au milieu, un 
 - **Un direct ouvert** : l'image remplit l'écran, code et texte posés dessus ; toucher l'image les cache.
 - **Panneaux** : debout, dans « En direct », ils sont en bas (le haut est à l'arbre) et s'effacent quand une branche est ouverte ; toucher ouvre en grand, glisser le pose où on veut (28/12 ; place et taille gardées sur l'appareil, par pack et par sens ; sa case d'origine reste vide, les autres ne bougent pas).
 - **Le code du Direct** arrive par l'adresse (`#direct=…`) et y reste ; pas de manifeste, pour que l'icône de l'iPhone garde l'adresse entière. Sinon, la case « Relier » le demande une fois. Jamais ce code dans le dépôt.
+
+**Bande noire en bas (29/12)** : l'iPhone peut donner à l'appli de l'écran d'accueil une page plus courte que l'écran (WebKit 313800, sans vraie solution connue). `html.court` (posé par `page.html`) enlève alors la marge du bas (`--sab`) et fond le décor dans la couleur de la bande. Ne jamais écrire `env(safe-area-inset-bottom)` directement : `var(--sab)`. Pas vérifié sur un vrai iPhone.
