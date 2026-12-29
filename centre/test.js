@@ -250,8 +250,27 @@ async function essai(nav, url, appareil, onglets) {
   F[4].panne = 0;
   F[4].heure = ici();
   await attend('réparée : le triangle s’en va', () => !document.querySelector('[data-panne]'));
+  // deux touchers : l'image seule, sans code ni texte, sans rien ouvrir ni zoomer ; gardé ; deux autres ramènent tout ; un seul ouvre toujours
+  const carteA = p.locator('.diccarte', { hasText: 'Chantier a' }).first(),
+    deuxFois = async () => {
+      const b = await p.evaluate(() => ((r = [...document.querySelectorAll('.diccarte')].find(e => e.querySelector('.diccn b').textContent === 'Chantier a').getBoundingClientRect()) => [r.left + r.width / 2, r.top + r.height / 2])());
+      await p.touchscreen.tap(...b);
+      await p.waitForTimeout(70);
+      await p.touchscreen.tap(...b);
+    },
+    vuA = () => p.evaluate(() => ((e = [...document.querySelectorAll('.diccarte')].find(e => e.querySelector('.diccn b').textContent === 'Chantier a')) => ({ nue: e.classList.contains('nue'), sans: e.classList.contains('sans'), code: e.querySelector('.dicck').offsetHeight, texte: e.querySelector('.diccn').offsetHeight, phrase: e.querySelector('.diccn p').offsetHeight, image: [...e.querySelectorAll('canvas,img')].filter(x => x.offsetWidth > e.offsetWidth - 6).length, centre: document.querySelector('#direct').matches('.centre'), pres: document.querySelector('#dicmur').matches('.pres'), zoom: visualViewport.scale, garde: localStorage['centre.nues'] }))()),
+    v0 = await vuA();
+  await deuxFois();
+  await p.waitForTimeout(600);
+  const v1n = await vuA();
+  dit('deux touchers : l’image seule, rien ne s’ouvre ni ne zoome', !v0.nue && v1n.nue && !v1n.code && !v1n.phrase && (v1n.sans || (!v1n.texte && v1n.image)) && v1n.centre && !v1n.pres && v1n.zoom === 1 && /chantier a/i.test(v1n.garde), [v0, v1n]);
+  if (process.env.PHOTOS) await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + '-nue.png') });
+  await deuxFois();
+  await p.waitForTimeout(600);
+  const v2n = await vuA();
+  dit('deux autres ramènent le code et les textes', !v2n.nue && v2n.texte > 0 && v2n.code === v0.code && v2n.centre, v2n);
   // un direct ouvert : aucune pastille des autres en haut (29/12, « il faut que ça dégage ») ; « Tout voir » ramène au centre
-  await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('.diccouvrir').tap();
+  await carteA.locator('.diccouvrir').tap();
   await attend('un direct ouvert : pas de pastille des autres, « Tout voir » est là', () => !document.querySelector('#direct').matches('.centre') && document.querySelector('#dinom').textContent === 'Chantier a' && ![...document.querySelectorAll('#direct button')].some(b => b.offsetParent && /^(Synapse|Tout nouveau|Chantier [bc])$/.test(b.textContent.trim()) && b.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && ((r = b.getBoundingClientRect()) => r.top < 160 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b)()) && document.querySelector('#dictout').offsetHeight >= 44);
   if (process.env.PHOTOS) await p.waitForTimeout(600), await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + '-direct.png') });
   await p.locator('#dictout').tap();
@@ -352,10 +371,14 @@ async function lArbre(p, { dit, attend, F, l, vw }) {
   // les éclairs (29/12) : rien ne court tant que rien ne travaille ; une lecture en fait partir, qui s'arrêtent ensuite
   const partis = () => p.evaluate(() => +document.querySelector('#sphere').dataset.eclairs || 0);
   await attend('un petit être par projet, à son humeur', () => /Synapse:\w+/.test(document.querySelector('#sphere').dataset.chefs) && /Autres:attend/.test(document.querySelector('#sphere').dataset.chefs));
-  await p.waitForTimeout(1500);
-  const e0 = await partis();
-  await p.waitForTimeout(1200);
-  dit('au repos, aucun éclair', (await partis()) === e0, [e0, await partis()]);
+  // les lectures déjà là à l'ouverture finissent de passer, puis plus rien ne part pendant 2,5 s
+  let e0 = -1,
+    calmeDepuis = Date.now();
+  for (const t = Date.now(); Date.now() - t < 14000 && Date.now() - calmeDepuis < 2500; await p.waitForTimeout(150)) {
+    const n = await partis();
+    if (n !== e0) (e0 = n), (calmeDepuis = Date.now());
+  }
+  dit('au repos, aucun éclair', Date.now() - calmeDepuis >= 2500, e0);
   F[0].lus = JSON.stringify([[ici(), 'carte.js']]);
   F[0].heure = ici();
   await attend('un fichier lu : trois éclairs, et le chef le sent', n => +document.querySelector('#sphere').dataset.eclairs === n + 3, e0, 9000);

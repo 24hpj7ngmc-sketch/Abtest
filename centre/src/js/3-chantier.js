@@ -145,6 +145,8 @@ async function ouvrirLot(d) {
 const PANNE = { rates: 0, depuis: 0, attente: 0 };
 function connexion(ok) {
   if (ok) return void Object.assign(PANNE, { rates: 0, depuis: 0, attente: 0 });
+  // le triangle s'affiche à l'heure, même si la demande suivante reste sans réponse
+  if (!PANNE.depuis) setTimeout(() => PANNE.depuis && majDirect(), 3100);
   PANNE.depuis = PANNE.depuis || Date.now();
   PANNE.attente = Date.now() + Math.min(10000, 1000 * 2 ** PANNE.rates++);
 }

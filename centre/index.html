@@ -440,6 +440,12 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct #dicmur.ouvre .diccarte{opacity:0!important;pointer-events:none!important}
 @media (orientation:portrait){#direct #dicmur.arbre .dicc{padding-top:calc(100vh - 330px)}#direct #dicmur.arbre .diccarte:not(.libre){max-height:168px;align-self:end}}
 @media (orientation:landscape) and (max-height:620px){#direct #dicmur.ouvre .suivi{opacity:0;pointer-events:none}}
+/* deux touchers sur un panneau : l'image seule (toucherPanneau) ; sans image encore, il garde son nom, pour qu'on sache lequel c'est */
+#direct .diccarte.nue .dicck,#direct .diccarte.nue:not(.sans) .diccn,#direct .diccarte.nue.sans .diccn :is(p,.diccduree,.diccreste){display:none!important}
+#direct .dicentre .diccarte.nue:not(.sans)>:is(canvas,img){inset:1.5px!important;width:calc(100% - 3px)!important;height:calc(100% - 3px)!important;border-radius:18.5px!important}
+#direct .diccarte.nue:not(.sans)[data-etat=enligne]::after{left:auto!important;right:34px!important;top:34px!important;width:40px!important;height:40px!important;margin:-20px!important}
+/* couché, le panneau est large : l'image entière plutôt qu'un morceau */
+@media (orientation:landscape){#direct .dicentre .diccarte.nue>img{object-fit:contain;object-position:50% 50%}}
 </style>
 </head>
 <body>
@@ -1210,6 +1216,8 @@ async function ouvrirLot(d) {
 const PANNE = { rates: 0, depuis: 0, attente: 0 };
 function connexion(ok) {
   if (ok) return void Object.assign(PANNE, { rates: 0, depuis: 0, attente: 0 });
+  // le triangle s'affiche à l'heure, même si la demande suivante reste sans réponse
+  if (!PANNE.depuis) setTimeout(() => PANNE.depuis && majDirect(), 3100);
   PANNE.depuis = PANNE.depuis || Date.now();
   PANNE.attente = Date.now() + Math.min(10000, 1000 * 2 ** PANNE.rates++);
 }
@@ -2660,6 +2668,39 @@ function construireCentre() {
   CC.tailles = new ResizeObserver(() => CC.tous.forEach(e => (e.bouge = performance.now())));
   CC.tailles.observe(l);
 }
+// un toucher ouvre le direct ; deux touchers rapprochés ne gardent que l'image, sans code ni texte, et deux autres les ramènent
+// (29/12, « on voit juste les images, on n'a pas 500 000 trucs de code qui défilent »). Gardé sur l'appareil, par chantier.
+const NUES = { cle: 'centre.nues', T: null };
+function panneauxNus() {
+  if (NUES.T) return NUES.T;
+  try {
+    NUES.T = JSON.parse(localStorage.getItem(NUES.cle));
+  } catch (_) {}
+  return (NUES.T = Array.isArray(NUES.T) ? NUES.T : []);
+}
+function toucherPanneau(s, el) {
+  if (performance.now() - (+el.dataset.glisse || -1e9) <= 300) return;
+  const e = CC.tous.get(s);
+  if (e.touche) {
+    clearTimeout(e.touche);
+    e.touche = 0;
+    const t = memeTitre(champChantier(s, 'fiche')),
+      T = panneauxNus();
+    NUES.T = T.includes(t) ? T.filter(x => x !== t) : [...T, t].slice(-60);
+    try {
+      localStorage.setItem(NUES.cle, JSON.stringify(NUES.T));
+    } catch (_) {}
+    dansChantier(s, () => majTuile(s));
+    return;
+  }
+  // le temps de voir si un second toucher arrive
+  e.touche = setTimeout(() => {
+    e.touche = 0;
+    // entre-temps glissé, ou un autre direct déjà ouvert : rien
+    if (CC.prise || !el.isConnected || !$('#direct').classList.contains('centre')) return;
+    ouvrirDemande(s) || allerChantier(s);
+  }, 280);
+}
 function tuileChantier(s) {
   const e = CC.tous.get(s);
   if (e.tuile) return e.tuile;
@@ -2668,7 +2709,7 @@ function tuileChantier(s) {
     im = cree('img'),
     n = cree('div', 'diccn'),
     c = cree('div', 'dicck'),
-    ouvrir = btnAcc('diccouvrir', () => performance.now() - (+el.dataset.glisse || -1e9) > 300 && (ouvrirDemande(s) || allerChantier(s))),
+    ouvrir = btnAcc('diccouvrir', () => toucherPanneau(s, el)),
     t = (e.tuile = { el, toile, im, n, c, ouvrir, vue: true, peint: 0 });
   im.alt = '';
   im.hidden = c.hidden = true;
@@ -2756,6 +2797,7 @@ function majTuile(s) {
   t.im.hidden = !img;
   t.toile.hidden = !CH.P.length;
   t.el.classList.toggle('sans', !img && !CH.P.length);
+  t.el.classList.toggle('nue', panneauxNus().includes(memeTitre(f)));
   e.bouge = performance.now();
 }
 // le milieu de la carte, entre le titre et le code
@@ -2764,7 +2806,8 @@ function placeTuile() {
     w = c.clientWidth,
     h = c.clientHeight,
     // un panneau bas et large met le visuel à part, à côté du texte
-    seul = getComputedStyle(c).width !== getComputedStyle(c.parentNode).width,
+    nue = c.parentNode.classList.contains('nue'),
+    seul = nue || getComputedStyle(c).width !== getComputedStyle(c.parentNode).width,
     haut = seul ? 0 : Math.min(60, h * 0.3),
     bas = seul ? 0 : Math.min(70, h * 0.3);
   return (CH.libre = h > 90 ? { x: w / 2, y: (h + haut - bas) / 2, w, h: h - haut - bas } : null);
@@ -5296,7 +5339,7 @@ try {
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version
-const VERSION = '03cbcfd4fdd3';
+const VERSION = '87154b565200';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || DEM.s || MEM.el) return;
   try {
