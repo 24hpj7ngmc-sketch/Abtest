@@ -99,7 +99,7 @@ function voyager(g, dt) {
   if (!g.file || !g.file.length || (g.pause = (g.pause || 0) - dt) > 0) return;
   // rien ne part tant que l'arbre n'est pas en place
   if (!g.P[0].par) return;
-  g.pause = ELAN + 0.4;
+  g.pause = 1.1;
   const [p, ecrit] = g.file.shift();
   if (!g.P.includes(p) || !p.par) return;
   const R = routeVers(p),
@@ -110,7 +110,9 @@ function voyager(g, dt) {
   if (ecrit) eclair(R, blanc, { fin });
   else {
     eclair(R, blanc, { fin });
-    for (let i = 0; i < 2; i++) eclair(R, p.c, { retour: true, attente: R.length / 4.6 + 0.25 + i * 0.17 });
+    const e = LUM.eclairs[LUM.eclairs.length - 1],
+      la = (e && e.route === R ? e.attente : 0) + R.length / 4.6 + 0.25;
+    for (let i = 0; i < 2; i++) eclair(R, p.c, { retour: true, attente: la + i * 0.17 });
   }
 }
 // pendant qu'un fichier s'écrit, lettre par lettre, les éclairs ne cessent de courir jusqu'à lui

@@ -81,11 +81,12 @@ function dessinerVaisseaux(S, dt, d, n) {
     const P = f.pts,
       N = P.length / 3 - 1,
       vif = Math.min(1, f.l),
-      al = Math.min(1, f.base * (1 + S.en * 0.4) + vif * 0.5) * Math.min(1, v * 1.5) * v,
       // gros selon le travail fait, rapide selon ce qui se passe, rempli jusqu'où il en est (6-arbre.js, nourrir)
       V = B.sang || SANG,
       // de 0, au repos, à 3 : on y travaille en ce moment (6-lumiere.js, FIL_F : gouttes plus grosses, plus claires, queue plus longue)
       actif = V.vite > 2 ? 3 : V.vite > 1 ? 2 : V.vite > 0.5 ? 1 : 0,
+      // une branche qui ne travaille pas s'efface un peu devant celles qui travaillent (29/12, « un petit peu moins visibles ») ; un fichier qui y passe la rallume
+      al = Math.min(1, f.base * (1 + S.en * 0.4) + vif * 0.5) * Math.min(1, v * 1.5) * v * Math.max([0.5, 0.55, 0.68, 1.2][actif], vif),
       // la goutte gonfle le vaisseau : la paroi au repos n'en prend que la moitié
       large = [5.6, 4.6, 3.7, 3.1][B.niv] * V.gros * S.dp * Math.min(1.5, Math.sqrt(B.f * Math.max(1, VUE.z * 0.8))) * (VUE.z < 1 ? Math.max(0.3, Math.pow(VUE.z, 0.7)) : 1),
       cA = A.centre ? [0.62, 0.78, 1] : A.c,
@@ -153,8 +154,12 @@ function eclair(route, c, o) {
   if (!o.retour) {
     const e = LUM.eclairs[LUM.eclairs.length - 1],
       t = performance.now() / 1000;
-    BON.libre = Math.max(t, (BON.libre || 0)) + ELAN + 0.4;
-    e.attente += BON.libre - 0.4 - t;
+    // une avalanche de fichiers : ceux de trop partent tout de suite, sans geste, pour ne jamais montrer une chose passée
+    if ((BON.libre || 0) - t < 4) {
+      e.geste = choisirGeste();
+      BON.libre = Math.max(t, BON.libre || 0) + e.geste.elan + 0.4;
+      e.attente += BON.libre - 0.4 - t;
+    }
   }
 }
 // de Synapse à la bulle, étage par étage ; une branche fermée s'arrête à la dernière bulle visible
@@ -167,7 +172,7 @@ function routeVers(p) {
 function avancerEclairs(dt) {
   LUM.eclairs = LUM.eclairs.filter(e => {
     if ((e.attente -= dt) > 0) {
-      if (!e.retour && !e.pris && e.attente <= ELAN) (e.pris = 1), prendreElan(e.route);
+      if (!e.retour && !e.pris && e.geste && e.attente <= e.geste.elan) (e.pris = 1), prendreElan(e);
       return true;
     }
     // la bulle entre dans le vaisseau là où son geste l'a menée, sans saut
@@ -176,7 +181,7 @@ function avancerEclairs(dt) {
       const f = e.route[0] && e.route[0].fil,
         E = BON.envoi;
       if (!e.retour && E && f && f.long) e.s = nette(((E.bout || 0) * BON.H - BON.vide * 0.6) / f.long, 0, 0.5);
-      if (E) (E.t = Math.max(E.t, ELAN)), (BON.go = [0, 0, 0, 0]);
+      if (E) (E.t = Math.max(E.t, E.elan)), (BON.go = [0, 0, 0, 0]);
     }
     const n = e.route.length;
     // un étage en un cinquième de seconde ; un étage retiré entre-temps l'éteint
