@@ -1,0 +1,44 @@
+/* Ce que chaque morceau change, choisi par la recette posée sur <body> : data-accueil, data-menu, data-rayon, data-ventes, data-produit, data-commande */
+/* ---------- accueil 1 : le film suit le doigt */
+[data-accueil="1"] #v-accueil{height:600vh;height:600lvh}[data-accueil="1"][data-menu="1"] #v-accueil{height:760vh;height:760lvh}[data-accueil="1"] #v-accueil>.colle{position:sticky;top:0}
+[data-accueil="1"] .voile{background:linear-gradient(0deg,#060408 2%,#06040800 46%);opacity:var(--v,1)}[data-accueil="1"]:not([data-menu="1"]) .voile{background:linear-gradient(0deg,#060408d9,#06040880 45%,#0604081f)}
+.acte{position:absolute;left:var(--g);right:var(--g);opacity:0;visibility:hidden}
+#a1{bottom:calc(46px + 3vh)}#a1>p{margin-bottom:12px;font-weight:600;text-shadow:0 0 12px #060408,0 0 4px #060408}
+#a1 h1{line-height:.97;font-size:clamp(54px,min(19.5vw,12.6svh),190px)}#a1 h1 span{display:block;overflow:hidden;padding-top:.06em}#a1 h1 i{display:block;font-style:normal;transform:translateY(calc(var(--m,1)*110%))}
+.choix{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}.trait{min-height:54px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;box-shadow:inset 0 0 0 2px var(--os)}.trait:hover{background:var(--os);color:#0a0710}
+@media(max-width:620px){.choix a{flex:1 1 40%;padding:0 10px}}[data-accueil="1"][data-menu="1"] .vv{display:none}.etapes #a1 h1{font-size:clamp(50px,min(19.5vw,11.4svh),190px)}
+#a2{top:50%;transform:translateY(-50%);font-size:clamp(30px,8.4vw,68px);line-height:1.08;font-weight:600;letter-spacing:-.025em;max-width:17em;text-shadow:0 0 10px #060408}#a2 span{opacity:.12}
+#a3{top:50%;transform:translateY(-50%);text-shadow:0 0 10px #060408}#a3 h2{font-size:clamp(70px,min(21vw,24vh),250px);margin:10px 0 18px}#a3 h2 span{display:block}#a3 p:last-child{max-width:24em}
+#fil{display:none;position:absolute;right:10px;top:50%;height:120px;width:2px;margin-top:-60px;background:#ffffff2b}#fil i{display:block;width:2px;height:100%;background:var(--orange);transform-origin:0 0;transform:scaleY(var(--p,0))}[data-accueil="1"] #fil{display:block}
+[data-accueil="1"] #menu h1{display:none}[data-accueil="1"] #menu:not(.la){pointer-events:none;visibility:hidden}
+@media(max-height:480px){#a1>p{display:none}#a1{bottom:34px}.choix{margin-top:10px}#a1 h1{font-size:12.5svh!important}}
+/* ---------- menu : 1 barre, 2 onglets, 3 un seul bouton */
+#onglets{display:none;margin:0;gap:0;border-top:1px solid #ffffff2b}#onglets a{flex:1;font-size:14.5px;min-height:48px;position:relative;font-weight:700}#onglets a[aria-current]{color:var(--orange)}#onglets a[aria-current]::before{content:"";position:absolute;inset:-1px 0 auto;height:3px;background:var(--orange)}#haut nav a[aria-current]{color:var(--orange)}
+[data-menu="2"].nu #haut nav,[data-menu="3"].nu #haut nav,[data-menu="2"] .choix,[data-menu="3"] .choix{display:none}.nu #bpanier{margin-left:auto}[data-menu="1"] #haut nav+#bpanier{margin-left:0}
+@media(max-width:760px){[data-menu="2"] #haut nav,[data-menu="3"] #haut nav{display:none}#bpanier{margin-left:auto}[data-menu="2"]:not(.nu) #onglets,[data-menu="3"]:not(.nu) #onglets{display:flex}}
+@media(max-width:620px){#haut nav{gap:14px}#haut nav a{font-size:15px}[data-menu="1"] #haut nav a:nth-child(n+3){display:none}}@media(max-width:350px){[data-menu="1"] #haut nav{gap:9px}[data-menu="1"] #haut{gap:9px}[data-menu="1"] .logo{font-size:28px}}
+[data-menu="2"] #menu{--m:min(38vw,17.6svh)}[data-menu="2"].etapes #menu{--m:min(38vw,15.6svh)}[data-menu="2"] .mot{text-decoration:none}[data-menu="2"] #menu.part .mot.pris{overflow:visible}[data-menu="2"] #menu.part .mot.pris i{transform:scale(1.14);transition:transform .95s cubic-bezier(.5,0,.8,.4);transition-delay:0s!important}
+@media(min-width:761px){.etapes:not([data-menu="3"]):not(.nu) #haut{background:#060408}}
+/* ---------- rayon 1 : deux par ligne */
+[data-rayon="1"] #v-rayon .entete h1{font-size:clamp(96px,39vw,420px);line-height:.93}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,300px),1fr));gap:0;padding:0 calc(var(--g) - 8px)}
+.carte{position:relative;padding:8px 8px 34px;display:grid;align-content:start}.carte a{text-decoration:none;display:block}.carte a::after{content:"";position:absolute;inset:0}
+.photo{position:relative;aspect-ratio:1;display:block;transition:transform .7s var(--doux)}.photo img{position:absolute;inset:6%;width:88%;height:88%}@media(hover:hover){.carte:hover .photo{transform:scale(1.07) rotate(-3deg)}}
+.carte .nomp{font-size:clamp(30px,7.6vw,46px);line-height:.92}.carte p{color:var(--gris);font-size:15px}.carte .bas{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px}.carte .prix{font-size:30px}.carte .prix small{font-size:14px}.carte .plus{position:relative;z-index:2;width:46px;height:46px;font-size:26px}
+/* ---------- ventes 1 : le produit éclate */
+body[data-ventes="1"] #v-ventes{padding-top:0}#eclat{height:640vh;height:640lvh}#eclat>.colle{position:sticky;top:0}#eclat canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#eclat h1{position:absolute;z-index:2;left:var(--g);top:84px;font:600 17px/1.3 Hanken,sans-serif;text-transform:none;letter-spacing:0;color:var(--os)}
+#fiches{position:absolute;inset:0;z-index:1;pointer-events:none}#fiches article{pointer-events:auto}
+#noms b{position:absolute;left:50%;top:44%;white-space:nowrap;color:#5524d1;line-height:.8;opacity:0}
+#fiches article{position:absolute;left:var(--g);right:var(--g);bottom:calc(46px + 3vh);display:flex;flex-wrap:wrap;align-items:end;gap:14px 26px;visibility:hidden}[data-menu="2"] #fiches article,[data-menu="3"] #fiches article{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+#fiches h3{font-size:clamp(46px,13vw,96px)}#fiches h3 a{text-decoration:none}#fiches p{color:var(--gris)}#fiches .prix{color:var(--os)}#fiches .plein{margin-left:auto}@media(max-width:620px){#fiches .plein{margin:0;flex:1 1 100%}#fiches .prix{margin-left:auto}}
+[data-ventes="1"] .suitev{padding-top:10vh}
+/* l'accueil qui continue : film, ventes, ruban, boutiques */
+.suite1 #v-ventes .entete,.suite1 .suitev,.suite1 #eclat h1{display:none}body.suite1 #v-ventes{padding-top:0}.suite1 #v-boutiques{padding-top:4vh}.suite1 #v-ventes .cas:first-of-type{padding-top:90px}
+#bande{overflow:hidden;padding:9vh 0}#ruban{white-space:nowrap;font-size:clamp(110px,30vw,360px);will-change:transform;width:max-content}#ruban span{padding-right:.22em}#ruban span:nth-child(3n+2){color:var(--violet)}#ruban span:nth-child(5n+4){color:var(--orange)}
+/* ---------- produit 1 : son nom en géant */
+.geant{position:relative;height:88vh;height:88svh;overflow:hidden}.geant>b{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font:400 100px/.8 Gothic,Impact,sans-serif;text-transform:uppercase;white-space:nowrap;color:#5524d1}.geant canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.geant .titre{position:absolute;z-index:1;left:0;right:0;bottom:34px;max-width:none}.geant .titre h1{font-size:clamp(54px,15vw,130px)}[data-menu="2"] .geant .titre,[data-menu="3"] .geant .titre{bottom:84px}
+.arrive .geant .titre{animation:none}
+/* ---------- dans l'atelier */
+#demo a{display:inline-block;padding:9px 12px;margin:-4px 0 -4px 4px;color:#f0642a;font-weight:700}.apercu #demo{display:none}

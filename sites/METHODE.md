@@ -7,7 +7,7 @@ Tirée d'EF Test (29/12). Les scripts sont dans `sites/fabrique/`, l'exemple viv
 2. **Croquis avec les vraies images** (jamais plats) : plusieurs sites vraiment différents, chacun montré sur trois ou quatre écrans de téléphone. `croquis-accueils.py`, `croquis-rangements.py`, `croquis.css` : du HTML rempli puis photographié.
 3. Son choix, puis développer. Captures sur 390 x 664, 390 x 844, 360 x 560, 1440 x 900 et couché, regardées une par une.
 4. Tests, mise en ligne sur `main`, tests refaits à la vraie adresse.
-5. **Toute version publiée est gardée** et s'ajoute à la page de comparaison.
+5. **Toute version publiée est gardée**, s'ajoute à la page de comparaison, et ses morceaux à l'Atelier des sites (`LISEZMOI.md`).
 
 ## Ce qui a plu, ce qui a été refusé
 - Plu : le film 3D, le menu géant, le menu qui se déplie, les étagères éclairées, les versions côte à côte.

@@ -30,7 +30,7 @@ footer{{padding:44px var(--g) 60px}}footer p{{margin:0;font-size:clamp(24px,6vw,
 </style></head><body><div class="large"><header><h1>Trois versions, côte à côte</h1><p>Chaque ligne montre un morceau du site. Touche une image pour ouvrir cette version en vrai, à cet endroit.</p></header></div>
 <div id="tetes"><div class="large"><div class="rang">{''.join(f'<a href="{u}" aria-label="Ouvrir la version {v}, {t}"><b>{v}</b>{t}</a>' for v,t,u in VER)}</div></div></div>
 <main class="large">{''.join(f'<section id="{r}"><h2>{n}</h2><div class="rang">'+''.join(cel(r,n,v+1,*x) for v,x in enumerate(c))+'</div></section>' for r,n,c in L)}</main>
-<footer class="large"><p>Dis-moi ce que tu prends dans chacune. Par exemple : « l'accueil de la 1, le menu de la 3, les ventes de la 1 ».</p><small>Démo, aucune vente. La version 3 est celle en ligne en ce moment.</small></footer>
+<footer class="large"><p>Tu veux mélanger ? <a href="../../sites/" style="color:#f0642a;font-weight:700;display:inline-block;padding:10px 0">Ouvrir l'Atelier des sites</a></p><small>Démo, aucune vente. La version 3 est celle en ligne en ce moment.</small></footer>
 <script>
 // seules les lignes visibles jouent, les trois ensemble depuis le début
 const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
