@@ -16,7 +16,7 @@ function tracer(f, S) {
     droit = Math.hypot(sx, sy) || 1,
     k0 = Math.max(0, Math.min(1, ((cx - ax) * sx + (cy - ay) * sy) / (droit * droit))),
     pres = !A.centre && Math.hypot(ax + sx * k0 - cx, ay + sy * k0 - cy) < BON.vide * 2.6,
-    N = pres ? 24 : Math.max(6, Math.min(18, Math.round(droit / S.dp / 8))),
+    N = pres ? 24 : Math.max(3, Math.min(18, Math.round(droit / S.dp / 8))),
     // il ondule un peu, sans jamais quitter ses deux bulles
     amp = Math.min(droit * 0.08, 11 * S.dp),
     o = (B.ph % 2 > 1 ? 1 : -1) * 0.75,
@@ -53,9 +53,10 @@ function surVaisseau(f, k) {
   return [P[i * 3 - 3] + (P[i * 3] - P[i * 3 - 3]) * q, P[i * 3 - 2] + (P[i * 3 + 1] - P[i * 3 - 2]) * q];
 }
 // ses deux bords, en triangles ; d : la mémoire des sommets, n : le premier libre
+const SANG = { gros: 1, vite: 0.6 };
 function dessinerVaisseaux(S, dt, d, n) {
   const ajoute = (x, y, u, w, c, a) => {
-    if (n >= 23990) return;
+    if (n >= 47990) return;
     const i = n++ * 8;
     d[i] = x;
     d[i + 1] = y;
@@ -70,7 +71,8 @@ function dessinerVaisseaux(S, dt, d, n) {
     const { a: A, b: B } = f,
       v = Math.min(A.a, B.a);
     f.l *= Math.exp(-dt * 1.6);
-    f.vu = v >= 0.02;
+    // tout entier hors de l'écran : rien à tracer
+    f.vu = v >= 0.02 && !(Math.max(A.px, B.px) < -60 || Math.min(A.px, B.px) > S.w + 60 || Math.max(A.py, B.py) < -60 || Math.min(A.py, B.py) > S.h + 60);
     if (!f.vu) {
       f.imps = null;
       continue;
@@ -80,13 +82,15 @@ function dessinerVaisseaux(S, dt, d, n) {
       N = P.length / 3 - 1,
       vif = Math.min(1, f.l),
       al = Math.min(1, f.base * (1 + S.en * 0.4) + vif * 0.5) * Math.min(1, v * 1.5) * v,
-      large = [3.7, 2.8, 2.1, 1.7][B.niv] * S.dp * Math.min(1.5, Math.sqrt(B.f * Math.max(1, VUE.z * 0.8))),
+      // gros selon le travail fait, rapide selon ce qui se passe, rempli jusqu'où il en est (6-arbre.js, nourrir)
+      V = B.sang || SANG,
+      large = [3.7, 2.8, 2.1, 1.7][B.niv] * V.gros * S.dp * Math.min(1.5, Math.sqrt(B.f * Math.max(1, VUE.z * 0.8))) * (VUE.z < 1 ? Math.max(0.3, Math.pow(VUE.z, 0.7)) : 1),
       cA = A.centre ? [0.62, 0.78, 1] : A.c,
       cB = B.c,
       loin = B.loin - f.long,
       // les globules : un tous les 34 points ; le compte repart de zéro à chaque vaisseau, pour rester précis sur tous les téléphones
       pas = 34 * S.dp,
-      flux0 = loin / pas - S.t * 0.85 + B.ph,
+      flux0 = B.ph - (f.flot = ((f.flot || 0) + dt * 0.85 * V.vite) % 4096),
       base = Math.floor(flux0) - flux0,
       // il sort du gaz de Synapse, et de celui d'un chef, sans bord net
       brume = A.centre ? f.long * 0.3 : A.niv === 0 ? A.rr * 1.5 : 0,
@@ -102,12 +106,15 @@ function dessinerVaisseaux(S, dt, d, n) {
         tx = P[j * 3 + 3] - P[j * 3],
         ty = P[j * 3 + 4] - P[j * 3 + 1],
         tl = Math.hypot(tx, ty) || 1,
-        coup = battement(S.t * 0.62 - (loin + l) / (520 * S.dp));
+        coup = battement((f.coeur = i ? f.coeur : ((f.coeur || 0) + dt * 0.62 * Math.sqrt(V.vite)) % 1000) - (loin + l) / (520 * S.dp));
       let eclair = 0;
       if (f.imps) for (const q of f.imps) eclair = Math.max(eclair, 1 - Math.abs(k - q) / 0.3);
-      const L = large * (1.12 - 0.3 * k) * (0.88 + coup * 0.3 + eclair * 1.1),
-        a = al * (0.8 + coup * 0.35 + eclair * 1.6) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + (B.niv ? 0.25 : 0.05)) : 1),
-        c = [0, 1, 2].map(j => (cA[j] + (cB[j] - cA[j]) * Math.min(1, k * 1.4)) * (1 - eclair * 0.6) + eclair * 0.6),
+      // l'avancement, quand il est connu : plein jusque-là, un liseré clair au bout, pâle au-delà
+      const plein = V.avance === undefined ? 1 : k < V.avance ? 1.25 : 0.34,
+        front = V.avance > 0 && V.avance < 1 ? Math.max(0, 1 - Math.abs(k - V.avance) / 0.09) : 0;
+      const L = large * (V.avance === undefined ? 1 : plein > 1 ? 1.12 : 0.72) * (1.12 - 0.3 * k) * (0.88 + coup * 0.3 + eclair * 1.1),
+        a = al * (0.8 * plein + coup * 0.35 + eclair * 1.6 + front * 0.7) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + (B.niv ? 0.25 : 0.05)) : 1),
+        c = [0, 1, 2].map(j => (cA[j] + (cB[j] - cA[j]) * Math.min(1, k * 1.4)) * (1 - Math.max(eclair, front) * 0.6) + Math.max(eclair, front) * 0.6),
         // le sens du flux est dans le signe et la valeur de w ; les bords dans u
         m = { x1: x - (ty / tl) * L, y1: y + (tx / tl) * L, x2: x + (ty / tl) * L, y2: y - (tx / tl) * L, w: l / pas - base, c, a };
       if (o) {
@@ -134,6 +141,8 @@ function eclair(route, c, o) {
   // pour les tests : combien sont partis
   $('#sphere').dataset.eclairs = LUM.partis = (LUM.partis || 0) + 1;
   LUM.eclairs.push({ route, c, s: 0, attente: 0, ...o });
+  // Synapse prend son élan avant de lancer (6-spectacle.js)
+  if (!o.retour) LUM.eclairs[LUM.eclairs.length - 1].attente += ELAN;
 }
 // de Synapse à la bulle, étage par étage ; une branche fermée s'arrête à la dernière bulle visible
 function routeVers(p) {
@@ -144,7 +153,10 @@ function routeVers(p) {
 }
 function avancerEclairs(dt) {
   LUM.eclairs = LUM.eclairs.filter(e => {
-    if ((e.attente -= dt) > 0) return true;
+    if ((e.attente -= dt) > 0) {
+      if (!e.retour && !e.pris && e.attente <= ELAN) (e.pris = 1), prendreElan();
+      return true;
+    }
     const n = e.route.length;
     // un étage en un cinquième de seconde ; un étage retiré entre-temps l'éteint
     if (e.route.some(p => !ARB.N.includes(p))) return false;

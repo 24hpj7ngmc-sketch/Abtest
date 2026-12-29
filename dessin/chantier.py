@@ -6,6 +6,7 @@
 # Plusieurs choses en même temps (28/12) : une tâche, un panneau à elle, qui ne suit que ses fichiers ; ils se regardent ensemble (« Diviser » au centre).
 #   python3 dessin/chantier.py "Premier jour sur Mars" "Je sculpte le crabe." --tache "Les monstres" --suivre jeux/mars/monstres --page jeux/mars/monstres.html --ecran premier
 #   python3 dessin/chantier.py "Premier jour sur Mars" "Les huit monstres sont faits." --tache "Les monstres" --fin
+# Où il en est vraiment (les étapes faites sur le total) : --avance 60, avec n'importe quelle étape ; son vaisseau se remplit au centre (29/12).
 # Le reste se passe à direct_blender.py : --nouveau, --ou atelier, --en-ligne… ; changer d'écran : direct_blender.py --chantier … --page … --ecran …
 import os, subprocess, sys
 

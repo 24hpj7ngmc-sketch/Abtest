@@ -3,7 +3,7 @@
 // rien ne tourne. Tout le gaz est calculé par la carte graphique dans un seul petit carré, à sa taille : rien d'autre n'est redessiné.
 // Autour de lui, un vide (ecarter) : ni bulle, ni fil, ni nom ne le traverse, quel que soit l'angle ou le zoom.
 const BON = { etat: 'repos', H: 0, vide: 0, main: { px: 0, py: 0, f: 1, a: 1 }, v: null, clin: 2, t: 0, traine: 0, points: [], bat: null };
-const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif,ty,ye;uniform vec4 te,ma,oe;uniform vec3 co,ba;
+const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif,ty,ye;uniform vec4 te,ma,oe;uniform vec3 co,ba,fe;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float b(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
 float n(vec2 p){return b(p)*.6+b(p*2.1+7.)*.4;}
@@ -11,7 +11,7 @@ float u(float a,float c,float k){float q=clamp(.5+.5*(c-a)/k,0.,1.);return mix(c
 // un bras, une queue : un trait qui change d'épaisseur
 float s(vec2 p,vec2 a,vec2 c,float r,float e){vec2 d=c-a;float q=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*q)-mix(r,e,q);}
 float el(vec2 p,vec2 r,float d){return smoothstep(d,-d,length(p/r)-1.);}
-void main(){vec2 p=(gl_FragCoord.xy-cen)/H,m=vec2(n(p*2.3+vec2(t*.13,-t*.55)),n(p*2.3+vec2(9.-t*.1,-t*.45)))-.5;
+void main(){vec2 p=(gl_FragCoord.xy-cen)/H;p*=vec2(1.+fe.z*.7,1.-fe.z*.8);vec2 m=vec2(n(p*2.3+vec2(t*.13,-t*.55)),n(p*2.3+vec2(9.-t*.1,-t*.45)))-.5;
  // le gaz ondule à peine en haut, s'effiloche en bas
  float bas=smoothstep(-.1,-1.15,p.y);vec2 w=p+m*(.13+.42*bas);
  float c=cos(te.z),i=sin(te.z);vec2 v=mat2(c,-i,i,c)*(p-te.xy),g=mat2(c,-i,i,c)*(w-te.xy);
@@ -28,8 +28,14 @@ void main(){vec2 p=(gl_FragCoord.xy-cen)/H,m=vec2(n(p*2.3+vec2(t*.13,-t*.55)),n(
   else if(ty<5.5)A=min(s(o,vec2(.13,.36),vec2(.27,.7),.035,.03),length(o-vec2(.29,.76))-.09);
   else A=s(g,vec2(0.,.4),vec2(.16,.66),.09,.015);
   d=u(d,A,.05);}
+ // le feu du travail (Synapse seul) : une couronne de vapeur monte de sa tête
+ else if(fe.x>.02){float F=fe.x,o1=sin(t*5.)*.07,o2=sin(t*6.3+2.)*.06;
+  float A=min(s(g,vec2(0.,.3),vec2(o1,.38+.5*F),.2,.015),min(s(g,vec2(-.2,.24),vec2(-.3+o2,.3+.36*F),.15,.012),s(g,vec2(.2,.24),vec2(.3+o1,.3+.34*F),.15,.012)));
+  d=u(d,A+m.y*.16*F+(1.-F)*.05,.09);}
  float q=n(p*4.2+m*2.+vec2(0.,-t*.8)),e=smoothstep(.07,-.13,d)*(1.-.75*bas*(1.-q)),r=exp(-pow((d+.035)*13.,2.)),a=exp(-max(d,0.)*6.5);
  vec3 z=co*e*(.26+.62*q)+mix(co,vec3(1.),.5)*r*(.34+.5*q)*(1.-.5*bas)+co*a*(.12+.12*vif)*(1.-e);
+ // son cœur : il se charge pendant l'élan, puis bat ; de fins filets de lumière tournent dedans
+ if(fe.x+fe.y>.02){vec2 C=p-vec2(0.,-.2);float D=length(C),V=.5+.5*sin(atan(C.y,C.x)*3.+D*22.-t*7.);z+=mix(co,vec3(1.),.65)*(exp(-D*D*(26.-14.*fe.y))*(.12*fe.x+.62*fe.y)+e*V*exp(-D*4.5)*.3*max(fe.x,fe.y))+co*a*(1.-e)*.3*(fe.x+fe.y);}
  // la lumière vient d'en haut à gauche, comme sur les bulles
  z+=vec3(.75,.85,1.)*e*.3*smoothstep(.75,0.,length(g-vec2(-.2,.2)));
  // deux yeux, une bouche ; fermés, ils font deux petits arcs
@@ -40,10 +46,10 @@ void main(){vec2 p=(gl_FragCoord.xy-cen)/H,m=vec2(n(p*2.3+vec2(t*.13,-t*.55)),n(
  if(ba.z>.01){float B=s(p,ma.xy,ma.xy+ba.xy,.02,.007);z+=ba.z*(vec3(1.,.98,.92)*smoothstep(.022,-.004,B)+mix(co,vec3(1.),.5)*exp(-max(B,0.)*20.)*.4+vec3(1.,.93,.78)*exp(-length(p-ma.xy-ba.xy)*15.)*.9);}
  // le code qu'il tape : une nappe de lumière sous ses mains
  z+=vec3(.35,.85,1.)*cl*exp(-abs(p.y+.37+m.y*.05)*34.)*smoothstep(.5,.1,abs(p.x))*(.55+.45*sin(p.x*46.+t*14.));
- float l=ty>.5?smoothstep(1.62,1.45,length(p)):smoothstep(1.5,1.1,length(p));gl_FragColor=vec4(z*al*l,min(.9,e*.8+o)*al*l);}`;
+ float l=ty>.5?smoothstep(1.62,1.45,length(p)):smoothstep(1.95,1.5,length(p));gl_FragColor=vec4(z*al*l,min(.9,e*.8+o)*al*l);}`;
 function allumerBonhomme(gl, prog) {
   const p = prog(FOND_V, GAZ_F, ['q']);
-  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co', 'ty', 'ye', 'ba'].map(n => [n, p.u(n)]));
+  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co', 'ty', 'ye', 'ba', 'fe'].map(n => [n, p.u(n)]));
   return p;
 }
 // ce que Claude fait vraiment, en ce moment
@@ -51,7 +57,7 @@ function attitude() {
   const s = sessionMoi(),
     f = s && champChantier(s, 'fiche');
   if (f && f.etat === 'attend') return 'attend';
-  if (BON.bat && performance.now() - BON.bat.t < 1500) return 'dirige';
+  if ((BON.bat && performance.now() - BON.bat.t < 1500) || BON.charge) return 'dirige';
   // au repos, il fait signe si un autre chantier attend une réponse
   if (!f || FINIS.includes(f.etat) || Date.now() - Date.parse(f.heure) > 12e5) return SPH.attend ? 'attend' : 'repos';
   return rythmeChantier(s) === 'Écrit le code' ? 'code' : 'pense';
@@ -126,8 +132,17 @@ function poseBonhomme(t, S) {
     P.tete = [s(t * 1.1) * 0.03, 0.41, s(t * 1.1) * 0.04];
     P.yeux = [s(t * 2.3) * 0.07, -0.06, 0.8];
     P.clavier = 1;
-  } else if (e === 'dirige') dirige(P, BON, BON.cx, BON.cy);
-  else if (e === 'attend') {
+  } else if (e === 'dirige') {
+    if (BON.bat) dirige(P, BON, BON.cx, BON.cy);
+    if (BON.charge) {
+      // l'élan : les mains ramassent la lumière contre son cœur, les yeux fermés
+      P.d = [0.26, -0.12];
+      P.g = [-0.26, -0.12];
+      P.tete = [0, 0.37, 0];
+      P.yeux = [0, -0.05, 0.1];
+      P.y = -0.08;
+    }
+  } else if (e === 'attend') {
     P.d = [0.62 + s(t * 7) * 0.12, 0.5];
     P.tete = [0, 0.45, s(t * 1.6) * 0.08];
     P.yeux = [0, 0.03, 1.15];
@@ -143,7 +158,9 @@ function animerBonhomme(S, dt) {
   // pour les tests : ce qu'il fait
   if (B.etat !== avant) $('#sphere').dataset.synapse = B.etat;
   // à l'échelle du cerveau, posé au milieu : lui ne tourne pas autour, c'est tout le reste qui tourne
-  B.H = S.R * 0.235;
+  animerSpectacle(dt);
+  // il grandit avec le travail
+  B.H = S.R * 0.235 * (1 + 0.17 * B.feu + 0.35 * Math.max(0, B.res));
   B.cx = cx;
   const P = poseBonhomme(t, S),
     k = 1 - Math.exp(-dt * (B.etat === 'code' || B.etat === 'attend' || B.etat === 'dirige' ? 16 : 6));
@@ -174,7 +191,7 @@ function dessinerBonhomme(gl, p, q, c, S) {
   const U = p.U,
     B = BON,
     v = B.v,
-    r = Math.ceil(B.H * 1.5);
+    r = Math.ceil(B.H * (1.5 + 0.55 * Math.min(1, B.feu * 1.6 + Math.abs(B.res) * 3)));
   if (!v) return;
   gl.useProgram(p.p);
   gl.enable(gl.SCISSOR_TEST);
@@ -186,6 +203,7 @@ function dessinerBonhomme(gl, p, q, c, S) {
   gl.uniform1f(U.H, B.H);
   gl.uniform1f(U.ty, 0);
   gl.uniform1f(U.ye, 1);
+  gl.uniform3f(U.fe, B.feu, B.charge, B.res);
   baguette(gl, U, B, B.cx, B.cy, B.H, 2.6 * S.dp);
   gl.uniform1f(U.t, B.t % 1000);
   gl.uniform1f(U.al, Math.min(1, S.vu * 1.2) * Math.min(1, S.t0));

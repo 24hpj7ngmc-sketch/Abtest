@@ -1,12 +1,12 @@
 // Se promener dans le cerveau (28/12, « zoomer, dézoomer librement… voir les dossiers ») : un doigt le fait tourner, comme les
 // maquettes des packs ; deux doigts zooment et déplacent ; changer de pack ou retoucher « En direct » remet tout en place. De loin, le nom des dossiers ouverts ; de près, celui des fichiers.
 const VUE = { z: 1, x: 0, y: 0, vx: 0, vy: 0, doigts: new Map(), base: [0, 0], tour: 0, tNoms: 0, tDoigt: 0, tPince: -1e9, pince: false, noms: [], large: 1, haute: 1, dossiers: new Map() };
-const recentrer = () => (Object.assign(VUE, { retour: 1, vx: 0, vy: 0 }), (SPH.va = SPH.ve = 0));
+const recentrer = () => (Object.assign(VUE, { retour: 1, cible: false, vx: 0, vy: 0 }), (SPH.va = SPH.ve = 0));
 // retoucher « En direct » : la vue d'ensemble, l'arbre refermé (6-arbre.js)
-const recadrer = () => (recentrer(), refermerArbre());
+const recadrer = () => (refermerArbre(), recentrer());
 // zoomer en gardant sous les doigts ce qui y est
 function zoomer(k, x, y) {
-  const z = Math.max(0.5, Math.min(8, VUE.z * k));
+  const z = Math.max(0.03, Math.min(14, VUE.z * k));
   k = z / VUE.z;
   VUE.z = z;
   VUE.x = x - VUE.base[0] - (x - VUE.base[0] - VUE.x) * k;
@@ -23,6 +23,7 @@ function bougerVue(e, dt) {
   d.y = e.clientY;
   const b = pince();
   VUE.retour = 0;
+  VUE.cible = false;
   VUE.x += b.x - a.x;
   VUE.y += b.y - a.y;
   VUE.vx = VUE.vx * 0.6 + ((b.x - a.x) / dt) * 0.4;
@@ -77,16 +78,29 @@ function suivreVue(dt) {
   }
   if (VUE.retour || CC.pack) {
     const k = Math.exp(-dt * 7);
-    VUE.z = 1 + (VUE.z - 1) * k;
-    VUE.x *= k;
-    VUE.y *= k;
-    if (Math.abs(VUE.z - 1) + Math.abs(VUE.x) + Math.abs(VUE.y) + Math.abs(SPH.a) + Math.abs(SPH.e) < 0.02) VUE.retour = 0;
+    // l'étage ouvert (6-arbre.js, ranger), ou la vue d'ensemble
+    const V = VUE.cible && !CC.pack && ARB.vue,
+      z = V ? V.z : 1,
+      [bx, by] = VUE.base;
+    // le zoom se multiplie : il va aussi vite de loin que de près
+    VUE.z = z * Math.pow(VUE.z / z, k);
+    // l'écran : base + (monde - base) × z + VUE ; pendant le vol, le même point du monde reste devant
+    const but = V ? [V.ex - bx - (V.x - bx) * VUE.z, V.ey - by - (V.y - by) * VUE.z] : [0, 0];
+    VUE.x = but[0] + (VUE.x - but[0]) * k;
+    VUE.y = but[1] + (VUE.y - but[1]) * k;
+    if (V) {
+      if (Math.abs(VUE.z / z - 1) + (Math.abs(VUE.x - but[0]) + Math.abs(VUE.y - but[1])) / 400 + Math.abs(SPH.a) + Math.abs(SPH.e) < 0.006) VUE.retour = 0;
+    } else if (Math.abs(VUE.z - 1) + Math.abs(VUE.x) + Math.abs(VUE.y) + Math.abs(SPH.a) + Math.abs(SPH.e) < 0.02) VUE.retour = 0;
   }
-  const mx = VUE.large * VUE.z * 1.15,
-    my = VUE.haute * VUE.z * 1.05;
+  // on ne se perd jamais : le bout de la plus longue branche reste au bord de l'écran
+  const bout = (ARB.bout || 300) * (ARB.ech || 1) * VUE.z,
+    mx = CC.pack ? VUE.large * 1.15 : bout + innerWidth * 0.3,
+    my = CC.pack ? VUE.haute * 1.05 : bout + innerHeight * 0.3;
+  // en dézoomant loin d'une branche ouverte, elle se referme, sans bouger la vue
+  if (ARB.chemin.length && !VUE.retour && ARB.vue && VUE.z < ARB.vue.z * 0.45) (ARB.chemin = []), (ARB.t = 0);
   VUE.x = Math.max(-mx, Math.min(mx, VUE.x));
   VUE.y = Math.max(-my, Math.min(my, VUE.y));
-  $('#dicmur').classList.toggle('pres', VUE.z > 1.3 && !CC.pack);
+  $('#dicmur').classList.toggle('pres', (VUE.z > 1.3 || VUE.z < 0.62) && !CC.pack);
 }
 // ---------------------------------------------------------------- les dossiers
 // un envoi récent dit son dossier ; pour les plus anciens, la liste des fichiers du dépôt (dossiers.json) le donne quand le nom n'y est qu'une fois
@@ -115,7 +129,7 @@ function choisirNoms(c, dpr) {
     for (const s of ['#packs', '.bulnom.vu:not(.fixe)', '#synapse', ...(VUE.z > 1.3 ? [] : ['#suivi'])]) document.querySelectorAll('#direct ' + s).forEach(bloc);
     if (VUE.z <= 1.3 && !ARB.chemin.length) document.querySelectorAll('#dicc .diccarte').forEach(bloc);
     // les étages ouverts ont déjà leur nom (6-arbre.js) ; de près, les bulles qui n'en ont pas le montrent aussi
-    P = ARB.N.filter(p => !p.et && p.nom && p.voir1 > 0.3 && !pris.includes(p) && p.a > (la(p) ? 0.06 : 0.14) && VUE.z > (la(p) ? 1.5 : 1.7) - (p.niv === 1 ? 0.35 : 0));
+    P = ARB.N.filter(p => !p.et && p.nom && p.voir1 > (ARB.chemin.length ? 0.9 : 0.3) && !pris.includes(p) && p.a > (la(p) ? 0.06 : 0.14) && (ARB.chemin.length || VUE.z > (la(p) ? 1.2 : 1.4) - (p.niv === 1 ? 0.35 : 0)));
     P.sort((a, b) => !!b.mem - !!a.mem || la(b) - la(a) || !!b.dos - !!a.dos || b.pz - a.pz);
   }
   const garde = [];

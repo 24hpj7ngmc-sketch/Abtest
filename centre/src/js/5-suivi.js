@@ -58,6 +58,7 @@ function fermerFeuille() {
 // refaite seulement quand quelque chose a changé
 function remplirFeuille() {
   if (!MEM.el) return;
+  if (MEM.vue.f) return void (MEM.sig || ((MEM.sig = 'f'), lireFichier(MEM.el, MEM.vue.f)));
   const m = MEM.L.find(x => x.titre === MEM.vue.m.titre) || MEM.vue.m,
     sig = JSON.stringify(m);
   if (sig === MEM.sig) return;
@@ -68,6 +69,22 @@ function remplirFeuille() {
   MEM.el.setAttribute('aria-label', m.titre);
   MEM.el.replaceChildren(c);
   MEM.el.scrollTop = y;
+}
+// le bout d'un chemin de l'arbre : un fichier du dépôt, son vrai contenu, tel qu'il est en ligne
+async function lireFichier(el, f) {
+  const c = cree('div', 'feucorps'),
+    code = cree('pre', 'feucode', 'Je l’ouvre…');
+  el.setAttribute('aria-label', f);
+  c.append(retourFeuille('L’arbre', fermerFeuille), cree('h2', '', f.split('/').pop()), cree('p', 'feuchem', f), code);
+  el.replaceChildren(c);
+  try {
+    const r = await fetch('../' + f.split('/').map(encodeURIComponent).join('/'));
+    if (!r.ok) throw 0;
+    const t = await r.text();
+    code.textContent = t.slice(0, 40000) + (t.length > 40000 ? '\n…' : '');
+  } catch (_) {
+    code.textContent = 'Ce fichier ne s’ouvre pas pour l’instant.';
+  }
 }
 const retourFeuille = (nom, fn) => btnAcc('feuretour', fn, ico('gauche'), cree('span', '', nom));
 const pastille = e => {

@@ -296,7 +296,7 @@ function allumerLumiere(c) {
   gl.enableVertexAttribArray(0);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const bon = allumerBonhomme(gl, prog);
-  return { gl, fond, fil, point, maq, bon, nuage, q, maille, b: gl.createBuffer(), d: new Float32Array(8 * 24000) };
+  return { gl, fond, fil, point, maq, bon, nuage, q, maille, b: gl.createBuffer(), d: new Float32Array(8 * 48000) };
 }
 // S : où il est et comment il va (6-sphere.js) ; dt : le temps passé
 function dessinerLumiere(c, S, dt) {
@@ -335,7 +335,8 @@ function dessinerLumiere(c, S, dt) {
         Z0 = p.z * ca - x * sa,
         Y = y * ce - Z0 * se,
         Z = Z0 * ce + y * se;
-      p.f = 3.4 / (3.4 - Z);
+      // le monde est large : une branche lointaine ne vient jamais se coller à l'œil
+      p.f = 3.4 / (3.4 - Math.max(-2.2, Math.min(1.3, Z)));
       p.pz = Z;
       // sa vraie place, puis celle qui laisse Synapse tranquille
       p.qx = cx + X * S.rx * p.f;
@@ -343,7 +344,7 @@ function dessinerLumiere(c, S, dt) {
       p.rr = T * p.t * p.f * 0.55;
       [p.px, p.py] = p.centre ? [cx, cy] : ecarter(p.qx, p.qy, p.rr);
       p.ry = (T * p.t * p.f * 0.5) / S.dp + 3;
-      p.a += (vu * Math.min(1, 0.72 + Z * 0.4) - p.a) * doux(4);
+      p.a += (vu * Math.min(1, Math.max(0.3, 0.72 + Z * 0.4)) - p.a) * doux(4);
       p.eclat *= Math.exp(-dt * 2.2);
     };
   BON.x0 = cx;
@@ -359,7 +360,7 @@ function dessinerLumiere(c, S, dt) {
   }
   const P = [];
   for (const g of LUM.groupes.values()) {
-    if (!g.but || S.t0 < 0.25 + retard++ * 0.13) continue;
+    if (!g.but || S.t0 < 0.25 + Math.min(2.4, retard++ * 0.13)) continue;
     g.vu += (g.vise - g.vu) * doux(3);
     g.P.forEach((p, i) => {
       // étage par étage : les projets d'abord, les feuilles suivent
@@ -376,8 +377,10 @@ function dessinerLumiere(c, S, dt) {
   const la = S.vu > 0.02 && LUM.noyaux.length;
   if (la) animerBonhomme(S, dt);
   let n = 0;
+  const c0 = c;
   const som = (x, y, u, w, c, a) => {
-    if (n > 23990) return;
+    // hors de l'écran, rien à dessiner
+    if (n > 47990 || x < -u || y < -u || x > c0.width + u || y > c0.height + u) return;
     d.set([x, y, u, w, c[0], c[1], c[2], a], n++ * 8);
   };
   avancerEclairs(dt);
@@ -395,6 +398,7 @@ function dessinerLumiere(c, S, dt) {
     som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.25 + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.76 + 0.22) : p.c, Math.min(1, p.a * 1.15));
   }
   if (la) for (const [x, y, t, a] of BON.points) som(x, y, t * 2, 3, [0.6, 0.8, 1], a * S.vu);
+  if (la) dessinerSpectacle(S, som);
   dessinerBaguettes(S, som);
   dessinerEclairs(S, som);
   LUM.cometes = LUM.cometes.filter(o => (o.k += dt * o.v) < 1.25);
@@ -406,6 +410,9 @@ function dessinerLumiere(c, S, dt) {
       const [x, y] = ecarter(o.a.px + (o.b.px - o.a.px) * e, o.a.py + (o.b.py - o.a.py) * e, 0);
       som(x, y, Math.max(4, (11 - i * 1.2) * S.dp * 0.9), 3, o.c.map(x => x * 0.4 + 0.6), (1 - i * 0.13) * Math.min(1, o.b.a + 0.2));
     }
+  // ce qui passe devant Synapse : les mêmes points, dessinés après lui
+  const nDevant = n;
+  if (la) for (const L of BON.devant) som(...L);
   gl.viewport(0, 0, c.width, c.height);
   gl.disable(gl.BLEND);
   gl.useProgram(fond.p);
@@ -443,9 +450,17 @@ function dessinerLumiere(c, S, dt) {
   gl.useProgram(point.p);
   gl.uniform2f(point.res, c.width, c.height);
   gl.uniform1f(point.t, S.t % 1000);
-  gl.drawArrays(gl.POINTS, nFils, n - nFils);
+  gl.drawArrays(gl.POINTS, nFils, nDevant - nFils);
   if (la) {
     dessinerChefs(gl, bon, q, c, S, dt);
     dessinerBonhomme(gl, bon, q, c, S);
+    if (n > nDevant) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0);
+      gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
+      gl.useProgram(point.p);
+      gl.drawArrays(gl.POINTS, nDevant, n - nDevant);
+    }
   }
 }

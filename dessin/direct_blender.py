@@ -271,6 +271,10 @@ class Chantier:
         s = lire_json(os.path.join(self.sac, 'suivi.json'), {})
         if s.get('page') and not os.path.isabs(s['page']):
             f.update(page=s['page'], avant=s.get('avant') or '', couche=int(bool(s.get('couche'))))
+        # où en est le travail, de 1 à 100, seulement si Claude l'a dit (--avance) : son vaisseau se remplit au centre
+        av = lire_json(os.path.join(self.sac, 'avance.json'), 0)
+        if av and etat not in ('enligne', 'fini'):
+            f['avance'] = av
         # une panne en cours reste dite (le triangle jaune) : seul le guetteur l'éteint (direct_guetteur.py, dire_panne)
         if etat in ('encours', 'pense') and self.panne():
             f['panne'] = 1
@@ -616,6 +620,7 @@ if __name__ == '__main__':
     a.add_argument('--choix', action='append', default=[], metavar='"A · Titre : explication"', help='avec --attend : un choix possible (à répéter)')
     a.add_argument('--conseil', type=int, default=0, help='avec --choix : le numéro du choix conseillé (1, 2…)')
     a.add_argument('--en-ligne', action='store_true', help='le chantier est fini, vérifié et publié : grande coche « Validé » au centre de contrôle')
+    a.add_argument('--avance', type=int, metavar='1-100', help='où en est vraiment le travail (les étapes faites sur le total) : son vaisseau se remplit au centre ; 0 l’enlève')
     a.add_argument('--fin', action='store_true', help='le travail est terminé')
     a.add_argument('--facteur', help=argparse.SUPPRESS)
     a = a.parse_args()
@@ -694,6 +699,8 @@ if __name__ == '__main__':
     if not ou and (a.modele or a.script or any(re.search(r'(^|/)dessin(/|$)', c) for c in (a.suivre or []) + [a.page or ''])):
         ou = 'atelier'
     ch = Chantier(a.titre, a.qui, sac, a.dossier and os.path.abspath(a.dossier), ou)
+    if a.avance is not None or a.fin:
+        ecrire_json(os.path.join(ch.sac, 'avance.json'), 0 if a.fin else max(0, min(100, a.avance)))
     if guet:
         ch.fiche('encours')
         ch.garder()

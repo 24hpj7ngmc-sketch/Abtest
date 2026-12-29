@@ -432,12 +432,15 @@ async function lArbre(p, { dit, attend, F, l, vw }) {
   await nomVu('Chantier b');
   await nomVu('Projet rangé');
   dit('une branche ouverte prend la place des panneaux', await p.waitForFunction(() => [...document.querySelectorAll('.diccarte')].every(e => +getComputedStyle(e).opacity < 0.1), null, { timeout: 3000 }).then(() => true, () => false));
-  for (const t of ['Fiche de A', 'Chantier b', 'Projet rangé', 'Synapse']) await pose(t);
+  for (const t of ['Fiche de A', 'Chantier b', 'Projet rangé']) await pose(t);
   const ecran = await p.evaluate(() => [...document.querySelectorAll('.bulnom.arb.vu')].map(e => ((r = e.getBoundingClientRect()) => [e.textContent, r.left, r.top, r.right, r.bottom])()));
   dit('les noms sont entiers, à l’écran, l’un à côté de l’autre', ecran.every((a, i) => a[1] >= 0 && a[2] >= 0 && a[3] <= vw.width && a[4] <= vw.height && ecran.every((b, j) => i >= j || a[3] <= b[1] + 2 || b[3] <= a[1] + 2 || a[4] <= b[2] + 2 || b[4] <= a[2] + 2)), ecran);
   await toucher('Projet rangé');
+  await toucher('Sa fiche');
   await attend('une fiche seule se lit d’un toucher', () => /Projet rangé[\s\S]*Prêt\./.test((document.querySelector('#feuille') || { innerText: '' }).innerText));
   await p.locator('.feuretour').tap();
+  // toucher le vide remonte d'un étage
+  await p.evaluate(() => { const c = document.querySelector('#sphere'); for (let y = innerHeight - 6; y > 150; y -= 20) if (document.querySelector('#dicmur').classList.contains('ouvre')) { c.dispatchEvent(new MouseEvent('click', { clientX: 4, clientY: y, bubbles: true })); break; } });
   await toucher('Fiche de A');
   if (process.env.PHOTOS) await p.waitForTimeout(900), await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + '-arbre.png') });
   await toucher('Sa fiche');
@@ -447,9 +450,25 @@ async function lArbre(p, { dit, attend, F, l, vw }) {
   await toucher('page.js');
   await attend('toucher un fichier ouvre son direct', () => !document.querySelector('#direct').classList.contains('centre') && /Chantier a/.test(document.querySelector('.ditete').textContent));
   await p.locator('#dictout').tap();
-  const syn = await p.locator('#synapse').boundingBox();
-  await p.touchscreen.tap(syn.x + syn.width / 2, syn.y + syn.height / 2);
-  await attend('toucher Synapse referme l’arbre', () => !document.querySelector('#dicmur').classList.contains('ouvre') && document.querySelector('#direct').classList.contains('centre'));
+  await p.locator('#packs button').first().tap();
+  await attend('retoucher « En direct » referme l’arbre', () => !document.querySelector('#dicmur').classList.contains('ouvre') && document.querySelector('#direct').classList.contains('centre'));
+  // le chemin continue (29/12, « il va plus nulle part ») : du sujet au dossier, du dossier au fichier, qui s'ouvre ; toucher le vide remonte
+  await toucher('Synapse');
+  await toucher('Centre de contrôle');
+  await nomVu('src/');
+  await toucher('src/');
+  await nomVu('js/');
+  await toucher('page.html');
+  await attend('au bout du chemin, le vrai fichier', () => /<!DOCTYPE html>/.test((document.querySelector('#feuille') || { textContent: '' }).textContent));
+  await p.locator('.feuretour').tap();
+  await p.locator('#packs button').first().tap();
+  await attend('la vue rentre', () => !document.querySelector('#dicmur').classList.contains('ouvre') && !document.querySelector('#dicmur').classList.contains('pres'));
+  // dézoomer très loin : tout l'arbre tient, les noms s'effacent, rien ne casse ; puis retour
+  const molette = d => p.evaluate(d => document.querySelector('#sphere').dispatchEvent(new WheelEvent('wheel', { deltaY: d, clientX: innerWidth / 2, clientY: innerHeight / 2, bubbles: true, cancelable: true })), d);
+  await molette(1400);
+  await attend('dézoomé très loin : les panneaux et les noms s’effacent', () => document.querySelector('#dicmur').classList.contains('pres') && !document.querySelector('.bulnom.arb.vu'));
+  await p.locator('#packs button').first().tap();
+  await nomVu('Autres');
 }
 async function lesOnglets(p, { dit, attend, F, L, l, vw }) {
   const pack = i => p.locator('#packs button').nth(i),
@@ -490,8 +509,8 @@ async function lesOnglets(p, { dit, attend, F, L, l, vw }) {
   });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  // SEUL="iPhone 13" : un seul téléphone, pour aller plus vite
-  await Promise.all((process.env.SEUL ? [process.env.SEUL] : ['iPhone 13 landscape', 'iPhone 13']).flatMap(a => [0, 1, 2].map(o => essai(nav, 'http://127.0.0.1:' + srv.address().port + '/centre/', a, o))));
+  // SEUL="iPhone 13" : un seul téléphone ; PARTIE=2 : l'arbre seul (1 : les onglets, 0 : le reste), pour aller plus vite
+  await Promise.all((process.env.SEUL ? [process.env.SEUL] : ['iPhone 13 landscape', 'iPhone 13']).flatMap(a => (process.env.PARTIE ? [+process.env.PARTIE] : [0, 1, 2]).map(o => essai(nav, 'http://127.0.0.1:' + srv.address().port + '/centre/', a, o))));
   await nav.close();
   srv.close();
   console.log('Centre : ' + ok + ' OK, ' + rates + ' ratés, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');

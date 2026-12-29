@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Centre de contrôle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0e1014">
-<script>try{if(navigator.standalone){const e=document.documentElement,f=()=>e.classList.toggle('court',(innerHeight>innerWidth?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))-innerHeight>24);e.classList.add('appli');f();addEventListener('resize',f)}}catch(e){}</script>
+<script>try{if(navigator.standalone){const e=document.documentElement,f=()=>{const E=innerHeight>innerWidth?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),m=E-innerHeight,c=m>24&&m<120;e.classList.toggle('court',c);e.style.setProperty('--ec',E+'px');e.style.setProperty('--em',m+'px')};e.classList.add('appli');f();addEventListener('resize',f);addEventListener('scroll',()=>e.classList.contains('court')&&(scrollX||scrollY)&&scrollTo(0,0))}}catch(e){}</script>
 <!-- pas de manifeste : l'icône de l'iPhone garde alors l'adresse entière, avec le code du Direct (voir LISEZMOI.md) -->
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" type="image/png" href="icone.png">
@@ -19,10 +19,12 @@
 html.appli{--sat:calc(env(safe-area-inset-top) + min(20px, env(safe-area-inset-top)))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* l'iPhone rend parfois l'appli posée sur l'écran d'accueil plus courte que l'écran (WebKit 313800) : une bande reste en bas, où rien ne peut se dessiner.
-   html.court (page.html) : la barre de l'iPhone est déjà dans cette bande, rien à laisser en plus, et le décor se fond dans sa couleur */
-html.court{--sab:0px}
-html.court #sphere::after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(transparent,var(--a-bg));pointer-events:none}
+   html.court (page.html) : le décor descend quand même jusqu'au bout de l'écran (--ec), dans le document et non « fixed », que l'iPhone coupe avant la bande ;
+   tout ce qui se touche reste au-dessus (--em). Si l'iPhone ne dessine rien là, la bande a la couleur du bas du décor. */
 html,body{margin:0;height:100%;background:var(--a-bg);overflow:hidden;overscroll-behavior:none}
+html.court{--sab:calc(var(--em) + 6px)}
+html.court,html.court body{height:var(--ec);overflow:visible;background:#040407}
+html.court #direct{position:absolute;inset:0 auto auto 0;width:100%;height:var(--ec);touch-action:none}
 button{font:inherit;color:inherit;background:transparent;border:0;border-radius:10px;padding:0;margin:0;min-width:0;min-height:44px;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--a-ac);outline-offset:-2px}
 .ico{display:block;flex:none;width:20px;height:20px}
@@ -472,6 +474,9 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct .parole i+i{width:5px;height:5px;margin-left:var(--pq)}
 #direct .parole.haut i{bottom:-11px}#direct .parole.haut i+i{bottom:-18px}
 #direct .parole:not(.haut) i{top:-11px}#direct .parole:not(.haut) i+i{top:-18px}
+#direct .bulnom.arb{transform-origin:0 0}
+#feuille .feuchem{margin:2px 0 12px;color:var(--a-tx3);font-size:13px;overflow-wrap:anywhere}
+#feuille .feucode{margin:0;padding:14px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s1);color:#cfe0ff;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body>
@@ -3195,6 +3200,7 @@ function fermerFeuille() {
 // refaite seulement quand quelque chose a changé
 function remplirFeuille() {
   if (!MEM.el) return;
+  if (MEM.vue.f) return void (MEM.sig || ((MEM.sig = 'f'), lireFichier(MEM.el, MEM.vue.f)));
   const m = MEM.L.find(x => x.titre === MEM.vue.m.titre) || MEM.vue.m,
     sig = JSON.stringify(m);
   if (sig === MEM.sig) return;
@@ -3205,6 +3211,22 @@ function remplirFeuille() {
   MEM.el.setAttribute('aria-label', m.titre);
   MEM.el.replaceChildren(c);
   MEM.el.scrollTop = y;
+}
+// le bout d'un chemin de l'arbre : un fichier du dépôt, son vrai contenu, tel qu'il est en ligne
+async function lireFichier(el, f) {
+  const c = cree('div', 'feucorps'),
+    code = cree('pre', 'feucode', 'Je l’ouvre…');
+  el.setAttribute('aria-label', f);
+  c.append(retourFeuille('L’arbre', fermerFeuille), cree('h2', '', f.split('/').pop()), cree('p', 'feuchem', f), code);
+  el.replaceChildren(c);
+  try {
+    const r = await fetch('../' + f.split('/').map(encodeURIComponent).join('/'));
+    if (!r.ok) throw 0;
+    const t = await r.text();
+    code.textContent = t.slice(0, 40000) + (t.length > 40000 ? '\n…' : '');
+  } catch (_) {
+    code.textContent = 'Ce fichier ne s’ouvre pas pour l’instant.';
+  }
 }
 const retourFeuille = (nom, fn) => btnAcc('feuretour', fn, ico('gauche'), cree('span', '', nom));
 const pastille = e => {
@@ -3527,6 +3549,8 @@ function planter(T) {
     }
     for (const q of p.g.P.slice(1)) q.par.enf.push(q);
   }
+  for (const p of sujets) prolonger(p, vues);
+  nourrir(sujets, projets);
   for (const [k, g] of LUM.groupes) if (!vues.has(k)) oublierGrappe(k, g);
   ARB.projets = [...projets.values()].sort((a, b) => a.rang - b.rang);
   ARB.N = [];
@@ -3541,13 +3565,28 @@ function planter(T) {
   // une branche par bulle, vers son étage du dessus
   LUM.fils = ARB.N.map(p => Object.assign((p.fil = p.fil || { l: 0, base: 0, gros: 1 }), { a: p.par || LUM.noyaux[0], b: p }));
 }
+// ce que porte chaque vaisseau (29/12, « plus ou moins gros, plus ou moins rapides… si c'est bientôt fini ou pas »). Tout est vrai :
+// gros : le temps de travail passé (tempsChantier) ; vite : ce qui tourne file, ce qui dort coule à peine ; avance : seulement si le chantier l'a dit (`--avance 60`)
+function nourrir(sujets, projets) {
+  for (const p of sujets) {
+    const f = p.g.s ? champChantier(p.g.s, 'fiche') : null,
+      age = f ? Date.now() - Date.parse(f.heure) : 1e12,
+      cours = f && !FINIS.includes(f.etat) && !ficheVieille(f),
+      sec = f ? travailDe(f) : 0;
+    p.gros = 0.72 + Math.min(1.25, Math.log2(1 + sec / 1500) * 0.34);
+    p.sang = { gros: p.gros, vite: p.g.actif ? 2.6 : age < 36e5 ? 1.3 : age < 864e5 ? 0.7 : 0.35, avance: cours && f.avance > 0 ? Math.min(1, f.avance / 100) : undefined };
+    if (p.sang.avance !== undefined) p.nom += ' · ' + f.avance + ' %';
+    for (const q of p.enf) q.sang = { gros: q.enf.length ? 1.1 : 0.9, vite: p.sang.vite };
+  }
+  for (const p of projets.values()) p.sang = { gros: 0.8 + Math.min(1, p.enf.reduce((n, q) => n + (q.gros || 0) - 0.72, 0) * 0.45), vite: Math.max(0.35, ...p.enf.map(q => (q.sang ? q.sang.vite : 0.35))) };
+}
 // les étages ouverts, du projet à la bulle au milieu ; un étage disparu referme jusqu'au précédent
 function cheminArbre() {
   const C = [];
   let L = ARB.projets;
   for (const k of ARB.chemin) {
     const p = L.find(p => p.cle === k);
-    if (!p || !p.enf.length) break;
+    if (!p || !(p.enf.length || p.plein)) break;
     C.push(p);
     L = p.enf;
   }
@@ -3555,15 +3594,91 @@ function cheminArbre() {
   return C;
 }
 const nette = (v, a, b) => Math.max(a, Math.min(b, v));
-// où va chaque bulle, en points de l'écran ; d : son diamètre ; et : son nom se lit ; voir : ce qu'on en voit
+// où pousse chaque bulle (29/12, « trop ordonné… ça s'expand pas assez… il va être immense ») : un monde sans bord autour de Synapse, en points de l'écran quand
+// VUE.z vaut 1. Chaque branche part à sa façon (le hasard vient de son nom : elle repousse toujours pareil), puis tout s'écarte assez pour ne pas se toucher.
+// Ouvrir un étage ne range plus rien : la vue vole jusqu'à lui (viser), et ses branches continuent de là.
+function pousser(debout) {
+  const P = ARB.projets,
+    pose = [],
+    // le hasard d'une bulle, toujours le même
+    h = p => (p.hz = p.hz || auHasard(grainDe(p.cle || p.nom || '') + 17)()),
+    h2 = p => (p.hy = p.hy || auHasard(grainDe((p.cle || p.nom || '') + '·') + 5)()),
+    met = (p, x, y, d, marge) => (Object.assign(p, { mx: x, my: y, d, marge }), pose.push(p)),
+    tour = p => p.enf.length + p.enf.reduce((n, q) => n + q.enf.length * 0.35, 0),
+    poids = P.map(p => Math.max(2.4, Math.min(9, tour(p)))),
+    tot = poids.reduce((a, b) => a + b, 0) || 1,
+    // plus de projets : un monde plus large
+    large = Math.max(1, Math.sqrt(P.length / 5.5));
+  const branches = (p, an) => {
+    const L = p.enf,
+      n = L.length;
+    if (!n) return;
+    const loinDe = p.niv === 0 ? 112 : p.niv === 1 ? 62 : 46,
+      // beaucoup de fichiers : une couronne qui s'élargit en tournant, comme un tournesol
+      foule = n > 9,
+      ouvre = p.niv === 0 ? Math.min(3.9, 0.95 * (n - 1)) : Math.min(4.4, 0.8 * (n - 1));
+    L.forEach((q, j) => {
+      const a = foule ? an + j * 2.39996 : an + (n > 1 ? (j / (n - 1) - 0.5) * ouvre : 0) + (h(q) - 0.5) * 0.7,
+        r = foule ? 34 + 15.5 * Math.sqrt(j + 1) : loinDe * (0.66 + h2(q) * 1.3) + (p.niv === 0 ? Math.min(60, q.enf.length * 5) : 0),
+        x = p.mx + Math.cos(a) * r,
+        y = p.my + Math.sin(a) * r;
+      met(q, x, y, q.niv === 1 ? 17 + Math.min(9, (q.gros || 1) * 4) : q.enf.length || q.plein || q.mem || q.dir ? 13 : 9.5, q.niv === 1 ? 24 : foule ? 9 : 12);
+      branches(q, foule ? a : Math.atan2(y - p.my, x - p.mx));
+    });
+  };
+  let a = debout ? -Math.PI / 2 - (poids[0] / tot) * Math.PI : Math.PI - (poids[0] / tot) * Math.PI;
+  P.forEach((p, i) => {
+    const part = (poids[i] / tot) * 2 * Math.PI,
+      b = a + part / 2 + (h(p) - 0.5) * Math.min(0.55, part * 0.4),
+      r = large * (0.86 + h2(p) * 0.42);
+    a += part;
+    met(p, Math.cos(b) * r * (debout ? 112 : 176), Math.sin(b) * r * (debout ? 136 : 88), 46, 34);
+    branches(p, b);
+  });
+  // chacun pousse ses voisins, son vaisseau le retient ; Synapse garde son vide
+  const L0 = pose.map(p => (p.par && p.par.mx !== undefined ? Math.hypot(p.mx - p.par.mx, p.my - p.par.my) : 0)),
+    tours = pose.length > 260 ? 34 : 60;
+  for (let t = 0; t < tours; t++) {
+    for (let i = 0; i < pose.length; i++) {
+      const p = pose[i];
+      for (let j = i + 1; j < pose.length; j++) {
+        const q = pose[j],
+          m = (p.d + q.d) / 2 + (p.marge + q.marge) / 2,
+          dx = q.mx - p.mx,
+          dy = q.my - p.my;
+        if (dx > m || dx < -m || dy > m || dy < -m) continue;
+        const l = Math.hypot(dx, dy) || 0.01;
+        if (l >= m) continue;
+        const f = ((m - l) / l) * 0.5,
+          // un gros bouge moins qu'un petit
+          k = q.d / (p.d + q.d);
+        p.mx -= dx * f * k;
+        p.my -= dy * f * k;
+        q.mx += dx * f * (1 - k);
+        q.my += dy * f * (1 - k);
+      }
+      if (L0[i]) {
+        const dx = p.mx - p.par.mx,
+          dy = p.my - p.par.my,
+          l = Math.hypot(dx, dy) || 1,
+          f = l > L0[i] * 1.25 ? ((L0[i] * 1.25 - l) / l) * 0.25 : 0;
+        p.mx += dx * f;
+        p.my += dy * f;
+      }
+      const l = Math.hypot(p.mx, p.my) || 1,
+        v = 62 + p.d / 2;
+      if (l < v) (p.mx *= v / l), (p.my *= v / l);
+    }
+  }
+  ARB.bout = Math.max(200, ...pose.map(p => Math.hypot(p.mx, p.my)));
+}
 function ranger() {
   const W = innerWidth,
     H = innerHeight,
     debout = H > W,
     C = cheminArbre(),
-    ouvert = C.length > 0,
-    mur = $('#dicmur');
-  mur.classList.toggle('ouvre', ouvert && !CC.pack);
+    ouvert = C.length > 0;
+  $('#dicmur').classList.toggle('ouvre', ouvert && !CC.pack);
   // la place libre : sous l'historique, au-dessus ou entre les panneaux
   const packs = $('#packs'),
     Z = { x0: 8, x1: W - 8, y0: (ouvert && !debout ? packs.offsetTop + packs.offsetHeight : SPH.haut || 160) + 6, y1: H - (debout ? 16 : 8) };
@@ -3575,138 +3690,142 @@ function ranger() {
       (Z.x0 = (W - l) / 2 + 4), (Z.x1 = (W + l) / 2 - 4);
     }
     Z.y1 = Math.max(Z.y1, Z.y0 + 180);
-  }
+    // Synapse reste où il est quand une branche s'ouvre : c'est la vue qui part
+    ARB.sx = (Z.x0 + Z.x1) / 2;
+    ARB.sy = (Z.y0 + Z.y1) / 2;
+    ARB.maison = Z;
+  } else if (!ARB.sx) (ARB.sx = W / 2), (ARB.sy = H / 2);
   ARB.zone = Z;
-  const w = Z.x1 - Z.x0,
-    h = Z.y1 - Z.y0,
-    mx = (Z.x0 + Z.x1) / 2,
-    my = (Z.y0 + Z.y1) / 2,
-    // petite place, petites bulles
-    ech = nette(Math.min(w / 374, h / 500), 0.6, 1),
-    met = (p, x, y, d, o) => Object.assign(p, { X: nette(x, Z.x0 + 9, Z.x1 - 9), Y: nette(y, Z.y0 + 9, Z.y1 - 9), d: d * (p.niv ? ech : Math.max(0.85, ech)), et: 0, voir1: 1, ...o }),
-    cacher = (L, a) => L.forEach(p => (met(p, a.X, a.Y, 6, { voir1: 0 }), cacher(p.enf, a))),
-    // ses enfants en petites feuilles, tournées vers dehors
-    feuilles = (p, an, r, ec, max = 6) => {
-      const L = p.enf.slice(0, max);
-      L.forEach((q, k) => {
-        const a = an + (k - (L.length - 1) / 2) * ec,
-          rr = r * ech * (k % 2 ? 1.25 : 1);
-        met(q, p.X + Math.cos(a) * rr, p.Y + Math.sin(a) * rr, 10.5);
-        cacher(q.enf, q);
-      });
-      cacher(p.enf.slice(max), p);
-    };
-  if (!ouvert) {
-    ARB.sx = mx;
-    ARB.sy = my;
-    const P = ARB.projets,
-      poids = P.map(p => Math.max(1.7, Math.min(8, p.enf.length))),
-      tot = poids.reduce((a, b) => a + b, 0) || 1,
-      A = [];
-    if (w < h) {
-      // debout : le premier en haut, les autres à la suite
-      let a = -Math.PI / 2 - (poids[0] / tot) * Math.PI;
-      poids.forEach(q => (A.push([a + (q / tot) * Math.PI, (q / tot) * 2 * Math.PI]), (a += (q / tot) * 2 * Math.PI)));
-    } else {
-      // couché : le plus fourni à gauche, les autres à droite ; ni au-dessus ni au-dessous, la place manque
-      const n = P.length - 1;
-      P.forEach((_, i) => A.push(i ? [n > 1 ? -1.12 + ((i - 1) / (n - 1)) * 2.24 : 0, 2.6 / n] : [Math.PI, 1.9]));
-    }
-    P.forEach((p, i) => {
-      const [a, large] = A[i],
-        rx = w / 2 - 30,
-        ry = h / 2 - 30;
-      met(p, mx + Math.cos(a) * rx * 0.63, my + Math.sin(a) * ry * 0.5, 46, { et: 1 });
-      const L = p.enf,
-        pas = (large / Math.max(1, L.length)) * (L.length > 1 ? 0.92 : 1);
-      L.forEach((q, j) => {
-        const b = a + (j - (L.length - 1) / 2) * pas,
-          r = L.length > 3 && j % 2 ? 1.12 : 0.93;
-        met(q, mx + Math.cos(b) * rx * Math.min(1, r), my + Math.sin(b) * ry * 0.9 * r, 20);
-        // jamais collé à son chef : on doit voir le vaisseau
-        const ex = q.X - p.X,
-          ey = q.Y - p.Y,
-          l = Math.hypot(ex, ey) || 1;
-        if (l < 60 * ech) met(q, p.X + (ex / l) * 60 * ech, p.Y + (ey / l) * 60 * ech, 20);
-        feuilles(q, Math.atan2(q.Y - p.Y, q.X - p.X), 23, 0.95, 5);
-      });
-    });
-  } else {
-    const ici = C[C.length - 1],
-      anc = C.slice(0, -1),
-      na = anc.length;
-    let bx, by, a, b, vers;
-    if (debout) {
-      ARB.sx = mx;
-      ARB.sy = Z.y0 + 64;
-      const haut = ARB.sy + 74 + na * 76;
-      bx = mx;
-      by = (haut + Z.y1) / 2 + 6;
-      a = nette(w / 2 - 66, 90, 210);
-      b = nette((Z.y1 - haut) / 2 - 58, 70, 190);
-      vers = -Math.PI / 2;
-    } else {
-      ARB.sx = Z.x0 + 100;
-      ARB.sy = my;
-      const g = ARB.sx + 80 + na * 96;
-      bx = (g + Z.x1) / 2;
-      by = my - 6;
-      a = nette((Z.x1 - g) / 2 - 78, 100, 250);
-      b = nette(h / 2 - 34, 60, 160);
-      vers = Math.PI;
-    }
-    // les autres projets restent à portée, autour de Synapse
-    ARB.projets.filter(p => p !== C[0]).forEach((p, i) => {
-      const c = i % 2 ? 1 : -1,
-        r = i >> 1;
-      if (debout) met(p, mx + c * (w / 2 - 38), ARB.sy - 34 + r * 82, 31, { et: 1, voir1: 0.75 });
-      else met(p, ARB.sx + (r ? 52 : -52), c < 0 ? Z.y0 + 18 : Z.y1 - 40, 31, { et: 1, voir1: 0.75 });
-      cacher(p.enf, p);
-    });
-    const autour = (p, garde) => {
-      // les voisins de l'étage ouvert : petits, sans nom, autour de leur parent
-      const L = p.enf.filter(q => q !== garde);
-      L.forEach((q, j) => {
-        const c = j % 2 ? 1 : -1,
-          k = 44 + (j >> 1) * 15,
-          v = ((j >> 1) % 3 - 1) * 17;
-        if (debout) met(q, p.X + c * k, p.Y + v, 11, { voir1: 0.45 });
-        else met(q, p.X + v, p.Y + c * (k + 6), 11, { voir1: 0.45 });
-        cacher(q.enf, q);
-      });
-    };
-    met(ici, bx, by, ici.niv ? 37 : 54, { et: 1 });
-    anc.forEach((p, i) => {
-      const k = (i + 1) / (na + 1);
-      if (debout) met(p, bx, ARB.sy + (by - b * 0.62 - ARB.sy) * (0.12 + k * 0.86), p.niv ? 26 : 38, { et: 1 });
-      else met(p, ARB.sx + (bx - a * 0.72 - ARB.sx) * (0.12 + k * 0.86), by, p.niv ? 26 : 38, { et: 1 });
-    });
-    anc.forEach((p, i) => autour(p, C[i + 1]));
-    const L = ici.enf,
-      n = L.length,
-      gap = n > 4 ? 1.24 : 2.5;
-    L.forEach((q, j) => {
-      const an = n > 1 ? vers + gap / 2 + (j / (n - 1)) * (2 * Math.PI - gap) : vers + Math.PI,
-        // trop pour un seul cercle : un sur deux passe dedans
-        r = n > 8 && j % 2 ? 0.62 : 1,
-        X = bx + Math.cos(an) * a * r,
-        Y = by + Math.sin(an) * b * r;
-      met(q, X, Y, q.enf.length || q.mem || q.dir ? 28 : 20, { et: 1 });
-      feuilles(q, Math.atan2(Math.sin(an), Math.cos(an)), 30, 0.7, 6);
-    });
+  const sig = debout + ARB.N.map(p => p.cle + p.enf.length).join();
+  if (sig !== ARB.sig) {
+    ARB.sig = sig;
+    pousser(debout);
   }
+  // l'écran d'accueil montre au moins tous les chefs, même le jour où ils seront vingt
+  const M = ARB.maison || Z,
+    tient = Math.min(1, ...ARB.projets.map(p => Math.min((M.x1 - M.x0 - 70) / 2 / Math.abs(p.mx || 1), (M.y1 - M.y0 - 76) / 2 / Math.abs(p.my || 1)))),
+    ici = C[C.length - 1];
+  ARB.ech = tient;
+  for (const p of ARB.N) Object.assign(p, { X: ARB.sx + p.mx * tient, Y: ARB.sy + p.my * tient, et: p.niv === 0 ? 1 : 0, voir1: 1 });
+  if (ici) {
+    // le chemin et ce qui part de l'étage ouvert se lisent ; le reste du monde s'efface un peu
+    const dedans = new Set(C),
+      noter = p => (dedans.add(p), p.enf.forEach(noter));
+    noter(ici);
+    for (const p of ARB.N) if (!dedans.has(p)) p.voir1 = p.niv ? 0.4 : 0.8;
+    for (const p of C) p.et = 1;
+    if (ici.enf.length < 15) for (const q of ici.enf) q.et = 1;
+    // de quoi voir toutes ses branches, le nom compris
+    const L = [ici, ...ici.enf],
+      x0 = Math.min(...L.map(p => p.X)),
+      x1 = Math.max(...L.map(p => p.X)),
+      y0 = Math.min(...L.map(p => p.Y)),
+      y1 = Math.max(...L.map(p => p.Y)),
+      z = nette(Math.min((Z.x1 - Z.x0 - 128) / Math.max(30, x1 - x0), (Z.y1 - Z.y0 - 92) / Math.max(30, y1 - y0)), 0.66, 3.4);
+    ARB.vue = { z, x: (x0 + x1) / 2, y: (y0 + y1) / 2, ex: (Z.x0 + Z.x1) / 2, ey: (Z.y0 + Z.y1) / 2 };
+  } else ARB.vue = null;
   placerEtiquettes(Z);
+}
+// la suite du chemin (29/12, « il y a plus rien, il va plus nulle part ») : sous chaque sujet, son vrai dossier du dépôt (arbre.json, fabriqué avec la page),
+// dossier par dossier, jusqu'aux fichiers, qui s'ouvrent ; et ce qui y a été fait (la mémoire). Seul l'étage ouvert montre tout.
+const RACINES = [
+  [/centre de controle|bulles/, 'centre'], [/synapse/, 'synapse'], [/mars/, 'jeux/mars'], [/horloge/, 'jeux/horloge'], [/dernier toit/, 'jeux/dt'], [/ile des cinq/, 'jeux/ile'],
+  [/hennebont|ville/, 'dessin/hennebont'], [/livraison|livreur|cd test/, 'livraison'], [/ef test|boutique/, 'ef-test'], [/\bsites?\b/, 'sites'], [/dragon|phare|hall/, 'dessin/modeles'],
+  [/atelier|bibliotheque|studio/, 'dessin'], [/\bile\b|lobby|jeu\b/, 'atelier']
+];
+const DEPOT = { D: null };
+fetch('arbre.json')
+  .then(r => r.json())
+  .then(D => {
+    // chaque dossier : ses dossiers et ses fichiers
+    const T = (DEPOT.D = new Map()),
+      ou = d => {
+        if (!T.has(d)) {
+          T.set(d, { d: [], f: [] });
+          const i = d.lastIndexOf('/');
+          if (d !== '.') ou(i < 0 ? '.' : d.slice(0, i)).d.push(d);
+        }
+        return T.get(d);
+      };
+    for (const d in D) ou(d).f.push(...D[d]);
+    ARB.t = 0;
+  })
+  .catch(() => {});
+function racineDe(p) {
+  const t = simple([p.nom, p.g.titre, p.mem && p.mem.titre].filter(Boolean).join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g, ''),
+    r = RACINES.find(([q]) => q.test(t));
+  return r && DEPOT.D && DEPOT.D.has(r[1]) ? r[1] : null;
+}
+function prolonger(p, vues) {
+  const ouverts = new Set(ARB.chemin),
+    vifs = new Set(p.enf.map(q => (q.dos ? String(q.cle).slice(2) : ''))),
+    naitre = (par, cle, nom, o) => {
+      const neuf = !LUM.groupes.has(cle),
+        q = grappeSeule(cle, nom, par.c, { niv: Math.min(3, par.niv + 1), par, enf: [], pr: p.pr, rang: 1, mem: null, plein: false, ...o });
+      // elle naît de sa branche
+      if (neuf) Object.assign(q, { x: par.x + (par.g.but ? par.g.but[0] : 0), y: par.y, z: par.z });
+      vues.add(cle);
+      par.enf.push(q);
+      return q;
+    },
+    dossier = (par, d, max) => {
+      const T = DEPOT.D.get(d);
+      if (!T) return;
+      const la = new Set(par.enf.map(q => q.nom)),
+        S = T.d.filter(x => !vifs.has(x)),
+        F = T.f.filter(f => !la.has(f));
+      for (const x of S.slice(0, max)) {
+        const q = naitre(par, 'd:' + p.cle + x, x.split('/').pop() + '/', { dos: true, chem: x, plein: true });
+        if (ouverts.has(q.cle)) dossier(q, x, 99);
+      }
+      const reste = max - S.length;
+      if (reste <= 0) return;
+      // plus de trente fichiers : par paquets, dans l'ordre
+      if (F.length > 30 && max > 20) {
+        for (let i = 0; i < F.length; i += 24) {
+          const lot = F.slice(i, i + 24),
+            q = naitre(par, 'q:' + p.cle + d + i, lot[0].slice(0, 12) + ' … ' + lot[lot.length - 1].slice(0, 12), { dos: true, plein: true });
+          if (ouverts.has(q.cle)) for (const f of lot) naitre(q, 'f:' + p.cle + d + '/' + f, f, { fich: (d === '.' ? '' : d + '/') + f, rang: 3 });
+        }
+      } else for (const f of F.slice(0, reste)) naitre(par, 'f:' + p.cle + d + '/' + f, f, { fich: (d === '.' ? '' : d + '/') + f, rang: 3 });
+    },
+    // fermé, un aperçu : assez pour voir que le chemin continue
+    ouvert = ouverts.has(p.cle),
+    racine = racineDe(p),
+    m = p.mem || memoiresDe(p.g.titre)[0],
+    faits = (MEM.faits || []).filter(x => simple(x.c) === simple(p.g.titre) || (m && simple(x.c) === simple(nomChantier(m))));
+  p.plein = !!(racine || faits.length);
+  // une fiche sans chantier : la lire reste une branche parmi les autres
+  if (p.mem && p.plein) naitre(p, 'l:' + p.cle, 'Sa fiche', { mem: p.mem, rang: 0 });
+  if (racine) dossier(p, racine, ouvert ? 99 : Math.max(0, 5 - p.enf.length));
+  if (faits.length) {
+    const q = naitre(p, 'h:' + p.cle, 'Ce qui est fait', { dos: true, plein: true, rang: 0 });
+    if (ouverts.has(q.cle)) faits.slice(0, 14).forEach(x => naitre(q, 'h:' + p.cle + x.h + x.t, x.t, { mem: m || null, fait: x, rang: Date.now() - Date.parse(x.h) }));
+  }
+  // un dossier vu en direct contient aussi ses autres fichiers
+  for (const q of p.enf) {
+    const d = q.dos && String(q.cle).startsWith('D:') ? q.cle.slice(2) : '';
+    if (!d || !DEPOT.D || !DEPOT.D.has(d)) continue;
+    q.plein = true;
+    if (ouverts.has(q.cle)) dossier(q, d, 99);
+  }
 }
 // chaque nom d'un étage ouvert a son côté, choisi une fois : dessous, dessus, à droite ou à gauche, là où il ne couvre rien
 function placerEtiquettes(Z) {
   const m = $('#dicmur'),
-    pris = [[ARB.sx - 36, ARB.sy - 44, 72, 92]],
-    V = ARB.N.filter(p => p.voir1 > 0.3);
+    vue = ARB.vue || { z: 1, x: ARB.sx, y: ARB.sy, ex: ARB.sx, ey: ARB.sy },
+    // là où elles seront, la vue arrivée
+    ou = p => [vue.ex + (p.X - vue.x) * vue.z, vue.ey + (p.Y - vue.y) * vue.z],
+    [sx, sy] = ou({ X: ARB.sx, Y: ARB.sy }),
+    gr = Math.pow(vue.z, 0.55),
+    pris = [[sx - 36, sy - 44, 72, 92]],
+    V = ARB.N.filter(p => (([x, y]) => x > -40 && x < innerWidth + 40 && y > -40 && y < innerHeight + 40)(ou(p)));
   for (const p of V) {
     // les bulles flottent : on leur garde une marge ; un chef est plus haut que large
-    const l = p.d * (p.niv ? 0.5 : 0.36) + (p.niv && p.voir1 > 0.9 ? 5 : 0),
-      h = p.d / 2 + (p.niv && p.voir1 > 0.9 ? 5 : 0);
-    pris.push([p.X - l, p.Y - h, l * 2, h * 2, p]);
+    const l = p.d * gr * (p.niv ? 0.5 : 0.36) + (p.niv ? 4 : 0),
+      h = (p.d * gr) / 2 + (p.niv ? 4 : 0),
+      [x, y] = ou(p);
+    pris.push([x - l, y - h, l * 2, h * 2, p]);
   }
   for (const p of ARB.N) {
     if (!p.et) continue;
@@ -3725,17 +3844,21 @@ function placerEtiquettes(Z) {
     }
     if (!p.l) (p.l = p.el.offsetWidth), (p.h = p.el.offsetHeight);
     const { l, h } = p,
-      r = p.d / 2 + 4,
+      r = (p.d * gr) / 2 + 4,
+      [PX, PY] = ou(p),
       choix = [[-l / 2, r], [-l / 2, -r - h], [r, -h / 2], [-r - l, -h / 2], [r * 0.6, r * 0.7], [-r * 0.6 - l, r * 0.7], [r * 0.6, -r * 0.7 - h], [-r * 0.6 - l, -r * 0.7 - h], [-l * 0.25, r], [-l * 0.75, r]].map(([x, y], i) => {
-        const X = nette(p.X + x, Z.x0 - 4, Z.x1 + 4 - l),
-          Y = nette(p.Y + y, Z.y0 - 4, Z.y1 + 6 - h),
+        const X = nette(PX + x, Z.x0 - 4, Z.x1 + 4 - l),
+          Y = nette(PY + y, Z.y0 - 4, Z.y1 + 6 - h),
           // couvrir un nom est pire que couvrir une petite feuille
-          cout = pris.reduce((s, [a, b, c, d, q]) => s + (q === p ? 0 : 1) * Math.max(0, Math.min(X + l, a + c) - Math.max(X, a)) * Math.max(0, Math.min(Y + h, b + d) - Math.max(Y, b)) * (q ? (q.enf.length || q.et ? 4 : 1) : 6), 0) + (Math.abs(X - p.X - x) + Math.abs(Y - p.Y - y)) * 4 + i * 3;
+          cout = pris.reduce((s, [a, b, c, d, q]) => s + (q === p ? 0.6 : 1) * Math.max(0, Math.min(X + l, a + c) - Math.max(X, a)) * Math.max(0, Math.min(Y + h, b + d) - Math.max(Y, b)) * (q ? (q.enf.length || q.et ? 4 : 1) : 6), 0) + (Math.abs(X - PX - x) + Math.abs(Y - PY - y)) * 4 + i * 3;
         return [cout, X, Y];
       }).sort((a, b) => a[0] - b[0])[0];
-    p.ex = choix[1] - p.X;
-    p.ey = choix[2] - p.Y;
-    pris.push([choix[1], choix[2], l, h]);
+    // hors de l'écran, son nom reste sous elle : il n'attend pas au bord
+    const loin = PX < Z.x0 || PX > Z.x1 || PY < Z.y0 || PY > Z.y1;
+    p.ex = loin ? -l / 2 : choix[1] - PX;
+    p.ey = loin ? r : choix[2] - PY;
+    p.gr = gr;
+    if (!loin) pris.push([choix[1], choix[2], l, h]);
   }
 }
 // à chaque image : la place voulue passe des points de l'écran à la boule du cerveau (dessinerLumiere y amène les bulles)
@@ -3754,7 +3877,7 @@ function suivreArbre(dt, rx, ry, R, dpr) {
   for (const p of ARB.N) {
     p.dx = ((p.X - ARB.x) * dpr) / rx;
     p.dy = (-(p.Y - ARB.y) * dpr) / ry;
-    p.dz = p.et ? 0 : Math.sin(p.ph) * 0.12;
+    p.dz = p.niv ? Math.sin(p.ph) * 0.16 : 0;
     p.t += ((p.d * dpr) / T - p.t) * k;
     p.voir = (p.voir || 0) + (p.voir1 - (p.voir || 0)) * k;
     const f = p.fil;
@@ -3765,23 +3888,45 @@ function suivreArbre(dt, rx, ry, R, dpr) {
 // les noms suivent leur bulle
 function poserArbre(c, dpr) {
   const T = LUM.rayon * 0.105,
-    z = VUE.z;
+    z = VUE.z,
+    // de loin, les noms rapetissent, puis seuls les chefs gardent le leur
+    ech = z < 1 ? Math.max(0.55, Math.pow(z, 0.6)) : 1,
+    pris = [];
   for (const p of ARB.N) {
     if (!p.el) continue;
-    const vu = !!p.et && !CC.pack && LUM.intro > 0.7 && p.voir > 0.35;
+    // de près, la bulle grossit : le nom s'écarte d'autant
+    const g = Math.max(0, (T * p.t * 0.51) / dpr - (p.d * (p.gr || 1)) / 2),
+      X = p.px / dpr,
+      Y = (c.height - p.py) / dpr,
+      dedans = X > 0 && X < innerWidth && Y > 0 && Y < innerHeight,
+      l = p.l * ech,
+      h = p.h * ech,
+      x0 = X + p.ex * ech + (p.ex + p.l < 0 ? -g : p.ex > 0 ? g : 0),
+      y = Y + p.ey * ech + (p.ey + p.h < 0 ? -g : p.ey > 0 ? g : 0),
+      x = z > 1.05 || !dedans ? x0 : nette(x0, 2, innerWidth - l - 2),
+      vu = !!p.et && !CC.pack && LUM.intro > 0.7 && p.voir > 0.35 && z > (p.niv ? 0.6 : 0.16) && !(ARB.chemin.length && p.voir1 < 1 && (x < 2 || y < 2 || x + l > innerWidth - 2 || y + h > innerHeight - 2)) && !(z < 0.7 && pris.some(q => x < q[0] + q[2] && q[0] < x + l && y < q[1] + q[3] && q[1] < y + h));
     if (vu !== p.elVu) p.el.classList.toggle('vu', (p.elVu = vu));
     if (!vu) continue;
-    // de près, la bulle grossit : le nom s'écarte d'autant
-    const g = Math.max(0, (T * p.t * 0.51) / dpr - p.d / 2),
-      x = p.px / dpr + p.ex + (p.ex + p.l < 0 ? -g : p.ex > 0 ? g : 0),
-      y = (c.height - p.py) / dpr + p.ey + (p.ey + p.h < 0 ? -g : p.ey > 0 ? g : 0);
-    p.bx0 = z > 1.05 ? x : nette(x, 2, innerWidth - p.l - 2);
+    pris.push([x, y, l, h]);
+    p.bx0 = x;
     p.by0 = y;
-    p.el.style.transform = `translate(${p.bx0.toFixed(1)}px,${y.toFixed(1)}px)`;
+    p.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` + (ech < 1 ? ` scale(${ech.toFixed(3)})` : '');
   }
 }
 // ---------------------------------------------------------------- le doigt
-const refermerArbre = () => ARB.chemin.length > 0 && ((ARB.chemin = []), (ARB.t = 0), (SPH.energie = 1), true);
+// la vue vole jusqu'à l'étage ouvert (6-vue.js), ou rentre
+function viser() {
+  ARB.t = 0;
+  SPH.energie = 1;
+  majGrappes();
+  // où voler se sait tout de suite
+  if (!CC.pack && ARB.zone) ranger();
+  recentrer();
+  VUE.cible = ARB.chemin.length > 0;
+}
+const refermerArbre = () => ARB.chemin.length > 0 && ((ARB.chemin = []), viser(), true),
+  // toucher le vide : on remonte d'un étage
+  remonterArbre = () => ARB.chemin.length > 0 && (ARB.chemin.pop(), viser(), true);
 // ouvert, un sujet plus ancien va chercher ses fichiers. Sans page (une création 3D), il faudrait relire toutes ses pièces : ce sera à l'ouverture de son direct
 function lireSujet(p) {
   const q = p.niv === 0 && p.enf.length === 1 ? p.enf[0] : p,
@@ -3792,19 +3937,20 @@ function toucherBulle(p) {
   const C = cheminArbre(),
     s = p.g.s;
   SPH.energie = 1;
-  if (p.enf.length && p !== C[C.length - 1]) {
+  if ((p.enf.length || p.plein) && p !== C[C.length - 1]) {
     const L = [];
     for (let q = p; q; q = q.par) L.unshift(q.cle);
     // un projet qui n'a qu'un sujet s'ouvre tout de suite dessus
-    if (p.niv === 0 && p.enf.length === 1 && p.enf[0].enf.length) L.push(p.enf[0].cle);
+    if (p.niv === 0 && p.enf.length === 1 && (p.enf[0].enf.length || p.enf[0].plein)) L.push(p.enf[0].cle);
     ARB.chemin = L;
-    ARB.t = 0;
     lireSujet(p);
-    recentrer();
-    return;
+    return void viser();
   }
   // l'étage ouvert, touché encore : un projet se referme, un sujet montre sa fiche ou son direct
   if (p.niv === 0) return void refermerArbre();
+  // un fichier du dépôt : son vrai contenu ; un dossier ouvert, touché encore : on remonte
+  if (p.fich) return ouvrirFeuille({ f: p.fich });
+  if (p.plein && p.niv > 1) return void remonterArbre();
   const m = p.mem || (p.niv === 1 && memoiresDe(p.g.titre)[0]);
   if (m) return ouvrirFeuille({ m });
   if (!s || !CC.tous.has(s)) return;
@@ -3824,7 +3970,7 @@ function toucherBulle(p) {
 // rien ne tourne. Tout le gaz est calculé par la carte graphique dans un seul petit carré, à sa taille : rien d'autre n'est redessiné.
 // Autour de lui, un vide (ecarter) : ni bulle, ni fil, ni nom ne le traverse, quel que soit l'angle ou le zoom.
 const BON = { etat: 'repos', H: 0, vide: 0, main: { px: 0, py: 0, f: 1, a: 1 }, v: null, clin: 2, t: 0, traine: 0, points: [], bat: null };
-const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif,ty,ye;uniform vec4 te,ma,oe;uniform vec3 co,ba;
+const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif,ty,ye;uniform vec4 te,ma,oe;uniform vec3 co,ba,fe;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float b(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
 float n(vec2 p){return b(p)*.6+b(p*2.1+7.)*.4;}
@@ -3832,7 +3978,7 @@ float u(float a,float c,float k){float q=clamp(.5+.5*(c-a)/k,0.,1.);return mix(c
 // un bras, une queue : un trait qui change d'épaisseur
 float s(vec2 p,vec2 a,vec2 c,float r,float e){vec2 d=c-a;float q=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*q)-mix(r,e,q);}
 float el(vec2 p,vec2 r,float d){return smoothstep(d,-d,length(p/r)-1.);}
-void main(){vec2 p=(gl_FragCoord.xy-cen)/H,m=vec2(n(p*2.3+vec2(t*.13,-t*.55)),n(p*2.3+vec2(9.-t*.1,-t*.45)))-.5;
+void main(){vec2 p=(gl_FragCoord.xy-cen)/H;p*=vec2(1.+fe.z*.7,1.-fe.z*.8);vec2 m=vec2(n(p*2.3+vec2(t*.13,-t*.55)),n(p*2.3+vec2(9.-t*.1,-t*.45)))-.5;
  // le gaz ondule à peine en haut, s'effiloche en bas
  float bas=smoothstep(-.1,-1.15,p.y);vec2 w=p+m*(.13+.42*bas);
  float c=cos(te.z),i=sin(te.z);vec2 v=mat2(c,-i,i,c)*(p-te.xy),g=mat2(c,-i,i,c)*(w-te.xy);
@@ -3849,8 +3995,14 @@ void main(){vec2 p=(gl_FragCoord.xy-cen)/H,m=vec2(n(p*2.3+vec2(t*.13,-t*.55)),n(
   else if(ty<5.5)A=min(s(o,vec2(.13,.36),vec2(.27,.7),.035,.03),length(o-vec2(.29,.76))-.09);
   else A=s(g,vec2(0.,.4),vec2(.16,.66),.09,.015);
   d=u(d,A,.05);}
+ // le feu du travail (Synapse seul) : une couronne de vapeur monte de sa tête
+ else if(fe.x>.02){float F=fe.x,o1=sin(t*5.)*.07,o2=sin(t*6.3+2.)*.06;
+  float A=min(s(g,vec2(0.,.3),vec2(o1,.38+.5*F),.2,.015),min(s(g,vec2(-.2,.24),vec2(-.3+o2,.3+.36*F),.15,.012),s(g,vec2(.2,.24),vec2(.3+o1,.3+.34*F),.15,.012)));
+  d=u(d,A+m.y*.16*F+(1.-F)*.05,.09);}
  float q=n(p*4.2+m*2.+vec2(0.,-t*.8)),e=smoothstep(.07,-.13,d)*(1.-.75*bas*(1.-q)),r=exp(-pow((d+.035)*13.,2.)),a=exp(-max(d,0.)*6.5);
  vec3 z=co*e*(.26+.62*q)+mix(co,vec3(1.),.5)*r*(.34+.5*q)*(1.-.5*bas)+co*a*(.12+.12*vif)*(1.-e);
+ // son cœur : il se charge pendant l'élan, puis bat ; de fins filets de lumière tournent dedans
+ if(fe.x+fe.y>.02){vec2 C=p-vec2(0.,-.2);float D=length(C),V=.5+.5*sin(atan(C.y,C.x)*3.+D*22.-t*7.);z+=mix(co,vec3(1.),.65)*(exp(-D*D*(26.-14.*fe.y))*(.12*fe.x+.62*fe.y)+e*V*exp(-D*4.5)*.3*max(fe.x,fe.y))+co*a*(1.-e)*.3*(fe.x+fe.y);}
  // la lumière vient d'en haut à gauche, comme sur les bulles
  z+=vec3(.75,.85,1.)*e*.3*smoothstep(.75,0.,length(g-vec2(-.2,.2)));
  // deux yeux, une bouche ; fermés, ils font deux petits arcs
@@ -3861,10 +4013,10 @@ void main(){vec2 p=(gl_FragCoord.xy-cen)/H,m=vec2(n(p*2.3+vec2(t*.13,-t*.55)),n(
  if(ba.z>.01){float B=s(p,ma.xy,ma.xy+ba.xy,.02,.007);z+=ba.z*(vec3(1.,.98,.92)*smoothstep(.022,-.004,B)+mix(co,vec3(1.),.5)*exp(-max(B,0.)*20.)*.4+vec3(1.,.93,.78)*exp(-length(p-ma.xy-ba.xy)*15.)*.9);}
  // le code qu'il tape : une nappe de lumière sous ses mains
  z+=vec3(.35,.85,1.)*cl*exp(-abs(p.y+.37+m.y*.05)*34.)*smoothstep(.5,.1,abs(p.x))*(.55+.45*sin(p.x*46.+t*14.));
- float l=ty>.5?smoothstep(1.62,1.45,length(p)):smoothstep(1.5,1.1,length(p));gl_FragColor=vec4(z*al*l,min(.9,e*.8+o)*al*l);}`;
+ float l=ty>.5?smoothstep(1.62,1.45,length(p)):smoothstep(1.95,1.5,length(p));gl_FragColor=vec4(z*al*l,min(.9,e*.8+o)*al*l);}`;
 function allumerBonhomme(gl, prog) {
   const p = prog(FOND_V, GAZ_F, ['q']);
-  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co', 'ty', 'ye', 'ba'].map(n => [n, p.u(n)]));
+  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co', 'ty', 'ye', 'ba', 'fe'].map(n => [n, p.u(n)]));
   return p;
 }
 // ce que Claude fait vraiment, en ce moment
@@ -3872,7 +4024,7 @@ function attitude() {
   const s = sessionMoi(),
     f = s && champChantier(s, 'fiche');
   if (f && f.etat === 'attend') return 'attend';
-  if (BON.bat && performance.now() - BON.bat.t < 1500) return 'dirige';
+  if ((BON.bat && performance.now() - BON.bat.t < 1500) || BON.charge) return 'dirige';
   // au repos, il fait signe si un autre chantier attend une réponse
   if (!f || FINIS.includes(f.etat) || Date.now() - Date.parse(f.heure) > 12e5) return SPH.attend ? 'attend' : 'repos';
   return rythmeChantier(s) === 'Écrit le code' ? 'code' : 'pense';
@@ -3947,8 +4099,17 @@ function poseBonhomme(t, S) {
     P.tete = [s(t * 1.1) * 0.03, 0.41, s(t * 1.1) * 0.04];
     P.yeux = [s(t * 2.3) * 0.07, -0.06, 0.8];
     P.clavier = 1;
-  } else if (e === 'dirige') dirige(P, BON, BON.cx, BON.cy);
-  else if (e === 'attend') {
+  } else if (e === 'dirige') {
+    if (BON.bat) dirige(P, BON, BON.cx, BON.cy);
+    if (BON.charge) {
+      // l'élan : les mains ramassent la lumière contre son cœur, les yeux fermés
+      P.d = [0.26, -0.12];
+      P.g = [-0.26, -0.12];
+      P.tete = [0, 0.37, 0];
+      P.yeux = [0, -0.05, 0.1];
+      P.y = -0.08;
+    }
+  } else if (e === 'attend') {
     P.d = [0.62 + s(t * 7) * 0.12, 0.5];
     P.tete = [0, 0.45, s(t * 1.6) * 0.08];
     P.yeux = [0, 0.03, 1.15];
@@ -3964,7 +4125,9 @@ function animerBonhomme(S, dt) {
   // pour les tests : ce qu'il fait
   if (B.etat !== avant) $('#sphere').dataset.synapse = B.etat;
   // à l'échelle du cerveau, posé au milieu : lui ne tourne pas autour, c'est tout le reste qui tourne
-  B.H = S.R * 0.235;
+  animerSpectacle(dt);
+  // il grandit avec le travail
+  B.H = S.R * 0.235 * (1 + 0.17 * B.feu + 0.35 * Math.max(0, B.res));
   B.cx = cx;
   const P = poseBonhomme(t, S),
     k = 1 - Math.exp(-dt * (B.etat === 'code' || B.etat === 'attend' || B.etat === 'dirige' ? 16 : 6));
@@ -3995,7 +4158,7 @@ function dessinerBonhomme(gl, p, q, c, S) {
   const U = p.U,
     B = BON,
     v = B.v,
-    r = Math.ceil(B.H * 1.5);
+    r = Math.ceil(B.H * (1.5 + 0.55 * Math.min(1, B.feu * 1.6 + Math.abs(B.res) * 3)));
   if (!v) return;
   gl.useProgram(p.p);
   gl.enable(gl.SCISSOR_TEST);
@@ -4007,6 +4170,7 @@ function dessinerBonhomme(gl, p, q, c, S) {
   gl.uniform1f(U.H, B.H);
   gl.uniform1f(U.ty, 0);
   gl.uniform1f(U.ye, 1);
+  gl.uniform3f(U.fe, B.feu, B.charge, B.res);
   baguette(gl, U, B, B.cx, B.cy, B.H, 2.6 * S.dp);
   gl.uniform1f(U.t, B.t % 1000);
   gl.uniform1f(U.al, Math.min(1, S.vu * 1.2) * Math.min(1, S.t0));
@@ -4161,6 +4325,7 @@ function dessinerChefs(gl, p, q, c, S, dt) {
     gl.uniform1f(U.vif, x.etat === 'dort' ? 0 : 0.5 + 0.5 * Math.sin(t * 2.4 + x.ph) + x.eclat);
     gl.uniform1f(U.ty, x.car.signe);
     gl.uniform1f(U.ye, 1.3);
+    gl.uniform3f(U.fe, 0, 0, 0);
     baguette(gl, U, x, X, Y, H, 2 * S.dp);
     gl.uniform4f(U.te, v.tete[0], v.tete[1], v.tete[2], 0);
     gl.uniform4f(U.ma, v.d[0], v.d[1], v.g[0], v.g[1]);
@@ -4471,7 +4636,7 @@ function allumerLumiere(c) {
   gl.enableVertexAttribArray(0);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const bon = allumerBonhomme(gl, prog);
-  return { gl, fond, fil, point, maq, bon, nuage, q, maille, b: gl.createBuffer(), d: new Float32Array(8 * 24000) };
+  return { gl, fond, fil, point, maq, bon, nuage, q, maille, b: gl.createBuffer(), d: new Float32Array(8 * 48000) };
 }
 // S : où il est et comment il va (6-sphere.js) ; dt : le temps passé
 function dessinerLumiere(c, S, dt) {
@@ -4510,7 +4675,8 @@ function dessinerLumiere(c, S, dt) {
         Z0 = p.z * ca - x * sa,
         Y = y * ce - Z0 * se,
         Z = Z0 * ce + y * se;
-      p.f = 3.4 / (3.4 - Z);
+      // le monde est large : une branche lointaine ne vient jamais se coller à l'œil
+      p.f = 3.4 / (3.4 - Math.max(-2.2, Math.min(1.3, Z)));
       p.pz = Z;
       // sa vraie place, puis celle qui laisse Synapse tranquille
       p.qx = cx + X * S.rx * p.f;
@@ -4518,7 +4684,7 @@ function dessinerLumiere(c, S, dt) {
       p.rr = T * p.t * p.f * 0.55;
       [p.px, p.py] = p.centre ? [cx, cy] : ecarter(p.qx, p.qy, p.rr);
       p.ry = (T * p.t * p.f * 0.5) / S.dp + 3;
-      p.a += (vu * Math.min(1, 0.72 + Z * 0.4) - p.a) * doux(4);
+      p.a += (vu * Math.min(1, Math.max(0.3, 0.72 + Z * 0.4)) - p.a) * doux(4);
       p.eclat *= Math.exp(-dt * 2.2);
     };
   BON.x0 = cx;
@@ -4534,7 +4700,7 @@ function dessinerLumiere(c, S, dt) {
   }
   const P = [];
   for (const g of LUM.groupes.values()) {
-    if (!g.but || S.t0 < 0.25 + retard++ * 0.13) continue;
+    if (!g.but || S.t0 < 0.25 + Math.min(2.4, retard++ * 0.13)) continue;
     g.vu += (g.vise - g.vu) * doux(3);
     g.P.forEach((p, i) => {
       // étage par étage : les projets d'abord, les feuilles suivent
@@ -4551,8 +4717,10 @@ function dessinerLumiere(c, S, dt) {
   const la = S.vu > 0.02 && LUM.noyaux.length;
   if (la) animerBonhomme(S, dt);
   let n = 0;
+  const c0 = c;
   const som = (x, y, u, w, c, a) => {
-    if (n > 23990) return;
+    // hors de l'écran, rien à dessiner
+    if (n > 47990 || x < -u || y < -u || x > c0.width + u || y > c0.height + u) return;
     d.set([x, y, u, w, c[0], c[1], c[2], a], n++ * 8);
   };
   avancerEclairs(dt);
@@ -4570,6 +4738,7 @@ function dessinerLumiere(c, S, dt) {
     som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.25 + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.76 + 0.22) : p.c, Math.min(1, p.a * 1.15));
   }
   if (la) for (const [x, y, t, a] of BON.points) som(x, y, t * 2, 3, [0.6, 0.8, 1], a * S.vu);
+  if (la) dessinerSpectacle(S, som);
   dessinerBaguettes(S, som);
   dessinerEclairs(S, som);
   LUM.cometes = LUM.cometes.filter(o => (o.k += dt * o.v) < 1.25);
@@ -4581,6 +4750,9 @@ function dessinerLumiere(c, S, dt) {
       const [x, y] = ecarter(o.a.px + (o.b.px - o.a.px) * e, o.a.py + (o.b.py - o.a.py) * e, 0);
       som(x, y, Math.max(4, (11 - i * 1.2) * S.dp * 0.9), 3, o.c.map(x => x * 0.4 + 0.6), (1 - i * 0.13) * Math.min(1, o.b.a + 0.2));
     }
+  // ce qui passe devant Synapse : les mêmes points, dessinés après lui
+  const nDevant = n;
+  if (la) for (const L of BON.devant) som(...L);
   gl.viewport(0, 0, c.width, c.height);
   gl.disable(gl.BLEND);
   gl.useProgram(fond.p);
@@ -4618,10 +4790,18 @@ function dessinerLumiere(c, S, dt) {
   gl.useProgram(point.p);
   gl.uniform2f(point.res, c.width, c.height);
   gl.uniform1f(point.t, S.t % 1000);
-  gl.drawArrays(gl.POINTS, nFils, n - nFils);
+  gl.drawArrays(gl.POINTS, nFils, nDevant - nFils);
   if (la) {
     dessinerChefs(gl, bon, q, c, S, dt);
     dessinerBonhomme(gl, bon, q, c, S);
+    if (n > nDevant) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0);
+      gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
+      gl.useProgram(point.p);
+      gl.drawArrays(gl.POINTS, nDevant, n - nDevant);
+    }
   }
 }
 
@@ -4909,7 +5089,7 @@ function poserParole(e, c, dpr) {
 function faireParler(c, dpr) {
   const now = performance.now(),
     dt = Math.min(0.1, (now - PAROLE.a) / 1000),
-    la = !CC.pack && !ARB.chemin.length && ARB.zone && VUE.z < 1.2 && LUM.intro > 0.95 && !$('#suivi').classList.contains('ouvert');
+    la = !CC.pack && !ARB.chemin.length && ARB.zone && VUE.z < 1.2 && VUE.z > 0.7 && LUM.intro > 0.95 && !$('#suivi').classList.contains('ouvert');
   PAROLE.a = now;
   if (!PAROLE.els.length) PAROLE.els = [0, 1].map(() => {
     const el = $('#dicmur').appendChild(cree('div', 'parole'));
@@ -4954,6 +5134,126 @@ function faireParler(c, dpr) {
     e.x = nette(X + e.dx, 4, innerWidth - e.el.offsetWidth - 4);
     e.y = Y + e.dy;
     e.el.style.transform = `translate(${e.x.toFixed(1)}px,${e.y.toFixed(1)}px)`;
+  }
+}
+
+// Le grand jeu de Synapse (29/12, « une animation impressionnante ») : lui seul, pas les chefs. Rien ne part sans une vraie lecture ou écriture :
+// il aspire la lumière (BON.elan), son corps se ramasse, puis il la lance : une onde, des étincelles vers le vaisseau, et un anneau à la couleur du
+// projet se met à tourner autour de lui. Trois projets au travail : trois anneaux. Plus ça travaille, plus il grandit et s'embrase (BON.feu) ; ça retombe seul.
+const ELAN = 0.36;
+Object.assign(BON, { feu: 0, elan: -1e9, anneaux: [], ondes: [], grains: [], res: 0, vres: 0, devant: [], vuBat: 0 });
+const calme = matchMedia('(prefers-reduced-motion: reduce)');
+// un éclair va partir : il prend son élan, une fois pour ceux qui partent ensemble
+function prendreElan() {
+  const t = performance.now();
+  if (t - BON.elan < 300) return;
+  BON.elan = t;
+  for (let i = 0; i < 26; i++) BON.grains.push({ g: 0, k: -Math.random() * 0.35, v: 1 / ELAN, a: Math.random() * 6.283, r: 1.7 + Math.random() * 1.1, s: 0.6 + Math.random() });
+}
+// l'éclair est parti : tout se relâche, vers ce vaisseau
+function lacher(b) {
+  const B = BON,
+    c = b.p.c,
+    a = Math.atan2(b.p.py - B.cy, b.p.px - B.cx);
+  B.vres += 5.2;
+  B.feu = Math.min(1, B.feu + 0.38);
+  if (B.ondes.length < 5) B.ondes.push({ k: 0, a, c });
+  for (let i = 0; i < 20 && B.grains.length < 120; i++) B.grains.push({ g: 1, k: -Math.random() * 0.12, v: 0.8 + Math.random() * 0.9, a: a + (Math.random() - 0.5) * 1.5, r: 0.9 + Math.random() * 1.7, s: 0.5 + Math.random(), t: (Math.random() - 0.5) * 2.4, c });
+  // l'anneau de ce projet : il se ravive, ou prend la place du plus éteint
+  let o = B.anneaux.find(o => o.cle === b.p.cle);
+  if (!o) {
+    if (B.anneaux.length > 2) B.anneaux.splice(B.anneaux.reduce((m, q, i, L) => (q.vie < L[m].vie ? i : m), 0), 1);
+    const libre = [0, 1, 2].find(i => !B.anneaux.some(q => q.i === i));
+    B.anneaux.push((o = { cle: b.p.cle, i: libre, vie: 0, f: 0, a: a }));
+  }
+  Object.assign(o, { c, vie: 1 });
+}
+function animerSpectacle(dt) {
+  const B = BON,
+    e = (performance.now() - B.elan) / 1000,
+    charge = e < ELAN ? e / ELAN : 0;
+  if (B.bat && B.bat.t !== B.vuBat) {
+    B.vuBat = B.bat.t;
+    if (!calme.matches) lacher(B.bat);
+  }
+  B.charge = charge;
+  // un ressort : il se ramasse, bondit, puis se pose
+  const pas = Math.min(dt, 0.05) / 4;
+  for (let i = 0; i < 4; i++) {
+    B.vres += ((-0.2 * charge - B.res) * 170 - B.vres * 11) * pas;
+    B.res += B.vres * pas;
+  }
+  B.res = Math.max(-0.26, Math.min(0.3, B.res));
+  const but = B.etat === 'code' ? 0.5 : 0;
+  B.feu += (but - B.feu) * (1 - Math.exp(-dt * (but > B.feu ? 2 : 0.32)));
+  for (const o of B.anneaux) {
+    o.vie -= dt / 9;
+    o.f += (Math.min(1, Math.max(0, o.vie * 2.5)) - o.f) * (1 - Math.exp(-dt * 5));
+    o.a += dt * (1.5 + 2.6 * B.feu) * (o.i === 1 ? -1 : 1);
+  }
+  B.anneaux = B.anneaux.filter(o => o.vie > -0.4);
+  B.ondes = B.ondes.filter(o => (o.k += dt * 1.15) < 1);
+  B.grains = B.grains.filter(o => (o.k += dt * o.v) < 1);
+}
+// S : la scène ; som : poser un point de lumière. Ce qui passe devant lui est gardé dans BON.devant, et dessiné après lui
+const INCLINE = [[0.34, -0.32], [0.3, 0.62], [0.42, 1.62]];
+function dessinerSpectacle(S, som) {
+  const B = BON,
+    { cx, cy, H } = B,
+    dp = S.dp,
+    vu = S.vu;
+  B.devant.length = 0;
+  for (const o of B.anneaux) {
+    const [pl, an] = INCLINE[o.i],
+      ca = Math.cos(an),
+      sa = Math.sin(an),
+      R = (1.22 + o.i * 0.16) * (0.55 + 0.45 * o.f) * (1 - 0.16 * B.charge),
+      pose = (a, u, c, al) => {
+        const w = 1 + 0.035 * Math.sin(a * 5 + B.t * 2.2 + o.i * 2),
+          x = Math.cos(a) * R * w,
+          z = Math.sin(a),
+          y = z * R * pl * w,
+          pres = 1 - z * 0.28,
+          L = [cx + (x * ca - y * sa) * H, cy + (x * sa + y * ca - 0.12) * H, u * pres * dp, 3, c, al * o.f * vu * (0.72 + 0.28 * -z)];
+        z < 0 ? B.devant.push(L) : som(...L);
+      };
+    for (let i = 0; i < 72; i++) pose((i / 72) * 6.2832, 4.6, o.c, 0.26 + 0.14 * Math.sin(i * 0.52 - B.t * 3));
+    // deux têtes de lumière, opposées, avec leur traîne
+    const sens = o.i === 1 ? -1 : 1;
+    for (let h = 0; h < 2; h++)
+      for (let j = 26; j >= 0; j--) {
+        const q = 1 - j / 27;
+        pose(o.a + h * 3.1416 - sens * j * 0.055, 3 + 5.5 * q * q, o.c.map(v => v + (1 - v) * 0.6 * Math.pow(q, 6)), q * q * 0.7);
+      }
+  }
+  // l'onde : un cercle de vapeur, plus fort du côté où il lance
+  for (const o of B.ondes) {
+    const k = 1 - (1 - o.k) * (1 - o.k),
+      R = (0.55 + 2.2 * k) * H,
+      n = 84;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.2832,
+        v = 0.35 + 0.65 * Math.max(0, Math.cos(a - o.a)),
+        w = 1 + 0.03 * Math.sin(a * 7 + o.k * 9) + 0.02 * Math.sin(a * 13 - o.k * 6);
+      som(cx + Math.cos(a) * R * w, cy + Math.sin(a) * R * w, (7 + 15 * k) * dp, 3, o.c.map(x => x + (1 - x) * 0.2 * (1 - k)), (1 - o.k) * (1 - o.k) * 0.34 * v * vu);
+    }
+  }
+  for (const o of B.grains) {
+    if (o.k < 0) continue;
+    if (o.g) {
+      // une étincelle s'échappe en s'enroulant
+      const e = 1 - Math.pow(1 - o.k, 2.4),
+        a = o.a + o.t * o.k * o.k,
+        r = (0.45 + o.r * e) * H;
+      B.devant.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, (2 + 4 * o.s * (1 - o.k)) * dp, 3, o.c.map(x => x + (1 - x) * (1 - o.k) * 0.45), (1 - o.k) * vu]);
+    } else
+      for (let j = 0; j < 4; j++) {
+        // la lumière aspirée, en spirale, jusqu'à son cœur
+        const k = Math.max(0, o.k - j * 0.05),
+          r = o.r * (1 - k * k) * H,
+          a = o.a + k * k * 2.2;
+        som(cx + Math.cos(a) * r, cy + (Math.sin(a) * r - 0.1 * H), (2 + 3 * o.s) * dp, 3, [0.78, 0.88, 1], Math.min(1, k * 3) * (1 - j * 0.24) * 0.5 * vu);
+      }
   }
 }
 
@@ -5021,6 +5321,7 @@ function gestesSphere(b) {
     if (CC.pack) return;
     e.preventDefault();
     VUE.retour = 0;
+    VUE.cible = false;
     zoomer(Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY);
   }, { passive: false });
   b.addEventListener('click', e => {
@@ -5031,6 +5332,7 @@ function gestesSphere(b) {
         moi = !p && surBonhomme(e.clientX, e.clientY);
       if (p) toucherBulle(p);
       else if (moi) refermerArbre() || ouvrirSynapse();
+      else remonterArbre();
     }
   });
 }
@@ -5149,13 +5451,15 @@ function boucleSphere(now) {
   cen[0] += VUE.x * dpr;
   cen[1] -= VUE.y * dpr;
   // les bulles grossissent moins vite que l'espace entre elles : de près, tout s'écarte et se lit
-  const gros = Math.pow(VUE.z, 0.55),
+  const gros = Math.pow(VUE.z, VUE.z < 1 ? 0.86 : 0.55),
     calmeVue = 1 / Math.max(1, VUE.z * VUE.z);
   LUM.rayon = R * gros;
   dessinerLumiere(
     c,
     {
       cen,
+      w,
+      h,
       vu: LUM.vu,
       ma: LUM.maq,
       k: LUM.forme,
@@ -5272,7 +5576,7 @@ function tracer(f, S) {
     droit = Math.hypot(sx, sy) || 1,
     k0 = Math.max(0, Math.min(1, ((cx - ax) * sx + (cy - ay) * sy) / (droit * droit))),
     pres = !A.centre && Math.hypot(ax + sx * k0 - cx, ay + sy * k0 - cy) < BON.vide * 2.6,
-    N = pres ? 24 : Math.max(6, Math.min(18, Math.round(droit / S.dp / 8))),
+    N = pres ? 24 : Math.max(3, Math.min(18, Math.round(droit / S.dp / 8))),
     // il ondule un peu, sans jamais quitter ses deux bulles
     amp = Math.min(droit * 0.08, 11 * S.dp),
     o = (B.ph % 2 > 1 ? 1 : -1) * 0.75,
@@ -5309,9 +5613,10 @@ function surVaisseau(f, k) {
   return [P[i * 3 - 3] + (P[i * 3] - P[i * 3 - 3]) * q, P[i * 3 - 2] + (P[i * 3 + 1] - P[i * 3 - 2]) * q];
 }
 // ses deux bords, en triangles ; d : la mémoire des sommets, n : le premier libre
+const SANG = { gros: 1, vite: 0.6 };
 function dessinerVaisseaux(S, dt, d, n) {
   const ajoute = (x, y, u, w, c, a) => {
-    if (n >= 23990) return;
+    if (n >= 47990) return;
     const i = n++ * 8;
     d[i] = x;
     d[i + 1] = y;
@@ -5326,7 +5631,8 @@ function dessinerVaisseaux(S, dt, d, n) {
     const { a: A, b: B } = f,
       v = Math.min(A.a, B.a);
     f.l *= Math.exp(-dt * 1.6);
-    f.vu = v >= 0.02;
+    // tout entier hors de l'écran : rien à tracer
+    f.vu = v >= 0.02 && !(Math.max(A.px, B.px) < -60 || Math.min(A.px, B.px) > S.w + 60 || Math.max(A.py, B.py) < -60 || Math.min(A.py, B.py) > S.h + 60);
     if (!f.vu) {
       f.imps = null;
       continue;
@@ -5336,13 +5642,15 @@ function dessinerVaisseaux(S, dt, d, n) {
       N = P.length / 3 - 1,
       vif = Math.min(1, f.l),
       al = Math.min(1, f.base * (1 + S.en * 0.4) + vif * 0.5) * Math.min(1, v * 1.5) * v,
-      large = [3.7, 2.8, 2.1, 1.7][B.niv] * S.dp * Math.min(1.5, Math.sqrt(B.f * Math.max(1, VUE.z * 0.8))),
+      // gros selon le travail fait, rapide selon ce qui se passe, rempli jusqu'où il en est (6-arbre.js, nourrir)
+      V = B.sang || SANG,
+      large = [3.7, 2.8, 2.1, 1.7][B.niv] * V.gros * S.dp * Math.min(1.5, Math.sqrt(B.f * Math.max(1, VUE.z * 0.8))) * (VUE.z < 1 ? Math.max(0.3, Math.pow(VUE.z, 0.7)) : 1),
       cA = A.centre ? [0.62, 0.78, 1] : A.c,
       cB = B.c,
       loin = B.loin - f.long,
       // les globules : un tous les 34 points ; le compte repart de zéro à chaque vaisseau, pour rester précis sur tous les téléphones
       pas = 34 * S.dp,
-      flux0 = loin / pas - S.t * 0.85 + B.ph,
+      flux0 = B.ph - (f.flot = ((f.flot || 0) + dt * 0.85 * V.vite) % 4096),
       base = Math.floor(flux0) - flux0,
       // il sort du gaz de Synapse, et de celui d'un chef, sans bord net
       brume = A.centre ? f.long * 0.3 : A.niv === 0 ? A.rr * 1.5 : 0,
@@ -5358,12 +5666,15 @@ function dessinerVaisseaux(S, dt, d, n) {
         tx = P[j * 3 + 3] - P[j * 3],
         ty = P[j * 3 + 4] - P[j * 3 + 1],
         tl = Math.hypot(tx, ty) || 1,
-        coup = battement(S.t * 0.62 - (loin + l) / (520 * S.dp));
+        coup = battement((f.coeur = i ? f.coeur : ((f.coeur || 0) + dt * 0.62 * Math.sqrt(V.vite)) % 1000) - (loin + l) / (520 * S.dp));
       let eclair = 0;
       if (f.imps) for (const q of f.imps) eclair = Math.max(eclair, 1 - Math.abs(k - q) / 0.3);
-      const L = large * (1.12 - 0.3 * k) * (0.88 + coup * 0.3 + eclair * 1.1),
-        a = al * (0.8 + coup * 0.35 + eclair * 1.6) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + (B.niv ? 0.25 : 0.05)) : 1),
-        c = [0, 1, 2].map(j => (cA[j] + (cB[j] - cA[j]) * Math.min(1, k * 1.4)) * (1 - eclair * 0.6) + eclair * 0.6),
+      // l'avancement, quand il est connu : plein jusque-là, un liseré clair au bout, pâle au-delà
+      const plein = V.avance === undefined ? 1 : k < V.avance ? 1.25 : 0.34,
+        front = V.avance > 0 && V.avance < 1 ? Math.max(0, 1 - Math.abs(k - V.avance) / 0.09) : 0;
+      const L = large * (V.avance === undefined ? 1 : plein > 1 ? 1.12 : 0.72) * (1.12 - 0.3 * k) * (0.88 + coup * 0.3 + eclair * 1.1),
+        a = al * (0.8 * plein + coup * 0.35 + eclair * 1.6 + front * 0.7) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + (B.niv ? 0.25 : 0.05)) : 1),
+        c = [0, 1, 2].map(j => (cA[j] + (cB[j] - cA[j]) * Math.min(1, k * 1.4)) * (1 - Math.max(eclair, front) * 0.6) + Math.max(eclair, front) * 0.6),
         // le sens du flux est dans le signe et la valeur de w ; les bords dans u
         m = { x1: x - (ty / tl) * L, y1: y + (tx / tl) * L, x2: x + (ty / tl) * L, y2: y - (tx / tl) * L, w: l / pas - base, c, a };
       if (o) {
@@ -5390,6 +5701,8 @@ function eclair(route, c, o) {
   // pour les tests : combien sont partis
   $('#sphere').dataset.eclairs = LUM.partis = (LUM.partis || 0) + 1;
   LUM.eclairs.push({ route, c, s: 0, attente: 0, ...o });
+  // Synapse prend son élan avant de lancer (6-spectacle.js)
+  if (!o.retour) LUM.eclairs[LUM.eclairs.length - 1].attente += ELAN;
 }
 // de Synapse à la bulle, étage par étage ; une branche fermée s'arrête à la dernière bulle visible
 function routeVers(p) {
@@ -5400,7 +5713,10 @@ function routeVers(p) {
 }
 function avancerEclairs(dt) {
   LUM.eclairs = LUM.eclairs.filter(e => {
-    if ((e.attente -= dt) > 0) return true;
+    if ((e.attente -= dt) > 0) {
+      if (!e.retour && !e.pris && e.attente <= ELAN) (e.pris = 1), prendreElan();
+      return true;
+    }
     const n = e.route.length;
     // un étage en un cinquième de seconde ; un étage retiré entre-temps l'éteint
     if (e.route.some(p => !ARB.N.includes(p))) return false;
@@ -5450,12 +5766,12 @@ function dessinerEclairs(S, som) {
 // Se promener dans le cerveau (28/12, « zoomer, dézoomer librement… voir les dossiers ») : un doigt le fait tourner, comme les
 // maquettes des packs ; deux doigts zooment et déplacent ; changer de pack ou retoucher « En direct » remet tout en place. De loin, le nom des dossiers ouverts ; de près, celui des fichiers.
 const VUE = { z: 1, x: 0, y: 0, vx: 0, vy: 0, doigts: new Map(), base: [0, 0], tour: 0, tNoms: 0, tDoigt: 0, tPince: -1e9, pince: false, noms: [], large: 1, haute: 1, dossiers: new Map() };
-const recentrer = () => (Object.assign(VUE, { retour: 1, vx: 0, vy: 0 }), (SPH.va = SPH.ve = 0));
+const recentrer = () => (Object.assign(VUE, { retour: 1, cible: false, vx: 0, vy: 0 }), (SPH.va = SPH.ve = 0));
 // retoucher « En direct » : la vue d'ensemble, l'arbre refermé (6-arbre.js)
-const recadrer = () => (recentrer(), refermerArbre());
+const recadrer = () => (refermerArbre(), recentrer());
 // zoomer en gardant sous les doigts ce qui y est
 function zoomer(k, x, y) {
-  const z = Math.max(0.5, Math.min(8, VUE.z * k));
+  const z = Math.max(0.03, Math.min(14, VUE.z * k));
   k = z / VUE.z;
   VUE.z = z;
   VUE.x = x - VUE.base[0] - (x - VUE.base[0] - VUE.x) * k;
@@ -5472,6 +5788,7 @@ function bougerVue(e, dt) {
   d.y = e.clientY;
   const b = pince();
   VUE.retour = 0;
+  VUE.cible = false;
   VUE.x += b.x - a.x;
   VUE.y += b.y - a.y;
   VUE.vx = VUE.vx * 0.6 + ((b.x - a.x) / dt) * 0.4;
@@ -5526,16 +5843,29 @@ function suivreVue(dt) {
   }
   if (VUE.retour || CC.pack) {
     const k = Math.exp(-dt * 7);
-    VUE.z = 1 + (VUE.z - 1) * k;
-    VUE.x *= k;
-    VUE.y *= k;
-    if (Math.abs(VUE.z - 1) + Math.abs(VUE.x) + Math.abs(VUE.y) + Math.abs(SPH.a) + Math.abs(SPH.e) < 0.02) VUE.retour = 0;
+    // l'étage ouvert (6-arbre.js, ranger), ou la vue d'ensemble
+    const V = VUE.cible && !CC.pack && ARB.vue,
+      z = V ? V.z : 1,
+      [bx, by] = VUE.base;
+    // le zoom se multiplie : il va aussi vite de loin que de près
+    VUE.z = z * Math.pow(VUE.z / z, k);
+    // l'écran : base + (monde - base) × z + VUE ; pendant le vol, le même point du monde reste devant
+    const but = V ? [V.ex - bx - (V.x - bx) * VUE.z, V.ey - by - (V.y - by) * VUE.z] : [0, 0];
+    VUE.x = but[0] + (VUE.x - but[0]) * k;
+    VUE.y = but[1] + (VUE.y - but[1]) * k;
+    if (V) {
+      if (Math.abs(VUE.z / z - 1) + (Math.abs(VUE.x - but[0]) + Math.abs(VUE.y - but[1])) / 400 + Math.abs(SPH.a) + Math.abs(SPH.e) < 0.006) VUE.retour = 0;
+    } else if (Math.abs(VUE.z - 1) + Math.abs(VUE.x) + Math.abs(VUE.y) + Math.abs(SPH.a) + Math.abs(SPH.e) < 0.02) VUE.retour = 0;
   }
-  const mx = VUE.large * VUE.z * 1.15,
-    my = VUE.haute * VUE.z * 1.05;
+  // on ne se perd jamais : le bout de la plus longue branche reste au bord de l'écran
+  const bout = (ARB.bout || 300) * (ARB.ech || 1) * VUE.z,
+    mx = CC.pack ? VUE.large * 1.15 : bout + innerWidth * 0.3,
+    my = CC.pack ? VUE.haute * 1.05 : bout + innerHeight * 0.3;
+  // en dézoomant loin d'une branche ouverte, elle se referme, sans bouger la vue
+  if (ARB.chemin.length && !VUE.retour && ARB.vue && VUE.z < ARB.vue.z * 0.45) (ARB.chemin = []), (ARB.t = 0);
   VUE.x = Math.max(-mx, Math.min(mx, VUE.x));
   VUE.y = Math.max(-my, Math.min(my, VUE.y));
-  $('#dicmur').classList.toggle('pres', VUE.z > 1.3 && !CC.pack);
+  $('#dicmur').classList.toggle('pres', (VUE.z > 1.3 || VUE.z < 0.62) && !CC.pack);
 }
 // ---------------------------------------------------------------- les dossiers
 // un envoi récent dit son dossier ; pour les plus anciens, la liste des fichiers du dépôt (dossiers.json) le donne quand le nom n'y est qu'une fois
@@ -5564,7 +5894,7 @@ function choisirNoms(c, dpr) {
     for (const s of ['#packs', '.bulnom.vu:not(.fixe)', '#synapse', ...(VUE.z > 1.3 ? [] : ['#suivi'])]) document.querySelectorAll('#direct ' + s).forEach(bloc);
     if (VUE.z <= 1.3 && !ARB.chemin.length) document.querySelectorAll('#dicc .diccarte').forEach(bloc);
     // les étages ouverts ont déjà leur nom (6-arbre.js) ; de près, les bulles qui n'en ont pas le montrent aussi
-    P = ARB.N.filter(p => !p.et && p.nom && p.voir1 > 0.3 && !pris.includes(p) && p.a > (la(p) ? 0.06 : 0.14) && VUE.z > (la(p) ? 1.5 : 1.7) - (p.niv === 1 ? 0.35 : 0));
+    P = ARB.N.filter(p => !p.et && p.nom && p.voir1 > (ARB.chemin.length ? 0.9 : 0.3) && !pris.includes(p) && p.a > (la(p) ? 0.06 : 0.14) && (ARB.chemin.length || VUE.z > (la(p) ? 1.2 : 1.4) - (p.niv === 1 ? 0.35 : 0)));
     P.sort((a, b) => !!b.mem - !!a.mem || la(b) - la(a) || !!b.dos - !!a.dos || b.pz - a.pz);
   }
   const garde = [];
@@ -5638,7 +5968,7 @@ try {
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version
-const VERSION = '08a4a5c4057a';
+const VERSION = '7cd22edea87b';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || DEM.s || MEM.el) return;
   try {

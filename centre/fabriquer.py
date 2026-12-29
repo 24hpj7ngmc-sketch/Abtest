@@ -32,4 +32,11 @@ for f in F:
 if D:
     with open(os.path.join(ICI, 'dossiers.json'), 'w', encoding='utf-8') as f:
         json.dump(D, f, ensure_ascii=False, separators=(',', ':'))
+# tout le dépôt, dossier par dossier : la suite des chemins de l'arbre (6-arbre.js, prolonger)
+T = {}
+for f in F:
+    T.setdefault(os.path.dirname(f) or '.', []).append(os.path.basename(f))
+if T:
+    with open(os.path.join(ICI, 'arbre.json'), 'w', encoding='utf-8') as f:
+        json.dump(T, f, ensure_ascii=False, separators=(',', ':'))
 print('centre/index.html : %d Ko' % (len(h.encode()) // 1024))

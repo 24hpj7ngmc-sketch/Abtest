@@ -62,6 +62,7 @@ function gestesSphere(b) {
     if (CC.pack) return;
     e.preventDefault();
     VUE.retour = 0;
+    VUE.cible = false;
     zoomer(Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY);
   }, { passive: false });
   b.addEventListener('click', e => {
@@ -72,6 +73,7 @@ function gestesSphere(b) {
         moi = !p && surBonhomme(e.clientX, e.clientY);
       if (p) toucherBulle(p);
       else if (moi) refermerArbre() || ouvrirSynapse();
+      else remonterArbre();
     }
   });
 }
@@ -190,13 +192,15 @@ function boucleSphere(now) {
   cen[0] += VUE.x * dpr;
   cen[1] -= VUE.y * dpr;
   // les bulles grossissent moins vite que l'espace entre elles : de près, tout s'écarte et se lit
-  const gros = Math.pow(VUE.z, 0.55),
+  const gros = Math.pow(VUE.z, VUE.z < 1 ? 0.86 : 0.55),
     calmeVue = 1 / Math.max(1, VUE.z * VUE.z);
   LUM.rayon = R * gros;
   dessinerLumiere(
     c,
     {
       cen,
+      w,
+      h,
       vu: LUM.vu,
       ma: LUM.maq,
       k: LUM.forme,
