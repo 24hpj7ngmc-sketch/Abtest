@@ -3,7 +3,7 @@
 // rien ne tourne. Tout le gaz est calculé par la carte graphique dans un seul petit carré, à sa taille : rien d'autre n'est redessiné.
 // Autour de lui, un vide (ecarter) : ni bulle, ni fil, ni nom ne le traverse, quel que soit l'angle ou le zoom.
 const BON = { etat: 'repos', H: 0, vide: 0, main: { px: 0, py: 0, f: 1, a: 1 }, v: null, geste: null, clin: 2, t: 0, traine: 0, points: [] };
-const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif;uniform vec4 te,ma,oe;uniform vec3 co;
+const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif,ty,ye;uniform vec4 te,ma,oe;uniform vec3 co;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float b(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
 float n(vec2 p){return b(p)*.6+b(p*2.1+7.)*.4;}
@@ -19,20 +19,29 @@ void main(){vec2 p=(gl_FragCoord.xy-cen)/H,m=vec2(n(p*2.3+vec2(t*.13,-t*.55)),n(
  float k=max(abs(x)-mix(.23,.015,pow(y,.8)),max(w.y-.1,-1.12-w.y));d=u(d,k,.16);
  d=u(d,min(s(w,vec2(.17,-.06),ma.xy,.085,.06),length(w-ma.xy)-.1),.09);
  d=u(d,min(s(w,vec2(-.17,-.06),ma.zw,.085,.06),length(w-ma.zw)-.1),.09);
+ // le signe d'un chef, en vapeur, sur sa tête (6-chefs.js) : des oreilles, une casquette, une pousse, un bonnet, deux antennes, une mèche
+ if(ty>.5){vec2 o=vec2(abs(g.x),g.y);float A;
+  if(ty<1.5)A=s(o,vec2(.27,.24),vec2(.45,.62),.14,.015);
+  else if(ty<2.5)A=min(s(g,vec2(-.24,.36),vec2(.22,.37),.13,.13),s(g,vec2(.2,.27),vec2(.76,.22),.075,.03));
+  else if(ty<3.5)A=min(s(g,vec2(0.,.38),vec2(.03,.66),.05,.035),s(vec2(abs(g.x-.03),g.y),vec2(.04,.66),vec2(.33,.84),.1,.01));
+  else if(ty<4.5)A=min(s(g,vec2(0.,.34),vec2(.1,.74),.25,.09),s(g,vec2(.1,.74),vec2(.34,.82),.09,.015));
+  else if(ty<5.5)A=min(s(o,vec2(.13,.36),vec2(.27,.7),.035,.03),length(o-vec2(.29,.76))-.09);
+  else A=s(g,vec2(0.,.4),vec2(.16,.66),.09,.015);
+  d=u(d,A,.05);}
  float q=n(p*4.2+m*2.+vec2(0.,-t*.8)),e=smoothstep(.07,-.13,d)*(1.-.75*bas*(1.-q)),r=exp(-pow((d+.035)*13.,2.)),a=exp(-max(d,0.)*6.5);
  vec3 z=co*e*(.26+.62*q)+mix(co,vec3(1.),.5)*r*(.34+.5*q)*(1.-.5*bas)+co*a*(.12+.12*vif)*(1.-e);
  // la lumière vient d'en haut à gauche, comme sur les bulles
  z+=vec3(.75,.85,1.)*e*.3*smoothstep(.75,0.,length(g-vec2(-.2,.2)));
  // deux yeux, une bouche ; fermés, ils font deux petits arcs
- vec2 E=vec2(abs(v.x-oe.x)-.18,v.y-oe.y);E.y+=(1.-oe.z)*(E.x*E.x*7.-.02);
+ vec2 E=vec2(abs(v.x-oe.x)-.18*mix(1.,ye,.35),v.y-oe.y)/ye;E.y+=(1.-oe.z)*(E.x*E.x*7.-.02);
  float o=el(E,vec2(.074,max(.026,.13*oe.z)),.2),f=v.x-oe.x*1.1,M=el(vec2(f,v.y-oe.y*.5+.2-f*f*4.),vec2(.07,.02),.3);
  z=mix(z,vec3(.02,.05,.13),.62*el(E,vec2(.13,.07+.13*oe.z),.45)*e);z+=vec3(1.)*(o+M*.75);
  // le code qu'il tape : une nappe de lumière sous ses mains
  z+=vec3(.35,.85,1.)*cl*exp(-abs(p.y+.37+m.y*.05)*34.)*smoothstep(.5,.1,abs(p.x))*(.55+.45*sin(p.x*46.+t*14.));
- float l=smoothstep(1.5,1.1,length(p));gl_FragColor=vec4(z*al*l,min(.9,e*.8+o)*al*l);}`;
+ float l=ty>.5?smoothstep(1.62,1.45,length(p)):smoothstep(1.5,1.1,length(p));gl_FragColor=vec4(z*al*l,min(.9,e*.8+o)*al*l);}`;
 function allumerBonhomme(gl, prog) {
   const p = prog(FOND_V, GAZ_F, ['q']);
-  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co'].map(n => [n, p.u(n)]));
+  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co', 'ty', 'ye'].map(n => [n, p.u(n)]));
   return p;
 }
 // ce que Claude fait vraiment, en ce moment
@@ -138,6 +147,8 @@ function dessinerBonhomme(gl, p, q, c, S) {
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.uniform2f(U.cen, B.cx, B.cy);
   gl.uniform1f(U.H, B.H);
+  gl.uniform1f(U.ty, 0);
+  gl.uniform1f(U.ye, 1);
   gl.uniform1f(U.t, B.t % 1000);
   gl.uniform1f(U.al, Math.min(1, S.vu * 1.2) * Math.min(1, S.t0));
   gl.uniform1f(U.cl, v.clavier);

@@ -102,24 +102,26 @@ function voyager(g, dt) {
   g.pause = 0.55;
   const [p, ecrit] = g.file.shift();
   if (!g.P.includes(p) || !p.par) return;
-  // de Synapse à la bulle, étage par étage ; une branche fermée s'arrête à la dernière bulle visible, qui porte le nom
-  const route = [];
-  for (let q = p; q; q = q.par) route.unshift(q);
-  const n = route.findIndex(q => (q.voir1 || 0) < 0.3),
-    R = n < 0 ? route : route.slice(0, Math.max(1, n)),
+  const R = routeVers(p),
     bout = R[R.length - 1],
-    c = ecrit ? p.c : [1, 1, 1],
-    pas = (a, b, c, t) => setTimeout(() => {
-      const f = (b.fil && b.fil.a === (a === BON.main ? LUM.noyaux[0] : a) && b.fil) || (a.fil && a.fil.a === b && a.fil);
-      if (f) f.l = 1;
-      LUM.cometes.push({ a, b, k: 0, v: 1.5, c });
-    }, t);
-  // c'est le bonhomme qui l'envoie : le faisceau part de sa main
+    blanc = [1, 1, 1];
+  // c'est lui qui l'envoie : il tend la main vers le chef du projet
   montrer(R[0]);
-  R.forEach((q, i) => pas(i ? R[i - 1] : BON.main, q, c, i * 300));
-  const fin = R.length * 300 + 300;
-  setTimeout(() => ((bout.eclat = 1), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom)), fin);
-  if (!ecrit) for (let i = R.length - 1; i > 0; i--) pas(R[i], R[i - 1], p.c, fin + 300 * (R.length - i));
+  const fin = () => ((bout.eclat = 1), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom));
+  // il écrit : trois éclairs portent ce qu'il écrit ; il lit : un éclair va chercher, deux rapportent
+  if (ecrit) for (let i = 0; i < 3; i++) eclair(R, i ? p.c : blanc, { attente: i * 0.17, fin: i ? () => (bout.eclat = 1) : fin });
+  else {
+    eclair(R, blanc, { fin });
+    for (let i = 0; i < 2; i++) eclair(R, p.c, { retour: true, attente: R.length / 4.6 + 0.25 + i * 0.17 });
+  }
+}
+// pendant qu'un fichier s'écrit, lettre par lettre, les éclairs ne cessent de courir jusqu'à lui
+function courir(g, nom) {
+  const p = (nom && g.infos.get(nom)) || g.P[0];
+  if (!p.par) return;
+  const R = routeVers(p),
+    bout = R[R.length - 1];
+  eclair(R, p.c, { fin: () => (bout.eclat = Math.max(bout.eclat, 0.7)) });
 }
 // le nom du fichier s'affiche à côté de sa bulle, quelques secondes ; trois à la fois
 function nommer(p, texte) {
@@ -200,6 +202,8 @@ function majGrappes() {
 }
 // le code qui s'écrit part du panneau vers le cœur de sa grappe (dans un pack, vers la maquette)
 function envoyer(g, dpr, hauteur) {
+  // une branche ouverte cache les panneaux : rien n'en part
+  if ($('#dicmur').classList.contains('ouvre')) return;
   const el = g.el,
     c = el.dataset.cote === 'g';
   LUM.cometes.push({ a: { px: (el.offsetLeft + (c ? el.offsetWidth - 3 : 3)) * dpr, py: hauteur - (el.offsetTop + el.offsetHeight * (0.3 + Math.random() * 0.4)) * dpr, f: 1, a: 1 }, b: CC.pack ? LUM.centre : g.P[0], k: 0, v: 0.8, c: g.P[0].c });
@@ -221,7 +225,10 @@ void main(){vec2 p=gl_FragCoord.xy,d=(p-cen)/R;float r=length(d);
  gl_FragColor=vec4(c+(h(p+fract(t))-.5)*.014,1.);}`;
 // un sommet : x, y (points de l'écran), u (en travers du fil, ou la taille du point), genre, puis sa couleur et ce qu'on en voit
 const TRAIT_V = 'attribute vec4 p;attribute vec4 c;uniform vec2 res;varying vec4 k;varying vec2 u;void main(){gl_Position=vec4(p.xy/res*2.-1.,0.,1.);gl_PointSize=p.z;k=c;u=p.zw;}';
-const FIL_F = 'precision mediump float;varying vec4 k;varying vec2 u;void main(){float a=k.a*smoothstep(1.,.35,abs(u.x));gl_FragColor=vec4(k.rgb*a,a*.25);}';
+// un vaisseau : une paroi claire, un dedans plus sombre, et les globules qui y passent (u.y : où l'on est dans le flux)
+const FIL_F = `precision mediump float;varying vec4 k;varying vec2 u;void main(){float x=abs(u.x),t=smoothstep(1.,.72,x),b=smoothstep(.3,.82,x)*t,w=fract(u.y)-.5,
+ g=exp(-w*w*42.)*exp(-x*x*3.4),s=exp(-pow(fract(u.y*2.+.3)-.5,2.)*90.)*exp(-pow(u.x-.25,2.)*14.)*.4;
+ float l=t*.17+b*.42+(g+s)*.95;gl_FragColor=vec4((k.rgb*l+vec3(1.)*g*.22)*k.a,t*k.a*.4);}`;
 // 0 : un halo ; 1 : une bulle, petite bille de verre pleine de lumière ; 2 : une perle (mémoires, noyaux), pleine et claire ; 3 : une lueur
 const POINT_F = `precision highp float;varying vec4 k;varying vec2 u;void main(){vec2 q=(gl_PointCoord-.5)*2.;float d=length(q),px=2.6/u.x;
  if(u.y<.5){float g=max(0.,1.-d);gl_FragColor=vec4(k.rgb*g*g*g*k.a,0.);return;}
@@ -349,62 +356,20 @@ function dessinerLumiere(c, S, dt) {
     if (n > 23990) return;
     d.set([x, y, u, w, c[0], c[1], c[2], a], n++ * 8);
   };
-  for (const f of LUM.fils) {
-    const { a: A, b: B } = f,
-      v = Math.min(A.a, B.a);
-    f.l *= Math.exp(-dt * 0.9);
-    if (v < 0.02) continue;
-    const vif = Math.min(1, f.l * 1.3),
-      al = Math.min(1, f.base * (1 + S.en * 0.7) + vif * 0.85) * v * v,
-      L = (0.95 + vif * 0.75) * S.dp * (f.gros || 1),
-      cA = A.blanc ? [0.78, 0.85, 1] : A.c,
-      cB = B.c.map(x => x * 0.75 + 0.22),
-      cc = vif > 0.1 ? cB : cA;
-    // il contourne Synapse ; s'il en part, il sort doucement de son gaz
-    const sx = B.qx - A.qx,
-      sy = B.qy - A.qy,
-      k0 = Math.max(0, Math.min(1, ((cx - A.qx) * sx + (cy - A.qy) * sy) / (sx * sx + sy * sy || 1))),
-      N = A.centre || B.centre || Math.hypot(A.qx + sx * k0 - cx, A.qy + sy * k0 - cy) < BON.vide * 2.6 ? 20 : 1;
-    if (A.centre && B.centre) continue;
-    let x = 0,
-      y = 0,
-      a0 = 0,
-      kP = 0;
-    for (let i = 0; i <= N; i++) {
-      // plus de points là où il tourne, tout près de lui
-      const w = (2 * i) / N - 1,
-        k = N === 1 ? i : w < 0 ? k0 * (1 - Math.pow(-w, 2.4)) : k0 + (1 - k0) * Math.pow(w, 2.4),
-        [X, Y] = i === 0 && !A.centre ? [A.px, A.py] : i === N && !B.centre ? [B.px, B.py] : ecarter(A.qx + sx * k, A.qy + sy * k, A.rr + (B.rr - A.rr) * k),
-        a = al * (A.centre ? Math.min(1, k * 3) : 1) * (B.centre ? Math.min(1, (1 - k) * 3) : 1);
-      if (i) {
-        const l = Math.hypot(X - x, Y - y) || 1,
-          nx = (-(Y - y) / l) * L,
-          ny = ((X - x) / l) * L,
-          c0 = cc.map((v, j) => v + (cB[j] - v) * kP),
-          c1 = cc.map((v, j) => v + (cB[j] - v) * k);
-        som(x + nx, y + ny, 1, 0, c0, a0);
-        som(x - nx, y - ny, -1, 0, c0, a0);
-        som(X + nx, Y + ny, 1, 0, c1, a);
-        som(X + nx, Y + ny, 1, 0, c1, a);
-        som(x - nx, y - ny, -1, 0, c0, a0);
-        som(X - nx, Y - ny, -1, 0, c1, a);
-      }
-      x = X;
-      y = Y;
-      a0 = a;
-      kP = k;
-    }
-  }
+  avancerEclairs(dt);
+  n = dessinerVaisseaux(S, dt, d, n);
   const nFils = n;
   for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.en)), 0, [0.55, 0.7, 1], p.a * (0.3 + S.en * 0.2));
   for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * (5.2 + p.eclat * 2.5)), 0, p.c, p.a * p.a * (0.42 + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
   // les plus loin d'abord
-  for (const p of [...P, ...LUM.noyaux].sort((x, y) => x.pz - y.pz)) {
-    if (p.centre) continue;
+  for (const p of [...P].sort((x, y) => x.pz - y.pz)) {
+    // un projet est un petit être de vapeur (6-chefs.js)
+    if (p.niv === 0) continue;
     // chacune respire à son rythme
     som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.25 + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.55 + 0.42) : p.c, Math.min(1, p.a * 1.15));
   }
   if (la) for (const [x, y, t, a] of BON.points) som(x, y, t * 2, 3, [0.6, 0.8, 1], a * S.vu);
+  dessinerEclairs(S, som);
   LUM.cometes = LUM.cometes.filter(o => (o.k += dt * o.v) < 1.25);
   for (const o of LUM.cometes)
     for (let i = 0; i < 7; i++) {
@@ -451,5 +416,8 @@ function dessinerLumiere(c, S, dt) {
   gl.useProgram(point.p);
   gl.uniform2f(point.res, c.width, c.height);
   gl.drawArrays(gl.POINTS, nFils, n - nFils);
-  if (la) dessinerBonhomme(gl, bon, q, c, S);
+  if (la) {
+    dessinerChefs(gl, bon, q, c, S, dt);
+    dessinerBonhomme(gl, bon, q, c, S);
+  }
 }

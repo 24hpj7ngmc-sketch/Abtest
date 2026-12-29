@@ -125,7 +125,7 @@ function ranger() {
     my = (Z.y0 + Z.y1) / 2,
     // petite place, petites bulles
     ech = nette(Math.min(w / 374, h / 500), 0.6, 1),
-    met = (p, x, y, d, o) => Object.assign(p, { X: nette(x, Z.x0 + 9, Z.x1 - 9), Y: nette(y, Z.y0 + 9, Z.y1 - 9), d: d * ech, et: 0, voir1: 1, ...o }),
+    met = (p, x, y, d, o) => Object.assign(p, { X: nette(x, Z.x0 + 9, Z.x1 - 9), Y: nette(y, Z.y0 + 9, Z.y1 - 9), d: d * (p.niv ? ech : Math.max(0.85, ech)), et: 0, voir1: 1, ...o }),
     cacher = (L, a) => L.forEach(p => (met(p, a.X, a.Y, 6, { voir1: 0 }), cacher(p.enf, a))),
     // ses enfants en petites feuilles, tournées vers dehors
     feuilles = (p, an, r, ec, max = 6) => {
@@ -158,13 +158,18 @@ function ranger() {
       const [a, large] = A[i],
         rx = w / 2 - 30,
         ry = h / 2 - 30;
-      met(p, mx + Math.cos(a) * rx * 0.63, my + Math.sin(a) * ry * 0.5, i ? 30 : 34, { et: 1 });
+      met(p, mx + Math.cos(a) * rx * 0.63, my + Math.sin(a) * ry * 0.5, 46, { et: 1 });
       const L = p.enf,
         pas = (large / Math.max(1, L.length)) * (L.length > 1 ? 0.92 : 1);
       L.forEach((q, j) => {
         const b = a + (j - (L.length - 1) / 2) * pas,
           r = L.length > 3 && j % 2 ? 1.12 : 0.93;
         met(q, mx + Math.cos(b) * rx * Math.min(1, r), my + Math.sin(b) * ry * 0.9 * r, 17);
+        // jamais collé à son chef : on doit voir le vaisseau
+        const ex = q.X - p.X,
+          ey = q.Y - p.Y,
+          l = Math.hypot(ex, ey) || 1;
+        if (l < 60 * ech) met(q, p.X + (ex / l) * 60 * ech, p.Y + (ey / l) * 60 * ech, 17);
         feuilles(q, Math.atan2(q.Y - p.Y, q.X - p.X), 21, 0.95, 5);
       });
     });
@@ -196,8 +201,8 @@ function ranger() {
     ARB.projets.filter(p => p !== C[0]).forEach((p, i) => {
       const c = i % 2 ? 1 : -1,
         r = i >> 1;
-      if (debout) met(p, mx + c * (w / 2 - 38), ARB.sy - 34 + r * 78, 19, { et: 1, voir1: 0.75 });
-      else met(p, ARB.sx + (r ? 52 : -52), c < 0 ? Z.y0 + 16 : Z.y1 - 38, 19, { et: 1, voir1: 0.75 });
+      if (debout) met(p, mx + c * (w / 2 - 38), ARB.sy - 34 + r * 82, 31, { et: 1, voir1: 0.75 });
+      else met(p, ARB.sx + (r ? 52 : -52), c < 0 ? Z.y0 + 18 : Z.y1 - 40, 31, { et: 1, voir1: 0.75 });
       cacher(p.enf, p);
     });
     const autour = (p, garde) => {
@@ -212,11 +217,11 @@ function ranger() {
         cacher(q.enf, q);
       });
     };
-    met(ici, bx, by, 37, { et: 1 });
+    met(ici, bx, by, ici.niv ? 37 : 54, { et: 1 });
     anc.forEach((p, i) => {
       const k = (i + 1) / (na + 1);
-      if (debout) met(p, bx, ARB.sy + (by - b * 0.62 - ARB.sy) * (0.12 + k * 0.86), 26, { et: 1 });
-      else met(p, ARB.sx + (bx - a * 0.72 - ARB.sx) * (0.12 + k * 0.86), by, 26, { et: 1 });
+      if (debout) met(p, bx, ARB.sy + (by - b * 0.62 - ARB.sy) * (0.12 + k * 0.86), p.niv ? 26 : 38, { et: 1 });
+      else met(p, ARB.sx + (bx - a * 0.72 - ARB.sx) * (0.12 + k * 0.86), by, p.niv ? 26 : 38, { et: 1 });
     });
     anc.forEach((p, i) => autour(p, C[i + 1]));
     const L = ici.enf,
@@ -239,7 +244,12 @@ function placerEtiquettes(Z) {
   const m = $('#dicmur'),
     pris = [[ARB.sx - 36, ARB.sy - 44, 72, 92]],
     V = ARB.N.filter(p => p.voir1 > 0.3);
-  for (const p of V) pris.push([p.X - p.d / 2, p.Y - p.d / 2, p.d, p.d, p]);
+  for (const p of V) {
+    // les bulles flottent : on leur garde une marge ; un chef est plus haut que large
+    const l = p.d * (p.niv ? 0.5 : 0.36) + (p.niv && p.voir1 > 0.9 ? 5 : 0),
+      h = p.d / 2 + (p.niv && p.voir1 > 0.9 ? 5 : 0);
+    pris.push([p.X - l, p.Y - h, l * 2, h * 2, p]);
+  }
   for (const p of ARB.N) {
     if (!p.et) continue;
     if (!p.el) {
@@ -258,11 +268,11 @@ function placerEtiquettes(Z) {
     if (!p.l) (p.l = p.el.offsetWidth), (p.h = p.el.offsetHeight);
     const { l, h } = p,
       r = p.d / 2 + 4,
-      choix = [[-l / 2, r], [-l / 2, -r - h], [r, -h / 2], [-r - l, -h / 2], [r * 0.6, r * 0.7], [-r * 0.6 - l, r * 0.7]].map(([x, y], i) => {
+      choix = [[-l / 2, r], [-l / 2, -r - h], [r, -h / 2], [-r - l, -h / 2], [r * 0.6, r * 0.7], [-r * 0.6 - l, r * 0.7], [r * 0.6, -r * 0.7 - h], [-r * 0.6 - l, -r * 0.7 - h], [-l * 0.25, r], [-l * 0.75, r]].map(([x, y], i) => {
         const X = nette(p.X + x, Z.x0 - 4, Z.x1 + 4 - l),
           Y = nette(p.Y + y, Z.y0 - 4, Z.y1 + 6 - h),
           // couvrir un nom est pire que couvrir une petite feuille
-          cout = pris.reduce((s, [a, b, c, d, q]) => s + Math.max(0, Math.min(X + l, a + c) - Math.max(X, a)) * Math.max(0, Math.min(Y + h, b + d) - Math.max(Y, b)) * (q ? (q.enf.length || q.et ? 4 : 1) : 6), 0) + (Math.abs(X - p.X - x) + Math.abs(Y - p.Y - y)) * 4 + i * 3;
+          cout = pris.reduce((s, [a, b, c, d, q]) => s + (q === p ? 0 : 1) * Math.max(0, Math.min(X + l, a + c) - Math.max(X, a)) * Math.max(0, Math.min(Y + h, b + d) - Math.max(Y, b)) * (q ? (q.enf.length || q.et ? 4 : 1) : 6), 0) + (Math.abs(X - p.X - x) + Math.abs(Y - p.Y - y)) * 4 + i * 3;
         return [cout, X, Y];
       }).sort((a, b) => a[0] - b[0])[0];
     p.ex = choix[1] - p.X;

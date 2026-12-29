@@ -343,6 +343,8 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 }
 @media (prefers-reduced-motion:reduce){#direct .dicentre .diccarte::before{animation:none!important}}
 @media (orientation:landscape) and (max-height:620px){#direct .dicentre .diccarte[data-n="3"][data-etat=enligne] .diccn b{-webkit-line-clamp:2}}
+/* un petit panneau debout, sans photo : le code ne monte pas sur le titre */
+@media (orientation:portrait){#direct .dicentre .diccarte.sans .dicck pre{max-height:54px}}
 @media (orientation:portrait){#direct .dicentre .diccarte[data-n="3"] .dicck b{display:none}#direct .dicentre .diccarte[data-n="3"] .dicck pre{max-height:36px}}
 /* couché, la place va au cerveau : les boutons disent déjà combien de chantiers */
 @media (orientation:landscape) and (max-height:620px){
@@ -3488,7 +3490,7 @@ function ranger() {
     my = (Z.y0 + Z.y1) / 2,
     // petite place, petites bulles
     ech = nette(Math.min(w / 374, h / 500), 0.6, 1),
-    met = (p, x, y, d, o) => Object.assign(p, { X: nette(x, Z.x0 + 9, Z.x1 - 9), Y: nette(y, Z.y0 + 9, Z.y1 - 9), d: d * ech, et: 0, voir1: 1, ...o }),
+    met = (p, x, y, d, o) => Object.assign(p, { X: nette(x, Z.x0 + 9, Z.x1 - 9), Y: nette(y, Z.y0 + 9, Z.y1 - 9), d: d * (p.niv ? ech : Math.max(0.85, ech)), et: 0, voir1: 1, ...o }),
     cacher = (L, a) => L.forEach(p => (met(p, a.X, a.Y, 6, { voir1: 0 }), cacher(p.enf, a))),
     // ses enfants en petites feuilles, tournées vers dehors
     feuilles = (p, an, r, ec, max = 6) => {
@@ -3521,13 +3523,18 @@ function ranger() {
       const [a, large] = A[i],
         rx = w / 2 - 30,
         ry = h / 2 - 30;
-      met(p, mx + Math.cos(a) * rx * 0.63, my + Math.sin(a) * ry * 0.5, i ? 30 : 34, { et: 1 });
+      met(p, mx + Math.cos(a) * rx * 0.63, my + Math.sin(a) * ry * 0.5, 46, { et: 1 });
       const L = p.enf,
         pas = (large / Math.max(1, L.length)) * (L.length > 1 ? 0.92 : 1);
       L.forEach((q, j) => {
         const b = a + (j - (L.length - 1) / 2) * pas,
           r = L.length > 3 && j % 2 ? 1.12 : 0.93;
         met(q, mx + Math.cos(b) * rx * Math.min(1, r), my + Math.sin(b) * ry * 0.9 * r, 17);
+        // jamais collé à son chef : on doit voir le vaisseau
+        const ex = q.X - p.X,
+          ey = q.Y - p.Y,
+          l = Math.hypot(ex, ey) || 1;
+        if (l < 60 * ech) met(q, p.X + (ex / l) * 60 * ech, p.Y + (ey / l) * 60 * ech, 17);
         feuilles(q, Math.atan2(q.Y - p.Y, q.X - p.X), 21, 0.95, 5);
       });
     });
@@ -3559,8 +3566,8 @@ function ranger() {
     ARB.projets.filter(p => p !== C[0]).forEach((p, i) => {
       const c = i % 2 ? 1 : -1,
         r = i >> 1;
-      if (debout) met(p, mx + c * (w / 2 - 38), ARB.sy - 34 + r * 78, 19, { et: 1, voir1: 0.75 });
-      else met(p, ARB.sx + (r ? 52 : -52), c < 0 ? Z.y0 + 16 : Z.y1 - 38, 19, { et: 1, voir1: 0.75 });
+      if (debout) met(p, mx + c * (w / 2 - 38), ARB.sy - 34 + r * 82, 31, { et: 1, voir1: 0.75 });
+      else met(p, ARB.sx + (r ? 52 : -52), c < 0 ? Z.y0 + 18 : Z.y1 - 40, 31, { et: 1, voir1: 0.75 });
       cacher(p.enf, p);
     });
     const autour = (p, garde) => {
@@ -3575,11 +3582,11 @@ function ranger() {
         cacher(q.enf, q);
       });
     };
-    met(ici, bx, by, 37, { et: 1 });
+    met(ici, bx, by, ici.niv ? 37 : 54, { et: 1 });
     anc.forEach((p, i) => {
       const k = (i + 1) / (na + 1);
-      if (debout) met(p, bx, ARB.sy + (by - b * 0.62 - ARB.sy) * (0.12 + k * 0.86), 26, { et: 1 });
-      else met(p, ARB.sx + (bx - a * 0.72 - ARB.sx) * (0.12 + k * 0.86), by, 26, { et: 1 });
+      if (debout) met(p, bx, ARB.sy + (by - b * 0.62 - ARB.sy) * (0.12 + k * 0.86), p.niv ? 26 : 38, { et: 1 });
+      else met(p, ARB.sx + (bx - a * 0.72 - ARB.sx) * (0.12 + k * 0.86), by, p.niv ? 26 : 38, { et: 1 });
     });
     anc.forEach((p, i) => autour(p, C[i + 1]));
     const L = ici.enf,
@@ -3602,7 +3609,12 @@ function placerEtiquettes(Z) {
   const m = $('#dicmur'),
     pris = [[ARB.sx - 36, ARB.sy - 44, 72, 92]],
     V = ARB.N.filter(p => p.voir1 > 0.3);
-  for (const p of V) pris.push([p.X - p.d / 2, p.Y - p.d / 2, p.d, p.d, p]);
+  for (const p of V) {
+    // les bulles flottent : on leur garde une marge ; un chef est plus haut que large
+    const l = p.d * (p.niv ? 0.5 : 0.36) + (p.niv && p.voir1 > 0.9 ? 5 : 0),
+      h = p.d / 2 + (p.niv && p.voir1 > 0.9 ? 5 : 0);
+    pris.push([p.X - l, p.Y - h, l * 2, h * 2, p]);
+  }
   for (const p of ARB.N) {
     if (!p.et) continue;
     if (!p.el) {
@@ -3621,11 +3633,11 @@ function placerEtiquettes(Z) {
     if (!p.l) (p.l = p.el.offsetWidth), (p.h = p.el.offsetHeight);
     const { l, h } = p,
       r = p.d / 2 + 4,
-      choix = [[-l / 2, r], [-l / 2, -r - h], [r, -h / 2], [-r - l, -h / 2], [r * 0.6, r * 0.7], [-r * 0.6 - l, r * 0.7]].map(([x, y], i) => {
+      choix = [[-l / 2, r], [-l / 2, -r - h], [r, -h / 2], [-r - l, -h / 2], [r * 0.6, r * 0.7], [-r * 0.6 - l, r * 0.7], [r * 0.6, -r * 0.7 - h], [-r * 0.6 - l, -r * 0.7 - h], [-l * 0.25, r], [-l * 0.75, r]].map(([x, y], i) => {
         const X = nette(p.X + x, Z.x0 - 4, Z.x1 + 4 - l),
           Y = nette(p.Y + y, Z.y0 - 4, Z.y1 + 6 - h),
           // couvrir un nom est pire que couvrir une petite feuille
-          cout = pris.reduce((s, [a, b, c, d, q]) => s + Math.max(0, Math.min(X + l, a + c) - Math.max(X, a)) * Math.max(0, Math.min(Y + h, b + d) - Math.max(Y, b)) * (q ? (q.enf.length || q.et ? 4 : 1) : 6), 0) + (Math.abs(X - p.X - x) + Math.abs(Y - p.Y - y)) * 4 + i * 3;
+          cout = pris.reduce((s, [a, b, c, d, q]) => s + (q === p ? 0 : 1) * Math.max(0, Math.min(X + l, a + c) - Math.max(X, a)) * Math.max(0, Math.min(Y + h, b + d) - Math.max(Y, b)) * (q ? (q.enf.length || q.et ? 4 : 1) : 6), 0) + (Math.abs(X - p.X - x) + Math.abs(Y - p.Y - y)) * 4 + i * 3;
         return [cout, X, Y];
       }).sort((a, b) => a[0] - b[0])[0];
     p.ex = choix[1] - p.X;
@@ -3719,7 +3731,7 @@ function toucherBulle(p) {
 // rien ne tourne. Tout le gaz est calculé par la carte graphique dans un seul petit carré, à sa taille : rien d'autre n'est redessiné.
 // Autour de lui, un vide (ecarter) : ni bulle, ni fil, ni nom ne le traverse, quel que soit l'angle ou le zoom.
 const BON = { etat: 'repos', H: 0, vide: 0, main: { px: 0, py: 0, f: 1, a: 1 }, v: null, geste: null, clin: 2, t: 0, traine: 0, points: [] };
-const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif;uniform vec4 te,ma,oe;uniform vec3 co;
+const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif,ty,ye;uniform vec4 te,ma,oe;uniform vec3 co;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float b(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
 float n(vec2 p){return b(p)*.6+b(p*2.1+7.)*.4;}
@@ -3735,20 +3747,29 @@ void main(){vec2 p=(gl_FragCoord.xy-cen)/H,m=vec2(n(p*2.3+vec2(t*.13,-t*.55)),n(
  float k=max(abs(x)-mix(.23,.015,pow(y,.8)),max(w.y-.1,-1.12-w.y));d=u(d,k,.16);
  d=u(d,min(s(w,vec2(.17,-.06),ma.xy,.085,.06),length(w-ma.xy)-.1),.09);
  d=u(d,min(s(w,vec2(-.17,-.06),ma.zw,.085,.06),length(w-ma.zw)-.1),.09);
+ // le signe d'un chef, en vapeur, sur sa tête (6-chefs.js) : des oreilles, une casquette, une pousse, un bonnet, deux antennes, une mèche
+ if(ty>.5){vec2 o=vec2(abs(g.x),g.y);float A;
+  if(ty<1.5)A=s(o,vec2(.27,.24),vec2(.45,.62),.14,.015);
+  else if(ty<2.5)A=min(s(g,vec2(-.24,.36),vec2(.22,.37),.13,.13),s(g,vec2(.2,.27),vec2(.76,.22),.075,.03));
+  else if(ty<3.5)A=min(s(g,vec2(0.,.38),vec2(.03,.66),.05,.035),s(vec2(abs(g.x-.03),g.y),vec2(.04,.66),vec2(.33,.84),.1,.01));
+  else if(ty<4.5)A=min(s(g,vec2(0.,.34),vec2(.1,.74),.25,.09),s(g,vec2(.1,.74),vec2(.34,.82),.09,.015));
+  else if(ty<5.5)A=min(s(o,vec2(.13,.36),vec2(.27,.7),.035,.03),length(o-vec2(.29,.76))-.09);
+  else A=s(g,vec2(0.,.4),vec2(.16,.66),.09,.015);
+  d=u(d,A,.05);}
  float q=n(p*4.2+m*2.+vec2(0.,-t*.8)),e=smoothstep(.07,-.13,d)*(1.-.75*bas*(1.-q)),r=exp(-pow((d+.035)*13.,2.)),a=exp(-max(d,0.)*6.5);
  vec3 z=co*e*(.26+.62*q)+mix(co,vec3(1.),.5)*r*(.34+.5*q)*(1.-.5*bas)+co*a*(.12+.12*vif)*(1.-e);
  // la lumière vient d'en haut à gauche, comme sur les bulles
  z+=vec3(.75,.85,1.)*e*.3*smoothstep(.75,0.,length(g-vec2(-.2,.2)));
  // deux yeux, une bouche ; fermés, ils font deux petits arcs
- vec2 E=vec2(abs(v.x-oe.x)-.18,v.y-oe.y);E.y+=(1.-oe.z)*(E.x*E.x*7.-.02);
+ vec2 E=vec2(abs(v.x-oe.x)-.18*mix(1.,ye,.35),v.y-oe.y)/ye;E.y+=(1.-oe.z)*(E.x*E.x*7.-.02);
  float o=el(E,vec2(.074,max(.026,.13*oe.z)),.2),f=v.x-oe.x*1.1,M=el(vec2(f,v.y-oe.y*.5+.2-f*f*4.),vec2(.07,.02),.3);
  z=mix(z,vec3(.02,.05,.13),.62*el(E,vec2(.13,.07+.13*oe.z),.45)*e);z+=vec3(1.)*(o+M*.75);
  // le code qu'il tape : une nappe de lumière sous ses mains
  z+=vec3(.35,.85,1.)*cl*exp(-abs(p.y+.37+m.y*.05)*34.)*smoothstep(.5,.1,abs(p.x))*(.55+.45*sin(p.x*46.+t*14.));
- float l=smoothstep(1.5,1.1,length(p));gl_FragColor=vec4(z*al*l,min(.9,e*.8+o)*al*l);}`;
+ float l=ty>.5?smoothstep(1.62,1.45,length(p)):smoothstep(1.5,1.1,length(p));gl_FragColor=vec4(z*al*l,min(.9,e*.8+o)*al*l);}`;
 function allumerBonhomme(gl, prog) {
   const p = prog(FOND_V, GAZ_F, ['q']);
-  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co'].map(n => [n, p.u(n)]));
+  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co', 'ty', 'ye'].map(n => [n, p.u(n)]));
   return p;
 }
 // ce que Claude fait vraiment, en ce moment
@@ -3854,6 +3875,8 @@ function dessinerBonhomme(gl, p, q, c, S) {
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.uniform2f(U.cen, B.cx, B.cy);
   gl.uniform1f(U.H, B.H);
+  gl.uniform1f(U.ty, 0);
+  gl.uniform1f(U.ye, 1);
   gl.uniform1f(U.t, B.t % 1000);
   gl.uniform1f(U.al, Math.min(1, S.vu * 1.2) * Math.min(1, S.t0));
   gl.uniform1f(U.cl, v.clavier);
@@ -3885,6 +3908,123 @@ function placeNom(p, l, H, dpr) {
     Y = haut ? y - p.ry - 23 : y + p.ry;
   if (Y > y0 + v || Y + 23 < y0 - v || x > x0 + v * 0.8 || x + l < x0 - v * 0.8) return [x, Y];
   return [x + l / 2 < x0 ? x0 - v * 0.8 - l : x0 + v * 0.8, Y];
+}
+
+// Les chefs de projet (29/12, « tous les gros chefs, ce soit aussi des petits synapses ») : la bulle d'un projet est un petit être de vapeur, de la famille de
+// Synapse, à la couleur de son onglet, avec son signe et son caractère. Le même calcul que lui (GAZ_F, 6-bonhomme.js), dans un carré à sa taille.
+// Son attitude dit la vérité : il travaille si un de ses chantiers tourne, fait signe en ambre s'il attend une réponse, sursaute quand un éclair passe,
+// dort si rien n'a bougé depuis un jour ; sinon, il flotte, chacun à sa façon.
+// signe : ce que la vapeur dessine sur sa tête (uniforme ty de GAZ_F) ; vit : sa vivacité ; saute, penche, danse : ses manies
+const CARACTERES = {
+  jeu: { signe: 1, vit: 1.5, saute: 1, penche: 0, danse: 0 },
+  livraison: { signe: 2, vit: 1.25, saute: 0, penche: 1, danse: 0 },
+  boutique: { signe: 3, vit: 0.7, saute: 0, penche: 0, danse: 1 },
+  atelier: { signe: 4, vit: 1, saute: 0, penche: 0, danse: 0 },
+  synapse: { signe: 5, vit: 0.85, saute: 0, penche: 0, danse: 0.4 },
+  autres: { signe: 6, vit: 0.8, saute: 0, penche: 0, danse: 0 }
+};
+function attitudeChef(p) {
+  if (performance.now() - (p.senti || -1e9) < 900) return 'sent';
+  const G = [];
+  const voir = q => (q.g.s && q.niv === 1 && G.push(q.g), q.enf.forEach(voir));
+  voir(p);
+  if (G.some(g => champChantier(g.s, 'fiche').etat === 'attend')) return 'attend';
+  if (G.some(g => g.actif)) return 'travaille';
+  const vu = Math.max(0, ...G.map(g => Date.parse(champChantier(g.s, 'fiche').heure) || 0));
+  return Date.now() - vu > 864e5 ? 'dort' : 'calme';
+}
+function poseChef(p, t, S) {
+  const C = p.car,
+    s = Math.sin,
+    q = t * C.vit + p.ph,
+    e = p.etat,
+    saut = C.saute * Math.pow(Math.max(0, s(q * 1.1)), 3),
+    r = s(S.ra) * 0.1,
+    // le bras vers ses sujets, quand l'éclair passe
+    vers = p.enf.length ? Math.sign(p.enf.reduce((a, b) => a + b.px, 0) / p.enf.length - p.px) || 1 : 1,
+    P = {
+      d: [0.4 + C.danse * s(q * 1.3) * 0.08, -0.34 + s(q * 1.1) * 0.05 + saut * 0.3],
+      g: [-0.4 + C.danse * s(q * 1.3) * 0.08, -0.34 + s(q * 1.1 + 1) * 0.05 + saut * 0.3],
+      tete: [r * 0.4 + C.penche * 0.07 + C.danse * s(q * 1.3) * 0.09, 0.42 + saut * 0.05, s(q * 0.55) * 0.07 - C.penche * 0.09 + C.danse * s(q * 1.3) * 0.12],
+      // il regarde autour de lui, de temps en temps
+      yeux: [r + Math.max(-1, Math.min(1, s(q * 0.41) * 2.5)) * 0.07, 0.02 + s(q * 0.23) * 0.03, 1],
+      clavier: 0,
+      y: s(q * 1.3) * 0.06 + saut * 0.26,
+      traine: -C.penche * 0.3 + s(q * 0.9) * 0.08
+    };
+  if (e === 'dort') {
+    P.d = [0.24, -0.34];
+    P.g = [-0.24, -0.34];
+    P.tete = [0.04, 0.36 + s(t * 0.8 + p.ph) * 0.025, 0.14 * (p.ph > 3 ? 1 : -1)];
+    P.yeux = [0.02, -0.06, 0];
+    P.y = s(t * 0.8 + p.ph) * 0.04;
+    P.traine = s(t * 0.5 + p.ph) * 0.06;
+  } else if (e === 'travaille') {
+    P.d = [0.24 + s(t * 7 + p.ph) * 0.05, -0.27 + Math.max(0, s(t * 18 + p.ph)) * 0.08];
+    P.g = [-0.24 + s(t * 6 + p.ph) * 0.05, -0.27 + Math.max(0, s(t * 16 + 2 + p.ph)) * 0.08];
+    P.yeux = [s(t * 0.9 + p.ph) * 0.05, -0.03, 0.9];
+    P.clavier = 0.8;
+  } else if (e === 'attend') {
+    P.d = [0.62 + s(t * 7) * 0.12, 0.5];
+    P.yeux = [0, 0.03, 1.15];
+  } else if (e === 'sent') {
+    P[vers > 0 ? 'd' : 'g'] = [vers * 0.74, 0.12];
+    P.yeux = [vers * 0.1, 0.05, 1.25];
+    P.tete[1] = 0.47;
+    P.y = 0.12;
+  }
+  return P;
+}
+function dessinerChefs(gl, p, q, c, S, dt) {
+  const L = ARB.projets.filter(x => x.a > 0.03);
+  if (!L.length) return;
+  const U = p.U;
+  gl.useProgram(p.p);
+  gl.enable(gl.SCISSOR_TEST);
+  gl.bindBuffer(gl.ARRAY_BUFFER, q);
+  gl.disableVertexAttribArray(1);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  // pour les tests : ce que fait chacun
+  const dit = L.map(x => x.nom + ':' + x.etat).join();
+  if (LUM.chefs !== dit) $('#sphere').dataset.chefs = LUM.chefs = dit;
+  for (const x of L) {
+    const t = S.t;
+    x.car = x.car || CARACTERES[(PACKS[x.rang] || { cle: 'autres' }).cle] || CARACTERES.autres;
+    // son attitude se relit quatre fois par seconde
+    if (!((x.tEtat = (x.tEtat || 0) - dt) > 0) || (x.etat === 'sent') !== performance.now() - (x.senti || -1e9) < 900) (x.etat = attitudeChef(x)), (x.tEtat = 0.25);
+    const P = poseChef(x, t, S),
+      k = 1 - Math.exp(-dt * (x.etat === 'calme' || x.etat === 'dort' ? 5 : 15));
+    if (!x.v) x.v = P;
+    for (const n in P) x.v[n] = Array.isArray(P[n]) ? P[n].map((y, i) => x.v[n][i] + (y - x.v[n][i]) * k) : x.v[n] + (P[n] - x.v[n]) * k;
+    if (!((x.clin = (x.clin === undefined ? 1 + x.ph / 2 : x.clin) - dt) > 0)) x.clin = 2 + Math.random() * 4;
+    const v = x.v,
+      // sa hauteur suit la taille de sa bulle ; le milieu du corps est à la place de la bulle
+      H = x.rr / 0.55 / 2.05,
+      X = x.px,
+      Y = x.py + (v.y + 0.1) * H,
+      r = Math.ceil(H * 1.65);
+    if (H < 2) continue;
+    // plus haut que large : un tiers de calcul en moins
+    const l = Math.ceil(H * 1.08);
+    gl.scissor(Math.floor(X - l), Math.floor(Y - r), 2 * l, 2 * r);
+    gl.uniform2f(U.cen, X, Y);
+    gl.uniform1f(U.H, H);
+    gl.uniform1f(U.t, (t + x.ph * 7) % 1000);
+    gl.uniform1f(U.al, Math.min(1, x.a * 1.25) * S.vu);
+    gl.uniform1f(U.cl, v.clavier);
+    gl.uniform1f(U.tr, v.traine + BON.traine * 0.6);
+    gl.uniform1f(U.vif, x.etat === 'dort' ? 0 : 0.5 + 0.5 * Math.sin(t * 2.4 + x.ph) + x.eclat);
+    gl.uniform1f(U.ty, x.car.signe);
+    gl.uniform1f(U.ye, 1.3);
+    gl.uniform4f(U.te, v.tete[0], v.tete[1], v.tete[2], 0);
+    gl.uniform4f(U.ma, v.d[0], v.d[1], v.g[0], v.g[1]);
+    gl.uniform4f(U.oe, v.yeux[0], v.yeux[1], v.yeux[2] * (x.clin < 0.13 && x.etat !== 'dort' ? 0.08 : 1), 0);
+    const but = x.etat === 'attend' ? [1, 0.72, 0.3] : x.c.map(y => (x.etat === 'dort' ? y * 0.62 : y * 0.95));
+    x.co = (x.co || but).map((y, i) => y + (but[i] - y) * 0.08);
+    gl.uniform3fv(U.co, x.co);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  gl.disable(gl.SCISSOR_TEST);
 }
 
 // Le cerveau (27/12, d'après son image ; en arbre depuis le 29/12) : Synapse au milieu, ses projets autour, leurs sujets, dossiers et fichiers au bout.
@@ -3991,24 +4131,26 @@ function voyager(g, dt) {
   g.pause = 0.55;
   const [p, ecrit] = g.file.shift();
   if (!g.P.includes(p) || !p.par) return;
-  // de Synapse à la bulle, étage par étage ; une branche fermée s'arrête à la dernière bulle visible, qui porte le nom
-  const route = [];
-  for (let q = p; q; q = q.par) route.unshift(q);
-  const n = route.findIndex(q => (q.voir1 || 0) < 0.3),
-    R = n < 0 ? route : route.slice(0, Math.max(1, n)),
+  const R = routeVers(p),
     bout = R[R.length - 1],
-    c = ecrit ? p.c : [1, 1, 1],
-    pas = (a, b, c, t) => setTimeout(() => {
-      const f = (b.fil && b.fil.a === (a === BON.main ? LUM.noyaux[0] : a) && b.fil) || (a.fil && a.fil.a === b && a.fil);
-      if (f) f.l = 1;
-      LUM.cometes.push({ a, b, k: 0, v: 1.5, c });
-    }, t);
-  // c'est le bonhomme qui l'envoie : le faisceau part de sa main
+    blanc = [1, 1, 1];
+  // c'est lui qui l'envoie : il tend la main vers le chef du projet
   montrer(R[0]);
-  R.forEach((q, i) => pas(i ? R[i - 1] : BON.main, q, c, i * 300));
-  const fin = R.length * 300 + 300;
-  setTimeout(() => ((bout.eclat = 1), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom)), fin);
-  if (!ecrit) for (let i = R.length - 1; i > 0; i--) pas(R[i], R[i - 1], p.c, fin + 300 * (R.length - i));
+  const fin = () => ((bout.eclat = 1), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom));
+  // il écrit : trois éclairs portent ce qu'il écrit ; il lit : un éclair va chercher, deux rapportent
+  if (ecrit) for (let i = 0; i < 3; i++) eclair(R, i ? p.c : blanc, { attente: i * 0.17, fin: i ? () => (bout.eclat = 1) : fin });
+  else {
+    eclair(R, blanc, { fin });
+    for (let i = 0; i < 2; i++) eclair(R, p.c, { retour: true, attente: R.length / 4.6 + 0.25 + i * 0.17 });
+  }
+}
+// pendant qu'un fichier s'écrit, lettre par lettre, les éclairs ne cessent de courir jusqu'à lui
+function courir(g, nom) {
+  const p = (nom && g.infos.get(nom)) || g.P[0];
+  if (!p.par) return;
+  const R = routeVers(p),
+    bout = R[R.length - 1];
+  eclair(R, p.c, { fin: () => (bout.eclat = Math.max(bout.eclat, 0.7)) });
 }
 // le nom du fichier s'affiche à côté de sa bulle, quelques secondes ; trois à la fois
 function nommer(p, texte) {
@@ -4089,6 +4231,8 @@ function majGrappes() {
 }
 // le code qui s'écrit part du panneau vers le cœur de sa grappe (dans un pack, vers la maquette)
 function envoyer(g, dpr, hauteur) {
+  // une branche ouverte cache les panneaux : rien n'en part
+  if ($('#dicmur').classList.contains('ouvre')) return;
   const el = g.el,
     c = el.dataset.cote === 'g';
   LUM.cometes.push({ a: { px: (el.offsetLeft + (c ? el.offsetWidth - 3 : 3)) * dpr, py: hauteur - (el.offsetTop + el.offsetHeight * (0.3 + Math.random() * 0.4)) * dpr, f: 1, a: 1 }, b: CC.pack ? LUM.centre : g.P[0], k: 0, v: 0.8, c: g.P[0].c });
@@ -4110,7 +4254,10 @@ void main(){vec2 p=gl_FragCoord.xy,d=(p-cen)/R;float r=length(d);
  gl_FragColor=vec4(c+(h(p+fract(t))-.5)*.014,1.);}`;
 // un sommet : x, y (points de l'écran), u (en travers du fil, ou la taille du point), genre, puis sa couleur et ce qu'on en voit
 const TRAIT_V = 'attribute vec4 p;attribute vec4 c;uniform vec2 res;varying vec4 k;varying vec2 u;void main(){gl_Position=vec4(p.xy/res*2.-1.,0.,1.);gl_PointSize=p.z;k=c;u=p.zw;}';
-const FIL_F = 'precision mediump float;varying vec4 k;varying vec2 u;void main(){float a=k.a*smoothstep(1.,.35,abs(u.x));gl_FragColor=vec4(k.rgb*a,a*.25);}';
+// un vaisseau : une paroi claire, un dedans plus sombre, et les globules qui y passent (u.y : où l'on est dans le flux)
+const FIL_F = `precision mediump float;varying vec4 k;varying vec2 u;void main(){float x=abs(u.x),t=smoothstep(1.,.72,x),b=smoothstep(.3,.82,x)*t,w=fract(u.y)-.5,
+ g=exp(-w*w*42.)*exp(-x*x*3.4),s=exp(-pow(fract(u.y*2.+.3)-.5,2.)*90.)*exp(-pow(u.x-.25,2.)*14.)*.4;
+ float l=t*.17+b*.42+(g+s)*.95;gl_FragColor=vec4((k.rgb*l+vec3(1.)*g*.22)*k.a,t*k.a*.4);}`;
 // 0 : un halo ; 1 : une bulle, petite bille de verre pleine de lumière ; 2 : une perle (mémoires, noyaux), pleine et claire ; 3 : une lueur
 const POINT_F = `precision highp float;varying vec4 k;varying vec2 u;void main(){vec2 q=(gl_PointCoord-.5)*2.;float d=length(q),px=2.6/u.x;
  if(u.y<.5){float g=max(0.,1.-d);gl_FragColor=vec4(k.rgb*g*g*g*k.a,0.);return;}
@@ -4238,62 +4385,20 @@ function dessinerLumiere(c, S, dt) {
     if (n > 23990) return;
     d.set([x, y, u, w, c[0], c[1], c[2], a], n++ * 8);
   };
-  for (const f of LUM.fils) {
-    const { a: A, b: B } = f,
-      v = Math.min(A.a, B.a);
-    f.l *= Math.exp(-dt * 0.9);
-    if (v < 0.02) continue;
-    const vif = Math.min(1, f.l * 1.3),
-      al = Math.min(1, f.base * (1 + S.en * 0.7) + vif * 0.85) * v * v,
-      L = (0.95 + vif * 0.75) * S.dp * (f.gros || 1),
-      cA = A.blanc ? [0.78, 0.85, 1] : A.c,
-      cB = B.c.map(x => x * 0.75 + 0.22),
-      cc = vif > 0.1 ? cB : cA;
-    // il contourne Synapse ; s'il en part, il sort doucement de son gaz
-    const sx = B.qx - A.qx,
-      sy = B.qy - A.qy,
-      k0 = Math.max(0, Math.min(1, ((cx - A.qx) * sx + (cy - A.qy) * sy) / (sx * sx + sy * sy || 1))),
-      N = A.centre || B.centre || Math.hypot(A.qx + sx * k0 - cx, A.qy + sy * k0 - cy) < BON.vide * 2.6 ? 20 : 1;
-    if (A.centre && B.centre) continue;
-    let x = 0,
-      y = 0,
-      a0 = 0,
-      kP = 0;
-    for (let i = 0; i <= N; i++) {
-      // plus de points là où il tourne, tout près de lui
-      const w = (2 * i) / N - 1,
-        k = N === 1 ? i : w < 0 ? k0 * (1 - Math.pow(-w, 2.4)) : k0 + (1 - k0) * Math.pow(w, 2.4),
-        [X, Y] = i === 0 && !A.centre ? [A.px, A.py] : i === N && !B.centre ? [B.px, B.py] : ecarter(A.qx + sx * k, A.qy + sy * k, A.rr + (B.rr - A.rr) * k),
-        a = al * (A.centre ? Math.min(1, k * 3) : 1) * (B.centre ? Math.min(1, (1 - k) * 3) : 1);
-      if (i) {
-        const l = Math.hypot(X - x, Y - y) || 1,
-          nx = (-(Y - y) / l) * L,
-          ny = ((X - x) / l) * L,
-          c0 = cc.map((v, j) => v + (cB[j] - v) * kP),
-          c1 = cc.map((v, j) => v + (cB[j] - v) * k);
-        som(x + nx, y + ny, 1, 0, c0, a0);
-        som(x - nx, y - ny, -1, 0, c0, a0);
-        som(X + nx, Y + ny, 1, 0, c1, a);
-        som(X + nx, Y + ny, 1, 0, c1, a);
-        som(x - nx, y - ny, -1, 0, c0, a0);
-        som(X - nx, Y - ny, -1, 0, c1, a);
-      }
-      x = X;
-      y = Y;
-      a0 = a;
-      kP = k;
-    }
-  }
+  avancerEclairs(dt);
+  n = dessinerVaisseaux(S, dt, d, n);
   const nFils = n;
   for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.en)), 0, [0.55, 0.7, 1], p.a * (0.3 + S.en * 0.2));
   for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * (5.2 + p.eclat * 2.5)), 0, p.c, p.a * p.a * (0.42 + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
   // les plus loin d'abord
-  for (const p of [...P, ...LUM.noyaux].sort((x, y) => x.pz - y.pz)) {
-    if (p.centre) continue;
+  for (const p of [...P].sort((x, y) => x.pz - y.pz)) {
+    // un projet est un petit être de vapeur (6-chefs.js)
+    if (p.niv === 0) continue;
     // chacune respire à son rythme
     som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.25 + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.55 + 0.42) : p.c, Math.min(1, p.a * 1.15));
   }
   if (la) for (const [x, y, t, a] of BON.points) som(x, y, t * 2, 3, [0.6, 0.8, 1], a * S.vu);
+  dessinerEclairs(S, som);
   LUM.cometes = LUM.cometes.filter(o => (o.k += dt * o.v) < 1.25);
   for (const o of LUM.cometes)
     for (let i = 0; i < 7; i++) {
@@ -4340,7 +4445,10 @@ function dessinerLumiere(c, S, dt) {
   gl.useProgram(point.p);
   gl.uniform2f(point.res, c.width, c.height);
   gl.drawArrays(gl.POINTS, nFils, n - nFils);
-  if (la) dessinerBonhomme(gl, bon, q, c, S);
+  if (la) {
+    dessinerChefs(gl, bon, q, c, S, dt);
+    dessinerBonhomme(gl, bon, q, c, S);
+  }
 }
 
 // Les maquettes de points des packs, dans une boule de rayon 1 (27/12) : une liste de points [x, y, z, rouge, vert, bleu]. Elles sont
@@ -4703,6 +4811,7 @@ function boucleSphere(now) {
     if ((g.tEnvoi = (g.tEnvoi || 0) - dt) < 0) {
       g.tEnvoi = 0.35;
       envoyer(g, dpr, h);
+      courir(g, e.plume.g.s);
     }
   }
   // le cerveau s'éteint et la maquette du pack se forme, ou l'inverse
@@ -4839,6 +4948,192 @@ function suivreSynapse(c, dpr) {
     h = (BON.vide * 2) / dpr;
   if (b.getAttribute('aria-label') !== t) b.setAttribute('aria-label', t);
   b.style.cssText = `width:${l.toFixed(0)}px;height:${h.toFixed(0)}px;transform:translate(${(BON.x0 / dpr - l / 2).toFixed(1)}px,${((c.height - BON.y0) / dpr - h / 2).toFixed(1)}px)`;
+}
+
+// Les vaisseaux (29/12, « comme des vaisseaux sanguins », « fiou, fiou, fiou ») : chaque branche de l'arbre est un vaisseau souple. Au repos, un flux doux part de
+// Synapse au rythme d'un cœur : il dit seulement que les bulles se tiennent. Les éclairs, blancs et rapides, ne partent que quand Claude lit ou écrit
+// vraiment un fichier (6-lumiere.js) ; ils suivent tout le chemin, et le vaisseau s'ouvre sur leur passage.
+// toum-toum, puis un silence ; de 0 à 1, la phase va de 0 à 1
+const battement = q => ((q -= Math.floor(q)), Math.exp(-Math.pow((q - 0.12) * 13, 2)) + 0.6 * Math.exp(-Math.pow((q - 0.34) * 13, 2)));
+// le chemin d'un vaisseau, à cet instant : des points de l'écran, de l'étage du dessus vers la bulle
+function tracer(f, S) {
+  const { a: A, b: B } = f,
+    [cx, cy] = S.cen,
+    // de Synapse, il part tout droit vers le chef, de l'intérieur de son gaz : il ne le traverse jamais
+    r0 = A.centre ? (BON.vide * 0.6) / (Math.hypot(B.px - cx, B.py - cy) || 1) : 0,
+    ax = A.centre ? cx + (B.px - cx) * r0 : A.px,
+    ay = A.centre ? cy + (B.py - cy) * r0 : A.py,
+    sx = B.px - ax,
+    sy = B.py - ay,
+    droit = Math.hypot(sx, sy) || 1,
+    k0 = Math.max(0, Math.min(1, ((cx - ax) * sx + (cy - ay) * sy) / (droit * droit))),
+    pres = !A.centre && Math.hypot(ax + sx * k0 - cx, ay + sy * k0 - cy) < BON.vide * 2.6,
+    N = pres ? 24 : Math.max(6, Math.min(18, Math.round(droit / S.dp / 8))),
+    // il ondule un peu, sans jamais quitter ses deux bulles
+    amp = Math.min(droit * 0.08, 11 * S.dp),
+    o = (B.ph % 2 > 1 ? 1 : -1) * 0.75,
+    P = f.pts && f.pts.length === (N + 1) * 3 ? f.pts : (f.pts = new Float64Array((N + 1) * 3));
+  for (let i = 0; i <= N; i++) {
+    const k = i / N,
+      e = (Math.sin(Math.PI * k) * amp * (o + Math.sin(S.t * 0.9 * B.r + B.ph + k * 3) * 0.5)) / droit;
+    let x = ax + sx * k - sy * e,
+      y = ay + sy * k + sx * e;
+    if (pres && i && i < N) [x, y] = ecarter(x, y, 4 * S.dp);
+    P[i * 3] = x;
+    P[i * 3 + 1] = y;
+  }
+  // ce que le détour a plié redevient souple
+  if (pres)
+    for (let q = 0; q < 4; q++)
+      for (let i = 1; i < N; i++) for (const j of [i * 3, i * 3 + 1]) P[j] = P[j] * 0.5 + (P[j - 3] + P[j + 3]) * 0.25;
+  let l = 0;
+  P[2] = 0;
+  for (let i = 1; i <= N; i++) P[i * 3 + 2] = l += Math.hypot(P[i * 3] - P[i * 3 - 3], P[i * 3 + 1] - P[i * 3 - 2]);
+  f.long = l;
+  // la distance depuis Synapse, pour que le battement s'éloigne de lui
+  B.loin = (A.centre ? 0 : A.loin || 0) + l;
+}
+// un point du vaisseau, k de 0 à 1 sur sa longueur
+function surVaisseau(f, k) {
+  const P = f.pts,
+    N = P.length / 3 - 1,
+    l = Math.max(0, Math.min(1, k)) * f.long;
+  let i = 1;
+  while (i < N && P[i * 3 + 2] < l) i++;
+  const a = P[i * 3 - 1],
+    q = (l - a) / (P[i * 3 + 2] - a || 1);
+  return [P[i * 3 - 3] + (P[i * 3] - P[i * 3 - 3]) * q, P[i * 3 - 2] + (P[i * 3 + 1] - P[i * 3 - 2]) * q];
+}
+// ses deux bords, en triangles ; d : la mémoire des sommets, n : le premier libre
+function dessinerVaisseaux(S, dt, d, n) {
+  const ajoute = (x, y, u, w, c, a) => {
+    if (n >= 23990) return;
+    const i = n++ * 8;
+    d[i] = x;
+    d[i + 1] = y;
+    d[i + 2] = u;
+    d[i + 3] = w;
+    d[i + 4] = c[0];
+    d[i + 5] = c[1];
+    d[i + 6] = c[2];
+    d[i + 7] = a;
+  };
+  for (const f of LUM.fils) {
+    const { a: A, b: B } = f,
+      v = Math.min(A.a, B.a);
+    f.l *= Math.exp(-dt * 1.6);
+    f.vu = v >= 0.02;
+    if (!f.vu) {
+      f.imps = null;
+      continue;
+    }
+    tracer(f, S);
+    const P = f.pts,
+      N = P.length / 3 - 1,
+      vif = Math.min(1, f.l),
+      al = Math.min(1, f.base * (1 + S.en * 0.4) + vif * 0.5) * Math.min(1, v * 1.5) * v,
+      large = [3.7, 2.8, 2.1, 1.7][B.niv] * S.dp * Math.min(1.5, Math.sqrt(B.f * Math.max(1, VUE.z * 0.8))),
+      cA = A.centre ? [0.62, 0.78, 1] : A.c,
+      cB = B.c,
+      loin = B.loin - f.long,
+      // les globules : un tous les 34 points ; le compte repart de zéro à chaque vaisseau, pour rester précis sur tous les téléphones
+      pas = 34 * S.dp,
+      flux0 = loin / pas - S.t * 0.85 + B.ph,
+      base = Math.floor(flux0) - flux0,
+      // il sort du gaz de Synapse, et de celui d'un chef, sans bord net
+      brume = A.centre ? f.long * 0.3 : A.niv === 0 ? A.rr * 1.5 : 0,
+      arrive = B.niv === 0 ? B.rr * 1.4 : 0;
+    let o = null;
+    for (let i = 0; i <= N; i++) {
+      const x = P[i * 3],
+        y = P[i * 3 + 1],
+        l = P[i * 3 + 2],
+        k = l / (f.long || 1),
+        j = i < N ? i : N - 1,
+        tx = P[j * 3 + 3] - P[j * 3],
+        ty = P[j * 3 + 4] - P[j * 3 + 1],
+        tl = Math.hypot(tx, ty) || 1,
+        coup = battement(S.t * 0.62 - (loin + l) / (520 * S.dp));
+      let eclair = 0;
+      if (f.imps) for (const q of f.imps) eclair = Math.max(eclair, 1 - Math.abs(k - q) / 0.3);
+      const L = large * (1.12 - 0.3 * k) * (0.88 + coup * 0.3 + eclair * 1.1),
+        a = al * (0.8 + coup * 0.35 + eclair * 1.6) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + 0.05) : 1),
+        c = [0, 1, 2].map(j => (cA[j] + (cB[j] - cA[j]) * Math.min(1, k * 1.4)) * (1 - eclair * 0.6) + eclair * 0.6),
+        // le sens du flux est dans le signe et la valeur de w ; les bords dans u
+        m = { x1: x - (ty / tl) * L, y1: y + (tx / tl) * L, x2: x + (ty / tl) * L, y2: y - (tx / tl) * L, w: l / pas - base, c, a };
+      if (o) {
+        ajoute(o.x1, o.y1, 1, o.w, o.c, o.a);
+        ajoute(o.x2, o.y2, -1, o.w, o.c, o.a);
+        ajoute(m.x1, m.y1, 1, m.w, c, a);
+        ajoute(m.x1, m.y1, 1, m.w, c, a);
+        ajoute(o.x2, o.y2, -1, o.w, o.c, o.a);
+        ajoute(m.x2, m.y2, -1, m.w, c, a);
+      }
+      o = m;
+    }
+    f.imps = null;
+  }
+  return n;
+}
+// ---------------------------------------------------------------- les éclairs : une vraie lecture, une vraie écriture
+// route : les bulles, du projet au fichier ; retour : il revient vers Synapse ; attente : secondes avant le départ ; fin : à l'arrivée
+LUM.eclairs = [];
+function eclair(route, c, o) {
+  // un téléphone réglé sur « moins d'animations » : pas d'éclair, seulement la bulle qui s'allume et le nom
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return o.fin && o.fin();
+  if (LUM.eclairs.length > 24) return;
+  // pour les tests : combien sont partis
+  $('#sphere').dataset.eclairs = LUM.partis = (LUM.partis || 0) + 1;
+  LUM.eclairs.push({ route, c, s: 0, attente: 0, ...o });
+}
+// de Synapse à la bulle, étage par étage ; une branche fermée s'arrête à la dernière bulle visible
+function routeVers(p) {
+  const R = [];
+  for (let q = p; q; q = q.par) R.unshift(q);
+  const n = R.findIndex(q => (q.voir1 || 0) < 0.3);
+  return n < 0 ? R : R.slice(0, Math.max(1, n));
+}
+function avancerEclairs(dt) {
+  LUM.eclairs = LUM.eclairs.filter(e => {
+    if ((e.attente -= dt) > 0) return true;
+    const n = e.route.length;
+    // un étage en un cinquième de seconde ; un étage retiré entre-temps l'éteint
+    if (e.route.some(p => !ARB.N.includes(p))) return false;
+    const avant = e.s;
+    e.s += dt * 4.6;
+    if (avant < n && e.s >= n && e.fin) e.fin();
+    if (e.s > n + 0.6) return false;
+    const i = Math.floor(e.s);
+    if (i < n) {
+      const p = e.route[e.retour ? n - 1 - i : i],
+        k = e.s - i;
+      if (p.fil) {
+        (p.fil.imps = p.fil.imps || []).push(e.retour ? 1 - k : k);
+        p.fil.l = 1;
+      }
+      // il passe par un chef : le chef le sent (6-chefs.js)
+      if (p.niv === 0) p.senti = performance.now();
+    }
+    return true;
+  });
+}
+// la tête blanche, et sa traînée le long du vaisseau
+function dessinerEclairs(S, som) {
+  for (const e of LUM.eclairs) {
+    if (e.attente > 0) continue;
+    const n = e.route.length;
+    for (let j = 13; j >= 0; j--) {
+      const s = e.s - j * 0.042;
+      if (s < 0 || s >= n) continue;
+      const i = Math.floor(s),
+        p = e.route[e.retour ? n - 1 - i : i],
+        f = p.fil;
+      if (!f || !f.vu || !f.pts) continue;
+      const [x, y] = surVaisseau(f, e.retour ? 1 - (s - i) : s - i),
+        q = 1 - j / 14;
+      som(x, y, Math.max(3, (3 + 13 * q * q) * S.dp), 3, e.c.map(v => v * (0.75 - q * 0.45) + 0.25 + q * 0.45), q * q * Math.min(1, p.a + 0.3));
+    }
+  }
 }
 
 // Se promener dans le cerveau (28/12, « zoomer, dézoomer librement… voir les dossiers ») : un doigt le fait tourner, comme les
@@ -5032,7 +5327,7 @@ try {
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version
-const VERSION = '89e6c1fa8815';
+const VERSION = '56caa7b176a2';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || DEM.s || MEM.el) return;
   try {

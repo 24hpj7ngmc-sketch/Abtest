@@ -327,6 +327,8 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 }
 @media (prefers-reduced-motion:reduce){#direct .dicentre .diccarte::before{animation:none!important}}
 @media (orientation:landscape) and (max-height:620px){#direct .dicentre .diccarte[data-n="3"][data-etat=enligne] .diccn b{-webkit-line-clamp:2}}
+/* un petit panneau debout, sans photo : le code ne monte pas sur le titre */
+@media (orientation:portrait){#direct .dicentre .diccarte.sans .dicck pre{max-height:54px}}
 @media (orientation:portrait){#direct .dicentre .diccarte[data-n="3"] .dicck b{display:none}#direct .dicentre .diccarte[data-n="3"] .dicck pre{max-height:36px}}
 /* couché, la place va au cerveau : les boutons disent déjà combien de chantiers */
 @media (orientation:landscape) and (max-height:620px){

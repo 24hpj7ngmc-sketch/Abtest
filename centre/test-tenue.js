@@ -32,7 +32,26 @@ async function page(nav, url, avant) {
   E.noms = () => p.evaluate(() => [...document.querySelectorAll('.bulnom.arb.vu')].map(e => e.textContent).sort().join());
   E.attend = async (n, t, ms = 15000) => dit(n, await p.waitForFunction(t => [...document.querySelectorAll('.bulnom.arb.vu')].map(e => e.textContent).sort().join() === t, t, { timeout: ms, polling: 100 }).then(() => true, () => false), await E.noms());
   // il y a vraiment des bulles à l'écran, pas seulement des noms
-  E.image = async n => dit(n, (await p.evaluate(() => new Promise(f => requestAnimationFrame(() => { const c = document.querySelector('#sphere canvas'), g = document.createElement('canvas'); g.width = 98; g.height = 211; const x = g.getContext('2d'); x.drawImage(c, 0, 0, 98, 211); const d = x.getImageData(0, 0, 98, 211).data; let k = 0; for (let i = 0; i < d.length; i += 4) k += d[i] + d[i + 1] + d[i + 2] > 240; f(k); })))) > 25);
+  // (lu sur une vraie photo de l'écran : la toile elle-même se vide entre deux images, et sa lecture directe donnait parfois zéro)
+  E.image = async n => {
+    const c = await p.locator('#sphere canvas').first().boundingBox(),
+      u = (await p.screenshot({ clip: c })).toString('base64'),
+      k = await p.evaluate(async u => {
+        const i = new Image(), g = document.createElement('canvas'), x = ((g.width = 98), (g.height = 211), g.getContext('2d'));
+        i.src = 'data:image/png;base64,' + u;
+        await i.decode();
+        // sous l'historique, sans compter les noms écrits
+        x.drawImage(i, 0, 0, 98, 211);
+        const d = x.getImageData(0, 0, 98, 211).data, R = [...document.querySelectorAll('.bulnom,.diccarte,.diccht,#packs')].map(e => e.getBoundingClientRect()), z = innerWidth / 98;
+        let k = 0;
+        for (let q = 0; q < d.length; q += 4) {
+          const X = ((q / 4) % 98) * z, Y = Math.floor(q / 392) * z;
+          k += d[q] + d[q + 1] + d[q + 2] > 240 && !R.some(r => X > r.left - 6 && X < r.right + 6 && Y > r.top - 6 && Y < r.bottom + 6);
+        }
+        return k;
+      }, u);
+    dit(n, k > 200, k);
+  };
   return { p, c, E };
 }
 (async () => {

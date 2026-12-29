@@ -349,8 +349,16 @@ async function essai(nav, url, appareil, onglets) {
   await c.close();
 }
 async function lArbre(p, { dit, attend, F, l, vw }) {
+  // les éclairs (29/12) : rien ne court tant que rien ne travaille ; une lecture en fait partir, qui s'arrêtent ensuite
+  const partis = () => p.evaluate(() => +document.querySelector('#sphere').dataset.eclairs || 0);
+  await attend('un petit être par projet, à son humeur', () => /Synapse:\w+/.test(document.querySelector('#sphere').dataset.chefs) && /Autres:attend/.test(document.querySelector('#sphere').dataset.chefs));
+  await p.waitForTimeout(1500);
+  const e0 = await partis();
+  await p.waitForTimeout(1200);
+  dit('au repos, aucun éclair', (await partis()) === e0, [e0, await partis()]);
   F[0].lus = JSON.stringify([[ici(), 'carte.js']]);
   F[0].heure = ici();
+  await attend('un fichier lu : trois éclairs, et le chef le sent', n => +document.querySelector('#sphere').dataset.eclairs === n + 3, e0, 9000);
   // l'arbre (29/12) : Synapse, les projets, leurs sujets, leurs fichiers ; toucher un étage l'ouvre, toucher un fichier ouvre son direct là où il a été écrit
   const noms = () => p.evaluate(() => [...document.querySelectorAll('.bulnom.arb.vu')].map(e => e.textContent)),
     nomVu = t => attend('dans l’arbre : ' + t, t => [...document.querySelectorAll('.bulnom.arb.vu')].some(e => e.textContent === t), t),

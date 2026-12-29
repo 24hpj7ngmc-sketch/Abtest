@@ -1,0 +1,185 @@
+// Les vaisseaux (29/12, « comme des vaisseaux sanguins », « fiou, fiou, fiou ») : chaque branche de l'arbre est un vaisseau souple. Au repos, un flux doux part de
+// Synapse au rythme d'un cœur : il dit seulement que les bulles se tiennent. Les éclairs, blancs et rapides, ne partent que quand Claude lit ou écrit
+// vraiment un fichier (6-lumiere.js) ; ils suivent tout le chemin, et le vaisseau s'ouvre sur leur passage.
+// toum-toum, puis un silence ; de 0 à 1, la phase va de 0 à 1
+const battement = q => ((q -= Math.floor(q)), Math.exp(-Math.pow((q - 0.12) * 13, 2)) + 0.6 * Math.exp(-Math.pow((q - 0.34) * 13, 2)));
+// le chemin d'un vaisseau, à cet instant : des points de l'écran, de l'étage du dessus vers la bulle
+function tracer(f, S) {
+  const { a: A, b: B } = f,
+    [cx, cy] = S.cen,
+    // de Synapse, il part tout droit vers le chef, de l'intérieur de son gaz : il ne le traverse jamais
+    r0 = A.centre ? (BON.vide * 0.6) / (Math.hypot(B.px - cx, B.py - cy) || 1) : 0,
+    ax = A.centre ? cx + (B.px - cx) * r0 : A.px,
+    ay = A.centre ? cy + (B.py - cy) * r0 : A.py,
+    sx = B.px - ax,
+    sy = B.py - ay,
+    droit = Math.hypot(sx, sy) || 1,
+    k0 = Math.max(0, Math.min(1, ((cx - ax) * sx + (cy - ay) * sy) / (droit * droit))),
+    pres = !A.centre && Math.hypot(ax + sx * k0 - cx, ay + sy * k0 - cy) < BON.vide * 2.6,
+    N = pres ? 24 : Math.max(6, Math.min(18, Math.round(droit / S.dp / 8))),
+    // il ondule un peu, sans jamais quitter ses deux bulles
+    amp = Math.min(droit * 0.08, 11 * S.dp),
+    o = (B.ph % 2 > 1 ? 1 : -1) * 0.75,
+    P = f.pts && f.pts.length === (N + 1) * 3 ? f.pts : (f.pts = new Float64Array((N + 1) * 3));
+  for (let i = 0; i <= N; i++) {
+    const k = i / N,
+      e = (Math.sin(Math.PI * k) * amp * (o + Math.sin(S.t * 0.9 * B.r + B.ph + k * 3) * 0.5)) / droit;
+    let x = ax + sx * k - sy * e,
+      y = ay + sy * k + sx * e;
+    if (pres && i && i < N) [x, y] = ecarter(x, y, 4 * S.dp);
+    P[i * 3] = x;
+    P[i * 3 + 1] = y;
+  }
+  // ce que le détour a plié redevient souple
+  if (pres)
+    for (let q = 0; q < 4; q++)
+      for (let i = 1; i < N; i++) for (const j of [i * 3, i * 3 + 1]) P[j] = P[j] * 0.5 + (P[j - 3] + P[j + 3]) * 0.25;
+  let l = 0;
+  P[2] = 0;
+  for (let i = 1; i <= N; i++) P[i * 3 + 2] = l += Math.hypot(P[i * 3] - P[i * 3 - 3], P[i * 3 + 1] - P[i * 3 - 2]);
+  f.long = l;
+  // la distance depuis Synapse, pour que le battement s'éloigne de lui
+  B.loin = (A.centre ? 0 : A.loin || 0) + l;
+}
+// un point du vaisseau, k de 0 à 1 sur sa longueur
+function surVaisseau(f, k) {
+  const P = f.pts,
+    N = P.length / 3 - 1,
+    l = Math.max(0, Math.min(1, k)) * f.long;
+  let i = 1;
+  while (i < N && P[i * 3 + 2] < l) i++;
+  const a = P[i * 3 - 1],
+    q = (l - a) / (P[i * 3 + 2] - a || 1);
+  return [P[i * 3 - 3] + (P[i * 3] - P[i * 3 - 3]) * q, P[i * 3 - 2] + (P[i * 3 + 1] - P[i * 3 - 2]) * q];
+}
+// ses deux bords, en triangles ; d : la mémoire des sommets, n : le premier libre
+function dessinerVaisseaux(S, dt, d, n) {
+  const ajoute = (x, y, u, w, c, a) => {
+    if (n >= 23990) return;
+    const i = n++ * 8;
+    d[i] = x;
+    d[i + 1] = y;
+    d[i + 2] = u;
+    d[i + 3] = w;
+    d[i + 4] = c[0];
+    d[i + 5] = c[1];
+    d[i + 6] = c[2];
+    d[i + 7] = a;
+  };
+  for (const f of LUM.fils) {
+    const { a: A, b: B } = f,
+      v = Math.min(A.a, B.a);
+    f.l *= Math.exp(-dt * 1.6);
+    f.vu = v >= 0.02;
+    if (!f.vu) {
+      f.imps = null;
+      continue;
+    }
+    tracer(f, S);
+    const P = f.pts,
+      N = P.length / 3 - 1,
+      vif = Math.min(1, f.l),
+      al = Math.min(1, f.base * (1 + S.en * 0.4) + vif * 0.5) * Math.min(1, v * 1.5) * v,
+      large = [3.7, 2.8, 2.1, 1.7][B.niv] * S.dp * Math.min(1.5, Math.sqrt(B.f * Math.max(1, VUE.z * 0.8))),
+      cA = A.centre ? [0.62, 0.78, 1] : A.c,
+      cB = B.c,
+      loin = B.loin - f.long,
+      // les globules : un tous les 34 points ; le compte repart de zéro à chaque vaisseau, pour rester précis sur tous les téléphones
+      pas = 34 * S.dp,
+      flux0 = loin / pas - S.t * 0.85 + B.ph,
+      base = Math.floor(flux0) - flux0,
+      // il sort du gaz de Synapse, et de celui d'un chef, sans bord net
+      brume = A.centre ? f.long * 0.3 : A.niv === 0 ? A.rr * 1.5 : 0,
+      arrive = B.niv === 0 ? B.rr * 1.4 : 0;
+    let o = null;
+    for (let i = 0; i <= N; i++) {
+      const x = P[i * 3],
+        y = P[i * 3 + 1],
+        l = P[i * 3 + 2],
+        k = l / (f.long || 1),
+        j = i < N ? i : N - 1,
+        tx = P[j * 3 + 3] - P[j * 3],
+        ty = P[j * 3 + 4] - P[j * 3 + 1],
+        tl = Math.hypot(tx, ty) || 1,
+        coup = battement(S.t * 0.62 - (loin + l) / (520 * S.dp));
+      let eclair = 0;
+      if (f.imps) for (const q of f.imps) eclair = Math.max(eclair, 1 - Math.abs(k - q) / 0.3);
+      const L = large * (1.12 - 0.3 * k) * (0.88 + coup * 0.3 + eclair * 1.1),
+        a = al * (0.8 + coup * 0.35 + eclair * 1.6) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + 0.05) : 1),
+        c = [0, 1, 2].map(j => (cA[j] + (cB[j] - cA[j]) * Math.min(1, k * 1.4)) * (1 - eclair * 0.6) + eclair * 0.6),
+        // le sens du flux est dans le signe et la valeur de w ; les bords dans u
+        m = { x1: x - (ty / tl) * L, y1: y + (tx / tl) * L, x2: x + (ty / tl) * L, y2: y - (tx / tl) * L, w: l / pas - base, c, a };
+      if (o) {
+        ajoute(o.x1, o.y1, 1, o.w, o.c, o.a);
+        ajoute(o.x2, o.y2, -1, o.w, o.c, o.a);
+        ajoute(m.x1, m.y1, 1, m.w, c, a);
+        ajoute(m.x1, m.y1, 1, m.w, c, a);
+        ajoute(o.x2, o.y2, -1, o.w, o.c, o.a);
+        ajoute(m.x2, m.y2, -1, m.w, c, a);
+      }
+      o = m;
+    }
+    f.imps = null;
+  }
+  return n;
+}
+// ---------------------------------------------------------------- les éclairs : une vraie lecture, une vraie écriture
+// route : les bulles, du projet au fichier ; retour : il revient vers Synapse ; attente : secondes avant le départ ; fin : à l'arrivée
+LUM.eclairs = [];
+function eclair(route, c, o) {
+  // un téléphone réglé sur « moins d'animations » : pas d'éclair, seulement la bulle qui s'allume et le nom
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return o.fin && o.fin();
+  if (LUM.eclairs.length > 24) return;
+  // pour les tests : combien sont partis
+  $('#sphere').dataset.eclairs = LUM.partis = (LUM.partis || 0) + 1;
+  LUM.eclairs.push({ route, c, s: 0, attente: 0, ...o });
+}
+// de Synapse à la bulle, étage par étage ; une branche fermée s'arrête à la dernière bulle visible
+function routeVers(p) {
+  const R = [];
+  for (let q = p; q; q = q.par) R.unshift(q);
+  const n = R.findIndex(q => (q.voir1 || 0) < 0.3);
+  return n < 0 ? R : R.slice(0, Math.max(1, n));
+}
+function avancerEclairs(dt) {
+  LUM.eclairs = LUM.eclairs.filter(e => {
+    if ((e.attente -= dt) > 0) return true;
+    const n = e.route.length;
+    // un étage en un cinquième de seconde ; un étage retiré entre-temps l'éteint
+    if (e.route.some(p => !ARB.N.includes(p))) return false;
+    const avant = e.s;
+    e.s += dt * 4.6;
+    if (avant < n && e.s >= n && e.fin) e.fin();
+    if (e.s > n + 0.6) return false;
+    const i = Math.floor(e.s);
+    if (i < n) {
+      const p = e.route[e.retour ? n - 1 - i : i],
+        k = e.s - i;
+      if (p.fil) {
+        (p.fil.imps = p.fil.imps || []).push(e.retour ? 1 - k : k);
+        p.fil.l = 1;
+      }
+      // il passe par un chef : le chef le sent (6-chefs.js)
+      if (p.niv === 0) p.senti = performance.now();
+    }
+    return true;
+  });
+}
+// la tête blanche, et sa traînée le long du vaisseau
+function dessinerEclairs(S, som) {
+  for (const e of LUM.eclairs) {
+    if (e.attente > 0) continue;
+    const n = e.route.length;
+    for (let j = 13; j >= 0; j--) {
+      const s = e.s - j * 0.042;
+      if (s < 0 || s >= n) continue;
+      const i = Math.floor(s),
+        p = e.route[e.retour ? n - 1 - i : i],
+        f = p.fil;
+      if (!f || !f.vu || !f.pts) continue;
+      const [x, y] = surVaisseau(f, e.retour ? 1 - (s - i) : s - i),
+        q = 1 - j / 14;
+      som(x, y, Math.max(3, (3 + 13 * q * q) * S.dp), 3, e.c.map(v => v * (0.75 - q * 0.45) + 0.25 + q * 0.45), q * q * Math.min(1, p.a + 0.3));
+    }
+  }
+}

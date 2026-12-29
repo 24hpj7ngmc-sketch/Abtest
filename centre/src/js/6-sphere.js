@@ -155,6 +155,7 @@ function boucleSphere(now) {
     if ((g.tEnvoi = (g.tEnvoi || 0) - dt) < 0) {
       g.tEnvoi = 0.35;
       envoyer(g, dpr, h);
+      courir(g, e.plume.g.s);
     }
   }
   // le cerveau s'éteint et la maquette du pack se forme, ou l'inverse
