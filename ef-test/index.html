@@ -1,22 +1,24 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>EF Test</title>
-<meta name="claude:search" content="Démo d'un site de boutique de chanvre et CBD : un film 3D joue derrière un menu géant, puis chaque page montre ses produits posés sur des étagères éclairées. On choisit une quantité et on remplit un panier d'essai, sans paiement.">
+<meta name="claude:search" content="Démo d'un site de boutique de chanvre et CBD : on choisit sa boutique sur un film 3D, un menu géant se déplie en rayons, puis chaque page montre ses produits posés sur des étagères éclairées. On choisit une quantité et on remplit un panier d'essai, sans paiement.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="style.css"></head><body>
 <a class="saut" href="#fleurs">Voir les fleurs</a>
-<header id="haut"><a href="#accueil" class="logo" aria-label="EF Test, accueil">EF Test</a><nav aria-label="Pages"><a href="#fleurs">Fleurs</a><a href="#resines">Résines</a><a href="#ventes">Ventes</a><a href="#boutiques">Boutiques</a></nav>
+<header id="haut"><a href="#accueil" class="logo" aria-label="EF Test, accueil">EF Test</a><nav aria-label="Menu"><a href="#accueil">Menu</a></nav>
 <button id="bpanier" type="button">Panier <b id="nb">0</b></button></header>
+<nav id="etapes" aria-label="Les trois étapes"><a href="#ville"><b>1</b> <span id="e1">Boutique</span></a><a href="#accueil"><b>2</b> <span>Produits</span></a><a href="#retrait"><b>3</b> <span id="e3">Retrait</span></a></nav>
 
 <main id="v-accueil"><canvas id="ecran" width="640" height="1388" role="img" aria-label="Une fleur de chanvre filmée de tout près sous une lumière violette"></canvas>
 <div id="grain" aria-hidden="true"></div><div class="voile"></div>
-<div id="menu"><h1>Vos produits préférés en boutique comme en ligne</h1>
-<ul><li><a href="#fleurs"><i>Fleurs</i></a></li><li><a href="#resines"><i>Résines</i></a></li><li><a href="#ventes"><i>Ventes</i></a></li><li><a href="#boutiques" class="long"><i>Boutiques</i></a></li></ul></div></main>
+<div id="choixville"><p>Choisissez votre boutique</p><button type="button" class="mot" data-lieu="Lorient"><i>Lorient</i></button><button type="button" class="mot" data-lieu="Quimper"><i>Quimper</i></button><button type="button" class="livre" data-lieu="Livraison">ou livré en France métropolitaine</button></div>
+<div id="menu"><h1>Vos produits préférés en boutique comme en ligne</h1><ul><li data-k="fleurs"><button type="button" class="mot" aria-expanded="false"><i>Fleurs</i></button><div class="plis"><div></div></div></li><li data-k="resines"><button type="button" class="mot" aria-expanded="false"><i>Résines</i></button><div class="plis"><div></div></div></li><li data-k="ventes"><button type="button" class="mot" aria-expanded="false"><i>Ventes</i></button><div class="plis"><div></div></div></li><li data-k="boutiques"><button type="button" class="mot long" aria-expanded="false"><i>Boutiques</i></button><div class="plis"><div></div></div></li></ul></div></main>
 
 <main id="v-rayon" hidden></main>
 <main id="v-ventes" hidden></main>
 <main id="v-produit" hidden></main>
+<main id="v-retrait" hidden></main>
 <main id="v-boutiques" hidden><div class="entete"><p>Le réseau</p><h1>Trouvez votre boutique</h1><p>Née en Bretagne, l'enseigne compte 2 boutiques en France.</p></div>
  <div class="tete"><p>Le retrait en boutique</p><h2>Commandé en ligne, retiré en boutique</h2><p>Le stock affiché est celui de la boutique que vous choisissez, vérifié en continu.</p></div>
  <article class="pas" style="--f:#6a35f0;--e:#0a0710"><div><h3>Choisissez votre boutique</h3><p>Le site n'affiche que ce qui est réellement en rayon chez elle.</p><p>Horaires non communiqués pour le moment.</p></div><div class="villes" role="group" aria-label="Choisir ma boutique"><button type="button" data-ville="Lorient">Lorient</button><button type="button" data-ville="Quimper">Quimper</button></div></article>
@@ -24,7 +26,7 @@
  <article class="pas" style="--f:#efeae2;--e:#0a0710"><div><h3>Retirez le jour même</h3><p>Présentez votre QR code en boutique, c'est tout.</p></div><canvas id="qr" width="580" height="580" role="img" aria-label="Un QR code dessiné, pour l'exemple"></canvas></article>
  <div class="tete fin"><h2>Retrait en boutique gratuit</h2><p>Commandé en ligne, prêt le jour même dans la boutique de votre choix — ou livré en France métropolitaine.</p></div></main>
 
-<div id="bas"><nav id="onglets" aria-label="Pages"><a href="#accueil">Accueil</a><a href="#fleurs">Fleurs</a><a href="#resines">Résines</a><a href="#ventes">Ventes</a><a href="#boutiques">Boutiques</a></nav><p id="demo">Démo, aucune vente</p></div>
+<div id="bas"><a id="onglets" href="#accueil">Menu</a><p id="demo">Démo, aucune vente</p></div>
 <div id="noir" aria-hidden="true"></div>
 
 <footer><p class="enseigne" aria-hidden="true">EF Test</p>

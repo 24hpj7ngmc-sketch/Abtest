@@ -17,8 +17,9 @@ function dessinePanier(){garde.ecrire('panier',panier);bouton();const ids=Object
  if(!ids.length){L.innerHTML='<p>Votre panier est vide. Parcourez les rayons pour le remplir.</p><a class="plein" href="#fleurs">Voir les produits</a>';return}
  const tot=ids.reduce((s,i)=>s+auGramme(par[i],panier[i])*panier[i],0);
  L.innerHTML=ids.map(i=>`<div class="ligne"><img src="v/${i}.webp" alt=""><div><span class="nomp">${par[i].nom}</span><div class="q"><button type="button" data-m="${i}" aria-label="Retirer un gramme de ${par[i].nom}">−</button><span>${panier[i]} g</span><button type="button" data-p="${i}" aria-label="Ajouter un gramme de ${par[i].nom}">+</button></div></div><b>${eur(auGramme(par[i],panier[i])*panier[i])}</b></div>`).join('')
- +`<p style="margin-top:14px;font-weight:700">Choisir ma boutique</p><div class="ou">${['Lorient','Quimper'].map(v=>`<button type="button" data-ville="${v}" aria-pressed="${lieu===v}">${v}</button>`).join('')}</div><div class="somme"><span>Total</span><b>${eur(tot)}</b></div><button type="button" class="plein" id="commander">Commander</button><p id="info" role="status" style="margin-top:12px"></p>`}
-function choisirVille(v){lieu=v;garde.ecrire('lieu',v);$$('[data-ville]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ville===v))}
+ +`<p style="margin-top:14px;font-weight:700">Choisir ma boutique</p><div class="ou">${choixVilles()}</div><div class="somme"><span>Total</span><b>${eur(tot)}</b></div><button type="button" class="plein" id="commander">Continuer</button>`}
+const choixVilles=()=>['Lorient','Quimper','Livraison'].map(v=>`<button type="button" data-ville="${v}" aria-pressed="${lieu===v}">${v}</button>`).join(''),lignes=()=>Object.keys(panier).map(i=>`<div class="ligne"><img src="v/${i}.webp" alt=""><div><span class="nomp">${par[i].nom}</span>${panier[i]} g</div><b>${eur(auGramme(par[i],panier[i])*panier[i])}</b></div>`).join(''),total=()=>Object.keys(panier).reduce((s,i)=>s+auGramme(par[i],panier[i])*panier[i],0);
+function choisirVille(v){lieu=v;garde.ecrire('lieu',v);$$('[data-ville]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ville===v));const l=v==='Livraison';$('#e1').textContent=l?'Chez vous':v||'Boutique';$('#e3').textContent=l?'Livraison':'Retrait';if(vue==='retrait')retrait()}
 function ajoute(id,g,depuis){panier[id]=(panier[id]||0)+g;dessinePanier();
  const c=$('#bpanier').getBoundingClientRect(),d=depuis.getBoundingClientRect();if(calme||!document.body.animate)return dlg.showModal();
  const im=new Image;im.src=`v/${id}.webp`;im.className='vol';document.body.append(im);const x0=innerWidth/2,y0=Math.min(d.top-120,innerHeight*.5),x1=c.left+c.width/2,y1=c.top+c.height/2;
@@ -26,7 +27,7 @@ function ajoute(id,g,depuis){panier[id]=(panier[id]||0)+g;dessinePanier();
 $('#bpanier').onclick=()=>{dessinePanier();dlg.showModal()};$('#fermer').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{const t=e.target;if(t===dlg)return dlg.close();if(t.closest('a'))return dlg.close();
  const m=t.dataset?.m,p=t.dataset?.p;if(m){if(--panier[m]<1)delete panier[m];dessinePanier()}if(p){panier[p]++;dessinePanier()}
- if(t.id==='commander')$('#info').textContent='C\'est une démo : aucune commande n\'est envoyée. '});
+ if(t.id==='commander'){dlg.close();location.hash='retrait'}});
 document.addEventListener('click',e=>{const v=e.target.closest('[data-ville]');if(v)choisirVille(v.dataset.ville);const a=e.target.closest('[data-ajout]');if(a)ajoute(a.dataset.ajout,+(a.dataset.g||1),a)});
 bouton();
 
@@ -41,16 +42,29 @@ function dessineFilm(t){const x=t*(N-1),i=Math.floor(x);if(encours.size<6)for(le
  const a=voisin(i,-1),b=voisin(Math.min(N-1,i+1),1);if(a<0&&b<0)return;const k=a<0?1:b<0?0:(x-a)/(b-a),cle=a+'|'+b+'|'+k.toFixed(2)+bm.has(a)+bm.has(b);if(cle===dernier)return;dernier=cle;if(!calme)$('#grain').style.transform=`translate(${Math.random()*120}px,${Math.random()*120}px)`;
  cx.globalAlpha=1;cx.drawImage(img(a<0?b:a),0,0,640,1388);if(a>=0&&b>=0&&k>.01){cx.globalAlpha=clamp(k);cx.drawImage(img(b),0,0,640,1388)}}
 {const g=document.createElement('canvas');g.width=g.height=128;const c=g.getContext('2d'),d=c.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=Math.random()*150}c.putImageData(d,0,0);$('#grain').style.backgroundImage=`url(${g.toDataURL()})`}
-let fx=calme?36:0,ta=0,pause=0,plonge=null;const menu=$('#menu'),noir=$('#noir');
+const vilE=$('#choixville');let zf=1,zc=1,fx=calme?36:0,ta=0,pause=0,plonge=null;const menu=$('#menu'),noir=$('#noir');
 const vitesse=x=>x<28?9:x<54?lerp(9,4.6,ss(28,36,x)):lerp(4.6,9.5,ss(54,64,x))*(1-.55*ss(98,112,x));   // images par seconde : lent quand la fleur est belle à voir
-function majFilm(now){const dt=clamp((now-ta)/1000,0,.06);ta=now;if(blobs[0]||now>600)menu.classList.add('la');
- let zoom=1,o=1;if(plonge){const k=clamp((now-plonge.t)/950);fx=lerp(plonge.de,plonge.a,k*k*(3-2*k));zoom=1+1.5*k*k*k;noir.style.opacity=ss(.72,1,k);if(k>=1&&!plonge.fini){plonge.fini=true;location.hash=plonge.vers}}
+function majFilm(now){const dt=clamp((now-ta)/1000,0,.06);ta=now;if(blobs[0]||now>600)(vilE.hidden?menu:vilE).classList.add('la');
+ zf=lerp(zf,zc,.07);let zoom=zf,o=1;if(plonge){const k=clamp((now-plonge.t)/950);fx=lerp(plonge.de,plonge.a,k*k*(3-2*k));zoom=zf+1.5*k*k*k;noir.style.opacity=ss(.72,1,k);if(k>=1&&!plonge.fini){plonge.fini=true;location.hash=plonge.vers}}
  else if(!calme&&blobs[0]){const lim=voisinB(Math.floor(fx)+1);if(fx<N-1){if(lim>0)fx=Math.min(N-1,fx+vitesse(fx)*dt)}else{pause+=dt;o=1-ss(1.6,2.7,pause);if(pause>2.9){fx=0;pause=0;dernier=''}}}
  const t=fx/(N-1);dessineFilm(t);
  const w=ec.offsetWidth,h=ec.offsetHeight,couvre=Math.max(innerWidth/w,innerHeight/h),large=innerWidth/innerHeight>.6?Math.min(couvre,Math.max(1,innerWidth*.62/w)):couvre;
  const z=lerp(large,Math.min(1.12,innerWidth/w*1.12),ss(.84,1,t))*zoom,dx=innerWidth/innerHeight>.9?innerWidth*.2:0;ec.style.transform=`translate(calc(-50% + ${dx}px),-50%) scale(${z})`;ec.style.opacity=o}
 const voisinB=i=>{for(let k=i;k<N;k++)if(blobs[k])return k;return -1};
-menu.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||calme)return;e.preventDefault();if(plonge)return;a.classList.add('pris');menu.classList.add('part');plonge={t:performance.now(),de:fx,a:fx<70?Math.max(fx+22,72):Math.min(N-1,fx+16),vers:a.hash.slice(1)}});
+// les rayons sous chaque mot du menu
+const bas=l=>l.reduce((a,b)=>num(b.prix)<num(a.prix)?b:a).prix,pli=(k,href,i,t,sous,prix)=>`<a class="pli" style="--i:${k}" href="#${href}"><img src="v/${i}.webp" alt=""><span>${t}<small>${sous}</small></span>${prix?`<b><small>dès</small> ${prix} €</b>`:''}</a>`;
+function deplis(){const F=P.filter(p=>p.rayon==='fleurs'),R=P.filter(p=>p.rayon==='resines'),c=(l,x)=>l.filter(p=>p.cat===x),n=l=>l.length+' produits',D={
+ fleurs:pli(0,'fleurs-plus','cali-x','Fleurs +',n(c(F,'Fleurs +')),bas(c(F,'Fleurs +')))+pli(1,'fleurs-cbd','gusher','Fleurs CBD',n(c(F,'Fleurs CBD')),bas(c(F,'Fleurs CBD')))+pli(2,'fleurs','pulsar','Tout voir',n(F),bas(F)),
+ resines:pli(0,'resines-plus','dry-ice-x','Résines +',n(c(R,'Résines +')),bas(c(R,'Résines +')))+pli(1,'resines-simples','4x-filtre-60-xt','Résines',n(c(R,'Résines')),bas(c(R,'Résines')))+pli(2,'resines','static-x','Tout voir',n(R),bas(R)),
+ ventes:['black-out-x','static-x','amnesia-hct'].map((i,k)=>pli(k,'p-'+i,i,par[i].nom,par[i].cat,par[i].prix)).join('')+pli(3,'ventes','4x-filtre-60-xt','Tout voir','Nos meilleures ventes',''),
+ boutiques:['Lorient','Quimper'].map((v,k)=>`<button type="button" class="pli" style="--i:${k}" data-ville="${v}" aria-pressed="${lieu===v}"><span>${v}<small>Retrait gratuit le jour même</small></span></button>`).join('')+`<button type="button" class="pli" style="--i:2" data-ville="Livraison" aria-pressed="${lieu==='Livraison'}"><span>Livraison<small>En France métropolitaine</small></span></button><a class="pli" style="--i:3" href="#boutiques"><span>Le retrait<small>Comment ça marche</small></span></a>`};
+ for(const li of $$('#menu li'))$('.plis>div',li).innerHTML=D[li.dataset.k]}
+deplis();
+const ouvre=li=>{$$('#menu li').forEach(x=>{const o=x===li;x.classList.toggle('ouvert',o);$('.mot',x).setAttribute('aria-expanded',o)});menu.classList.toggle('deplie',!!li);zc=li?1.32:1};
+const plonger=vers=>{plonge={t:performance.now(),de:fx,a:fx<70?Math.max(fx+22,72):Math.min(N-1,fx+16),vers}};
+menu.addEventListener('click',e=>{if(plonge)return;const m=e.target.closest('.mot');if(m){const li=m.closest('li');return ouvre(li.classList.contains('ouvert')?null:li)}
+ const a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||calme)return;e.preventDefault();a.classList.add('pris');menu.classList.add('part');plonger(a.hash.slice(1))});
+vilE.addEventListener('click',e=>{const b=e.target.closest('[data-lieu]');if(!b||vilE.classList.contains('part'))return;b.classList.add('pris');vilE.classList.add('part');choisirVille(b.dataset.lieu);zc=1.5;setTimeout(()=>{if(location.hash==='#accueil'||!location.hash)route();else location.hash='accueil'},calme?0:520)});
 
 /* ---------- lumière, étagères, vitrine */
 const rl=new Relief(Object.assign(document.createElement('canvas'),{ariaHidden:'true'}));
@@ -58,7 +72,7 @@ let lx=.6,ly=.6,vx=0;addEventListener('pointermove',e=>{lx=(e.clientX/innerWidth
 const lampe=now=>{const auto=[Math.sin(now*.0006)*.75,.75+Math.sin(now*.0004)*.12],k=clamp(1-(now-vx-900)/900)*(vx?1:0);return[lerp(auto[0],lx,k),lerp(auto[1],ly,k),.5]};
 let tav=0,lent=0;const allege=now=>{const d=now-tav;tav=now;if(d>0&&d<200)lent=lerp(lent,d,.05);if(lent>26&&Relief.d>1){Relief.d=Math.max(1,Relief.d-.35);lent=16}};
 // où poser la photo pour qu'elle touche l'étagère : T taille de l'image carrée, r le rectangle du produit
-function place(id,sc){const[a,b,c,d]=par[id].b,W=sc.clientWidth,H=sc.clientHeight,bas=H-43,T=Math.min((bas-86)/(d-b),Math.min(W*.86,620)/(c-a)),w=(c-a)*T,h=(d-b)*T,l=(W-w)/2,xc=l+w/2-((a+c)/2-.5)*T,yc=bas-(d-.5)*T;return{T,x:xc/W*2-1,y:1-2*yc/H,r:[l,bas-h,w,h]}}
+function place(id,sc){const[a,b,c,d]=par[id].b,W=sc.clientWidth,H=sc.clientHeight,bas=H-43,T=Math.min((bas-126)/(d-b),Math.min(W*.86,620)/(c-a)),w=(c-a)*T,h=(d-b)*T,l=(W-w)/2,xc=l+w/2-((a+c)/2-.5)*T,yc=bas-(d-.5)*T;return{T,x:xc/W*2-1,y:1-2*yc/H,r:[l,bas-h,w,h]}}
 const fixe=(el,[l,t,w,h])=>{Object.assign(el.style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px'})};
 const vitrine=(id,img)=>`<div class="scene" data-id="${id}">${img?`<img src="v/${id}.webp" alt="${par[id].nom}">`:''}<div class="ombre"></div><div class="planche"></div></div>`;
 function regle(sc){const p=sc.p=place(sc.dataset.id,sc),im=$('img',sc);if(im)fixe(im,p.r);$('.ombre',sc).style.width=p.r[2]*.86+'px'}
@@ -87,10 +101,10 @@ const large=()=>document.documentElement.clientWidth,parEtage=()=>large()<560?3:
 const etageres=l=>{const n=parEtage(),R=[];for(let i=0;i<l.length;i+=n)R.push(l.slice(i,i+n));return R.map(r=>`<div class="etagere" style="--n:${n}">${r.map(p=>`<article class="pose"><a href="#p-${p.id}"><span class="obj"><img src="v/${p.id}.webp" alt="" decoding="async"></span><span class="nomp">${p.nom}</span></a><div class="etiq"><span>${p.prix} €</span><button type="button" class="plus" data-ajout="${p.id}" aria-label="Ajouter au panier : ${p.nom}">+</button></div></article>`).join('')}<div class="planche"></div></div>`).join('')};
 // chaque étagère s'allume quand elle arrive à l'écran, l'une après l'autre
 const oeil=new IntersectionObserver(L=>{let d=0;for(const x of L)if(x.isIntersecting){x.target.style.setProperty('--d',(d++*.16)+'s');x.target.classList.add('allume');oeil.unobserve(x.target)}},{rootMargin:'0px 0px -12% 0px'}),guette=el=>$$('.etagere',el).forEach(x=>oeil.observe(x));
-const SOUS={fleurs:['Fleurs','Indoor, greenhouse, outdoor.',['Fleurs +','Fleurs CBD']],resines:['Résines','Pollens et extractions.',['Résines +','Résines']]};let filtre='Tout',tri='';
-function rayon(r){const[n,s,c]=SOUS[r],el=$('#v-rayon');let l=P.filter(p=>p.rayon===r&&(filtre==='Tout'||p.cat===filtre));if(tri==='Prix croissant')l=[...l].sort((a,b)=>num(a.prix)-num(b.prix));if(tri==='Prix décroissant')l=[...l].sort((a,b)=>num(b.prix)-num(a.prix));if(tri==='A → Z')l=[...l].sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
- el.innerHTML=`<div class="entete"><h1>${n}</h1><p>${s} Prix de départ, au gramme.</p></div><div class="filtres">${['Tout',...c].map(f=>`<button type="button" data-f="${f}" aria-pressed="${f===filtre}">${f}</button>`).join('')}<span class="trou"></span>${['Prix croissant','Prix décroissant','A → Z'].map(f=>`<button type="button" data-t="${f}" aria-pressed="${f===tri}">${f}</button>`).join('')}</div>${etageres(l)}`;guette(el);
- $('.filtres',el).onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=$('.filtres',el).scrollLeft;if(b.dataset.f)filtre=b.dataset.f;else tri=tri===b.dataset.t?'':b.dataset.t;passe(()=>{rayon(r);$('.filtres',el).scrollLeft=x})}}
+const SOUS={fleurs:['Fleurs','Indoor, greenhouse, outdoor.',['Fleurs +','Fleurs CBD']],resines:['Résines','Pollens et extractions.',['Résines +','Résines']]};let filtre='Tout',tri='';const SLUG={fleurs:['fleurs','Tout'],'fleurs-plus':['fleurs','Fleurs +'],'fleurs-cbd':['fleurs','Fleurs CBD'],resines:['resines','Tout'],'resines-plus':['resines','Résines +'],'resines-simples':['resines','Résines']},slug=(r,f)=>Object.keys(SLUG).find(k=>SLUG[k][0]===r&&SLUG[k][1]===f);
+function rayon(h){const r=SLUG[h][0];filtre=SLUG[h][1];const[n,s,c]=SOUS[r],el=$('#v-rayon');let l=P.filter(p=>p.rayon===r&&(filtre==='Tout'||p.cat===filtre));if(tri==='Prix croissant')l=[...l].sort((a,b)=>num(a.prix)-num(b.prix));if(tri==='Prix décroissant')l=[...l].sort((a,b)=>num(b.prix)-num(a.prix));if(tri==='A → Z')l=[...l].sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+ el.innerHTML=`<div class="entete"><h1${filtre.length>9?' class="longt"':''}>${filtre==='Tout'?n:filtre}</h1><p>${s} Prix de départ, au gramme.</p></div><div class="filtres">${['Tout',...c].map(f=>`<a href="#${slug(r,f)}"${f===filtre?' aria-current="page"':''}>${f}</a>`).join('')}<span class="trou"></span>${['Prix croissant','Prix décroissant','A → Z'].map(f=>`<button type="button" data-t="${f}" aria-pressed="${f===tri}">${f}</button>`).join('')}</div>${etageres(l)}`;guette(el);
+ $('.filtres',el).onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=$('.filtres',el).scrollLeft;tri=tri===b.dataset.t?'':b.dataset.t;passe(()=>{rayon(h);$('.filtres',el).scrollLeft=x})}}
 function produit(id){const p=par[id],el=$('#v-produit'),B=bornes(p);let g=1;
  el.innerHTML=`${vitrine(id)}<div class="titre"><div><p>${p.cat}</p><h1>${p.nom}</h1></div><p class="prix"><small>dès</small> ${p.prix} € <small>/g</small></p></div>
  <div class="achat"><div><h2>Plus vous en prenez, moins c'est cher</h2>${B.map((b,i)=>`<button type="button" class="palier" data-g="${b.min}" style="--w:${b.prix/B[0].prix*100}"><span>${b.t}</span><i></i><b>${eur(b.prix)} /g</b></button>`).join('')}</div>
@@ -106,20 +120,25 @@ function produit(id){const p=par[id],el=$('#v-produit'),B=bornes(p);let g=1;
   const fin=(n=0)=>{if(rl.t[id]?.pret>1||n>40){eclaire(sc,false);naiss=performance.now()-700;setTimeout(()=>im.remove(),120)}else setTimeout(fin,60,n+1)};rl.charge(id);setTimeout(fin,680)}
  else eclaire(sc,true);vol=null}
 let vol=null;document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;try{history.replaceState({y:scrollY},'')}catch{}const i=$('img',a);vol=a.hash.startsWith('#p-')&&i?{id:a.hash.slice(3),r:i.getBoundingClientRect()}:null});
+/* ---------- étape 3 : retrait ou livraison */
+let qrt=0;const qrE=$('#qr'),qrP=qrE.parentNode;
+function retrait(){const el=$('#v-retrait'),l=lieu==='Livraison',vide=!Object.keys(panier).length;qrt=0;qrP.append(qrE);
+ el.innerHTML=`<div class="boite"><div><h1>${l?'Livré en France métropolitaine':'Retirez le jour même'}</h1><p class="dit">${l?'Livraison à domicile.':(lieu?`Boutique de ${lieu}. `:'')+"Présentez votre QR code en boutique, c'est tout."}</p><div class="ou" style="margin-top:20px">${choixVilles()}</div></div>
+ <div>${vide?'<p class="dit">Votre panier est vide. Parcourez les rayons pour le remplir.</p><a class="noir" href="#accueil">Voir les produits</a>':`${lignes()}<div class="somme"><span>Total</span><b>${eur(total())}</b></div><button type="button" class="noir" id="valider">Commander</button><p class="info" id="info" role="status"></p>`}</div></div>`;
+ const b=$('#valider');if(b)b.onclick=()=>{if(!lieu){$('#info').textContent='Choisissez votre boutique.';return}$('#info').textContent="C'est une démo : aucune commande n'est envoyée."+(l?'':' Voici le QR code, pour l’exemple.');b.hidden=true;if(!l){$('#info').after(qrE);qrt=performance.now();qrE.scrollIntoView({behavior:calme?'auto':'smooth',block:'center'})}}}
 $('#liens').innerHTML=[['Acheter',[['Fleurs','#fleurs'],['Résines','#resines'],['Meilleures ventes','#ventes'],'Livraison & retours','Paiement sécurisé','Questions fréquentes','Nous contacter']],['Vos droits',['Droit de rétractation','Garanties légales','Réclamations & médiation','Conditions générales de vente',"Conditions d'utilisation"]],['Conformité',['Qualité, analyses & conformité','Mentions légales','Politique de confidentialité','Politique de cookies','Accessibilité']],['EF Test',[['Accueil','#accueil'],['Nos boutiques','#boutiques'],"L'app EF Test",'Devenir franchisé','Plan du site']]].map(([t,l])=>`<div><h3>${t}</h3>${l.map(x=>Array.isArray(x)?`<a href="${x[1]}">${x[0]}</a>`:`<span>${x}</span>`).join('')}</div>`).join('');
-if(lieu)choisirVille(lieu);
 
 /* ---------- passage d'un écran à l'autre */
 const passe=f=>document.startViewTransition&&!calme?document.startViewTransition(f):f();
-let vue='',ici='';const TITRES={accueil:'EF Test',ventes:'Meilleures ventes',boutiques:'Boutiques'};
-function route(prem){const h=location.hash.slice(1)||'accueil',id=h.startsWith('p-')&&par[h.slice(2)]?h.slice(2):null,v=id?'produit':SOUS[h]?'rayon':TITRES[h]?h:'accueil',depuisMenu=!!plonge,y=history.state?.y||0;
- const f=()=>{scene?.classList.remove('vit');eclaire(null);for(const n of['accueil','rayon','ventes','produit','boutiques'])$('#v-'+n).hidden=n!==v;document.body.classList.toggle('nu',v==='accueil');vue=v;ici=h;
-  document.title=v==='accueil'?'EF Test':(id?par[id].nom:TITRES[h]||SOUS[h][0])+' · EF Test';const on='#'+(id?par[id].rayon:v==='accueil'?'accueil':h);$$('#haut nav a,#onglets a').forEach(a=>a.hash===on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  scrollTo(0,0);if(v==='rayon'){filtre='Tout';tri='';rayon(h)}if(v==='ventes'){SC.forEach(s=>{s.classList.remove('allume');regle(s)})}if(id)produit(id);$('#v-produit').classList.toggle('arrive',!!id);
-  if(v==='accueil'){chargeFilm();menu.classList.remove('part');$$('.pris',menu).forEach(a=>a.classList.remove('pris'));dernier='';ta=performance.now()}plonge=null;if(y)scrollTo(0,y)};
+let vue='',ici='';const TITRES={accueil:'EF Test',ventes:'Meilleures ventes',boutiques:'Boutiques',retrait:'Retrait'};
+function route(prem){const h=location.hash.slice(1)||'accueil',id=h.startsWith('p-')&&par[h.slice(2)]?h.slice(2):null,v=id?'produit':SLUG[h]?'rayon':TITRES[h]?h:'accueil',ville=v==='accueil'&&(h==='ville'||!lieu),depuisMenu=!!plonge,y=history.state?.y||0;
+ const f=()=>{scene?.classList.remove('vit');eclaire(null);for(const n of['accueil','rayon','ventes','produit','boutiques','retrait'])$('#v-'+n).hidden=n!==v;document.body.classList.toggle('nu',v==='accueil');vue=v;ici=h;
+  document.title=v==='accueil'?'EF Test':(id?par[id].nom:TITRES[h]||(SLUG[h][1]==='Tout'?SOUS[h][0]:SLUG[h][1]))+' · EF Test';const et=ville||v==='boutiques'?0:v==='retrait'?2:1;$$('#etapes a').forEach((a,i)=>i===et?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
+  scrollTo(0,0);if(v==='rayon'){tri='';rayon(h)}if(v==='ventes'){SC.forEach(s=>{s.classList.remove('allume');regle(s)})}if(v==='retrait')retrait();if(v==='boutiques')qrP.append(qrE);if(id)produit(id);$('#v-produit').classList.toggle('arrive',!!id);
+  if(v==='accueil'){chargeFilm();vilE.hidden=!ville;menu.hidden=ville;zc=ville?1:1.0;for(const x of[menu,vilE]){x.classList.remove('part','la');$$('.pris',x).forEach(a=>a.classList.remove('pris'))}ouvre(null);deplis();dernier='';ta=performance.now()}plonge=null;if(y)scrollTo(0,y)};
  if(prem||vol)f();else if(depuisMenu){f();noir.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-out'});noir.style.opacity=0}else passe(f)}
 addEventListener('hashchange',()=>route());let larg=innerWidth,etage=parEtage();addEventListener('resize',()=>{if(innerWidth===larg)return;larg=innerWidth;$$('.scene').forEach(s=>s.offsetWidth?regle(s):s.p=null);if(parEtage()!==etage){etage=parEtage();if(vue==='rayon')rayon(ici)}});
 if('scrollRestoration'in history)history.scrollRestoration='manual';
-let plein=false;function tour(now){if(vue==='accueil')majFilm(now);else{const p=scrollY>24;if(p!==plein)$('#haut').classList.toggle('haute',plein=p);if(vue==='ventes')majVentes();if(vue==='boutiques')majRetrait(now);majScene(now)}requestAnimationFrame(tour)}
-route(true);requestAnimationFrame(tour);
+let plein=false;function tour(now){if(vue==='accueil')majFilm(now);else{const p=scrollY>24||vue==='retrait';if(p!==plein)$('#haut').classList.toggle('haute',plein=p);if(vue==='ventes')majVentes();if(vue==='boutiques')majRetrait(now);if(vue==='retrait'&&qrt)majQR(calme?1:ss(0,1.5,(now-qrt)/1000));majScene(now)}requestAnimationFrame(tour)}
+if(lieu)choisirVille(lieu);route(true);requestAnimationFrame(tour);
 }
