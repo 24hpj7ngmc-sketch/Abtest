@@ -454,7 +454,8 @@ async function lArbre(p, { dit, attend, F, l, vw }) {
   await attend('retoucher « En direct » referme l’arbre', () => !document.querySelector('#dicmur').classList.contains('ouvre') && document.querySelector('#direct').classList.contains('centre'));
   // le chemin continue (29/12, « il va plus nulle part ») : du sujet au dossier, du dossier au fichier, qui s'ouvre ; toucher le vide remonte
   await toucher('Synapse');
-  await toucher('Centre de contrôle');
+  // son seul sujet s'ouvre avec lui
+  await nomVu('Centre de contrôle');
   await nomVu('src/');
   await toucher('src/');
   await nomVu('js/');
