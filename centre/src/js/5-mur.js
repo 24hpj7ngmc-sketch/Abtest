@@ -192,26 +192,6 @@ function disposerCentre() {
   lireMemoire();
   remplirFeuille();
   if (mur) majMur(listePack());
-  else majAutres();
-}
-// dans un direct ouvert en grand, les autres qui tournent, et Synapse : un toucher passe de l'un à l'autre (28/12, « switch d'un chantier à l'autre »)
-function majAutres() {
-  const n = $('#dicautres'),
-    m = sessionMoi(),
-    L = [...listeChantiers().filter(enDirect), ...(m ? [m] : [])].filter(s => s !== CC.seul),
-    nom = s => champChantier(s, 'fiche').titre || 'Chantier',
-    cle = L.map(s => s + nom(s)).join();
-  if (n._cle !== cle) {
-    n._cle = cle;
-    n.replaceChildren(...L.map(s => {
-      const t = nom(s),
-        b = btnAcc('', () => ouvrirDemande(s) || allerChantier(s), cree('i'), cree('span', '', projetDe(t) ? t.slice(projetDe(t).length + 3) : t));
-      b.setAttribute('aria-label', 'Passer à ' + t);
-      b.style.setProperty('--c', couleurDe(t));
-      return b;
-    }));
-  }
-  [...n.children].forEach((b, i) => b.classList.toggle('panne', enPanne(champChantier(L[i], 'fiche'))));
 }
 // d'une carte au plein cadre, et retour : le navigateur fond l'une dans l'autre (sans lui, on y est tout de suite)
 function allerChantier(s) {
@@ -237,10 +217,7 @@ function construireCentre() {
   h.append(cree('b', '', 'Centre de contrôle'), cree('span', '', ''));
   m.append(construireSphere(h), l, construirePacks(), construireSuivi(), construireSynapse());
   pincerPartout(m);
-  const autres = cree('nav', 'dicautres');
-  autres.id = 'dicautres';
-  autres.setAttribute('aria-label', 'Les autres directs');
-  $('#direct').append(m, tout, autres);
+  $('#direct').append(m, tout);
   CC.vues = new IntersectionObserver(L => L.forEach(x => {
     const e = [...CC.tous.values()].find(e => e.tuile && e.tuile.el === x.target);
     if (!e) return;

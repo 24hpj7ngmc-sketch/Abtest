@@ -430,14 +430,6 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct[data-panne] .dietat .dipoint{width:15px;height:15px;border-radius:0;box-shadow:none;animation:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.2 22 20.5H2z' fill='%23fbbf24' stroke='%23fbbf24' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12 9.5v5M12 17.4v.2' stroke='%23201400' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 #direct .diccarte[data-panne] .diccetat.diccetat{color:#fde68a}
 #direct .diccarte[data-panne] .diccetat.diccetat::before{flex:none;width:14px;height:14px;border-radius:0;animation:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.2 22 20.5H2z' fill='%23fbbf24' stroke='%23fbbf24' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12 9.5v5M12 17.4v.2' stroke='%23201400' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
-/* un direct ouvert en grand : passer à un autre d'un toucher (majAutres) */
-#direct .dicautres{display:none}
-#direct.chantier.plusieurs:not(.centre) .dicautres{position:absolute;z-index:7;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));top:calc(52px + var(--sat));display:flex;gap:4px;overflow:auto hidden;scrollbar-width:none;pointer-events:none}
-#direct .dicautres button{position:relative;flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 13px;color:#eaf0ff;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:auto}
-#direct .dicautres button::before{content:"";position:absolute;z-index:-1;inset:6px 0;border-radius:16px;background:rgba(8,14,27,.86);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent)}
-#direct .dicautres i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c)}
-#direct .dicautres .panne i{background:#fbbf24;border-radius:0;box-shadow:none;clip-path:polygon(50% 0,100% 100%,0 100%)}
-#direct .dicautres span{max-width:150px;overflow:hidden;text-overflow:ellipsis}
 @media (orientation:portrait){#direct .diccarte[data-panne] .diccetat.diccetat{align-items:flex-start;line-height:1.2;white-space:normal}}
 /* l'arbre (6-arbre.js, 29/12) : le nom de chaque bulle d'un étage ouvert, sur deux lignes au plus ; une branche ouverte prend la place des panneaux */
 #direct .bulnom.arb{z-index:1;max-width:124px;padding:2px 7px;background:rgba(4,8,18,.62);font-size:12.5px;line-height:15px;white-space:normal;text-align:center;overflow:visible}
@@ -2633,26 +2625,6 @@ function disposerCentre() {
   lireMemoire();
   remplirFeuille();
   if (mur) majMur(listePack());
-  else majAutres();
-}
-// dans un direct ouvert en grand, les autres qui tournent, et Synapse : un toucher passe de l'un à l'autre (28/12, « switch d'un chantier à l'autre »)
-function majAutres() {
-  const n = $('#dicautres'),
-    m = sessionMoi(),
-    L = [...listeChantiers().filter(enDirect), ...(m ? [m] : [])].filter(s => s !== CC.seul),
-    nom = s => champChantier(s, 'fiche').titre || 'Chantier',
-    cle = L.map(s => s + nom(s)).join();
-  if (n._cle !== cle) {
-    n._cle = cle;
-    n.replaceChildren(...L.map(s => {
-      const t = nom(s),
-        b = btnAcc('', () => ouvrirDemande(s) || allerChantier(s), cree('i'), cree('span', '', projetDe(t) ? t.slice(projetDe(t).length + 3) : t));
-      b.setAttribute('aria-label', 'Passer à ' + t);
-      b.style.setProperty('--c', couleurDe(t));
-      return b;
-    }));
-  }
-  [...n.children].forEach((b, i) => b.classList.toggle('panne', enPanne(champChantier(L[i], 'fiche'))));
 }
 // d'une carte au plein cadre, et retour : le navigateur fond l'une dans l'autre (sans lui, on y est tout de suite)
 function allerChantier(s) {
@@ -2678,10 +2650,7 @@ function construireCentre() {
   h.append(cree('b', '', 'Centre de contrôle'), cree('span', '', ''));
   m.append(construireSphere(h), l, construirePacks(), construireSuivi(), construireSynapse());
   pincerPartout(m);
-  const autres = cree('nav', 'dicautres');
-  autres.id = 'dicautres';
-  autres.setAttribute('aria-label', 'Les autres directs');
-  $('#direct').append(m, tout, autres);
+  $('#direct').append(m, tout);
   CC.vues = new IntersectionObserver(L => L.forEach(x => {
     const e = [...CC.tous.values()].find(e => e.tuile && e.tuile.el === x.target);
     if (!e) return;
@@ -5327,7 +5296,7 @@ try {
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version
-const VERSION = '56caa7b176a2';
+const VERSION = '03cbcfd4fdd3';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || DEM.s || MEM.el) return;
   try {

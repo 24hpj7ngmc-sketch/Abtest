@@ -250,12 +250,12 @@ async function essai(nav, url, appareil, onglets) {
   F[4].panne = 0;
   F[4].heure = ici();
   await attend('réparée : le triangle s’en va', () => !document.querySelector('[data-panne]'));
-  // d'un direct ouvert, passer à un autre d'un toucher
+  // un direct ouvert : aucune pastille des autres en haut (29/12, « il faut que ça dégage ») ; « Tout voir » ramène au centre
   await p.locator('.diccarte', { hasText: 'Chantier a' }).locator('.diccouvrir').tap();
-  await p.waitForTimeout(500);
-  await p.locator('#dicautres button', { hasText: 'Tout nouveau' }).tap();
-  await attend('d’un direct ouvert, un toucher passe à un autre', () => document.querySelector('#dinom').textContent === 'Tout nouveau' && !document.querySelector('#direct').matches('.centre') && ![...document.querySelectorAll('#dicautres button')].some(b => /Tout nouveau/.test(b.textContent)) && [...document.querySelectorAll('#dicautres button')].some(b => /Synapse/.test(b.textContent)));
+  await attend('un direct ouvert : pas de pastille des autres, « Tout voir » est là', () => !document.querySelector('#direct').matches('.centre') && document.querySelector('#dinom').textContent === 'Chantier a' && ![...document.querySelectorAll('#direct button')].some(b => b.offsetParent && /^(Synapse|Tout nouveau|Chantier [bc])$/.test(b.textContent.trim()) && b.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && ((r = b.getBoundingClientRect()) => r.top < 160 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b)()) && document.querySelector('#dictout').offsetHeight >= 44);
+  if (process.env.PHOTOS) await p.waitForTimeout(600), await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + '-direct.png') });
   await p.locator('#dictout').tap();
+  await attend('« Tout voir » ramène au centre', () => document.querySelector('#direct').matches('.centre'));
   await p.waitForTimeout(700);
   // la base ne répond plus du tout : le triangle, puis tout reprend seul
   coupe = true;
