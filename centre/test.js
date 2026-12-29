@@ -132,22 +132,29 @@ async function essai(nav, url, appareil, onglets) {
   await pack(0).tap();
   dit('« En direct » les ramène tous', (await titres()).length === 3, await titres());
   await p.waitForTimeout(900);
-  // le suivi : tous les chantiers, leur état, le prochain pas (vide s'il n'est pas connu) ; une fiche de mémoire se lit
+  // le fil des actus (29/12) : replié, presque invisible mais facile à toucher ; déplié, ce qui se fait, ce qui n'est pas validé, ce qui l'est ; une fiche de mémoire se lit
   await p.waitForTimeout(400);
-  const lignes = () => p.evaluate(() => [...document.querySelectorAll('.suiligne')].map(e => [...e.children].map(x => x.textContent).join(' | '))),
-    n0 = (await lignes()).length,
-    bs = await p.locator('#suivi').boundingBox();
-  dit('le suivi est en haut, replié', n0 === (l ? 2 : 3) && bs.y < vw.height * 0.2 && bs.y + bs.height < vw.height * 0.4 && Math.abs(bs.x + bs.width / 2 - vw.width / 2) < 3, [n0, bs]);
+  const fil = () => p.evaluate(() => ((e = document.querySelector('#suivi'), b = e.querySelector('.suiplus'), r = b.getBoundingClientRect(), z = getComputedStyle(b, '::before')) => ({ y: r.top, h: r.height, pale: +getComputedStyle(b).opacity, fond: getComputedStyle(e).backgroundColor, touche: r.height - 2 * parseFloat(z.top), texte: b.textContent, points: b.querySelectorAll('u').length, milieu: r.left + r.width / 2, lignes: e.querySelectorAll('.suiligne').length }))()),
+    f0 = await fil();
+  dit('le fil : une ligne pâle, sans cadre, facile à toucher', f0.pale < 0.5 && f0.h <= 32 && f0.touche >= 44 && f0.fond === 'rgba(0, 0, 0, 0)' && !f0.lignes && f0.y < vw.height * 0.2 && Math.abs(f0.milieu - vw.width / 2) < 3, f0);
+  dit('le fil dit combien tournent et combien attendent', /^1 en cours · 2 à valider$/.test(f0.texte) && f0.points === 3, f0);
   await p.locator('.suiplus').tap();
-  const suivi = await lignes();
-  dit('l’historique : ce qui vient d’être fait, le plus récent en haut, sans « T’attend »', suivi.length === 4 && /^Le toit est peint \| \d+ h \d\d$/.test(suivi[0]) && suivi[1] === 'La porte est posée | hier' && !/attend|Chantier/.test(suivi.join()), suivi);
+  const actus = () => p.evaluate(() => [...document.querySelectorAll('.suiliste>*')].map(e => (e.matches('h3') ? '# ' + e.textContent : [...e.querySelectorAll('.suitxt>*,em')].map(x => x.textContent).join(' | ')))),
+    A = await actus(),
+    entre = (a, b) => A.slice(A.indexOf('# ' + a) + 1, b ? A.indexOf('# ' + b) : undefined);
+  dit('déplié : en ce moment', /^Chantier a \| Je commence la page\. \|/.test(entre('En ce moment', 'Pas encore validé').join('/')) && entre('En ce moment', 'Pas encore validé').length === 1, A);
+  dit('déplié : pas encore validé', /^Chantier b \| Je publie \? \|/.test(entre('Pas encore validé', 'Validé').join('/')), A);
+  dit('déplié : validé, le plus récent en haut', entre('Validé').length === 4 && /^Le toit est peint \| \d+ h \d\d$/.test(entre('Validé')[0]) && entre('Validé')[1] === 'La porte est posée | hier', A);
+  if (process.env.PHOTOS) await p.waitForTimeout(500), await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + '-fil.png') });
+  dit('déplié : entier à l’écran, « Replier » compris', await p.evaluate(() => [document.querySelector('#suivi'), document.querySelector('.suiplus')].every(e => ((r = e.getBoundingClientRect()) => r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight)())));
   dit('« Centre de contrôle · … » ne se voit plus', await p.evaluate(() => [...document.querySelectorAll('.diccht>*')].every(e => +getComputedStyle(e).opacity === 0)));
   await p.locator('.suiligne', { hasText: 'Le toit est peint' }).tap();
   dit('une fiche se lit', /Projet rangé[\s\S]*Prêt\./.test(await p.locator('#feuille').innerText()));
   await p.locator('.feuretour').tap();
-  dit('retour au cerveau', !(await p.locator('#feuille').count()));
+  dit('retour au cerveau, le fil replié', !(await p.locator('#feuille').count()) && !(await fil()).lignes);
   await p.locator('.suiplus').tap();
-  dit('le suivi se replie', (await lignes()).length === n0);
+  await p.locator('.suiplus').tap();
+  dit('« Replier » le replie', !(await fil()).lignes);
   // du code et un film arrivent : lettre par lettre, et l'image bouge
   const suite = Array.from({ length: 30 }, (_, i) => 'ligne' + i + ' = ' + i + ';').join('\n');
   L.a.push(lot(2, [{ t: ici(), a: { m: '', x: suite, n: 30, s: 'suite.js' }, o: [] }, { t: ici(), no: 'La page bouge.', o: [{ o: 'img', src: GIF('A'), film: [GIF('A'), GIF('B'), GIF('C'), GIF('D')], pas: 80 }] }]));
@@ -405,10 +412,15 @@ async function lArbre(p, { dit, attend, F, l, vw }) {
       await p.touchscreen.tap(b[0], b[1]);
       await p.waitForTimeout(150);
     };
+  // les chefs se parlent : une question, puis la vraie réponse (sa question à lui, en ambre), à l'écran, sans rien toucher ni lancer d'éclair
+  await attend('un chef en interroge un autre', () => [...document.querySelectorAll('.parole.vu')].some(e => / \?$/.test(e.textContent.replace(/\u00a0/g, ' ')) && !/réponse/.test(e.textContent)), null, 16000);
+  await attend('l’autre répond ce qui est vrai', () => [...document.querySelectorAll('.parole.vu')].some(e => e.textContent.replace(/\u00a0/g, ' ') === 'J’attends une réponse : Je publie ?'), null, 16000);
+  dit('les paroles sont à l’écran, et ne prennent pas le doigt', await p.evaluate(() => [...document.querySelectorAll('.parole.vu')].every(e => ((r = e.getBoundingClientRect()) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && getComputedStyle(e).pointerEvents === 'none')())));
   await nomVu('Autres');
   dit('les projets portent le nom des onglets', (await noms()).sort().join() === 'Atelier,Autres,Synapse', await noms());
   await toucher('Autres');
   if (process.env.PHOTOS) await p.waitForTimeout(1500), await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + '-autres.png') });
+  await attend('une branche ouverte : les chefs se taisent', () => !document.querySelector('.parole.vu'));
   await nomVu('Fiche de A');
   await nomVu('Chantier b');
   await nomVu('Projet rangé');

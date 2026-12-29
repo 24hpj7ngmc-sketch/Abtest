@@ -404,20 +404,34 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #feuille .feupoints li{position:relative;margin:5px 0;padding-left:16px}
 #feuille .feupoints li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#7f90b5}
 #feuille .feucorps>.feudate{margin-top:26px;color:#8c9bbd;font-size:13px}
-#direct .suivi{position:absolute;z-index:4;left:50%;top:calc(max(10px,var(--sat)) + 46px);transform:translateX(-50%);display:flex;width:min(430px,calc(100% - 2*var(--pan) - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));box-sizing:border-box;border-radius:15px;background:rgba(9,15,28,.86);box-shadow:inset 0 0 0 1px rgba(140,170,230,.26);transition:opacity .3s}
+#direct .suivi{position:absolute;z-index:4;left:50%;top:calc(max(10px,var(--sat)) + 44px);transform:translateX(-50%);display:flex;flex-direction:column;width:min(430px,calc(100% - 2*var(--pan) - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));height:30px;box-sizing:border-box;transition:opacity .3s}
 #direct .suivi[hidden]{display:none}
-#direct .suiliste{flex:1;min-width:0;padding:4px 0}
-#direct .suiligne{display:flex;align-items:baseline;gap:7px;width:100%;min-height:0;height:30px;line-height:30px;padding:0 13px;text-align:left;color:#eef3ff;border-radius:0}
-#direct .suiligne b{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#direct .suiligne span{flex:none;color:#93a3c6;font-size:12.5px;font-variant-numeric:tabular-nums}
-#direct .suiplus{flex:none;min-width:46px;min-height:44px;padding:0 10px;color:#b9c6e2;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
-#direct .suiplus[hidden]{display:none}
-#direct .suivi.ouvert{z-index:6;width:min(560px,calc(100% - 24px));max-height:calc(100% - 80px - var(--sat));background:#0a1120}
-#direct .suivi.ouvert .suiliste{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-#direct .suivi.ouvert .suiligne{height:40px;line-height:40px}
-#direct .suivi.ouvert .suiplus{align-self:flex-start}
+#direct .suivi:not(.ouvert){pointer-events:none}
+#direct .suiplus{position:relative;flex:none;align-self:center;display:flex;align-items:center;gap:8px;max-width:100%;min-height:0;height:30px;padding:0 14px;color:#b9c6e2;font-size:12px;font-weight:550;white-space:nowrap;opacity:.42;pointer-events:auto}
+#direct .suiplus::before{content:"";position:absolute;inset:-7px 0}
+#direct .suiplus span{overflow:hidden;text-overflow:ellipsis}
+#direct .suiplus i{display:flex;gap:6px}
+#direct .suiplus i:empty{display:none}
+#direct .suiplus u{width:6px;height:6px;border-radius:50%;background:var(--c)}
+#direct .suivi.ouvert{z-index:8;width:min(560px,calc(100% - 20px));height:auto;max-height:min(520px,calc(100% - 64px - var(--sat)));border-radius:22px;background:rgba(7,12,24,.985);box-shadow:inset 0 0 0 1px rgba(150,180,240,.2),0 20px 60px rgba(0,0,0,.6);animation:suidepli .28s cubic-bezier(.16,1,.3,1)}
+@keyframes suidepli{from{opacity:0;transform:translateX(-50%) translateY(-10px)}}
+#direct .suivi.ouvert .suiplus{order:2;height:44px;font-size:13.5px;opacity:.9}
+#direct .suiliste{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+#direct .suivi.ouvert .suiliste{padding:12px 6px 0}
+#direct .suiliste h3{margin:12px 10px 2px;color:#a3b1d0;font-size:12.5px;font-weight:650}
+#direct .suiliste h3:first-child{margin-top:0}
+#direct .suiligne{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:5px 10px;text-align:left;color:#eef3ff;border-radius:12px}
+#direct .suiligne>i{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:12px;font-weight:800;font-style:normal}
+#direct .suiligne .cours{width:10px;height:10px;margin:0 5px;background:radial-gradient(circle at 40% 35%,#fff,var(--c) 45%);box-shadow:0 0 12px 2px var(--c)}
+#direct .suiligne .attend{background:rgba(251,191,36,.16);color:#fcd34d;box-shadow:inset 0 0 0 1.5px #fbbf24}
+#direct .suiligne .fait{background:rgba(52,224,127,.16);color:#5cf0a0;box-shadow:inset 0 0 0 1.5px #34e07f}
+#direct .suitxt{flex:1;min-width:0}
+#direct .suitxt b{display:block;font-size:14.5px;font-weight:620;line-height:1.3;color:color-mix(in srgb,var(--c) 45%,#fff)}
+#direct .suitxt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#c6d1ea;font-size:13px;line-height:1.35}
+#direct .suiligne em{flex:none;color:#a3b1d0;font-size:12px;font-style:normal;font-variant-numeric:tabular-nums}
 #direct #dicmur.pres .suivi{opacity:0;pointer-events:none}
 @media (orientation:portrait){#direct .suivi{width:calc(100% - 20px)}}
+@media (prefers-reduced-motion:reduce){#direct .suivi.ouvert{animation:none}}
 @media (orientation:landscape) and (max-height:620px){#direct .suivi{top:calc(max(4px,var(--sat) - 6px) + 40px)}}
 
 /* une tâche d'un chantier : son nom en gras, le chantier au-dessus, et la même couleur que lui (couleurDe) */
@@ -447,6 +461,13 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 @keyframes ccsouffle{from{filter:brightness(.6)}}
 #direct .diccarte.nue[data-etat=enligne]::after{left:auto!important;right:34px!important;top:34px!important;width:40px!important;height:40px!important;margin:-20px!important}
 @media (prefers-reduced-motion:reduce){#direct .dicentre .diccarte.nue.sans .diccfond{animation:none}}
+/* les chefs se parlent (6-paroles.js, 29/12) : une petite bulle de vapeur à la couleur de celui qui parle, deux ronds jusqu'à lui */
+#direct .parole{position:absolute;left:0;top:0;z-index:2;width:max-content;max-width:156px;box-sizing:border-box;padding:7px 11px 8px;border-radius:16px;color:#f2f6ff;font-size:12.5px;line-height:1.3;text-wrap:pretty;overflow-wrap:anywhere;background:color-mix(in srgb,var(--c) 16%,rgba(6,11,22,.9));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 42%,transparent),0 0 22px color-mix(in srgb,var(--c) 22%,transparent);opacity:0;pointer-events:none;transition:opacity .35s}
+#direct .parole.vu{opacity:1}
+#direct .parole i{position:absolute;left:var(--px);width:9px;height:9px;margin-left:-4px;border-radius:50%;background:color-mix(in srgb,var(--c) 46%,#0a1120)}
+#direct .parole i+i{width:5px;height:5px;margin-left:var(--pq)}
+#direct .parole.haut i{bottom:-11px}#direct .parole.haut i+i{bottom:-18px}
+#direct .parole:not(.haut) i{top:-11px}#direct .parole:not(.haut) i+i{top:-18px}
 </style>
 </head>
 <body>
@@ -3187,8 +3208,9 @@ const pastille = e => {
   p.dataset.e = e;
   return p;
 };
-// en haut, au milieu (28/12) : l'historique, « que ce qu'on vient de faire » ; ni « T'attend », ni liste de chantiers. Le plus récent d'abord ; « + 6 »
-// déplie le reste ; toucher une ligne ouvre le direct de son chantier, ou sa fiche
+// en haut, au milieu (29/12, « plus discret, on le voit quasiment pas, et quand on clique dessus, on peut le déplier ») : le fil. Replié, une ligne pâle sans
+// cadre : un point par chantier qui tourne ou qui attend, et combien. Déplié : ce qui se fait en ce moment sur tous les chantiers, ce qui n'est pas validé,
+// ce qui l'est. Toucher une ligne ouvre le direct de son chantier, ou sa fiche
 const quandFait = h => {
   const d = new Date(h),
     j = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(h).setHours(0, 0, 0, 0)) / 864e5);
@@ -3196,39 +3218,75 @@ const quandFait = h => {
 };
 function construireSuivi() {
   const el = cree('section', 'suivi'),
-    plus = btnAcc('suiplus', () => {
-      plus.setAttribute('aria-expanded', el.classList.toggle('ouvert'));
-      majSuivi();
-    });
+    pli = btnAcc('suiplus', () => deplierSuivi(!el.classList.contains('ouvert')), cree('i'), cree('span'));
   el.id = 'suivi';
-  el.setAttribute('aria-label', 'Ce qu’on vient de faire');
-  el.append(cree('div', 'suiliste'), plus);
+  el.setAttribute('aria-label', 'Les actus');
+  pli.setAttribute('aria-expanded', false);
+  el.append(pli, cree('div', 'suiliste'));
+  // toucher à côté le replie
+  document.addEventListener('pointerdown', e => el.classList.contains('ouvert') && !el.contains(e.target) && deplierSuivi(false), true);
   return el;
+}
+function deplierSuivi(v) {
+  $('#suivi').classList.toggle('ouvert', v);
+  $('#suivi .suiplus').setAttribute('aria-expanded', v);
+  majSuivi();
+}
+const depuisQuand = h => ((m = Math.floor((Date.now() - Date.parse(h)) / 6e4)) => (m < 2 ? 'maintenant' : m < 60 ? 'il y a ' + m + ' min' : quandFait(h)))();
+// ce que dit un chantier : sa phrase du moment, sinon sa dernière note
+const phraseDe = s => champChantier(s, 'fiche').pense || (champChantier(s, 'G').filter(g => g.no).pop() || {}).no || '';
+// tout vient des chantiers et de la mémoire, rien n'est inventé
+function filActus() {
+  const C = chantiersArbre().map(s => ({ s, f: champChantier(s, 'fiche') })),
+    un = ({ s, f }) => ({ s, nom: f.titre || 'Chantier', t: phraseDe(s), h: f.heure }),
+    cours = C.filter(({ f }) => f.etat !== 'attend' && !FINIS.includes(f.etat) && !ficheVieille(f)).map(un),
+    attend = C.filter(({ f }) => f.etat === 'attend').map(un),
+    deja = new Set([...cours, ...attend].map(x => simple(x.nom)));
+  for (const m of MEM.L) if (m.etat === 'attend' && !deja.has(simple(nomChantier(m)))) attend.push({ m, nom: m.titre, t: m.suite || m.ou || '', h: m.maj });
+  return [['En ce moment', 'cours', cours], ['Pas encore validé', 'attend', attend], ['Validé', 'fait', (MEM.faits || []).map(x => ({ c: x.c, nom: x.t, t: '', h: x.h }))]];
 }
 function majSuivi() {
   const el = $('#suivi'),
-    [l, plus] = el.children,
-    L = MEM.faits || [],
+    [pli, l] = el.children,
+    F = filActus(),
+    [[, , cours], [, , attend], [, , faits]] = F,
     ouvert = el.classList.contains('ouvert'),
-    n = ouvert ? L.length : innerHeight > innerWidth ? 3 : 2,
-    sig = JSON.stringify([n, L.map(x => [x.t, quandFait(x.h)])]);
-  el.hidden = !!CC.pack || !L.length;
+    sig = JSON.stringify([ouvert, F.map(([, , L]) => L.map(x => [x.nom, x.t, x.s, x.s ? depuisQuand(x.h) : quandFait(x.h)]))]);
+  el.hidden = !!CC.pack || !(cours.length + attend.length + faits.length);
   if (sig === MEM.sigP) return;
   MEM.sigP = sig;
-  l.replaceChildren(
-    ...L.slice(0, n).map(x =>
-      btnAcc('suiligne', () => {
-        const nom = simple(nomChantier({ chantier: x.c })),
-          s = listeChantiers().find(s => simple(champChantier(s, 'fiche').titre) === nom),
-          m = memoiresDe(nom)[0];
-        if (s) allerChantier(s);
-        else if (m) ouvrirFeuille({ m });
-      }, cree('b', '', x.t), cree('span', '', quandFait(x.h)))
-    )
+  const dit = [cours.length && nb(cours.length) + ' en cours', attend.length && nb(attend.length) + ' à valider'].filter(Boolean).join(' · ') || (faits.length ? 'Fait : ' + faits[0].nom : 'Rien en cours');
+  pli.firstChild.replaceChildren(
+    ...(ouvert ? [] : [...cours, ...attend.map(x => ({ ...x, ambre: 1 }))]).slice(0, 8).map(x => {
+      const o = cree('u');
+      o.style.setProperty('--c', x.ambre ? '#fbbf24' : couleurDe(x.nom));
+      return o;
+    })
   );
-  plus.hidden = !ouvert && L.length <= n;
-  plus.textContent = ouvert ? 'Replier' : '+ ' + (L.length - n);
-  plus.setAttribute('aria-label', ouvert ? 'Replier' : 'Voir les ' + L.length + ' dernières choses faites');
+  pli.lastChild.textContent = ouvert ? 'Replier' : dit;
+  pli.setAttribute('aria-label', ouvert ? 'Replier les actus' : 'Déplier les actus : ' + dit);
+  const y = l.scrollTop;
+  l.replaceChildren(
+    ...(ouvert ? F : []).filter(([, , L]) => L.length).flatMap(([titre, k, L]) => [
+      cree('h3', '', titre),
+      ...L.map(x => {
+        const txt = cree('span', 'suitxt'),
+          b = btnAcc('suiligne', () => {
+            const nom = simple(x.s ? x.nom : nomChantier({ chantier: x.c, titre: x.nom })),
+              s = x.s || (x.c && listeChantiers().find(s => simple(champChantier(s, 'fiche').titre) === nom)),
+              m = x.m || memoiresDe(nom)[0];
+            deplierSuivi(false);
+            if (s) ouvrirDemande(s) || allerChantier(s);
+            else if (m) ouvrirFeuille({ m });
+          }, cree('i', k, k === 'fait' ? '✓' : k === 'attend' ? '?' : ''), txt, cree('em', '', x.s ? depuisQuand(x.h) : quandFait(x.h)));
+        txt.append(cree('b', '', x.nom));
+        if (x.t) txt.append(cree('span', '', x.t));
+        b.style.setProperty('--c', x.s ? couleurDe(x.nom) : PACKS[packDe({ titre: x.c || x.nom }) || 0].ac);
+        return b;
+      })
+    ])
+  );
+  l.scrollTop = y;
 }
 function corpsFiche(c, m) {
   const s = listeChantiers().find(s => simple(champChantier(s, 'fiche').titre) === simple(nomChantier(m))),
@@ -4004,6 +4062,18 @@ function poseChef(p, t, S) {
     P.tete[1] = 0.47;
     P.y = 0.12;
   }
+  // il parle : la main accompagne ; celui à qui on parle le regarde, et lui aussi (6-paroles.js)
+  const avec = PAROLE.qui === p ? PAROLE.aQui : PAROLE.aQui === p ? PAROLE.qui : undefined;
+  if (avec !== undefined && e !== 'sent') {
+    const cx = avec ? avec.px : BON.cx,
+      cy = avec ? avec.py : BON.cy,
+      l = Math.hypot(cx - p.px, cy - p.py) || 1;
+    P.yeux = [((cx - p.px) / l) * 0.11, ((cy - p.py) / l) * 0.07, 1.15];
+    if (PAROLE.qui === p) {
+      P[cx > p.px ? 'd' : 'g'] = [(cx > p.px ? 1 : -1) * (0.6 + s(t * 6) * 0.08), 0.12 + s(t * 7.5) * 0.14];
+      P.tete[1] += s(t * 9) * 0.02;
+    }
+  }
   return P;
 }
 function dessinerChefs(gl, p, q, c, S, dt) {
@@ -4685,6 +4755,135 @@ void main(){float g=smoothstep(0.,1.,clamp(k*1.55-s.y*.55,0.,1.)),z=sin(g*3.1416
  co=vec4(mix(mix(cb,cc,g),vec3(1.),sc*.7),v*mix(.16,.95,smoothstep(-.8,.7,p.z)));}`;
 const MAQ_F = 'precision mediump float;varying vec4 co;void main(){float a=smoothstep(1.,.3,length(gl_PointCoord-.5)*2.)*co.a;gl_FragColor=vec4(co.rgb*a,a*.35);}';
 
+// Les chefs se parlent (29/12, « les chefs qui parlent, qui communiquent entre eux aussi, ça met une petite ambiance ») : de temps en temps, l'un demande des
+// nouvelles à un autre, qui répond. Les politesses sont de l'ambiance ; tout ce qui raconte le travail est vrai : la phrase du chantier, sa question, ou la
+// dernière chose faite (la mémoire). Une phrase nouvelle passe tout de suite. Aucun éclair ne part pour une parole : ils restent aux vraies lectures et écritures.
+const PAROLE = { t: 0, a: 0, pause: 2.5, file: [], els: [], dits: new Map(), dernier: null, tour: 0 };
+const tirer1 = L => L[Math.floor(Math.random() * L.length)];
+const raccourcir = (t, n = 84) => ((t = String(t).trim()), t.length <= n ? t : t.slice(0, n).replace(/[\s,;:.]+\S*$/, '') + '…');
+// ce qu'un chef peut dire de vrai
+function nouvellesDe(p) {
+  const G = [],
+    voir = q => (q.g.s && q.niv === 1 && G.push(q.g.s), q.enf.forEach(voir));
+  voir(p);
+  const f = G.map(s => ({ s, f: champChantier(s, 'fiche') })),
+    a = f.find(x => x.f.etat === 'attend' && x.f.pense),
+    v = f.filter(x => !FINIS.includes(x.f.etat) && x.f.etat !== 'attend' && !ficheVieille(x.f) && phraseDe(x.s)).sort((a, b) => (a.f.heure < b.f.heure ? 1 : -1))[0],
+    d = (MEM.faits || []).find(x => (packDe({ titre: x.c }) || packDe({ titre: x.t }) || 99) === p.rang);
+  if (a) return { k: 'attend', t: 'J’attends une réponse : ' + raccourcir(a.f.pense) };
+  if (v) return { k: 'cours', t: raccourcir(phraseDe(v.s)) };
+  if (d) {
+    const q = quandFait(d.h);
+    return { k: 'fait', t: 'J’ai fini : ' + raccourcir(d.t.replace(/[.\s]+$/, ''), 64) + (q === 'hier' ? ', hier.' : / h /.test(q) ? ', à ' + q + '.' : ', le ' + q + '.') };
+  }
+  return { k: 'rien', t: 'Rien de neuf, je me repose.' };
+}
+// une petite conversation : [qui parle, à qui, quoi, ambre] ; qui = null : Synapse, au milieu
+function conversation() {
+  const P = ARB.projets.filter(p => p.voir > 0.6 && p.et);
+  if (!P.length) return [];
+  const N = P.map(p => [p, nouvellesDe(p)]),
+    neuf = N.find(([p, n]) => (n.k === 'cours' || n.k === 'attend') && PAROLE.dits.get(p.cle) !== n.t),
+    // sinon chacun son tour
+    [b, n] = neuf || N[PAROLE.tour++ % N.length],
+    autres = P.filter(p => p !== b),
+    a = autres.length && Math.random() < 0.65 ? tirer1(autres) : null;
+  PAROLE.dits.set(b.cle, n.t);
+  const demande = tirer1(n.k === 'rien' ? [b.nom + ', tu dors ?', 'Ça va, ' + b.nom + ' ?'] : ['Et toi, ' + b.nom + ', tu en es où ?', b.nom + ', quoi de neuf ?', 'Ça avance, ' + b.nom + ' ?']),
+    fin = { attend: ['Grand Dieu tout-puissant, c’est pour toi !'], cours: ['Bon courage !', 'Continue comme ça.', 'Montre-moi quand c’est fini !'], fait: ['Joli !', 'Bravo !', 'Beau travail.'], rien: ['Repose-toi bien.'] }[n.k];
+  return [[a, b, demande], [b, a, n.t, n.k === 'attend'], [a, b, tirer1(fin)]];
+}
+// où se tient celui qui parle, en points de l'écran
+function placeDe(p, c, dpr) {
+  return p ? [p.px / dpr, (c.height - p.py) / dpr, p.d] : [BON.cx / dpr, (c.height - BON.cy) / dpr, (BON.H / dpr) * 1.9];
+}
+// la place de sa bulle : au-dessus ou au-dessous, là où elle couvre le moins de noms, de chefs et de bulles
+function poserParole(e, c, dpr) {
+  const [X, Y, d] = placeDe(e.p, c, dpr),
+    l = e.el.offsetWidth,
+    h = e.el.offsetHeight,
+    Z = ARB.zone,
+    pris = [];
+  for (const q of ARB.N) {
+    if (q.voir1 < 0.3) continue;
+    const [x, y] = placeDe(q, c, dpr);
+    if (q !== e.p) pris.push([x - q.d / 2, y - q.d / 2, q.d, q.d, q.niv === 0 ? 5 : 1.5]);
+    if (q.elVu) pris.push([q.bx0, q.by0, q.l, q.h, q.niv === 0 ? 6 : 3]);
+  }
+  const [sx, sy, sd] = placeDe(null, c, dpr);
+  if (e.p) pris.push([sx - sd * 0.4, sy - sd / 2, sd * 0.8, sd, 6]);
+  for (const o of PAROLE.els) if (o !== e && o.vu) pris.push([o.x, o.y, o.el.offsetWidth, o.el.offsetHeight, 9]);
+  let mieux = null;
+  for (const haut of [1, 0])
+    for (const loin of [0, 24, 48])
+      for (const k of [0.16, 0.5, 0.84]) {
+        const x0 = X - l * k,
+          y0 = haut ? Y - d / 2 - 20 - loin - h : Y + d / 2 + 20 + loin,
+          x = nette(x0, Z.x0, Math.max(Z.x0, Z.x1 - l)),
+          y = nette(y0, Z.y0, Math.max(Z.y0, Z.y1 - h)),
+          prix = pris.reduce((s, [a, b, w, v, m]) => s + Math.max(0, Math.min(x + l, a + w) - Math.max(x, a)) * Math.max(0, Math.min(y + h, b + v) - Math.max(y, b)) * m, 0) + Math.abs(y - y0) * 60 + Math.max(0, Math.abs(x - x0) - l * 0.3) * 60 + loin * 9;
+        if (!mieux || prix < mieux[0]) mieux = [prix, x, y, haut];
+      }
+  const [, x, y, haut] = mieux,
+    px = nette(X - x, 16, l - 16);
+  e.dx = x - X;
+  e.dy = y - Y;
+  e.el.classList.toggle('haut', !!haut);
+  e.el.style.setProperty('--px', px.toFixed(0) + 'px');
+  // le petit rond part vers lui
+  e.el.style.setProperty('--pq', (nette((X - x - px) * 0.5, -10, 10) - 2).toFixed(0) + 'px');
+}
+function faireParler(c, dpr) {
+  const now = performance.now(),
+    dt = Math.min(0.1, (now - PAROLE.a) / 1000),
+    la = !CC.pack && !ARB.chemin.length && ARB.zone && VUE.z < 1.2 && LUM.intro > 0.95 && !$('#suivi').classList.contains('ouvert');
+  PAROLE.a = now;
+  if (!PAROLE.els.length) PAROLE.els = [0, 1].map(() => {
+    const el = $('#dicmur').appendChild(cree('div', 'parole'));
+    el.setAttribute('aria-hidden', true);
+    return { el, p: null, vu: false, x: 0, y: 0, dx: 0, dy: 0 };
+  });
+  const taire = e => e.vu && ((e.vu = false), e.el.classList.remove('vu'));
+  if (!la) {
+    PAROLE.els.forEach(taire);
+    PAROLE.file = [];
+    PAROLE.qui = PAROLE.aQui = undefined;
+    PAROLE.pause = 1.5;
+    return;
+  }
+  if ((PAROLE.pause -= dt) <= 0) {
+    const suite = PAROLE.file.shift();
+    if (suite && (!suite[0] || ARB.N.includes(suite[0]))) {
+      const [p, a, t, ambre] = suite,
+        e = PAROLE.els[(PAROLE.t = 1 - PAROLE.t)];
+      // celui qui a parlé juste avant reste lisible le temps de la réponse ; le même ne parle pas deux fois à la fois
+      for (const o of PAROLE.els) if (o !== e && o.p === p) taire(o);
+      e.p = p;
+      e.vu = true;
+      e.el.replaceChildren(document.createTextNode(t.replace(/ ([:?!])/g, '\u00a0$1')), cree('i'), cree('i'));
+      e.el.style.setProperty('--c', ambre ? '#fbbf24' : p ? `rgb(${p.c.map(v => Math.round(v * 255))})` : '#93b4ff');
+      poserParole(e, c, dpr);
+      e.el.classList.add('vu');
+      PAROLE.qui = p;
+      PAROLE.aQui = a;
+      PAROLE.pause = nette(1.5 + t.length * 0.055, 2.2, 6);
+    } else {
+      // le silence, un moment ; puis une autre conversation
+      PAROLE.els.forEach(taire);
+      PAROLE.qui = PAROLE.aQui = undefined;
+      PAROLE.file = suite || PAROLE.repos ? conversation() : [];
+      PAROLE.repos = !PAROLE.file.length;
+      PAROLE.pause = PAROLE.repos ? 5 + Math.random() * 4 : 0.2;
+    }
+  }
+  for (const e of PAROLE.els) {
+    const [X, Y] = placeDe(e.p, c, dpr);
+    e.x = nette(X + e.dx, 4, innerWidth - e.el.offsetWidth - 4);
+    e.y = Y + e.dy;
+    e.el.style.transform = `translate(${e.x.toFixed(1)}px,${e.y.toFixed(1)}px)`;
+  }
+}
+
 // Le cerveau (« sphère » dans le code, il a pris sa place) : il vit au milieu de l'écran, dessiné par 6-lumiere.js, bouge avec les chantiers.
 const SPH = {
   // de 0 (calme) à 1 : ce qui vient d'arriver la réveille
@@ -4906,6 +5105,7 @@ function boucleSphere(now) {
   suivreNoms(c, dpr);
   if (LUM.noyaux[0]) suivreSynapse(c, dpr);
   poserArbre(c, dpr);
+  faireParler(c, dpr);
   poserNoms(c, dpr, now);
 }
 // la place entre les panneaux de gauche et de droite
@@ -5358,7 +5558,7 @@ try {
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version
-const VERSION = '91604e648969';
+const VERSION = '6ddeddd5ea3b';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || DEM.s || MEM.el) return;
   try {

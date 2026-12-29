@@ -219,6 +219,7 @@ function boucleSphere(now) {
   suivreNoms(c, dpr);
   if (LUM.noyaux[0]) suivreSynapse(c, dpr);
   poserArbre(c, dpr);
+  faireParler(c, dpr);
   poserNoms(c, dpr, now);
 }
 // la place entre les panneaux de gauche et de droite

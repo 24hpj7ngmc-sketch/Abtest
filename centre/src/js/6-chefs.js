@@ -61,6 +61,18 @@ function poseChef(p, t, S) {
     P.tete[1] = 0.47;
     P.y = 0.12;
   }
+  // il parle : la main accompagne ; celui à qui on parle le regarde, et lui aussi (6-paroles.js)
+  const avec = PAROLE.qui === p ? PAROLE.aQui : PAROLE.aQui === p ? PAROLE.qui : undefined;
+  if (avec !== undefined && e !== 'sent') {
+    const cx = avec ? avec.px : BON.cx,
+      cy = avec ? avec.py : BON.cy,
+      l = Math.hypot(cx - p.px, cy - p.py) || 1;
+    P.yeux = [((cx - p.px) / l) * 0.11, ((cy - p.py) / l) * 0.07, 1.15];
+    if (PAROLE.qui === p) {
+      P[cx > p.px ? 'd' : 'g'] = [(cx > p.px ? 1 : -1) * (0.6 + s(t * 6) * 0.08), 0.12 + s(t * 7.5) * 0.14];
+      P.tete[1] += s(t * 9) * 0.02;
+    }
+  }
   return P;
 }
 function dessinerChefs(gl, p, q, c, S, dt) {

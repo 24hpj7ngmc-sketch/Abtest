@@ -75,8 +75,9 @@ const pastille = e => {
   p.dataset.e = e;
   return p;
 };
-// en haut, au milieu (28/12) : l'historique, « que ce qu'on vient de faire » ; ni « T'attend », ni liste de chantiers. Le plus récent d'abord ; « + 6 »
-// déplie le reste ; toucher une ligne ouvre le direct de son chantier, ou sa fiche
+// en haut, au milieu (29/12, « plus discret, on le voit quasiment pas, et quand on clique dessus, on peut le déplier ») : le fil. Replié, une ligne pâle sans
+// cadre : un point par chantier qui tourne ou qui attend, et combien. Déplié : ce qui se fait en ce moment sur tous les chantiers, ce qui n'est pas validé,
+// ce qui l'est. Toucher une ligne ouvre le direct de son chantier, ou sa fiche
 const quandFait = h => {
   const d = new Date(h),
     j = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(h).setHours(0, 0, 0, 0)) / 864e5);
@@ -84,39 +85,75 @@ const quandFait = h => {
 };
 function construireSuivi() {
   const el = cree('section', 'suivi'),
-    plus = btnAcc('suiplus', () => {
-      plus.setAttribute('aria-expanded', el.classList.toggle('ouvert'));
-      majSuivi();
-    });
+    pli = btnAcc('suiplus', () => deplierSuivi(!el.classList.contains('ouvert')), cree('i'), cree('span'));
   el.id = 'suivi';
-  el.setAttribute('aria-label', 'Ce qu’on vient de faire');
-  el.append(cree('div', 'suiliste'), plus);
+  el.setAttribute('aria-label', 'Les actus');
+  pli.setAttribute('aria-expanded', false);
+  el.append(pli, cree('div', 'suiliste'));
+  // toucher à côté le replie
+  document.addEventListener('pointerdown', e => el.classList.contains('ouvert') && !el.contains(e.target) && deplierSuivi(false), true);
   return el;
+}
+function deplierSuivi(v) {
+  $('#suivi').classList.toggle('ouvert', v);
+  $('#suivi .suiplus').setAttribute('aria-expanded', v);
+  majSuivi();
+}
+const depuisQuand = h => ((m = Math.floor((Date.now() - Date.parse(h)) / 6e4)) => (m < 2 ? 'maintenant' : m < 60 ? 'il y a ' + m + ' min' : quandFait(h)))();
+// ce que dit un chantier : sa phrase du moment, sinon sa dernière note
+const phraseDe = s => champChantier(s, 'fiche').pense || (champChantier(s, 'G').filter(g => g.no).pop() || {}).no || '';
+// tout vient des chantiers et de la mémoire, rien n'est inventé
+function filActus() {
+  const C = chantiersArbre().map(s => ({ s, f: champChantier(s, 'fiche') })),
+    un = ({ s, f }) => ({ s, nom: f.titre || 'Chantier', t: phraseDe(s), h: f.heure }),
+    cours = C.filter(({ f }) => f.etat !== 'attend' && !FINIS.includes(f.etat) && !ficheVieille(f)).map(un),
+    attend = C.filter(({ f }) => f.etat === 'attend').map(un),
+    deja = new Set([...cours, ...attend].map(x => simple(x.nom)));
+  for (const m of MEM.L) if (m.etat === 'attend' && !deja.has(simple(nomChantier(m)))) attend.push({ m, nom: m.titre, t: m.suite || m.ou || '', h: m.maj });
+  return [['En ce moment', 'cours', cours], ['Pas encore validé', 'attend', attend], ['Validé', 'fait', (MEM.faits || []).map(x => ({ c: x.c, nom: x.t, t: '', h: x.h }))]];
 }
 function majSuivi() {
   const el = $('#suivi'),
-    [l, plus] = el.children,
-    L = MEM.faits || [],
+    [pli, l] = el.children,
+    F = filActus(),
+    [[, , cours], [, , attend], [, , faits]] = F,
     ouvert = el.classList.contains('ouvert'),
-    n = ouvert ? L.length : innerHeight > innerWidth ? 3 : 2,
-    sig = JSON.stringify([n, L.map(x => [x.t, quandFait(x.h)])]);
-  el.hidden = !!CC.pack || !L.length;
+    sig = JSON.stringify([ouvert, F.map(([, , L]) => L.map(x => [x.nom, x.t, x.s, x.s ? depuisQuand(x.h) : quandFait(x.h)]))]);
+  el.hidden = !!CC.pack || !(cours.length + attend.length + faits.length);
   if (sig === MEM.sigP) return;
   MEM.sigP = sig;
-  l.replaceChildren(
-    ...L.slice(0, n).map(x =>
-      btnAcc('suiligne', () => {
-        const nom = simple(nomChantier({ chantier: x.c })),
-          s = listeChantiers().find(s => simple(champChantier(s, 'fiche').titre) === nom),
-          m = memoiresDe(nom)[0];
-        if (s) allerChantier(s);
-        else if (m) ouvrirFeuille({ m });
-      }, cree('b', '', x.t), cree('span', '', quandFait(x.h)))
-    )
+  const dit = [cours.length && nb(cours.length) + ' en cours', attend.length && nb(attend.length) + ' à valider'].filter(Boolean).join(' · ') || (faits.length ? 'Fait : ' + faits[0].nom : 'Rien en cours');
+  pli.firstChild.replaceChildren(
+    ...(ouvert ? [] : [...cours, ...attend.map(x => ({ ...x, ambre: 1 }))]).slice(0, 8).map(x => {
+      const o = cree('u');
+      o.style.setProperty('--c', x.ambre ? '#fbbf24' : couleurDe(x.nom));
+      return o;
+    })
   );
-  plus.hidden = !ouvert && L.length <= n;
-  plus.textContent = ouvert ? 'Replier' : '+ ' + (L.length - n);
-  plus.setAttribute('aria-label', ouvert ? 'Replier' : 'Voir les ' + L.length + ' dernières choses faites');
+  pli.lastChild.textContent = ouvert ? 'Replier' : dit;
+  pli.setAttribute('aria-label', ouvert ? 'Replier les actus' : 'Déplier les actus : ' + dit);
+  const y = l.scrollTop;
+  l.replaceChildren(
+    ...(ouvert ? F : []).filter(([, , L]) => L.length).flatMap(([titre, k, L]) => [
+      cree('h3', '', titre),
+      ...L.map(x => {
+        const txt = cree('span', 'suitxt'),
+          b = btnAcc('suiligne', () => {
+            const nom = simple(x.s ? x.nom : nomChantier({ chantier: x.c, titre: x.nom })),
+              s = x.s || (x.c && listeChantiers().find(s => simple(champChantier(s, 'fiche').titre) === nom)),
+              m = x.m || memoiresDe(nom)[0];
+            deplierSuivi(false);
+            if (s) ouvrirDemande(s) || allerChantier(s);
+            else if (m) ouvrirFeuille({ m });
+          }, cree('i', k, k === 'fait' ? '✓' : k === 'attend' ? '?' : ''), txt, cree('em', '', x.s ? depuisQuand(x.h) : quandFait(x.h)));
+        txt.append(cree('b', '', x.nom));
+        if (x.t) txt.append(cree('span', '', x.t));
+        b.style.setProperty('--c', x.s ? couleurDe(x.nom) : PACKS[packDe({ titre: x.c || x.nom }) || 0].ac);
+        return b;
+      })
+    ])
+  );
+  l.scrollTop = y;
 }
 function corpsFiche(c, m) {
   const s = listeChantiers().find(s => simple(champChantier(s, 'fiche').titre) === simple(nomChantier(m))),
