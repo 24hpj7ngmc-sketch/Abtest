@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "synapse",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // sans identifiants : Cloudflare crée la base et le coffre des connexions à la première mise en ligne
+  "d1_databases": [{ "binding": "BASE", "database_name": "synapse" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  "observability": { "enabled": false }
+}

@@ -13,6 +13,7 @@ Jeu mobile en 3D (une seule page HTML, servie par GitHub Pages) : un lobby « î
 - `ef-test/` : démo d'un site de boutique avec film 3D, projet à part, voir son `LISEZMOI.md`.
 - `sites/` : l'Atelier des sites (mélanger des morceaux de versions pour créer un site), voir son `LISEZMOI.md` ; méthode pour fabriquer un site : `METHODE.md`, à lire avant tout nouveau site.
 - `centre/` : « Centre de contrôle », appli à part qui montre tous les chantiers en direct autour d'une sphère, voir son `LISEZMOI.md`.
+- `synapse/` : la mémoire privée commune à tous ses Claude (serveur Cloudflare, à part), voir son `LISEZMOI.md`.
 - `dessin/` : la visionneuse 3D des modèles (en ligne : `/dessin/`), le journal et les images de l'ami dessinateur.
 
 **Si tu travailles pour le dessinateur : lis `dessin/LISEZMOI.md`. Tu publies l'Atelier toi-même sur `main`, mais tu ne touches qu'au dossier `dessin/` (tes modèles vont dans `dessin/modeles/`), jamais aux fichiers du jeu.**
