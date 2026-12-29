@@ -90,7 +90,8 @@ function dessinerVaisseaux(S, dt, d, n) {
       base = Math.floor(flux0) - flux0,
       // il sort du gaz de Synapse, et de celui d'un chef, sans bord net
       brume = A.centre ? f.long * 0.3 : A.niv === 0 ? A.rr * 1.5 : 0,
-      arrive = B.niv === 0 ? B.rr * 1.4 : 0;
+      // au bord d'un chef il s'éteint ; dans une bulle translucide, il se devine jusqu'au cœur
+      arrive = B.niv === 0 ? B.rr * 1.4 : B.rr * 0.9;
     let o = null;
     for (let i = 0; i <= N; i++) {
       const x = P[i * 3],
@@ -105,7 +106,7 @@ function dessinerVaisseaux(S, dt, d, n) {
       let eclair = 0;
       if (f.imps) for (const q of f.imps) eclair = Math.max(eclair, 1 - Math.abs(k - q) / 0.3);
       const L = large * (1.12 - 0.3 * k) * (0.88 + coup * 0.3 + eclair * 1.1),
-        a = al * (0.8 + coup * 0.35 + eclair * 1.6) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + 0.05) : 1),
+        a = al * (0.8 + coup * 0.35 + eclair * 1.6) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + (B.niv ? 0.25 : 0.05)) : 1),
         c = [0, 1, 2].map(j => (cA[j] + (cB[j] - cA[j]) * Math.min(1, k * 1.4)) * (1 - eclair * 0.6) + eclair * 0.6),
         // le sens du flux est dans le signe et la valeur de w ; les bords dans u
         m = { x1: x - (ty / tl) * L, y1: y + (tx / tl) * L, x2: x + (ty / tl) * L, y2: y - (tx / tl) * L, w: l / pas - base, c, a };
@@ -155,6 +156,12 @@ function avancerEclairs(dt) {
     if (i < n) {
       const p = e.route[e.retour ? n - 1 - i : i],
         k = e.s - i;
+      // il entre dans un vaisseau : celui qui le tient, Synapse ou un chef, bat la mesure vers lui (dirige)
+      if (e.i !== i) {
+        e.i = i;
+        const chef = !p.par ? BON : p.par.niv === 0 ? p.par : null;
+        if (chef) chef.bat = { p, t: performance.now(), n: ((chef.bat && chef.bat.n) || 0) + 1 };
+      }
       if (p.fil) {
         (p.fil.imps = p.fil.imps || []).push(e.retour ? 1 - k : k);
         p.fil.l = 1;

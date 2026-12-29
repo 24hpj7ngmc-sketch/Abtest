@@ -105,8 +105,6 @@ function voyager(g, dt) {
   const R = routeVers(p),
     bout = R[R.length - 1],
     blanc = [1, 1, 1];
-  // c'est lui qui l'envoie : il tend la main vers le chef du projet
-  montrer(R[0]);
   const fin = () => ((bout.eclat = 1), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom));
   // il écrit : trois éclairs portent ce qu'il écrit ; il lit : un éclair va chercher, deux rapportent
   if (ecrit) for (let i = 0; i < 3; i++) eclair(R, i ? p.c : blanc, { attente: i * 0.17, fin: i ? () => (bout.eclat = 1) : fin });
@@ -210,7 +208,21 @@ function envoyer(g, dpr, hauteur) {
 }
 // ---------------------------------------------------------------- les trois programmes
 const FOND_V = 'attribute vec2 q;void main(){gl_Position=vec4(q,0.,1.);}';
-const FOND_F = `precision highp float;uniform vec2 res,cen;uniform float R,t,en,on,dp,ma;uniform vec3 ac;
+// le soleil entre en haut à gauche : de larges rayons doux, qui glissent à peine, et se colorent comme au travers d'un vitrail ; puis deux nappes de couleur
+// très pâles. Tout est doux : calculé aux coins d'un quadrillage, pas à chaque point de l'écran, pour ménager le téléphone
+const SOLEIL_V = `precision highp float;attribute vec2 q;uniform vec2 res,cen;uniform float R,t,ma;varying vec3 so;void main(){gl_Position=vec4(q,0.,1.);
+ vec2 p=(q*.5+.5)*res,l=(p-vec2(-.12*res.x,res.y*1.1))/max(res.x,res.y);float an=atan(l.y,l.x),D=length(l),ra=(.55+.45*sin(an*13.+t*.05))*(.5+.5*sin(an*29.-t*.08+1.))+.35*(.5+.5*sin(an*7.-t*.03));
+ vec3 te=mix(mix(vec3(1.,.62,.34),vec3(.78,.4,1.),smoothstep(-1.45,-.9,an)),vec3(.3,.78,.95),smoothstep(-.85,-.25,an));
+ so=(te*.72+vec3(1.,.86,.62)*.28)*ra*.17*exp(-D*1.9)*(1.-ma*.7)+vec3(1.,.8,.52)*.2*exp(-D*D*11.);
+ so+=te*.045*(.5+.5*sin(p.x/R*1.3+t*.05+sin(p.y/R*1.1-t*.04)*1.4))*smoothstep(2.6,.4,length(p-cen)/R);}`;
+const MAILLE = 36;
+function quadrillage() {
+  const L = [],
+    v = i => (i / MAILLE) * 2 - 1;
+  for (let y = 0; y < MAILLE; y++) for (let x = 0; x < MAILLE; x++) L.push(v(x), v(y), v(x + 1), v(y), v(x), v(y + 1), v(x), v(y + 1), v(x + 1), v(y), v(x + 1), v(y + 1));
+  return new Float32Array(L);
+}
+const FOND_F = `precision highp float;varying vec3 so;uniform vec2 res,cen;uniform float R,t,en,on,dp,ma;uniform vec3 ac;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
 void main(){vec2 p=gl_FragCoord.xy,d=(p-cen)/R;float r=length(d);
  vec3 c=mix(vec3(.026,.042,.082),vec3(.006,.01,.024),smoothstep(0.,2.6,r));
@@ -218,6 +230,7 @@ void main(){vec2 p=gl_FragCoord.xy,d=(p-cen)/R;float r=length(d);
  // la poussière d'étoiles, en deux profondeurs
  for(int i=0;i<2;i++){float g=(i==0?46.:29.)*dp;vec2 q=p/g+vec2(t*(i==0?.012:.02),float(i)*9.),k=floor(q),o=vec2(h(k),h(k+7.))*.8+.1;float v=h(k+3.);
   c+=vec3(.6,.7,.95)*smoothstep((.9+v)*dp/g,0.,length(fract(q)-o))*step(.62,v)*(.16+.2*sin(t*1.5+v*40.));}
+ c+=so;
  c+=mix(vec3(.6,.7,1.),ac,.5)*.12*exp(-pow((r-on*1.9)*6.,2.))*max(0.,1.-on*.9);
  // dans un pack, le socle de lumière sous la maquette
  if(ma>.01){vec2 b=vec2(d.x,(d.y+1.02)*4.4);float br=length(b),an=atan(b.y,b.x);
@@ -229,16 +242,23 @@ const TRAIT_V = 'attribute vec4 p;attribute vec4 c;uniform vec2 res;varying vec4
 const FIL_F = `precision mediump float;varying vec4 k;varying vec2 u;void main(){float x=abs(u.x),t=smoothstep(1.,.72,x),b=smoothstep(.3,.82,x)*t,w=fract(u.y)-.5,
  g=exp(-w*w*42.)*exp(-x*x*3.4),s=exp(-pow(fract(u.y*2.+.3)-.5,2.)*90.)*exp(-pow(u.x-.25,2.)*14.)*.4;
  float l=t*.17+b*.42+(g+s)*.95;gl_FragColor=vec4((k.rgb*l+vec3(1.)*g*.22)*k.a,t*k.a*.4);}`;
-// 0 : un halo ; 1 : une bulle, petite bille de verre pleine de lumière ; 2 : une perle (mémoires, noyaux), pleine et claire ; 3 : une lueur
-const POINT_F = `precision highp float;varying vec4 k;varying vec2 u;void main(){vec2 q=(gl_PointCoord-.5)*2.;float d=length(q),px=2.6/u.x;
+// 0 : un halo ; 1 : une bulle ; 2 : une perle (mémoires), plus claire ; 3 : une lueur ; 4 : la lumière qu'une bulle laisse passer, derrière elle.
+// Une bulle, c'est un verre de sirop au soleil (29/12) : le soleil est en haut à gauche ; il entre par un reflet, se colore dans le liquide, et se
+// rassemble au fond, à l'opposé, puis sort en rayon de sa couleur sur le fond. On voit les vaisseaux au travers.
+const POINT_F = `precision highp float;varying vec4 k;varying vec2 u;uniform float t;void main(){vec2 q=(gl_PointCoord-.5)*2.;float d=length(q),px=2.6/u.x;
  if(u.y<.5){float g=max(0.,1.-d);gl_FragColor=vec4(k.rgb*g*g*g*k.a,0.);return;}
+ if(u.y>3.5){vec2 e=vec2(dot(q,vec2(.57,.82))+1.,dot(q,vec2(.82,-.57)))*.5;float w=.13+.2*max(e.x,0.),g=exp(-e.y*e.y/(w*w))*smoothstep(-.02,.2,e.x)*pow(max(0.,1.-e.x),2.2),n=exp(-pow(length((e-vec2(.3,0.))*vec2(1.,1.5))-.05,2.)*90.);
+  gl_FragColor=vec4((k.rgb*g*1.15+mix(k.rgb,vec3(1.,.92,.75),.45)*n*.6)*k.a*smoothstep(1.,.75,d),0.);return;}
  if(u.y>2.5){float g=max(0.,1.-d);gl_FragColor=vec4((k.rgb+g*.5)*g*g*k.a,0.);return;}
- float z=sqrt(max(0.,1.-d*d)),a=smoothstep(1.,1.-px,d),l=max(0.,dot(vec3(q,z),vec3(-.42,-.6,.68))),b=1.-z,p=u.y-1.;
- vec3 v=mix(k.rgb,vec3(1.),.6),c;
- // la lumière d'en haut à gauche, le bord qui s'allume, un reflet doux, et la lueur au fond, à l'opposé
- c=k.rgb*mix(.34+.6*l,.5+.5*l,p)+mix(k.rgb,v,.45)*b*b*mix(.8,.35,p)+v*smoothstep(.75,0.,length(q-vec2(.16,.26)))*mix(.42,.14,p)+vec3(1.)*.62*smoothstep(.27,.0,length((q+vec2(.34,.42))*vec2(1.,1.3)));
- // loin, elle s'assombrit sans devenir transparente : les fils ne se voient pas au travers
- float o=min(1.,k.a*2.6);gl_FragColor=vec4(c*k.a+vec3(.02,.035,.07)*(o-k.a),o)*a;}`;
+ float z=sqrt(max(0.,1.-d*d)),a=smoothstep(1.,1.-px,d),b=1.-z,p=u.y-1.,s=dot(q,vec2(.57,.82))*.5+.5;
+ // le liquide bouge à peine ; là où il est épais, sa couleur est plus profonde
+ float m=.5+.5*sin(q.x*3.1+q.y*2.3+t*.7+k.r*9.)*sin(q.y*3.7-q.x*1.9-t*.5+k.g*7.);
+ vec3 f=pow(k.rgb,vec3(1.+1.9*z*(1.-p*.35))),v=mix(k.rgb,vec3(1.,.96,.88),.6),c;
+ c=f*(.16+1.5*s*s*(.6+.4*z)+.2*m*z);
+ c+=mix(v,vec3(1.,.9,.66),.3)*(1.15*exp(-dot(q-vec2(.3,.43),q-vec2(.3,.43))*(10.-3.*m))+.75*b*b*smoothstep(.4,1.,s));
+ c+=mix(k.rgb,vec3(1.),.35)*pow(b,2.4)*.62;
+ c+=vec3(1.,.99,.95)*(.85*smoothstep(.24,.05,length((q+vec2(.36,.47))*vec2(1.,1.45)))+.3*smoothstep(.09,.0,length(q+vec2(.1,.7))));
+ float o=mix(.26,.34,p)+.34*b+.08*s;gl_FragColor=vec4(c*k.a,o*min(1.,k.a*1.4))*a;}`;
 function allumerLumiere(c) {
   const gl = c.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false });
   if (!gl) return null;
@@ -258,12 +278,16 @@ function allumerLumiere(c) {
     q = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, q);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const fond = prog(FOND_V, FOND_F, ['q']);
+  const maille = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, maille);
+  gl.bufferData(gl.ARRAY_BUFFER, quadrillage(), gl.STATIC_DRAW);
+  const fond = prog(SOLEIL_V, FOND_F, ['q']);
   fond.U = Object.fromEntries(['res', 'cen', 'R', 't', 'en', 'on', 'dp', 'ma', 'ac'].map(n => [n, fond.u(n)]));
   const fil = prog(TRAIT_V, FIL_F, ['p', 'c']),
     point = prog(TRAIT_V, POINT_F, ['p', 'c']);
   fil.res = fil.u('res');
   point.res = point.u('res');
+  point.t = point.u('t');
   const maq = prog(MAQ_V, MAQ_F, ['b', 'c', 'cb', 'cc', 's']),
     nuage = gl.createBuffer();
   maq.U = Object.fromEntries(['res', 'cen', 'R', 't', 'k', 'ma', 'ra', 're'].map(n => [n, maq.u(n)]));
@@ -272,7 +296,7 @@ function allumerLumiere(c) {
   gl.enableVertexAttribArray(0);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const bon = allumerBonhomme(gl, prog);
-  return { gl, fond, fil, point, maq, bon, nuage, q, b: gl.createBuffer(), d: new Float32Array(8 * 24000) };
+  return { gl, fond, fil, point, maq, bon, nuage, q, maille, b: gl.createBuffer(), d: new Float32Array(8 * 24000) };
 }
 // S : où il est et comment il va (6-sphere.js) ; dt : le temps passé
 function dessinerLumiere(c, S, dt) {
@@ -361,14 +385,17 @@ function dessinerLumiere(c, S, dt) {
   const nFils = n;
   for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.en)), 0, [0.55, 0.7, 1], p.a * (0.3 + S.en * 0.2));
   for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * (5.2 + p.eclat * 2.5)), 0, p.c, p.a * p.a * (0.42 + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
+  // la lumière qui traverse chaque bulle tombe derrière elle, de sa couleur
+  for (const p of P) if (p.niv && p.a > 0.03) som(p.px + T * p.t * p.f * 0.91, p.py - T * p.t * p.f * 1.31, Math.min(500, T * p.t * p.f * 3.2), 4, p.c, p.a * p.a * (0.5 + p.eclat * 0.4));
   // les plus loin d'abord
   for (const p of [...P].sort((x, y) => x.pz - y.pz)) {
     // un projet est un petit être de vapeur (6-chefs.js)
     if (p.niv === 0) continue;
     // chacune respire à son rythme
-    som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.25 + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.55 + 0.42) : p.c, Math.min(1, p.a * 1.15));
+    som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.25 + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.76 + 0.22) : p.c, Math.min(1, p.a * 1.15));
   }
   if (la) for (const [x, y, t, a] of BON.points) som(x, y, t * 2, 3, [0.6, 0.8, 1], a * S.vu);
+  dessinerBaguettes(S, som);
   dessinerEclairs(S, som);
   LUM.cometes = LUM.cometes.filter(o => (o.k += dt * o.v) < 1.25);
   for (const o of LUM.cometes)
@@ -386,10 +413,10 @@ function dessinerLumiere(c, S, dt) {
   gl.uniform2f(fond.U.cen, cx, cy);
   gl.uniform3fv(fond.U.ac, LUM.coul);
   for (const k of ['R', 't', 'en', 'on', 'dp', 'ma']) gl.uniform1f(fond.U[k], S[k]);
-  gl.bindBuffer(gl.ARRAY_BUFFER, q);
+  gl.bindBuffer(gl.ARRAY_BUFFER, LUM.gl.maille);
   gl.disableVertexAttribArray(1);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.drawArrays(gl.TRIANGLES, 0, MAILLE * MAILLE * 6);
   gl.enable(gl.BLEND);
   if (S.ma > 0.01) {
     gl.useProgram(maq.p);
@@ -415,6 +442,7 @@ function dessinerLumiere(c, S, dt) {
   gl.drawArrays(gl.TRIANGLES, 0, nFils);
   gl.useProgram(point.p);
   gl.uniform2f(point.res, c.width, c.height);
+  gl.uniform1f(point.t, S.t % 1000);
   gl.drawArrays(gl.POINTS, nFils, n - nFils);
   if (la) {
     dessinerChefs(gl, bon, q, c, S, dt);

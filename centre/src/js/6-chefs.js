@@ -12,7 +12,7 @@ const CARACTERES = {
   autres: { signe: 6, vit: 0.8, saute: 0, penche: 0, danse: 0 }
 };
 function attitudeChef(p) {
-  if (performance.now() - (p.senti || -1e9) < 900) return 'sent';
+  if (performance.now() - Math.max(p.senti || -1e9, p.bat ? p.bat.t + 500 : -1e9) < 900) return 'sent';
   const G = [];
   const voir = q => (q.g.s && q.niv === 1 && G.push(q.g), q.enf.forEach(voir));
   voir(p);
@@ -37,6 +37,7 @@ function poseChef(p, t, S) {
       // il regarde autour de lui, de temps en temps
       yeux: [r + Math.max(-1, Math.min(1, s(q * 0.41) * 2.5)) * 0.07, 0.02 + s(q * 0.23) * 0.03, 1],
       clavier: 0,
+      baton: 0,
       y: s(q * 1.3) * 0.06 + saut * 0.26,
       traine: -C.penche * 0.3 + s(q * 0.9) * 0.08
     };
@@ -55,7 +56,8 @@ function poseChef(p, t, S) {
   } else if (e === 'attend') {
     P.d = [0.62 + s(t * 7) * 0.12, 0.5];
     P.yeux = [0, 0.03, 1.15];
-  } else if (e === 'sent') {
+  } else if (e === 'sent' && p.bat && performance.now() - p.bat.t < 1400) dirige(P, p, p.px, p.py);
+  else if (e === 'sent') {
     P[vers > 0 ? 'd' : 'g'] = [vers * 0.74, 0.12];
     P.yeux = [vers * 0.1, 0.05, 1.25];
     P.tete[1] = 0.47;
@@ -91,7 +93,7 @@ function dessinerChefs(gl, p, q, c, S, dt) {
     const t = S.t;
     x.car = x.car || CARACTERES[(PACKS[x.rang] || { cle: 'autres' }).cle] || CARACTERES.autres;
     // son attitude se relit quatre fois par seconde
-    if (!((x.tEtat = (x.tEtat || 0) - dt) > 0) || (x.etat === 'sent') !== performance.now() - (x.senti || -1e9) < 900) (x.etat = attitudeChef(x)), (x.tEtat = 0.25);
+    if (!((x.tEtat = (x.tEtat || 0) - dt) > 0) || (x.etat === 'sent') !== performance.now() - Math.max(x.senti || -1e9, x.bat ? x.bat.t + 500 : -1e9) < 900) (x.etat = attitudeChef(x)), (x.tEtat = 0.25);
     const P = poseChef(x, t, S),
       k = 1 - Math.exp(-dt * (x.etat === 'calme' || x.etat === 'dort' ? 5 : 15));
     if (!x.v) x.v = P;
@@ -105,7 +107,7 @@ function dessinerChefs(gl, p, q, c, S, dt) {
       r = Math.ceil(H * 1.65);
     if (H < 2) continue;
     // plus haut que large : un tiers de calcul en moins
-    const l = Math.ceil(H * 1.08);
+    const l = Math.ceil(H * (v.baton > 0.02 ? 1.45 : 1.08));
     gl.scissor(Math.floor(X - l), Math.floor(Y - r), 2 * l, 2 * r);
     gl.uniform2f(U.cen, X, Y);
     gl.uniform1f(U.H, H);
@@ -116,6 +118,7 @@ function dessinerChefs(gl, p, q, c, S, dt) {
     gl.uniform1f(U.vif, x.etat === 'dort' ? 0 : 0.5 + 0.5 * Math.sin(t * 2.4 + x.ph) + x.eclat);
     gl.uniform1f(U.ty, x.car.signe);
     gl.uniform1f(U.ye, 1.3);
+    baguette(gl, U, x, X, Y, H, 2 * S.dp);
     gl.uniform4f(U.te, v.tete[0], v.tete[1], v.tete[2], 0);
     gl.uniform4f(U.ma, v.d[0], v.d[1], v.g[0], v.g[1]);
     gl.uniform4f(U.oe, v.yeux[0], v.yeux[1], v.yeux[2] * (x.clin < 0.13 && x.etat !== 'dort' ? 0.08 : 1), 0);

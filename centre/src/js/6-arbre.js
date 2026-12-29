@@ -133,7 +133,7 @@ function ranger() {
       L.forEach((q, k) => {
         const a = an + (k - (L.length - 1) / 2) * ec,
           rr = r * ech * (k % 2 ? 1.25 : 1);
-        met(q, p.X + Math.cos(a) * rr, p.Y + Math.sin(a) * rr, 9);
+        met(q, p.X + Math.cos(a) * rr, p.Y + Math.sin(a) * rr, 10.5);
         cacher(q.enf, q);
       });
       cacher(p.enf.slice(max), p);
@@ -164,13 +164,13 @@ function ranger() {
       L.forEach((q, j) => {
         const b = a + (j - (L.length - 1) / 2) * pas,
           r = L.length > 3 && j % 2 ? 1.12 : 0.93;
-        met(q, mx + Math.cos(b) * rx * Math.min(1, r), my + Math.sin(b) * ry * 0.9 * r, 17);
+        met(q, mx + Math.cos(b) * rx * Math.min(1, r), my + Math.sin(b) * ry * 0.9 * r, 20);
         // jamais collé à son chef : on doit voir le vaisseau
         const ex = q.X - p.X,
           ey = q.Y - p.Y,
           l = Math.hypot(ex, ey) || 1;
-        if (l < 60 * ech) met(q, p.X + (ex / l) * 60 * ech, p.Y + (ey / l) * 60 * ech, 17);
-        feuilles(q, Math.atan2(q.Y - p.Y, q.X - p.X), 21, 0.95, 5);
+        if (l < 60 * ech) met(q, p.X + (ex / l) * 60 * ech, p.Y + (ey / l) * 60 * ech, 20);
+        feuilles(q, Math.atan2(q.Y - p.Y, q.X - p.X), 23, 0.95, 5);
       });
     });
   } else {
@@ -233,7 +233,7 @@ function ranger() {
         r = n > 8 && j % 2 ? 0.62 : 1,
         X = bx + Math.cos(an) * a * r,
         Y = by + Math.sin(an) * b * r;
-      met(q, X, Y, q.enf.length || q.mem || q.dir ? 25 : 17, { et: 1 });
+      met(q, X, Y, q.enf.length || q.mem || q.dir ? 28 : 20, { et: 1 });
       feuilles(q, Math.atan2(Math.sin(an), Math.cos(an)), 30, 0.7, 6);
     });
   }

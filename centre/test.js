@@ -388,7 +388,14 @@ async function lArbre(p, { dit, attend, F, l, vw }) {
   dit('au repos, aucun éclair', Date.now() - calmeDepuis >= 2500, e0);
   F[0].lus = JSON.stringify([[ici(), 'carte.js']]);
   F[0].heure = ici();
-  await attend('un fichier lu : trois éclairs, et le chef le sent', n => +document.querySelector('#sphere').dataset.eclairs === n + 3, e0, 9000);
+  // un éclair passe : Synapse, puis le chef, battent la mesure ; ensuite ils se reposent
+  await p.evaluate(() => {
+    window.MES = { synapse: 0, chef: 0 };
+    new MutationObserver(() => ((d = document.querySelector('#sphere').dataset) => ((MES.synapse += d.synapse === 'dirige'), (MES.chef += /Autres:sent/.test(d.chefs))))()).observe(document.querySelector('#sphere'), { attributes: true });
+  });
+  await attend('un fichier lu : trois éclairs', n => +document.querySelector('#sphere').dataset.eclairs === n + 3, e0, 9000);
+  await attend('Synapse et le chef dirigent chaque passage', () => MES.synapse > 0 && MES.chef > 0);
+  await attend('le passage fini, Synapse pose sa baguette', () => document.querySelector('#sphere').dataset.synapse !== 'dirige');
   // l'arbre (29/12) : Synapse, les projets, leurs sujets, leurs fichiers ; toucher un étage l'ouvre, toucher un fichier ouvre son direct là où il a été écrit
   const noms = () => p.evaluate(() => [...document.querySelectorAll('.bulnom.arb.vu')].map(e => e.textContent)),
     nomVu = t => attend('dans l’arbre : ' + t, t => [...document.querySelectorAll('.bulnom.arb.vu')].some(e => e.textContent === t), t),

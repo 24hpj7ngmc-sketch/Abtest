@@ -1,9 +1,9 @@
 // Synapse (28/12, « une espèce d'être gazeux ») : un petit esprit de gaz lumineux au milieu du cerveau. Son attitude est l'état réel de Claude : il
-// réfléchit, tape le code, tend le bras vers le fichier lu ou écrit (le faisceau part de lui), fait signe quand une réponse est attendue, dort quand
+// réfléchit, tape le code, dirige à la baguette chaque lecture et chaque écriture, fait signe quand une réponse est attendue, dort quand
 // rien ne tourne. Tout le gaz est calculé par la carte graphique dans un seul petit carré, à sa taille : rien d'autre n'est redessiné.
 // Autour de lui, un vide (ecarter) : ni bulle, ni fil, ni nom ne le traverse, quel que soit l'angle ou le zoom.
-const BON = { etat: 'repos', H: 0, vide: 0, main: { px: 0, py: 0, f: 1, a: 1 }, v: null, geste: null, clin: 2, t: 0, traine: 0, points: [] };
-const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif,ty,ye;uniform vec4 te,ma,oe;uniform vec3 co;
+const BON = { etat: 'repos', H: 0, vide: 0, main: { px: 0, py: 0, f: 1, a: 1 }, v: null, clin: 2, t: 0, traine: 0, points: [], bat: null };
+const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif,ty,ye;uniform vec4 te,ma,oe;uniform vec3 co,ba;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float b(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
 float n(vec2 p){return b(p)*.6+b(p*2.1+7.)*.4;}
@@ -36,12 +36,14 @@ void main(){vec2 p=(gl_FragCoord.xy-cen)/H,m=vec2(n(p*2.3+vec2(t*.13,-t*.55)),n(
  vec2 E=vec2(abs(v.x-oe.x)-.18*mix(1.,ye,.35),v.y-oe.y)/ye;E.y+=(1.-oe.z)*(E.x*E.x*7.-.02);
  float o=el(E,vec2(.074,max(.026,.13*oe.z)),.2),f=v.x-oe.x*1.1,M=el(vec2(f,v.y-oe.y*.5+.2-f*f*4.),vec2(.07,.02),.3);
  z=mix(z,vec3(.02,.05,.13),.62*el(E,vec2(.13,.07+.13*oe.z),.45)*e);z+=vec3(1.)*(o+M*.75);
+ // sa baguette de chef d'orchestre : un trait de lumière au bout de la main
+ if(ba.z>.01){float B=s(p,ma.xy,ma.xy+ba.xy,.02,.007);z+=ba.z*(vec3(1.,.98,.92)*smoothstep(.022,-.004,B)+mix(co,vec3(1.),.5)*exp(-max(B,0.)*20.)*.4+vec3(1.,.93,.78)*exp(-length(p-ma.xy-ba.xy)*15.)*.9);}
  // le code qu'il tape : une nappe de lumière sous ses mains
  z+=vec3(.35,.85,1.)*cl*exp(-abs(p.y+.37+m.y*.05)*34.)*smoothstep(.5,.1,abs(p.x))*(.55+.45*sin(p.x*46.+t*14.));
  float l=ty>.5?smoothstep(1.62,1.45,length(p)):smoothstep(1.5,1.1,length(p));gl_FragColor=vec4(z*al*l,min(.9,e*.8+o)*al*l);}`;
 function allumerBonhomme(gl, prog) {
   const p = prog(FOND_V, GAZ_F, ['q']);
-  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co', 'ty', 'ye'].map(n => [n, p.u(n)]));
+  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co', 'ty', 'ye', 'ba'].map(n => [n, p.u(n)]));
   return p;
 }
 // ce que Claude fait vraiment, en ce moment
@@ -49,20 +51,64 @@ function attitude() {
   const s = sessionMoi(),
     f = s && champChantier(s, 'fiche');
   if (f && f.etat === 'attend') return 'attend';
-  if (BON.geste && performance.now() - BON.geste.t < 2300) return 'montre';
+  if (BON.bat && performance.now() - BON.bat.t < 1500) return 'dirige';
   // au repos, il fait signe si un autre chantier attend une réponse
   if (!f || FINIS.includes(f.etat) || Date.now() - Date.parse(f.heure) > 12e5) return SPH.attend ? 'attend' : 'repos';
   return rythmeChantier(s) === 'Écrit le code' ? 'code' : 'pense';
 }
-// un faisceau part : il tend la main vers la bulle
-const montrer = p => (BON.geste = { p, t: performance.now() });
+// chef d'orchestre (29/12, « à chaque veine qui traverse, on les voit bouger ») : chaque éclair qui entre dans un vaisseau est un temps de la mesure. La baguette
+// frappe (en bas, dedans, dehors, en haut), l'autre main montre le vaisseau, la tête et le corps suivent. Sans vraie lecture ni écriture, pas de mesure.
+const MESURE = [[0.46, -0.22], [0.14, 0.3], [0.88, 0.2], [0.62, 0.9]];
+function dirige(P, qui, x, y) {
+  const b = qui.bat,
+    age = (performance.now() - b.t) / 1000,
+    f = Math.exp(-age * 5),
+    A = MESURE[b.n % 4],
+    B = MESURE[(b.n + 1) % 4],
+    k = Math.min(1, Math.max(0, (age - 0.09) / 0.5)),
+    l = Math.hypot(b.p.px - x, b.p.py - y) || 1,
+    dx = (b.p.px - x) / l,
+    dy = (b.p.py - y) / l,
+    // un vaisseau à sa droite : c'est la baguette qui le montre
+    v = Math.max(0, dx) * 0.4;
+  P.d = [0, 1].map(i => (A[i] + (B[i] - A[i]) * k * k * (3 - 2 * k) * 0.5) * (1 - v) + [dx * 0.95, dy * 0.85][i] * v);
+  P.g = dx < -0.2 ? [Math.min(-0.55, dx * 0.98), dy * 0.85] : [-0.6, 0.12 + (b.n % 2) * 0.34 - f * 0.3];
+  P.tete = [dx * 0.08, 0.45 - f * 0.06, -dx * 0.12 + (b.n % 2 ? 1 : -1) * 0.1 * f];
+  P.yeux = [dx * 0.12, dy * 0.09, 1.15];
+  P.y = 0.1 - f * 0.16;
+  P.baton = 1;
+}
+// la baguette suit la main, un peu en retard ; sa pointe laisse un ruban de lumière
+function baguette(gl, U, qui, x, y, H, r) {
+  const v = qui.v,
+    l = Math.hypot(v.d[0], v.d[1] + 0.35) || 1,
+    bx = (v.d[0] / l) * 0.3 + 0.08,
+    by = ((v.d[1] + 0.35) / l) * 0.3 + 0.2;
+  gl.uniform3f(U.ba, bx, by, v.baton);
+  const R = (qui.ruban = (qui.ruban || []).filter(q => performance.now() - q[2] < 420));
+  if (v.baton > 0.4) R.push([x + (v.d[0] + bx) * H, y + (v.d[1] + by) * H, performance.now(), r]);
+}
+function dessinerBaguettes(S, som) {
+  for (const q of [BON, ...ARB.projets]) {
+    const R = q.ruban || [];
+    for (let i = 1; i < R.length; i++) {
+      const [x, y, , r] = R[i],
+        [X, Y] = R[i - 1],
+        n = Math.min(8, Math.ceil(Math.hypot(x - X, y - Y) / Math.max(1, r)));
+      for (let j = 0; j < n; j++) {
+        const k = Math.max(0, 1 - (performance.now() - R[i][2]) / 420);
+        som(X + ((x - X) * j) / n, Y + ((y - Y) * j) / n, r * (1.2 + 2.6 * k), 3, q === BON ? [0.62, 0.78, 1] : q.c, k * k * 0.42);
+      }
+    }
+  }
+}
 // mains (x, y, dans sa taille), tête (x, y, penchée), yeux (x, y, ouverts), clavier, sa hauteur
 function poseBonhomme(t, S) {
   const s = Math.sin,
     e = BON.etat,
     // il suit un peu le cerveau qui tourne, mais nous montre toujours son visage
     r = Math.sin(S.ra) * 0.1,
-    P = { d: [0.4, -0.36 + s(t * 1.1) * 0.04], g: [-0.4, -0.36 + s(t * 1.1 + 1) * 0.04], tete: [r * 0.4, 0.44, s(t * 0.5) * 0.05], yeux: [r, 0.02, 1], clavier: 0, y: s(t * 1.3) * 0.05 };
+    P = { d: [0.4, -0.36 + s(t * 1.1) * 0.04], g: [-0.4, -0.36 + s(t * 1.1 + 1) * 0.04], tete: [r * 0.4, 0.44, s(t * 0.5) * 0.05], yeux: [r, 0.02, 1], clavier: 0, baton: 0, y: s(t * 1.3) * 0.05 };
   if (e === 'repos') {
     P.d = [0.24, -0.34];
     P.g = [-0.24, -0.34];
@@ -80,20 +126,8 @@ function poseBonhomme(t, S) {
     P.tete = [s(t * 1.1) * 0.03, 0.41, s(t * 1.1) * 0.04];
     P.yeux = [s(t * 2.3) * 0.07, -0.06, 0.8];
     P.clavier = 1;
-  } else if (e === 'montre') {
-    // le bras s'étire vers la bulle
-    const p = BON.geste.p,
-      dx = p.px - BON.cx,
-      dy = p.py - BON.cy,
-      l = Math.hypot(dx, dy) || 1,
-      x = dx / l,
-      y = dy / l,
-      main = [(x < 0 ? -1 : 1) * Math.max(0.6, Math.abs(x) * 0.95), y * 0.85];
-    if (x < 0) P.g = main;
-    else P.d = main;
-    P.tete = [x * 0.08, 0.44 + y * 0.03, -x * 0.12];
-    P.yeux = [x * 0.12, y * 0.09, 1.1];
-  } else if (e === 'attend') {
+  } else if (e === 'dirige') dirige(P, BON, BON.cx, BON.cy);
+  else if (e === 'attend') {
     P.d = [0.62 + s(t * 7) * 0.12, 0.5];
     P.tete = [0, 0.45, s(t * 1.6) * 0.08];
     P.yeux = [0, 0.03, 1.15];
@@ -104,12 +138,15 @@ function animerBonhomme(S, dt) {
   const B = BON,
     t = (B.t += dt),
     [cx, cy] = S.cen;
+  const avant = B.etat;
   B.etat = B.force || attitude();
+  // pour les tests : ce qu'il fait
+  if (B.etat !== avant) $('#sphere').dataset.synapse = B.etat;
   // à l'échelle du cerveau, posé au milieu : lui ne tourne pas autour, c'est tout le reste qui tourne
   B.H = S.R * 0.235;
   B.cx = cx;
   const P = poseBonhomme(t, S),
-    k = 1 - Math.exp(-dt * (B.etat === 'code' || B.etat === 'attend' ? 16 : 6));
+    k = 1 - Math.exp(-dt * (B.etat === 'code' || B.etat === 'attend' || B.etat === 'dirige' ? 16 : 6));
   if (!B.v) B.v = P;
   // d'une attitude à l'autre, il glisse
   for (const n in P) B.v[n] = Array.isArray(P[n]) ? P[n].map((x, i) => B.v[n][i] + (x - B.v[n][i]) * k) : B.v[n] + (P[n] - B.v[n]) * k;
@@ -149,6 +186,7 @@ function dessinerBonhomme(gl, p, q, c, S) {
   gl.uniform1f(U.H, B.H);
   gl.uniform1f(U.ty, 0);
   gl.uniform1f(U.ye, 1);
+  baguette(gl, U, B, B.cx, B.cy, B.H, 2.6 * S.dp);
   gl.uniform1f(U.t, B.t % 1000);
   gl.uniform1f(U.al, Math.min(1, S.vu * 1.2) * Math.min(1, S.t0));
   gl.uniform1f(U.cl, v.clavier);
