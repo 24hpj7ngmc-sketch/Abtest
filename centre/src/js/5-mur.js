@@ -272,6 +272,7 @@ function tuileChantier(s) {
     t = (e.tuile = { el, toile, im, n, c, ouvrir, vue: true, peint: 0 });
   im.alt = '';
   im.hidden = c.hidden = true;
+  im.addEventListener('load', () => el.classList.contains('nue') && !CC.prise && el.isConnected && placerPanneaux());
   n.append(cree('span', 'diccetat', ''), cree('b', '', ''), cree('p', '', ''), cree('span', 'diccduree', ''), cree('span', 'diccreste', ''));
   c.append(cree('b', '', ''), cree('pre', '', ''));
   const coin = cree('span', 'dicccoin');
@@ -356,7 +357,11 @@ function majTuile(s) {
   t.im.hidden = !img;
   t.toile.hidden = !CH.P.length;
   t.el.classList.toggle('sans', !img && !CH.P.length);
-  t.el.classList.toggle('nue', panneauxNus().includes(memeTitre(f)));
+  const nue = panneauxNus().includes(memeTitre(f));
+  if (nue !== t.el.classList.contains('nue')) {
+    t.el.classList.toggle('nue', nue);
+    if (t.el.isConnected && !CC.prise) placerPanneaux();
+  }
   e.bouge = performance.now();
 }
 // le milieu de la carte, entre le titre et le code
@@ -512,6 +517,19 @@ function poserTaille(el, n) {
   el._t = t;
   el.style.width = t.l === 1 ? '' : `calc(var(--pan)*${t.l.toFixed(3)})`;
   el.style.height = t.h === 1 ? '' : `calc(${(t.h * 100).toFixed(1)}% - 8px)`;
+  // l'image seule, sans taille choisie au doigt : la fenêtre prend la forme de l'image, la plus grande possible ; ni bandes vides ni morceau coupé
+  const im = el.querySelector(':scope>img'),
+    r = im && !im.hidden && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 0,
+    seule = el.classList.contains('nue') && !garde && r > 0;
+  if (seule) {
+    const pan = parseFloat(getComputedStyle($('#dicc')).gridTemplateColumns),
+      H = debout ? Math.min(168, ($('#dicc').clientHeight - 20) / n - 8) : ($('#dicc').clientHeight - 20) / n - 8,
+      // debout, une image large peut dépasser sa colonne ; une image haute garde toute la place, son bas dépasse un peu
+      W = debout ? innerWidth * 0.44 : pan,
+      w = Math.max(debout ? pan : 84, Math.min(W, H * r));
+    el.style.width = Math.round(w) + 'px';
+    el.style.height = Math.round(Math.max(72, Math.min(H, w / r))) + 'px';
+  }
   // petit : l'image à gauche, le texte à droite ; grand : le texte par-dessus l'image
   el.dataset.n = debout ? n : haut > 235 ? 1 : haut > 140 ? 2 : 3;
   SPH.large = null;

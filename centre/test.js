@@ -263,7 +263,7 @@ async function essai(nav, url, appareil, onglets) {
   await deuxFois();
   await p.waitForTimeout(600);
   const v1n = await vuA();
-  dit('deux touchers : l’image seule, rien ne s’ouvre ni ne zoome', !v0.nue && v1n.nue && !v1n.code && !v1n.phrase && (v1n.sans || (!v1n.texte && v1n.image)) && v1n.centre && !v1n.pres && v1n.zoom === 1 && /chantier a/i.test(v1n.garde), [v0, v1n]);
+  dit('deux touchers : l’image seule, sans titre, rien ne s’ouvre ni ne zoome', !v0.nue && v1n.nue && !v1n.code && !v1n.texte && (v1n.sans || v1n.image) && v1n.centre && !v1n.pres && v1n.zoom === 1 && /chantier a/i.test(v1n.garde), [v0, v1n]);
   if (process.env.PHOTOS) await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + '-nue.png') });
   await deuxFois();
   await p.waitForTimeout(600);
@@ -451,6 +451,8 @@ async function lesOnglets(p, { dit, attend, F, L, l, vw }) {
   }
   // au-delà des six derniers chantiers, un plus ancien s'ouvre quand même
   await pack(4).tap();
+  // les panneaux finissent d'entrer : un toucher sur un panneau qui bouge tombe à côté
+  await p.waitForTimeout(900);
   await p.locator('.diccarte', { hasText: 'Chantier c' }).locator('.diccouvrir').tap();
   await attend('un chantier plus ancien s’ouvre depuis son onglet', () => !document.querySelector('#direct').classList.contains('centre') && document.querySelector('#dinom').textContent === 'Chantier c');
   await p.locator('#dictout').tap();

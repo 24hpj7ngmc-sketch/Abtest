@@ -424,9 +424,10 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct #dicmur.ouvre .diccarte{opacity:0!important;pointer-events:none!important}
 @media (orientation:portrait){#direct #dicmur.arbre .dicc{padding-top:calc(100vh - 330px)}#direct #dicmur.arbre .diccarte:not(.libre){max-height:168px;align-self:end}}
 @media (orientation:landscape) and (max-height:620px){#direct #dicmur.ouvre .suivi{opacity:0;pointer-events:none}}
-/* deux touchers sur un panneau : l'image seule (toucherPanneau) ; sans image encore, il garde son nom, pour qu'on sache lequel c'est */
-#direct .diccarte.nue .dicck,#direct .diccarte.nue:not(.sans) .diccn,#direct .diccarte.nue.sans .diccn :is(p,.diccduree,.diccreste){display:none!important}
-#direct .dicentre .diccarte.nue:not(.sans)>:is(canvas,img){inset:1.5px!important;width:calc(100% - 3px)!important;height:calc(100% - 3px)!important;border-radius:18.5px!important}
-#direct .diccarte.nue:not(.sans)[data-etat=enligne]::after{left:auto!important;right:34px!important;top:34px!important;width:40px!important;height:40px!important;margin:-20px!important}
-/* couché, le panneau est large : l'image entière plutôt qu'un morceau */
-@media (orientation:landscape){#direct .dicentre .diccarte.nue>img{object-fit:contain;object-position:50% 50%}}
+/* deux touchers sur un panneau : l'image seule, ni titre, ni texte, ni code (toucherPanneau, poserTaille) ; sans image encore, une lueur à sa couleur respire */
+#direct .diccarte.nue :is(.dicck,.diccn){display:none!important}
+#direct .dicentre .diccarte.nue>:is(canvas,img){inset:1.5px!important;width:calc(100% - 3px)!important;height:calc(100% - 3px)!important;border-radius:18.5px!important}
+#direct .dicentre .diccarte.nue.sans .diccfond{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--c) 34%,#0c1424),#070c18 66%);animation:ccsouffle 3.2s ease-in-out infinite alternate}
+@keyframes ccsouffle{from{filter:brightness(.6)}}
+#direct .diccarte.nue[data-etat=enligne]::after{left:auto!important;right:34px!important;top:34px!important;width:40px!important;height:40px!important;margin:-20px!important}
+@media (prefers-reduced-motion:reduce){#direct .dicentre .diccarte.nue.sans .diccfond{animation:none}}
