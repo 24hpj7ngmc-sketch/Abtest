@@ -165,7 +165,8 @@ async function lireLots(s) {
 function disposerCentre() {
   const L = listeChantiers(),
     p = $('#direct'),
-    s = L.includes(CC.seul) ? CC.seul : null,
+    // un chantier plus ancien que les six derniers s'ouvre aussi, depuis son onglet ou l'arbre
+    s = L.includes(CC.seul) || (CC.tous.has(CC.seul) && listeChantiers(packDe(champChantier(CC.seul, 'fiche'))).includes(CC.seul)) ? CC.seul : null,
     mur = !s && CH.on;
   if (!p || !L.length) return;
   p.classList.add('plusieurs');
@@ -274,6 +275,8 @@ function tuileChantier(s) {
 function majMur(L) {
   const l = $('#dicc');
   if (!l || CC.prise) return;
+  // debout, les panneaux passent en bas : le haut est à l'arbre
+  $('#dicmur').classList.toggle('arbre', !CC.pack);
   // le pack s'est vidé (chantiers rangés) : retour à « Tout »
   if (!L.length && CC.pack) return choisirPack(0);
   const T = L.map(s => tuileChantier(s).el);

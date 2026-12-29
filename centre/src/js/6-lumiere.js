@@ -1,7 +1,7 @@
-// Le cerveau (27/12, d'après son image) : au milieu, des noyaux blancs ; autour, une grappe par chantier, de sa couleur et du côté de son
-// panneau. Rien n'y est inventé : chaque bulle est une vraie information de ce chantier (un fichier lu ou écrit, une étape, une image), et un
-// faisceau ne part que quand Claude lit ou écrit vraiment un fichier. Il n'est que sur « En direct » ; un pack montre sa maquette (6-maquettes.js).
-// Le téléphone calcule la place d'une centaine de points, la carte graphique dessine tout en trois ou quatre fois.
+// Le cerveau (27/12, d'après son image ; en arbre depuis le 29/12) : Synapse au milieu, ses projets autour, leurs sujets, dossiers et fichiers au bout.
+// Leur place est décidée par 6-arbre.js, ici on les fait naître et on les dessine. Rien n'y est inventé : chaque bulle est une vraie information (une fiche,
+// un fichier lu ou écrit, une étape, une image), et un faisceau ne part que quand Claude lit ou écrit vraiment un fichier. Il n'est que sur « En direct » ;
+// un pack montre sa maquette (6-maquettes.js). Le téléphone calcule la place des points, la carte graphique dessine tout en trois ou quatre fois.
 const LUM = { gl: null, groupes: new Map(), noyaux: [], fils: [], cometes: [], onde: 9, dpr: 0, lent: 0, intro: 0, coul: [0.8, 0.88, 1], bouge: 0, maq: 0, forme: 1, de: 0, vers: 0, vu: 1 };
 const COULEURS = ['#5eeaf5', '#c58bff', '#7cf0b4', '#f77fd6', '#ffb84d', '#ff7a8f', '#fdf07a', '#86a8ff'];
 const rvb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -10,9 +10,12 @@ const grainDe = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 99991,
 // chaque chantier garde sa couleur (d'après son titre), jamais deux fois la même à l'écran
 const TEINTES = new Map();
 function couleurDe(entier) {
-  // une tâche porte la couleur de son chantier
+  // une tâche porte la couleur de son chantier, un chantier celle de son projet (29/12, avec l'arbre) : son onglet, sa branche et son panneau vont ensemble
   const titre = projetDe(entier) || entier;
   if (titre === MOI) return '#dbe6ff';
+  const f = [...CC.tous.keys()].map(s => champChantier(s, 'fiche')).find(f => f.titre === titre),
+    i = packDe(f || { titre });
+  if (i) return PACKS[i].ac;
   if (!TEINTES.has(titre)) {
     let i = grainDe(titre) % COULEURS.length;
     for (let n = 0; n < COULEURS.length && [...TEINTES.values()].includes(COULEURS[i]); n++) i = (i + 1) % COULEURS.length;
@@ -22,27 +25,18 @@ function couleurDe(entier) {
 }
 // ---------------------------------------------------------------- les points et les fils
 // x, y, z : sa place, dans une boule de rayon 1 ; t : sa taille ; a : ce qu'on en voit ; ph : son flottement à lui
-const pointCerveau = (o, h) => ({ x: 0, y: 0, z: 0, bx: 0, by: 0, bz: 0, t: 1, a: 0, va: 1, ph: h() * 6.28, r: 0.5 + h(), px: 0, py: 0, f: 1, eclat: 0, ...o });
-const filCerveau = (a, b, base) => (LUM.fils.push({ a, b, base, l: 0 }), LUM.fils[LUM.fils.length - 1]);
+const pointCerveau = (o, h) => ({ x: 0, y: 0, z: 0, bx: 0, by: 0, bz: 0, t: 1, a: 0, va: 1, ph: h() * 6.28, r: 0.5 + h(), px: 0, py: 0, f: 1, eclat: 0, X: 0, Y: 0, d: 6, voir: 0, voir1: 0, enf: [], ...o });
 function noyauxCerveau() {
-  const h = auHasard(5);
-  LUM.noyaux = [[0, 0, 0, 3.1], [0.3, 0.05, -0.2, 1.15], [-0.24, 0.27, 0.2, 0.95], [0.08, -0.36, 0.1, 0.7]].map(([bx, by, bz, t]) => pointCerveau({ bx, by, bz, t, c: [1, 1, 1], blanc: true }, h));
-  LUM.noyaux[0].centre = true;
-  for (let i = 1; i < 4; i++) filCerveau(LUM.noyaux[0], LUM.noyaux[i], 0.3);
+  LUM.noyaux = [pointCerveau({ t: 3.1, c: [1, 1, 1], blanc: true, centre: true, voir: 1 }, auHasard(5))];
 }
 const MAX_BULLES = 22;
 function grappe(s, titre) {
-  const g = { s, titre, moi: titre === MOI, P: [], F: [], h: auHasard(grainDe(titre) + 3), infos: new Map(), lu: 0, vuLe: '', vu: 0 };
-  g.P.push(pointCerveau({ dx: 0, dy: 0, dz: 0, t: titre === MOI ? 0.01 : 1.4, c: rvb(couleurDe(titre)), place: 0, g, centre: titre === MOI }, g.h));
-  g.F.push(filCerveau(LUM.noyaux[0], g.P[0], 0.3));
-  // quelques fils entre les cœurs des grappes
-  // les tâches d'un même chantier sont reliées pour de vrai, d'un fil bien visible
-  const famille = t => projetDe(t) || t;
-  for (const o of LUM.groupes.values()) g.F.push(filCerveau(o.P[0], g.P[0], famille(o.titre) === famille(titre) ? 0.75 : 0.1));
+  const g = { s, titre, moi: titre === MOI, P: [], h: auHasard(grainDe(titre) + 3), infos: new Map(), lu: 0, vuLe: '', vu: 0, but: [0, 0, 0] };
+  g.P.push(pointCerveau({ dx: 0, dy: 0, dz: 0, t: 1.4, c: rvb(couleurDe(titre)), g }, g.h));
   return g;
 }
 // une information de plus : sa bulle naît du cœur de la grappe ; au-delà de vingt-deux, la plus ancienne s'en va.
-// un fichier se range autour de son dossier
+// un fichier se range autour de son dossier ; sa place : 6-arbre.js
 function bulle(g, cle, nom, dossier, dos) {
   const D = dossier === undefined ? null : bulle(g, 'D:' + dossier, nomDossier(dossier), undefined, true);
   let p = g.infos.get(cle);
@@ -54,31 +48,13 @@ function bulle(g, cle, nom, dossier, dos) {
     return p;
   }
   if (g.infos.size >= MAX_BULLES) {
-    // un dossier ne part qu'une fois vide
-    const [k, v] = [...g.infos].find(([, x]) => x !== D && !x.mem && !g.P.some(y => y.D === x)) || g.infos.entries().next().value;
-    oterBulle(g, k, v);
-  }
-  const h = g.h,
-    prises = g.P.map(x => x.place);
-  let i = 1;
-  while (prises.includes(i)) i++;
-  const a = i * 2.39996 + g.titre.length,
-    // celles de Synapse font le tour des noyaux, plus loin
-    d = g.moi ? 0.37 + (i % 3) * 0.075 : 0.16 + 0.27 * Math.sqrt(i / MAX_BULLES);
-  p = pointCerveau({ dx: Math.cos(a) * d, dy: Math.sin(a) * d * 0.92, dz: (h() - 0.5) * 0.6, t: dos ? 1.05 : 0.6 + h() * 0.3, c: g.P[0].c, place: i, nom, g, D, dos }, h);
-  if (D) {
-    // sa place à lui, autour du dossier, plutôt vers l'extérieur
-    const n = g.P.filter(x => x.D === D).length,
-      b = Math.atan2(D.dy, D.dx) + ((n + 1) >> 1) * (n % 2 ? 0.75 : -0.75),
-      r = 0.17 + (n % 3) * 0.05;
-    Object.assign(p, { dx: D.dx + Math.cos(b) * r, dy: D.dy + Math.sin(b) * r, dz: D.dz + (h() - 0.5) * 0.25 });
+    // un dossier ne part qu'une fois vide ; sa fiche et son direct restent
+    const v = [...g.infos].find(([, x]) => x !== D && !x.mem && !x.dir && !g.P.some(y => y.D === x));
+    if (v) oterBulle(g, ...v);
   }
   const O = D || g.P[0];
-  Object.assign(p, { x: O.x, y: O.y, z: O.z });
+  p = pointCerveau({ dx: 0, dy: 0, dz: 0, t: 0.6, c: g.P[0].c, nom, g, D, dos, cle, x: O.x, y: O.y, z: O.z, X: O.X || 0, Y: O.Y || 0, d: 6, voir1: 0 }, g.h);
   g.infos.set(cle, p);
-  if (D) g.F.push(filCerveau(D, p, 0.24));
-  else g.F.push(filCerveau(g.P[0], p, 0.2), filCerveau(LUM.noyaux[i % 5 === 1 ? 1 : i % 7 === 3 ? 2 : 0], p, 0.085));
-  if (!D && g.P.length > 2) g.F.push(filCerveau(g.P[1 + ((h() * (g.P.length - 1)) | 0)], p, 0.13));
   g.P.push(p);
   return p;
 }
@@ -91,19 +67,20 @@ function informer(g, s, f) {
     const x = G[g.lu];
     if (x.a && x.a.s) {
       const p = bulle(g, x.a.s, x.a.s, dossierDe(x.a.s, x.a.d));
+      p.k = g.lu + 1;
       if (recent(x.t)) voyage(g, p, true);
-    } else if (x.no) bulle(g, 'no' + x.t, x.no.slice(0, 60));
-    else if (x.img) bulle(g, 'img', 'image');
+    } else if (x.no) bulle(g, 'no' + x.t, x.no.slice(0, 60), 'Étapes').k = g.lu + 1;
+    else if (x.img) bulle(g, 'img', 'image').k = g.lu + 1;
   }
   let L = [];
   try {
     L = JSON.parse(f.lus || '[]');
   } catch (_) {}
   // sa mémoire : une bulle pleine, reliée à lui ; la toucher ouvre sa fiche
-  const M = memoiresDe(g.titre);
-  // celles qui n'ont pas de chantier ici tiennent à Synapse
-  if (g.moi) M.push(...MEM.L.filter(m => !M.includes(m) && ![...LUM.groupes.values()].some(x => simple(x.titre) === simple(nomChantier(m)))));
-  for (const m of M) Object.assign(bulle(g, 'mem' + m.titre, 'Mémoire · ' + m.titre), { mem: m, t: 1.2 });
+  // (les autres fiches du même chantier sont des sujets à part : 6-arbre.js)
+  const M = memoiresDe(g.titre).slice(0, 1);
+  for (const m of M) bulle(g, 'mem' + m.titre, 'Sa fiche').mem = m;
+  if (G.length || f.n) bulle(g, 'direct', 'Son direct').dir = true;
   for (const [k, p] of g.infos) if (p.mem && !M.some(m => 'mem' + m.titre === k)) oterBulle(g, k, p);
   for (const [t, nom, d] of L) {
     if (t <= g.vuLe) continue;
@@ -120,29 +97,29 @@ function voyage(g, p, ecrit) {
 }
 function voyager(g, dt) {
   if (!g.file || !g.file.length || (g.pause = (g.pause || 0) - dt) > 0) return;
+  // rien ne part tant que l'arbre n'est pas en place
+  if (!g.P[0].par) return;
   g.pause = 0.55;
-  const [p, ecrit] = g.file.shift(),
-    H = g.P[0],
-    N = LUM.noyaux[0],
+  const [p, ecrit] = g.file.shift();
+  if (!g.P.includes(p) || !p.par) return;
+  // de Synapse à la bulle, étage par étage ; une branche fermée s'arrête à la dernière bulle visible, qui porte le nom
+  const route = [];
+  for (let q = p; q; q = q.par) route.unshift(q);
+  const n = route.findIndex(q => (q.voir1 || 0) < 0.3),
+    R = n < 0 ? route : route.slice(0, Math.max(1, n)),
+    bout = R[R.length - 1],
+    c = ecrit ? p.c : [1, 1, 1],
     pas = (a, b, c, t) => setTimeout(() => {
-      // sa main n'a pas de fil : c'est celui de son cœur qui s'allume
-      const d = a === BON.main ? (g.moi ? H : N) : a,
-        f = LUM.fils.find(x => (x.a === d && x.b === b) || (x.a === b && x.b === d));
+      const f = (b.fil && b.fil.a === (a === BON.main ? LUM.noyaux[0] : a) && b.fil) || (a.fil && a.fil.a === b && a.fil);
       if (f) f.l = 1;
       LUM.cometes.push({ a, b, k: 0, v: 1.5, c });
     }, t);
-  if (!g.P.includes(p)) return;
   // c'est le bonhomme qui l'envoie : le faisceau part de sa main
-  montrer(g.moi ? p : H);
-  if (!g.moi) pas(BON.main, H, ecrit ? H.c : [1, 1, 1], 0);
-  if (p.D) pas(g.moi ? BON.main : H, p.D, ecrit ? H.c : [1, 1, 1], 300);
-  pas(p.D || (g.moi ? BON.main : H), p, ecrit ? H.c : [1, 1, 1], 600);
-  setTimeout(() => ((p.eclat = 1), nommer(p, (ecrit ? 'écrit ' : 'lit ') + p.nom)), 1200);
-  if (!ecrit) {
-    pas(p, p.D || H, H.c, 1500);
-    if (p.D) pas(p.D, H, H.c, 1800);
-    if (!g.moi) pas(H, N, H.c, 2100);
-  }
+  montrer(R[0]);
+  R.forEach((q, i) => pas(i ? R[i - 1] : BON.main, q, c, i * 300));
+  const fin = R.length * 300 + 300;
+  setTimeout(() => ((bout.eclat = 1), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom)), fin);
+  if (!ecrit) for (let i = R.length - 1; i > 0; i--) pas(R[i], R[i - 1], p.c, fin + 300 * (R.length - i));
 }
 // le nom du fichier s'affiche à côté de sa bulle, quelques secondes ; trois à la fois
 function nommer(p, texte) {
@@ -177,24 +154,29 @@ function bulleSous(x, y) {
   const c = $('#sphere canvas'),
     n = LUM.noyaux[0];
   if (CC.pack || !n) return null;
-  const loin = p => Math.hypot(p.px / LUM.dpr - x, (c.height - p.py) / LUM.dpr - y),
-    P = [...LUM.groupes.values()].filter(g => g.vise).flatMap(g => g.P).filter(p => p.a > 0.05).sort((a, b) => loin(a) - loin(b));
+  // son nom compte comme elle
+  const nom = p => p.elVu && x > p.bx0 - 4 && x < p.bx0 + p.l + 4 && y > p.by0 - 4 && y < p.by0 + p.h + 4,
+    loin = p => (nom(p) ? 0 : Math.hypot(p.px / LUM.dpr - x, (c.height - p.py) / LUM.dpr - y) + (p.enf.length ? 0 : 3)),
+    P = ARB.N.filter(p => p.a > 0.05 && p.voir1 > 0.3).sort((a, b) => loin(a) - loin(b));
   return P[0] && loin(P[0]) < 24 * Math.sqrt(Math.max(1, VUE.z)) && !surBonhomme(x, y) ? P[0] : null;
 }
 function oterBulle(g, k, v) {
   g.infos.delete(k);
   g.P = g.P.filter(x => x !== v);
-  g.F = g.F.filter(f => f.a !== v && f.b !== v);
+  if (v.el) v.el.remove();
+  ARB.N = ARB.N.filter(x => x !== v);
   LUM.fils = LUM.fils.filter(f => f.a !== v && f.b !== v);
 }
 function oublierGrappe(k, g) {
   LUM.groupes.delete(k);
+  for (const p of g.P) if (p.el) p.el.remove();
+  ARB.N = ARB.N.filter(p => !g.P.includes(p));
   LUM.fils = LUM.fils.filter(f => !g.P.includes(f.a) && !g.P.includes(f.b));
 }
 // une grappe par chantier ; elle suit son panneau (gauche, droite, hauteur) ; hors du pack regardé, elle recule et s'éteint presque
 function majGrappes() {
   if (!LUM.noyaux.length) noyauxCerveau();
-  const T = listeChantiers(),
+  const T = chantiersArbre(),
     V = listeVue();
   for (const s of T) {
     const f = champChantier(s, 'fiche'),
@@ -207,32 +189,14 @@ function majGrappes() {
     if (!g) LUM.groupes.set(s, (g = grappe(s, titre)));
     informer(g, s, f);
     const e = CC.tous.get(s),
-      el = V.includes(s) && e.tuile && e.tuile.el,
-      debout = innerHeight > innerWidth;
-    // les autres dorment autour, toujours là ; quand un chantier tourne, il n'en reste que le cœur et la mémoire
-    g.vise = el ? 1 : CC.pack ? 0 : 0.45;
-    g.peu = !el && V.length > 0;
-    g.actif = !!el && el.dataset.etat === 'encours';
+      el = V.includes(s) && e.tuile && e.tuile.el;
+    // ce qui tourne ressort ; le reste est là, un peu plus calme
+    g.vise = CC.pack ? 0 : el || g.moi ? 1 : 0.86;
+    g.actif = g.moi ? !FINIS.includes(f.etat) && Date.now() - Date.parse(f.heure) < 12e5 : !!el && el.dataset.etat === 'encours';
     g.el = el;
-    if (el && !CC.pack) {
-      const c = el.dataset.cote === 'g' ? -1 : 1,
-        y = (0.5 - (el.offsetTop + el.offsetHeight / 2) / $('#dicc').clientHeight) * 2,
-        seul = [...$('#dicc').children].filter(x => x.dataset.cote === el.dataset.cote).length === 1;
-      g.but = [c * (seul ? 0.6 : 0.9 - Math.abs(y) * 0.42) * (debout ? 0.8 : 1), seul ? c * 0.1 : Math.max(-0.56, Math.min(0.6, y * 1.05)), seul ? 0.15 : ((grainDe(titre) % 7) / 7 - 0.5) * 0.9];
-    }
-    if (!el && !CC.pack) {
-      const a = (T.indexOf(s) / T.length) * 6.28 + 0.6;
-      g.but = [Math.cos(a) * 0.95, Math.sin(a) * 0.66, -0.2];
-    }
-    if (g.moi) {
-      g.peu = false;
-      g.vise = CC.pack ? 0 : 1;
-      g.actif = !FINIS.includes(f.etat) && Date.now() - Date.parse(f.heure) < 12e5;
-      g.but = [0, 0, 0.1];
-    }
-    g.but = g.but || [0.3, 0.5, 0];
   }
-  for (const [k, g] of LUM.groupes) if (!T.includes(k)) oublierGrappe(k, g);
+  planter(T);
+  for (const g of LUM.groupes.values()) if (g.seule) g.vise = CC.pack ? 0 : g.P[0].niv ? 0.86 : 1;
 }
 // le code qui s'écrit part du panneau vers le cœur de sa grappe (dans un pack, vers la maquette)
 function envoyer(g, dpr, hauteur) {
@@ -306,13 +270,23 @@ function allumerLumiere(c) {
 // S : où il est et comment il va (6-sphere.js) ; dt : le temps passé
 function dessinerLumiere(c, S, dt) {
   if (!LUM.gl) {
-    if (LUM.rate) return;
+    if (LUM.rate) {
+      if (!LUM.perdue || performance.now() - LUM.perdue < 3000) return;
+      Object.assign(LUM, { rate: false, ecoute: false, perdue: 0 });
+      return void c.replaceWith(cree('canvas'));
+    }
     if (!(LUM.gl = allumerLumiere(c))) return void (LUM.rate = true);
     if (!LUM.ecoute) {
       LUM.ecoute = true;
       // le téléphone peut reprendre la carte graphique : tout se remet en place quand il la rend
-      c.addEventListener('webglcontextlost', e => (e.preventDefault(), (LUM.gl = null), (LUM.rate = true)));
-      c.addEventListener('webglcontextrestored', () => (LUM.rate = false));
+      c.addEventListener('webglcontextlost', e => {
+        e.preventDefault();
+        LUM.gl = null;
+        LUM.rate = true;
+        // elle ne la rend pas toujours (longue veille de l'iPhone) : au bout de trois secondes à l'écran, une toile neuve
+        LUM.perdue = performance.now();
+      });
+      c.addEventListener('webglcontextrestored', () => ((LUM.rate = false), (LUM.perdue = 0)));
     }
   }
   const { gl, fond, fil, point, maq, bon, nuage, q, b, d } = LUM.gl,
@@ -357,11 +331,14 @@ function dessinerLumiere(c, S, dt) {
     if (!g.but || S.t0 < 0.25 + retard++ * 0.13) continue;
     g.vu += (g.vise - g.vu) * doux(3);
     g.P.forEach((p, i) => {
-      const k = doux(3.4 - (i / g.P.length) * 1.7);
+      // étage par étage : les projets d'abord, les feuilles suivent
+      const k = doux([4.6, 3.6, 3, 2.7][p.niv || 0]);
+      // une place abîmée ne reste jamais
+      if (!isFinite(p.x + p.y + p.z)) p.x = p.y = p.z = 0;
       p.x += (g.but[0] + p.dx - p.x) * k;
       p.y += (g.but[1] + p.dy - p.y) * k;
       p.z += (g.but[2] + p.dz - p.z) * k;
-      placer(p, g.peu && i && !p.mem ? 0 : g.vu * S.vu);
+      placer(p, (p.voir || 0) * g.vu * S.vu);
       P.push(p);
     });
   }
@@ -379,7 +356,7 @@ function dessinerLumiere(c, S, dt) {
     if (v < 0.02) continue;
     const vif = Math.min(1, f.l * 1.3),
       al = Math.min(1, f.base * (1 + S.en * 0.7) + vif * 0.85) * v * v,
-      L = (0.95 + vif * 0.75) * S.dp,
+      L = (0.95 + vif * 0.75) * S.dp * (f.gros || 1),
       cA = A.blanc ? [0.78, 0.85, 1] : A.c,
       cB = B.c.map(x => x * 0.75 + 0.22),
       cc = vif > 0.1 ? cB : cA;

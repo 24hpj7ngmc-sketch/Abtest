@@ -421,3 +421,12 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 #direct .dicautres .panne i{background:#fbbf24;border-radius:0;box-shadow:none;clip-path:polygon(50% 0,100% 100%,0 100%)}
 #direct .dicautres span{max-width:150px;overflow:hidden;text-overflow:ellipsis}
 @media (orientation:portrait){#direct .diccarte[data-panne] .diccetat.diccetat{align-items:flex-start;line-height:1.2;white-space:normal}}
+/* l'arbre (6-arbre.js, 29/12) : le nom de chaque bulle d'un étage ouvert, sur deux lignes au plus ; une branche ouverte prend la place des panneaux */
+#direct .bulnom.arb{z-index:1;max-width:124px;padding:2px 7px;background:rgba(4,8,18,.62);font-size:12.5px;line-height:15px;white-space:normal;text-align:center;overflow:visible}
+#direct .bulnom.arb b{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-weight:600;overflow-wrap:anywhere}
+#direct .bulnom.arb.projet{padding:3px 9px;background:rgba(24,36,64,.86);font-size:14px;line-height:17px;color:#fff}
+#direct .bulnom.arb.projet b{font-weight:700}
+#direct .bulnom.arb.memoire{color:#0a1120;background:rgba(226,234,255,.92)}
+#direct #dicmur.ouvre .diccarte{opacity:0!important;pointer-events:none!important}
+@media (orientation:portrait){#direct #dicmur.arbre .dicc{padding-top:calc(100vh - 330px)}#direct #dicmur.arbre .diccarte:not(.libre){max-height:168px;align-self:end}}
+@media (orientation:landscape) and (max-height:620px){#direct #dicmur.ouvre .suivi{opacity:0;pointer-events:none}}

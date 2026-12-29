@@ -25,6 +25,10 @@ setInterval(verifierChantier, 1000);
 // « il y a 2 min » avance tout seul
 setInterval(majDirect, 10000);
 garderEcranDirect(true);
+// ce qu'on savait la dernière fois, en attendant la base (jamais un écran vide)
+try {
+  if (sourceChantier()) rangerMemoire(JSON.parse(localStorage.getItem('centre.memoire')));
+} catch (_) {}
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version

@@ -7,12 +7,20 @@ async function lireMemoire() {
   try {
     const m = await CH.src.memoire();
     if (!m || m.heure === MEM.heure) return;
-    MEM.heure = m.heure;
-    const L = JSON.parse(m.d);
-    MEM.faits = (L.find(x => x.faits) || { faits: [] }).faits;
-    MEM.L = L.filter(x => !x.faits);
-    majSuivi();
-  } catch (_) {}
+    rangerMemoire(m);
+    // gardée sur l'appareil : sans réseau, l'arbre est là quand même
+    localStorage.setItem('centre.memoire', JSON.stringify(m));
+  } catch (_) {
+    // pas de réponse : on redemande dans dix secondes, pas dans une minute
+    MEM.t = performance.now() - 50000;
+  }
+}
+function rangerMemoire(m) {
+  const L = JSON.parse(m.d);
+  MEM.heure = m.heure;
+  MEM.faits = (L.find(x => x.faits) || { faits: [] }).faits;
+  MEM.L = L.filter(x => !x.faits);
+  majSuivi();
 }
 const simple = t => String(t || '').trim().toLowerCase();
 const nomChantier = m => (simple(m.chantier) === 'centre de contrôle' ? MOI : m.chantier || m.titre);

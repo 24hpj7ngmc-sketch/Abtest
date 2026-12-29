@@ -1,7 +1,9 @@
 // Se promener dans le cerveau (28/12, « zoomer, dézoomer librement… voir les dossiers ») : un doigt le fait tourner, comme les
 // maquettes des packs ; deux doigts zooment et déplacent ; changer de pack ou retoucher « En direct » remet tout en place. De loin, le nom des dossiers ouverts ; de près, celui des fichiers.
 const VUE = { z: 1, x: 0, y: 0, vx: 0, vy: 0, doigts: new Map(), base: [0, 0], tour: 0, tNoms: 0, tDoigt: 0, tPince: -1e9, pince: false, noms: [], large: 1, haute: 1, dossiers: new Map() };
-const recadrer = () => (Object.assign(VUE, { retour: 1, vx: 0, vy: 0 }), (SPH.va = SPH.ve = 0));
+const recentrer = () => (Object.assign(VUE, { retour: 1, vx: 0, vy: 0 }), (SPH.va = SPH.ve = 0));
+// retoucher « En direct » : la vue d'ensemble, l'arbre refermé (6-arbre.js)
+const recadrer = () => (recentrer(), refermerArbre());
 // zoomer en gardant sous les doigts ce qui y est
 function zoomer(k, x, y) {
   const z = Math.max(0.5, Math.min(8, VUE.z * k));
@@ -97,7 +99,8 @@ fetch('dossiers.json')
   })
   .catch(() => {});
 const dossierDe = (nom, d) => (d === undefined ? VUE.dossiers.get(nom) : d);
-const nomDossier = d => (d === '.' || d === '' ? 'racine' : d.split('/').slice(-3).join('/')) + '/';
+const nomDossier = d => (d === 'Étapes' ? d : nomDuDossier(d));
+const nomDuDossier = d => (d === '.' || d === '' ? 'racine' : d.split('/').slice(-3).join('/')) + '/';
 // quels noms montrer : ceux qui sont déjà là restent (sinon ils clignotent), puis les mémoires, les dossiers, les fichiers ; jamais l'un sur l'autre
 function choisirNoms(c, dpr) {
   const m = $('#dicmur'),
@@ -109,10 +112,10 @@ function choisirNoms(c, dpr) {
     bloc = e => e && !e.hidden && ((r = e.getBoundingClientRect()) => r.width && Q.push([r.left - 4, r.top - 2, r.width + 8, r.height + 4]))();
   let P = [];
   if (!CC.pack && LUM.intro > 1.5) {
-    for (const s of ['#packs', '.bulnom.vu:not(.fixe)', ...(VUE.z > 1.3 ? [] : ['#suivi'])]) document.querySelectorAll('#direct ' + s).forEach(bloc);
-    if (VUE.z <= 1.3) document.querySelectorAll('#dicc .diccarte').forEach(bloc);
-    for (const g of LUM.groupes.values())
-      if (g.vise > 0.1) for (const p of g.P) if (p.nom && !pris.includes(p) && p.a > (la(p) ? 0.06 : 0.14) && (p.dos || p.mem ? VUE.z > (la(p) ? 1.05 : 1.15) || g.vise === 1 : VUE.z > (la(p) ? 1.5 : 1.7))) P.push(p);
+    for (const s of ['#packs', '.bulnom.vu:not(.fixe)', '#synapse', ...(VUE.z > 1.3 ? [] : ['#suivi'])]) document.querySelectorAll('#direct ' + s).forEach(bloc);
+    if (VUE.z <= 1.3 && !ARB.chemin.length) document.querySelectorAll('#dicc .diccarte').forEach(bloc);
+    // les étages ouverts ont déjà leur nom (6-arbre.js) ; de près, les bulles qui n'en ont pas le montrent aussi
+    P = ARB.N.filter(p => !p.et && p.nom && p.voir1 > 0.3 && !pris.includes(p) && p.a > (la(p) ? 0.06 : 0.14) && VUE.z > (la(p) ? 1.5 : 1.7) - (p.niv === 1 ? 0.35 : 0));
     P.sort((a, b) => !!b.mem - !!a.mem || la(b) - la(a) || !!b.dos - !!a.dos || b.pz - a.pz);
   }
   const garde = [];

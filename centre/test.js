@@ -21,7 +21,8 @@ async function essai(nav, url, appareil, onglets) {
     attend = async (n, f, x, ms = 9000) => dit(n, await p.waitForFunction(f, x, { timeout: ms, polling: 60 }).then(() => true, () => false)),
     base = Date.now() - 5000,
     F = ['a', 'b', 'c'].map((s, i) => ({ session: s, titre: 'Chantier ' + s, ou: s === 'c' ? 'atelier' : 'centre', qui: 'Claude', etat: ['pense', 'attend', 'enligne'][i], pense: ['', 'Je publie ?', ''][i], n: 1, heure: new Date(base - i * 1000).toISOString() })).concat({ session: 'moi', titre: 'Centre de contrôle', qui: 'Claude', etat: 'enligne', pense: '', n: 0, heure: new Date(base - 9000).toISOString() }),
-    L = { moi: [], a: [lot(1, [{ t: ici(), no: 'Je commence la page.', a: { m: '', x: 'const debut = 1;', n: 1, s: 'page.js' }, o: [] }])], b: [lot(1, [{ t: '2026-01-01T00:00:00Z', a: { m: '', x: 'deja ecrit', n: 1, s: 'b.js' }, o: [{ o: 'img', src: GIF('A') }] }])], c: [lot(1, [{ t: '2026-01-01T00:00:00Z', no: 'Fini.', a: { m: '', x: 'c', n: 1, s: 'c.js' }, o: [] }])] };
+    L = { moi: [], a: [lot(1, [{ t: ici(), no: 'Je commence la page.', a: { m: '', x: 'const debut = 1;', n: 1, s: 'page.js', d: 'jeux/ile/src' }, o: [] }])], b: [lot(1, [{ t: '2026-01-01T00:00:00Z', a: { m: '', x: 'deja ecrit', n: 1, s: 'b.js' }, o: [{ o: 'img', src: GIF('A') }] }])], c: [lot(1, [{ t: '2026-01-01T00:00:00Z', no: 'Fini.', a: { m: '', x: 'c', n: 1, s: 'c.js' }, o: [] }])] };
+  p.setDefaultTimeout(8000);
   p.on('pageerror', e => erreurs.push(e.message));
   p.on('request', r => !/\/centre\/|essai\/|^data:|^blob:/.test(r.url()) && dehors.push(r.url()));
   await p.addInitScript(() => {
@@ -43,6 +44,11 @@ async function essai(nav, url, appareil, onglets) {
   await p.goto(url + '#direct=dossier:/essai', { waitUntil: 'commit' });
   await attend('trois chantiers, un panneau chacun', () => document.querySelectorAll('.diccarte').length === 3);
   // les onglets, dans une fenêtre à part, en même temps que le reste
+  if (onglets === 2) {
+    await lArbre(p, { dit, attend, F, l: appareil.includes('landscape'), vw: p.viewportSize() });
+    dit('aucune erreur dans l’arbre', !erreurs.length, erreurs);
+    return c.close();
+  }
   if (onglets) {
     await lesOnglets(p, { dit, attend, F, L, l: appareil.includes('landscape'), vw: p.viewportSize() });
     dit('aucune erreur dans les onglets', !erreurs.length, erreurs);
@@ -61,14 +67,11 @@ async function essai(nav, url, appareil, onglets) {
     v1 = await vive();
   await p.waitForTimeout(200);
   dit('la sphère vit', v1 !== (await vive()));
-  // le cerveau : un fichier lu devient une bulle et son nom s'affiche ; toucher la bulle ouvre le direct de son chantier ; un panneau se rétrécit et reste ainsi
+  // le cerveau : un fichier lu devient une bulle et son nom s'affiche ; l'arbre s'ouvre au toucher (lArbre) ; un panneau se rétrécit et reste ainsi
   F[0].lus = JSON.stringify([[ici(), 'carte.js']]);
   F[0].heure = ici();
   await attend('ce que Claude lit se voit, par son nom', () => [...document.querySelectorAll('.bulnom.vu')].some(e => e.textContent === 'lit carte.js'), null, 12000);
-  const ou = await p.evaluate(() => ((r = [...document.querySelectorAll('.bulnom.vu')].find(e => e.textContent === 'lit carte.js').getBoundingClientRect()) => [r.left + r.width / 2, r.top - 9])());
-  await p.touchscreen.tap(...ou);
-  await attend('toucher la bulle ouvre son direct', () => !document.querySelector('#direct').classList.contains('centre') && /Chantier a/.test(document.querySelector('.ditete').textContent));
-  await p.locator('#dictout').tap();
+  const ou = [vw.width / 2, vw.height / 2];
   // se promener : deux doigts zooment, les noms des dossiers puis des fichiers se lisent, les noms ne clignotent pas, deux doigts déplacent, un doigt fait tourner, « En direct » recadre
   F[0].lus = JSON.stringify([[ici(), 'carte.js', 'jeux/ile/src'], [ici(), 'mer.js', 'jeux/ile/src']]);
   F[0].heure = ici();
@@ -80,8 +83,7 @@ async function essai(nav, url, appareil, onglets) {
   for (let i = 1; i < 9; i++) await doigts('touchMove', [mx, my - 25 - i * 4], [mx, my + 25 + i * 4]);
   await doigts('touchEnd');
   dit('deux doigts : on zoome, les panneaux s’effacent', await p.evaluate(() => document.querySelector('#dicmur').classList.contains('pres')));
-  await attend('un nom de dossier se lit', () => [...document.querySelectorAll('.bulnom.dossier.vu')].some(e => e.textContent.endsWith('/')));
-  await attend('un nom de fichier se lit', () => [...document.querySelectorAll('.bulnom.fixe.vu:not(.dossier)')].some(e => /\.js$/.test(e.textContent)), null, 9000);
+  await attend('de près, un sujet se lit', () => document.querySelectorAll('.bulnom.fixe.vu').length > 0);
   const avantGlisse = await coeur();
   await doigts('touchStart', [mx, my - 30], [mx, my + 30]);
   for (let i = 1; i < 5; i++) await doigts('touchMove', [mx - i * 12, my - 30], [mx - i * 12, my + 30]);
@@ -97,7 +99,7 @@ async function essai(nav, url, appareil, onglets) {
     setTimeout(() => (o.disconnect(), fini(n)), 2000);
   }));
   dit('les noms ne clignotent pas', change < 5, change);
-  const ecarts = () => p.evaluate(() => [...document.querySelectorAll('.bulnom.fixe.vu')].map(e => [e.textContent, e.getBoundingClientRect().left - document.querySelector('#synapse').getBoundingClientRect().left])),
+  const ecarts = () => p.evaluate(() => [...document.querySelectorAll('.bulnom:is(.fixe,.arb).vu')].map(e => [e.textContent, e.getBoundingClientRect().left - document.querySelector('#synapse').getBoundingClientRect().left])),
     e0 = await ecarts(),
     c0 = await coeur();
   const haut = [vw.width / 2 - 30, vw.height * 0.36];
@@ -109,28 +111,6 @@ async function essai(nav, url, appareil, onglets) {
   await doigts('touchEnd');
   await p.locator('#packs button').first().tap();
   await attend('« En direct » recadre', () => !document.querySelector('#dicmur').classList.contains('pres'));
-  const mil = [vw.width / 2, vw.height / 2 + 30];
-  await p.waitForTimeout(1200);
-  await doigts('touchStart', [mil[0], mil[1] - 40], [mil[0], mil[1] + 40]);
-  for (let i = 1; i < 6; i++) await doigts('touchMove', [mil[0], mil[1] - 40 - i * 5], [mil[0], mil[1] + 40 + i * 5]);
-  await doigts('touchEnd');
-  // elle peut être sous le bord ou derrière un autre nom : on monte, puis on tourne jusqu'à elle
-  if (l) {
-    await doigts('touchStart', [mil[0] - 40, mil[1] + 40], [mil[0] + 40, mil[1] + 40]);
-    for (let i = 1; i < 11; i++) await doigts('touchMove', [mil[0] - 40, mil[1] + 40 - i * 10], [mil[0] + 40, mil[1] + 40 - i * 10]);
-    await doigts('touchEnd');
-    await p.waitForTimeout(500);
-  }
-  for (let k = 0; k < 6 && !(await p.locator('.bulnom.memoire.vu').count()); k++) {
-    await doigts('touchStart', haut);
-    for (let i = 1; i < 9; i++) await doigts('touchMove', [haut[0] + i * 9, haut[1]]);
-    await doigts('touchEnd');
-    await p.waitForTimeout(500);
-  }
-  await attend('sa mémoire est une bulle, avec son nom', () => [...document.querySelectorAll('.bulnom.memoire.vu')].some(e => /Fiche de A|Projet rangé/.test(e.textContent)));
-  await p.waitForTimeout(400);
-  await p.locator('#packs button').first().tap();
-  await p.waitForFunction(() => !document.querySelector('#dicmur').classList.contains('pres'));
   await p.waitForTimeout(500);
   const pa = p.locator('.diccarte', { hasText: 'Chantier a' }),
     r0 = await pa.boundingBox(),
@@ -142,12 +122,12 @@ async function essai(nav, url, appareil, onglets) {
   await p.mouse.up();
   const r1 = await pa.boundingBox();
   dit('le coin rétrécit le panneau, et c’est gardé', r1.width < r0.width - 3 && r1.height < r0.height - 20 && (await p.evaluate(() => Object.keys(JSON.parse(localStorage['centre.tailles'])).length === 1)), [r0, r1]);
-  // les packs : « AB Test » ne garde que ce qui vient de l'Atelier, « En direct » ramène tout le monde, un pack vide ne se montre pas
+  // les packs : « Atelier » ne garde que ce qui vient de l'Atelier, « En direct » ramène tout le monde, un pack vide ne se montre pas
   const pack = i => p.locator('#packs button').nth(i),
     titres = () => p.evaluate(() => [...document.querySelectorAll('.diccarte .diccn b')].map(b => b.textContent));
-  dit('un bouton par pack rempli', (await pack(1).isVisible()) && !(await pack(2).isVisible()));
-  await pack(1).tap();
-  dit('l’onglet AB Test : son seul chantier', (await titres()).join() === 'Chantier c', await titres());
+  dit('un bouton par pack rempli', (await pack(4).isVisible()) && !(await pack(2).isVisible()));
+  await pack(4).tap();
+  dit('l’onglet Atelier : son seul chantier', (await titres()).join() === 'Chantier c', await titres());
   await p.waitForTimeout(700);
   await pack(0).tap();
   dit('« En direct » les ramène tous', (await titres()).length === 3, await titres());
@@ -362,22 +342,75 @@ async function essai(nav, url, appareil, onglets) {
   await p.touchscreen.tap(la.x + la.width / 2, la.y + la.height / 2);
   await attend('son nom ouvre son direct', () => !document.querySelector('#direct').classList.contains('centre') && /Synapse/.test(document.querySelector('.ditete').textContent));
   await p.locator('#dictout').tap();
-  await pack(1).tap();
+  await pack(4).tap();
   await attend('il est toujours dans son pack', () => /Atelier C/.test([...document.querySelectorAll('.diccarte')].map(e => e.textContent).join()));
   await pack(0).tap();
   dit('aucune erreur', !erreurs.length, erreurs);
   await c.close();
 }
+async function lArbre(p, { dit, attend, F, l, vw }) {
+  F[0].lus = JSON.stringify([[ici(), 'carte.js']]);
+  F[0].heure = ici();
+  // l'arbre (29/12) : Synapse, les projets, leurs sujets, leurs fichiers ; toucher un étage l'ouvre, toucher un fichier ouvre son direct là où il a été écrit
+  const noms = () => p.evaluate(() => [...document.querySelectorAll('.bulnom.arb.vu')].map(e => e.textContent)),
+    nomVu = t => attend('dans l’arbre : ' + t, t => [...document.querySelectorAll('.bulnom.arb.vu')].some(e => e.textContent === t), t),
+    // le toucher part quand la bulle est arrivée à sa place
+    pose = async t => {
+      await nomVu(t);
+      let b, a, n = 0;
+      for (let i = 0; i < 40; i++) {
+        a = b;
+        b = await p.evaluate(t => ((e = [...document.querySelectorAll('.bulnom.arb.vu')].find(e => e.textContent === t)) => e && ((r = e.getBoundingClientRect()) => [r.left + r.width / 2, r.top + r.height / 2, r.left, r.top, r.right, r.bottom])())(), t);
+        // immobile trois fois de suite, sur des images vraiment différentes (ordinateur chargé)
+        if (a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) < 2 && ++n > 2) break;
+        await p.evaluate(() => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(f)))));
+        await p.waitForTimeout(60);
+      }
+      return b;
+    },
+    toucher = async t => {
+      const b = await pose(t);
+      if (!b) return;
+      await p.touchscreen.tap(b[0], b[1]);
+      await p.waitForTimeout(150);
+    };
+  await nomVu('Autres');
+  dit('les projets portent le nom des onglets', (await noms()).sort().join() === 'Atelier,Autres,Synapse', await noms());
+  await toucher('Autres');
+  if (process.env.PHOTOS) await p.waitForTimeout(1500), await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + '-autres.png') });
+  await nomVu('Fiche de A');
+  await nomVu('Chantier b');
+  await nomVu('Projet rangé');
+  dit('une branche ouverte prend la place des panneaux', await p.waitForFunction(() => [...document.querySelectorAll('.diccarte')].every(e => +getComputedStyle(e).opacity < 0.1), null, { timeout: 3000 }).then(() => true, () => false));
+  for (const t of ['Fiche de A', 'Chantier b', 'Projet rangé', 'Synapse']) await pose(t);
+  const ecran = await p.evaluate(() => [...document.querySelectorAll('.bulnom.arb.vu')].map(e => ((r = e.getBoundingClientRect()) => [e.textContent, r.left, r.top, r.right, r.bottom])()));
+  dit('les noms sont entiers, à l’écran, l’un à côté de l’autre', ecran.every((a, i) => a[1] >= 0 && a[2] >= 0 && a[3] <= vw.width && a[4] <= vw.height && ecran.every((b, j) => i >= j || a[3] <= b[1] + 2 || b[3] <= a[1] + 2 || a[4] <= b[2] + 2 || b[4] <= a[2] + 2)), ecran);
+  await toucher('Projet rangé');
+  await attend('une fiche seule se lit d’un toucher', () => /Projet rangé[\s\S]*Prêt\./.test((document.querySelector('#feuille') || { innerText: '' }).innerText));
+  await p.locator('.feuretour').tap();
+  await toucher('Fiche de A');
+  if (process.env.PHOTOS) await p.waitForTimeout(900), await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + '-arbre.png') });
+  await toucher('Sa fiche');
+  await attend('la fiche d’un chantier aussi', () => /La porte est peinte/.test((document.querySelector('#feuille') || { innerText: '' }).innerText));
+  await p.locator('.feuretour').tap();
+  await toucher('jeux/ile/src/');
+  await toucher('page.js');
+  await attend('toucher un fichier ouvre son direct', () => !document.querySelector('#direct').classList.contains('centre') && /Chantier a/.test(document.querySelector('.ditete').textContent));
+  await p.locator('#dictout').tap();
+  const syn = await p.locator('#synapse').boundingBox();
+  await p.touchscreen.tap(syn.x + syn.width / 2, syn.y + syn.height / 2);
+  await attend('toucher Synapse referme l’arbre', () => !document.querySelector('#dicmur').classList.contains('ouvre') && document.querySelector('#direct').classList.contains('centre'));
+}
 async function lesOnglets(p, { dit, attend, F, L, l, vw }) {
   const pack = i => p.locator('#packs button').nth(i),
     titres = () => p.evaluate(() => [...document.querySelectorAll('.diccarte .diccn b')].map(b => b.textContent));
   // les onglets portent le nom des projets (29/12) : chacun ne montre que les siens, la barre se glisse jusqu'au dernier, sa maquette se forme
-  for (const [i, t] of ['Appli CD Test', 'EF Test', 'Atelier des sites', 'Synapse, le cerveau général', 'Premier jour sur Mars'].entries()) {
+  for (const [i, t] of ['Appli CD Test', 'EF Test', 'Atelier des sites', 'Synapse, le cerveau général', 'Premier jour sur Mars', 'Atelier et bibliothèque'].entries()) {
     L['o' + i] = [];
     F.push({ session: 'o' + i, titre: t, ou: 'centre', qui: 'Claude', etat: 'pense', pense: '', n: 0, heure: ici() });
   }
-  await attend('six onglets, au nom des projets', () => [...document.querySelectorAll('#packs button')].filter(b => !b.hidden).map(b => b.firstChild.textContent).join() === 'En direct,AB Test,CD Test,EF Test,Sites,Synapse', null, 14000);
-  for (const [i, t] of [[2, 'Appli CD Test'], [3, 'EF Test'], [4, 'Atelier des sites'], [5, 'Synapse,Synapse, le cerveau général']]) {
+  await attend('six onglets, au nom des projets', () => [...document.querySelectorAll('#packs button')].filter(b => !b.hidden).map(b => b.firstChild.textContent).join() === 'En direct,AB Test,CD Test,EF Test,Atelier,Synapse', null, 14000);
+  for (const [i, t] of [[2, 'Appli CD Test'], [3, 'EF Test'], [4, 'Atelier des sites,Atelier et bibliothèque,Chantier c'], [5, 'Synapse,Synapse, le cerveau général']]) {
     await pack(i).tap();
     dit('onglet ' + i + ' : seulement les siens', (await titres()).sort().join() === t, await titres());
     await p.waitForTimeout(process.env.PHOTOS ? 2600 : 500);
@@ -385,6 +418,12 @@ async function lesOnglets(p, { dit, attend, F, L, l, vw }) {
     dit('onglet ' + i + ' : entier à l’écran', b.x >= 0 && b.x + b.width <= vw.width, b);
     if (process.env.PHOTOS) await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + i + '.png') });
   }
+  // au-delà des six derniers chantiers, un plus ancien s'ouvre quand même
+  await pack(4).tap();
+  await p.locator('.diccarte', { hasText: 'Chantier c' }).locator('.diccouvrir').tap();
+  await attend('un chantier plus ancien s’ouvre depuis son onglet', () => !document.querySelector('#direct').classList.contains('centre') && document.querySelector('#dinom').textContent === 'Chantier c');
+  await p.locator('#dictout').tap();
+  await p.waitForTimeout(400);
   await pack(1).tap();
   dit('l’onglet AB Test ne prend pas l’Atelier des sites', (await titres()).includes('Premier jour sur Mars') && !(await titres()).includes('Atelier des sites'), await titres());
   await pack(0).tap();
@@ -399,7 +438,8 @@ async function lesOnglets(p, { dit, attend, F, L, l, vw }) {
   });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  await Promise.all(['iPhone 13 landscape', 'iPhone 13'].flatMap(a => [0, 1].map(o => essai(nav, 'http://127.0.0.1:' + srv.address().port + '/centre/', a, o))));
+  // SEUL="iPhone 13" : un seul téléphone, pour aller plus vite
+  await Promise.all((process.env.SEUL ? [process.env.SEUL] : ['iPhone 13 landscape', 'iPhone 13']).flatMap(a => [0, 1, 2].map(o => essai(nav, 'http://127.0.0.1:' + srv.address().port + '/centre/', a, o))));
   await nav.close();
   srv.close();
   console.log('Centre : ' + ok + ' OK, ' + rates + ' ratés, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');

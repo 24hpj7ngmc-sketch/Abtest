@@ -68,10 +68,10 @@ function gestesSphere(b) {
     if (+b.dataset.glisse) b.dataset.glisse = 0;
     else {
       const p = bulleSous(e.clientX, e.clientY),
-        s = p && p.g.s;
-      if (p && p.mem) ouvrirFeuille({ m: p.mem });
-      else if (s) ouvrirDemande(s) || allerChantier(s);
-      else if (surBonhomme(e.clientX, e.clientY)) ouvrirSynapse();
+        // l'arbre ouvert : Synapse le referme ; refermé, il ouvre son direct
+        moi = !p && surBonhomme(e.clientX, e.clientY);
+      if (p) toucherBulle(p);
+      else if (moi) refermerArbre() || ouvrirSynapse();
     }
   });
 }
@@ -144,7 +144,9 @@ function boucleSphere(now) {
     entre = (innerHeight > innerWidth ? innerWidth * 0.78 : largeurLibre()) * dpr,
     rx = Math.min(entre * 0.45, libre * 0.95),
     ry = Math.min(libre * 0.46, rx * 1.15),
-    R = Math.sqrt(rx * ry);
+    // en arbre, Synapse laisse de la place à ses branches
+    R0 = Math.sqrt(rx * ry),
+    R = R0 + (Math.min(R0, 146 * dpr, ((ARB.zone ? ARB.zone.y1 - ARB.zone.y0 : 400) + 60) * 0.36 * dpr) - R0) * LUM.vu;
   for (const g of LUM.groupes.values()) if (!CC.pack && LUM.intro > 2) voyager(g, dt);
   for (const g of LUM.groupes.values()) {
     const e = g.actif && CC.tous.get(g.s);
@@ -178,6 +180,12 @@ function boucleSphere(now) {
   VUE.large = rx / dpr;
   VUE.haute = ry / dpr;
   suivreVue(dt);
+  suivreArbre(dt, rx, ry, R, dpr);
+  // Synapse suit l'arbre ; dans un pack, la maquette reste au milieu
+  if (ARB.zone) {
+    cen[0] += (ARB.x * dpr - cen[0]) * VUE.z * LUM.vu;
+    cen[1] += (h - ARB.y * dpr - cen[1]) * VUE.z * LUM.vu;
+  }
   cen[0] += VUE.x * dpr;
   cen[1] -= VUE.y * dpr;
   // les bulles grossissent moins vite que l'espace entre elles : de près, tout s'écarte et se lit
@@ -202,13 +210,14 @@ function boucleSphere(now) {
       en: SPH.energie,
       on: LUM.onde,
       dp: dpr,
-      ra: SPH.a + (calme ? 0 : Math.sin(SPH.t * 0.23) * 0.42 * calmeVue),
-      re: SPH.e + (calme ? 0 : Math.sin(SPH.t * 0.17 + 1) * 0.16 * calmeVue)
+      ra: SPH.a + (calme ? 0 : Math.sin(SPH.t * 0.23) * 0.1 * calmeVue),
+      re: SPH.e + (calme ? 0 : Math.sin(SPH.t * 0.17 + 1) * 0.04 * calmeVue)
     },
     dt
   );
   suivreNoms(c, dpr);
   if (LUM.noyaux[0]) suivreSynapse(c, dpr);
+  poserArbre(c, dpr);
   poserNoms(c, dpr, now);
 }
 // la place entre les panneaux de gauche et de droite
