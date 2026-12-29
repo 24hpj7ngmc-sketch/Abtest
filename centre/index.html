@@ -4635,10 +4635,13 @@ void main(){vec2 p=gl_FragCoord.xy,d=(p-cen)/R;float r=length(d);
  gl_FragColor=vec4(c+(h(p+fract(t))-.5)*.014,1.);}`;
 // un sommet : x, y (points de l'écran), u (en travers du fil, ou la taille du point), genre, puis sa couleur et ce qu'on en voit
 const TRAIT_V = 'attribute vec4 p;attribute vec4 c;uniform vec2 res;varying vec4 k;varying vec2 u;void main(){gl_Position=vec4(p.xy/res*2.-1.,0.,1.);gl_PointSize=p.z;k=c;u=p.zw;}';
-// un vaisseau : une paroi claire, un dedans plus sombre, et les globules qui y passent (u.y : où l'on est dans le flux)
-const FIL_F = `precision mediump float;varying vec4 k;varying vec2 u;void main(){float x=abs(u.x),t=smoothstep(1.,.72,x),b=smoothstep(.3,.82,x)*t,w=fract(u.y)-.5,
- g=exp(-w*w*42.)*exp(-x*x*3.4),s=exp(-pow(fract(u.y*2.+.3)-.5,2.)*90.)*exp(-pow(u.x-.25,2.)*14.)*.4;
- float l=t*.17+b*.42+(g+s)*.95;gl_FragColor=vec4((k.rgb*l+vec3(1.)*g*.22)*k.a,t*k.a*.4);}`;
+// un vaisseau : une paroi fine, un dedans sombre, et des gouttes qui le gonflent en passant (29/12, « difficile à distinguer aisément »). Une goutte a une tête claire
+// et une queue qui s'effile derrière elle : le sens se lit même sur une image. u.y : où l'on est dans le flux ; k.a : 4 × l'activité (0 à 3), plus l'opacité.
+const FIL_F = `precision highp float;varying vec4 k;varying vec2 u;void main(){float n=floor(k.a/4.),o=k.a-n*4.,v=n/3.,x=abs(u.x),w=fract(u.y),
+ d=w-.74,q=d>0.?exp(-d*d*260.):exp(d*mix(4.4,3.2,v)),r=.5+.4*(d>0.?exp(-d*d*90.):exp(-d*d*mix(22.,13.,v)))*mix(.8,1.,v),
+ t=smoothstep(r,r-.14,x),b=smoothstep(r-.3,r-.1,x)*t,g=q*smoothstep(r*mix(.3,1.,q),0.,x),h=(d>0.?exp(-d*d*260.):exp(-d*d*60.))*smoothstep(r*.72,0.,x);
+ vec3 c=k.rgb*(t*.1+b*mix(.42,.5,v)+g*mix(2.,2.5,v))+vec3(1.)*h*mix(.6,1.1,v);
+ gl_FragColor=vec4(c*o,t*o*.55);}`;
 // 0 : un halo ; 1 : une bulle ; 2 : une perle (mémoires), plus claire ; 3 : une lueur ; 4 : la lumière qu'une bulle laisse passer, derrière elle.
 // Une bulle, c'est un verre de sirop au soleil (29/12) : le soleil est en haut à gauche ; il entre par un reflet, se colore dans le liquide, et se
 // rassemble au fond, à l'opposé, puis sort en rayon de sa couleur sur le fond. On voit les vaisseaux au travers.
@@ -5759,13 +5762,16 @@ function dessinerVaisseaux(S, dt, d, n) {
       al = Math.min(1, f.base * (1 + S.en * 0.4) + vif * 0.5) * Math.min(1, v * 1.5) * v,
       // gros selon le travail fait, rapide selon ce qui se passe, rempli jusqu'où il en est (6-arbre.js, nourrir)
       V = B.sang || SANG,
-      large = [3.7, 2.8, 2.1, 1.7][B.niv] * V.gros * S.dp * Math.min(1.5, Math.sqrt(B.f * Math.max(1, VUE.z * 0.8))) * (VUE.z < 1 ? Math.max(0.3, Math.pow(VUE.z, 0.7)) : 1),
+      // de 0, au repos, à 3 : on y travaille en ce moment (6-lumiere.js, FIL_F : gouttes plus grosses, plus claires, queue plus longue)
+      actif = V.vite > 2 ? 3 : V.vite > 1 ? 2 : V.vite > 0.5 ? 1 : 0,
+      // la goutte gonfle le vaisseau : la paroi au repos n'en prend que la moitié
+      large = [5.6, 4.6, 3.7, 3.1][B.niv] * V.gros * S.dp * Math.min(1.5, Math.sqrt(B.f * Math.max(1, VUE.z * 0.8))) * (VUE.z < 1 ? Math.max(0.3, Math.pow(VUE.z, 0.7)) : 1),
       cA = A.centre ? [0.62, 0.78, 1] : A.c,
       cB = B.c,
       loin = B.loin - f.long,
-      // les globules : un tous les 34 points ; le compte repart de zéro à chaque vaisseau, pour rester précis sur tous les téléphones
-      pas = 34 * S.dp,
-      flux0 = B.ph - (f.flot = ((f.flot || 0) + dt * 0.85 * V.vite) % 4096),
+      // les gouttes : une tous les 50 points, plus serrées quand on y travaille ; le compte repart de zéro à chaque vaisseau, pour rester précis sur tous les téléphones
+      pas = (actif > 2 ? 40 : 50) * S.dp,
+      flux0 = B.ph - (f.flot = ((f.flot || 0) + dt * (0.26 + 0.48 * V.vite)) % 4096),
       base = Math.floor(flux0) - flux0,
       // il sort du gaz de Synapse, et de celui d'un chef, sans bord net
       brume = A.centre ? f.long * 0.3 : A.niv === 0 ? A.rr * 1.5 : 0,
@@ -5785,20 +5791,20 @@ function dessinerVaisseaux(S, dt, d, n) {
       let eclair = 0;
       if (f.imps) for (const q of f.imps) eclair = Math.max(eclair, 1 - Math.abs(k - q) / 0.3);
       // l'avancement, quand il est connu : plein jusque-là, un liseré clair au bout, pâle au-delà
-      const plein = V.avance === undefined ? 1 : k < V.avance ? 1.25 : 0.34,
+      const plein = V.avance === undefined ? 1 : k < V.avance ? 1.25 : 0.55,
         front = V.avance > 0 && V.avance < 1 ? Math.max(0, 1 - Math.abs(k - V.avance) / 0.09) : 0;
       const L = large * (V.avance === undefined ? 1 : plein > 1 ? 1.12 : 0.72) * (1.12 - 0.3 * k) * (0.88 + coup * 0.3 + eclair * 1.1),
         a = al * (0.8 * plein + coup * 0.35 + eclair * 1.6 + front * 0.7) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + (B.niv ? 0.25 : 0.05)) : 1),
         c = [0, 1, 2].map(j => (cA[j] + (cB[j] - cA[j]) * Math.min(1, k * 1.4)) * (1 - Math.max(eclair, front) * 0.6) + Math.max(eclair, front) * 0.6),
         // le sens du flux est dans le signe et la valeur de w ; les bords dans u
-        m = { x1: x - (ty / tl) * L, y1: y + (tx / tl) * L, x2: x + (ty / tl) * L, y2: y - (tx / tl) * L, w: l / pas - base, c, a };
+        m = { x1: x - (ty / tl) * L, y1: y + (tx / tl) * L, x2: x + (ty / tl) * L, y2: y - (tx / tl) * L, w: l / pas - base, c, a: Math.min(3.9, a) + actif * 4 };
       if (o) {
         ajoute(o.x1, o.y1, 1, o.w, o.c, o.a);
         ajoute(o.x2, o.y2, -1, o.w, o.c, o.a);
-        ajoute(m.x1, m.y1, 1, m.w, c, a);
-        ajoute(m.x1, m.y1, 1, m.w, c, a);
+        ajoute(m.x1, m.y1, 1, m.w, c, m.a);
+        ajoute(m.x1, m.y1, 1, m.w, c, m.a);
         ajoute(o.x2, o.y2, -1, o.w, o.c, o.a);
-        ajoute(m.x2, m.y2, -1, m.w, c, a);
+        ajoute(m.x2, m.y2, -1, m.w, c, m.a);
       }
       o = m;
     }
@@ -6201,7 +6207,7 @@ try {
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version
-const VERSION = 'f0ad14cf09fb';
+const VERSION = 'a3f7a9e0740c';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || DEM.s || MEM.el) return;
   try {

@@ -239,10 +239,13 @@ void main(){vec2 p=gl_FragCoord.xy,d=(p-cen)/R;float r=length(d);
  gl_FragColor=vec4(c+(h(p+fract(t))-.5)*.014,1.);}`;
 // un sommet : x, y (points de l'écran), u (en travers du fil, ou la taille du point), genre, puis sa couleur et ce qu'on en voit
 const TRAIT_V = 'attribute vec4 p;attribute vec4 c;uniform vec2 res;varying vec4 k;varying vec2 u;void main(){gl_Position=vec4(p.xy/res*2.-1.,0.,1.);gl_PointSize=p.z;k=c;u=p.zw;}';
-// un vaisseau : une paroi claire, un dedans plus sombre, et les globules qui y passent (u.y : où l'on est dans le flux)
-const FIL_F = `precision mediump float;varying vec4 k;varying vec2 u;void main(){float x=abs(u.x),t=smoothstep(1.,.72,x),b=smoothstep(.3,.82,x)*t,w=fract(u.y)-.5,
- g=exp(-w*w*42.)*exp(-x*x*3.4),s=exp(-pow(fract(u.y*2.+.3)-.5,2.)*90.)*exp(-pow(u.x-.25,2.)*14.)*.4;
- float l=t*.17+b*.42+(g+s)*.95;gl_FragColor=vec4((k.rgb*l+vec3(1.)*g*.22)*k.a,t*k.a*.4);}`;
+// un vaisseau : une paroi fine, un dedans sombre, et des gouttes qui le gonflent en passant (29/12, « difficile à distinguer aisément »). Une goutte a une tête claire
+// et une queue qui s'effile derrière elle : le sens se lit même sur une image. u.y : où l'on est dans le flux ; k.a : 4 × l'activité (0 à 3), plus l'opacité.
+const FIL_F = `precision highp float;varying vec4 k;varying vec2 u;void main(){float n=floor(k.a/4.),o=k.a-n*4.,v=n/3.,x=abs(u.x),w=fract(u.y),
+ d=w-.74,q=d>0.?exp(-d*d*260.):exp(d*mix(4.4,3.2,v)),r=.5+.4*(d>0.?exp(-d*d*90.):exp(-d*d*mix(22.,13.,v)))*mix(.8,1.,v),
+ t=smoothstep(r,r-.14,x),b=smoothstep(r-.3,r-.1,x)*t,g=q*smoothstep(r*mix(.3,1.,q),0.,x),h=(d>0.?exp(-d*d*260.):exp(-d*d*60.))*smoothstep(r*.72,0.,x);
+ vec3 c=k.rgb*(t*.1+b*mix(.42,.5,v)+g*mix(2.,2.5,v))+vec3(1.)*h*mix(.6,1.1,v);
+ gl_FragColor=vec4(c*o,t*o*.55);}`;
 // 0 : un halo ; 1 : une bulle ; 2 : une perle (mémoires), plus claire ; 3 : une lueur ; 4 : la lumière qu'une bulle laisse passer, derrière elle.
 // Une bulle, c'est un verre de sirop au soleil (29/12) : le soleil est en haut à gauche ; il entre par un reflet, se colore dans le liquide, et se
 // rassemble au fond, à l'opposé, puis sort en rayon de sa couleur sur le fond. On voit les vaisseaux au travers.

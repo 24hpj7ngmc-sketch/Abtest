@@ -84,13 +84,16 @@ function dessinerVaisseaux(S, dt, d, n) {
       al = Math.min(1, f.base * (1 + S.en * 0.4) + vif * 0.5) * Math.min(1, v * 1.5) * v,
       // gros selon le travail fait, rapide selon ce qui se passe, rempli jusqu'où il en est (6-arbre.js, nourrir)
       V = B.sang || SANG,
-      large = [3.7, 2.8, 2.1, 1.7][B.niv] * V.gros * S.dp * Math.min(1.5, Math.sqrt(B.f * Math.max(1, VUE.z * 0.8))) * (VUE.z < 1 ? Math.max(0.3, Math.pow(VUE.z, 0.7)) : 1),
+      // de 0, au repos, à 3 : on y travaille en ce moment (6-lumiere.js, FIL_F : gouttes plus grosses, plus claires, queue plus longue)
+      actif = V.vite > 2 ? 3 : V.vite > 1 ? 2 : V.vite > 0.5 ? 1 : 0,
+      // la goutte gonfle le vaisseau : la paroi au repos n'en prend que la moitié
+      large = [5.6, 4.6, 3.7, 3.1][B.niv] * V.gros * S.dp * Math.min(1.5, Math.sqrt(B.f * Math.max(1, VUE.z * 0.8))) * (VUE.z < 1 ? Math.max(0.3, Math.pow(VUE.z, 0.7)) : 1),
       cA = A.centre ? [0.62, 0.78, 1] : A.c,
       cB = B.c,
       loin = B.loin - f.long,
-      // les globules : un tous les 34 points ; le compte repart de zéro à chaque vaisseau, pour rester précis sur tous les téléphones
-      pas = 34 * S.dp,
-      flux0 = B.ph - (f.flot = ((f.flot || 0) + dt * 0.85 * V.vite) % 4096),
+      // les gouttes : une tous les 50 points, plus serrées quand on y travaille ; le compte repart de zéro à chaque vaisseau, pour rester précis sur tous les téléphones
+      pas = (actif > 2 ? 40 : 50) * S.dp,
+      flux0 = B.ph - (f.flot = ((f.flot || 0) + dt * (0.26 + 0.48 * V.vite)) % 4096),
       base = Math.floor(flux0) - flux0,
       // il sort du gaz de Synapse, et de celui d'un chef, sans bord net
       brume = A.centre ? f.long * 0.3 : A.niv === 0 ? A.rr * 1.5 : 0,
@@ -110,20 +113,20 @@ function dessinerVaisseaux(S, dt, d, n) {
       let eclair = 0;
       if (f.imps) for (const q of f.imps) eclair = Math.max(eclair, 1 - Math.abs(k - q) / 0.3);
       // l'avancement, quand il est connu : plein jusque-là, un liseré clair au bout, pâle au-delà
-      const plein = V.avance === undefined ? 1 : k < V.avance ? 1.25 : 0.34,
+      const plein = V.avance === undefined ? 1 : k < V.avance ? 1.25 : 0.55,
         front = V.avance > 0 && V.avance < 1 ? Math.max(0, 1 - Math.abs(k - V.avance) / 0.09) : 0;
       const L = large * (V.avance === undefined ? 1 : plein > 1 ? 1.12 : 0.72) * (1.12 - 0.3 * k) * (0.88 + coup * 0.3 + eclair * 1.1),
         a = al * (0.8 * plein + coup * 0.35 + eclair * 1.6 + front * 0.7) * (brume ? Math.min(1, l / brume) : 1) * (arrive ? Math.min(1, (f.long - l) / arrive + (B.niv ? 0.25 : 0.05)) : 1),
         c = [0, 1, 2].map(j => (cA[j] + (cB[j] - cA[j]) * Math.min(1, k * 1.4)) * (1 - Math.max(eclair, front) * 0.6) + Math.max(eclair, front) * 0.6),
         // le sens du flux est dans le signe et la valeur de w ; les bords dans u
-        m = { x1: x - (ty / tl) * L, y1: y + (tx / tl) * L, x2: x + (ty / tl) * L, y2: y - (tx / tl) * L, w: l / pas - base, c, a };
+        m = { x1: x - (ty / tl) * L, y1: y + (tx / tl) * L, x2: x + (ty / tl) * L, y2: y - (tx / tl) * L, w: l / pas - base, c, a: Math.min(3.9, a) + actif * 4 };
       if (o) {
         ajoute(o.x1, o.y1, 1, o.w, o.c, o.a);
         ajoute(o.x2, o.y2, -1, o.w, o.c, o.a);
-        ajoute(m.x1, m.y1, 1, m.w, c, a);
-        ajoute(m.x1, m.y1, 1, m.w, c, a);
+        ajoute(m.x1, m.y1, 1, m.w, c, m.a);
+        ajoute(m.x1, m.y1, 1, m.w, c, m.a);
         ajoute(o.x2, o.y2, -1, o.w, o.c, o.a);
-        ajoute(m.x2, m.y2, -1, m.w, c, a);
+        ajoute(m.x2, m.y2, -1, m.w, c, m.a);
       }
       o = m;
     }
