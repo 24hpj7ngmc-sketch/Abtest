@@ -54,10 +54,6 @@ const SUJETS = [
       t = f ? travailDe(f) : 0;
     return t > 3600 ? [[a, b, inedit(['Tu passes tes journées sur « ' + raccourcir(f.titre, 34) + ' », non ?', 'Dis, « ' + raccourcir(f.titre, 34) + ' », ça fait longtemps ?']), 0, 'songe'], [b, a, dureeTravail(t) + ' de travail, mine de rien.', 0, 'hausse'], [a, b, inedit(['Respect.', 'Ah oui, quand même !', 'Et ça se voit.']), 0, 'hoche']] : null;
   },
-  (P, a, b) => {
-    const f = chantiersDe(b).map(s => champChantier(s, 'fiche')).find(f => f.avance > 0 && !FINIS.includes(f.etat) && !ficheVieille(f));
-    return f ? [[a, b, inedit(['C’est bientôt fini, ' + b.nom + ' ?', 'Tu en es à combien, ' + b.nom + ' ?'])], [b, a, f.avance + ' % sur « ' + raccourcir(f.titre, 34) + ' ».', 0, 'hoche'], [a, b, f.avance > 70 ? inedit(['La fin est proche !', 'Plus qu’un petit bout.']) : inedit(['Prends ton temps.', 'On est avec toi.']), 0, 'salue']] : null;
-  },
   (P, a, b) => ([a, b].some(p => p.etat !== 'calme') ? null : [[a, b, inedit(['Tu fais quoi, ' + b.nom + ' ?', 'Tout va bien, ' + b.nom + ' ?'])], [b, a, inedit(parlerDe(b).calme), 0, 'hausse'], [a, b, inedit(parlerDe(a).calme), 0, 'rit']]),
   (P, a, b) => (P.length > 2 ? [[null, a, inedit(['Tout le monde est là ?', 'On m’entend, là-bas ?']), 0, 'salue'], [a, null, inedit(['Présent !', 'Toujours là.']), 0, 'saute'], [b, null, inedit(['Ici aussi !', 'Fidèle au poste.']), 0, 'salue']] : null)
 ];

@@ -95,7 +95,6 @@ function nourrir(sujets, projets) {
       sec = f ? travailDe(f) : 0;
     p.gros = 0.72 + Math.min(1.25, Math.log2(1 + sec / 1500) * 0.34);
     p.sang = { gros: p.gros, vite: p.g.actif ? 2.6 : age < 36e5 ? 1.3 : age < 864e5 ? 0.7 : 0.35, avance: cours && f.avance > 0 ? Math.min(1, f.avance / 100) : undefined };
-    if (p.sang.avance !== undefined) p.nom += ' · ' + f.avance + ' %';
     for (const q of p.enf) q.sang = { gros: q.enf.length ? 1.1 : 0.9, vite: p.sang.vite };
   }
   for (const p of projets.values()) p.sang = { gros: 0.8 + Math.min(1, p.enf.reduce((n, q) => n + (q.gros || 0) - 0.72, 0) * 0.45), vite: Math.max(0.35, ...p.enf.map(q => (q.sang ? q.sang.vite : 0.35))) };

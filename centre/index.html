@@ -3582,7 +3582,6 @@ function nourrir(sujets, projets) {
       sec = f ? travailDe(f) : 0;
     p.gros = 0.72 + Math.min(1.25, Math.log2(1 + sec / 1500) * 0.34);
     p.sang = { gros: p.gros, vite: p.g.actif ? 2.6 : age < 36e5 ? 1.3 : age < 864e5 ? 0.7 : 0.35, avance: cours && f.avance > 0 ? Math.min(1, f.avance / 100) : undefined };
-    if (p.sang.avance !== undefined) p.nom += ' · ' + f.avance + ' %';
     for (const q of p.enf) q.sang = { gros: q.enf.length ? 1.1 : 0.9, vite: p.sang.vite };
   }
   for (const p of projets.values()) p.sang = { gros: 0.8 + Math.min(1, p.enf.reduce((n, q) => n + (q.gros || 0) - 0.72, 0) * 0.45), vite: Math.max(0.35, ...p.enf.map(q => (q.sang ? q.sang.vite : 0.35))) };
@@ -4619,21 +4618,8 @@ function envoyer(g, dpr, hauteur) {
 }
 // ---------------------------------------------------------------- les trois programmes
 const FOND_V = 'attribute vec2 q;void main(){gl_Position=vec4(q,0.,1.);}';
-// le soleil entre en haut à gauche : de larges rayons doux, qui glissent à peine, et se colorent comme au travers d'un vitrail ; puis deux nappes de couleur
-// très pâles. Tout est doux : calculé aux coins d'un quadrillage, pas à chaque point de l'écran, pour ménager le téléphone
-const SOLEIL_V = `precision highp float;attribute vec2 q;uniform vec2 res,cen;uniform float R,t,ma;varying vec3 so;void main(){gl_Position=vec4(q,0.,1.);
- vec2 p=(q*.5+.5)*res,l=(p-vec2(-.12*res.x,res.y*1.1))/max(res.x,res.y);float an=atan(l.y,l.x),D=length(l),ra=(.55+.45*sin(an*13.+t*.05))*(.5+.5*sin(an*29.-t*.08+1.))+.35*(.5+.5*sin(an*7.-t*.03));
- vec3 te=mix(mix(vec3(1.,.62,.34),vec3(.78,.4,1.),smoothstep(-1.45,-.9,an)),vec3(.3,.78,.95),smoothstep(-.85,-.25,an));
- so=(te*.72+vec3(1.,.86,.62)*.28)*ra*.17*exp(-D*1.9)*(1.-ma*.7)+vec3(1.,.8,.52)*.2*exp(-D*D*11.);
- so+=te*.045*(.5+.5*sin(p.x/R*1.3+t*.05+sin(p.y/R*1.1-t*.04)*1.4))*smoothstep(2.6,.4,length(p-cen)/R);}`;
-const MAILLE = 36;
-function quadrillage() {
-  const L = [],
-    v = i => (i / MAILLE) * 2 - 1;
-  for (let y = 0; y < MAILLE; y++) for (let x = 0; x < MAILLE; x++) L.push(v(x), v(y), v(x + 1), v(y), v(x), v(y + 1), v(x), v(y + 1), v(x + 1), v(y), v(x + 1), v(y + 1));
-  return new Float32Array(L);
-}
-const FOND_F = `precision highp float;varying vec3 so;uniform vec2 res,cen;uniform float R,t,en,on,dp,ma;uniform vec3 ac;
+// (30/12 : les rayons de soleil du fond et ceux qui sortaient des bulles sont enlevés, « ça pue », ne pas les remettre)
+const FOND_F = `precision highp float;uniform vec2 res,cen;uniform float R,t,en,on,dp,ma;uniform vec3 ac;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
 void main(){vec2 p=gl_FragCoord.xy,d=(p-cen)/R;float r=length(d);
  vec3 c=mix(vec3(.026,.042,.082),vec3(.006,.01,.024),smoothstep(0.,2.6,r));
@@ -4641,7 +4627,6 @@ void main(){vec2 p=gl_FragCoord.xy,d=(p-cen)/R;float r=length(d);
  // la poussière d'étoiles, en deux profondeurs
  for(int i=0;i<2;i++){float g=(i==0?46.:29.)*dp;vec2 q=p/g+vec2(t*(i==0?.012:.02),float(i)*9.),k=floor(q),o=vec2(h(k),h(k+7.))*.8+.1;float v=h(k+3.);
   c+=vec3(.6,.7,.95)*smoothstep((.9+v)*dp/g,0.,length(fract(q)-o))*step(.62,v)*(.16+.2*sin(t*1.5+v*40.));}
- c+=so;
  c+=mix(vec3(.6,.7,1.),ac,.5)*.12*exp(-pow((r-on*1.9)*6.,2.))*max(0.,1.-on*.9);
  // dans un pack, le socle de lumière sous la maquette
  if(ma>.01){vec2 b=vec2(d.x,(d.y+1.02)*4.4);float br=length(b),an=atan(b.y,b.x);
@@ -4658,11 +4643,9 @@ const FIL_F = `precision highp float;varying vec4 k;varying vec2 u;void main(){f
  gl_FragColor=vec4(c*o,t*o*.55);}`;
 // 0 : un halo ; 1 : une bulle ; 2 : une perle (mémoires), plus claire ; 3 : une lueur ; 4 : la lumière qu'une bulle laisse passer, derrière elle.
 // Une bulle, c'est un verre de sirop au soleil (29/12) : le soleil est en haut à gauche ; il entre par un reflet, se colore dans le liquide, et se
-// rassemble au fond, à l'opposé, puis sort en rayon de sa couleur sur le fond. On voit les vaisseaux au travers.
+// rassemble au fond, à l'opposé. On voit les vaisseaux au travers.
 const POINT_F = `precision highp float;varying vec4 k;varying vec2 u;uniform float t;void main(){vec2 q=(gl_PointCoord-.5)*2.;float d=length(q),px=2.6/u.x;
  if(u.y<.5){float g=max(0.,1.-d);gl_FragColor=vec4(k.rgb*g*g*g*k.a,0.);return;}
- if(u.y>3.5){vec2 e=vec2(dot(q,vec2(.57,.82))+1.,dot(q,vec2(.82,-.57)))*.5;float w=.13+.2*max(e.x,0.),g=exp(-e.y*e.y/(w*w))*smoothstep(-.02,.2,e.x)*pow(max(0.,1.-e.x),2.2),n=exp(-pow(length((e-vec2(.3,0.))*vec2(1.,1.5))-.05,2.)*90.);
-  gl_FragColor=vec4((k.rgb*g*1.15+mix(k.rgb,vec3(1.,.92,.75),.45)*n*.6)*k.a*smoothstep(1.,.75,d),0.);return;}
  if(u.y>2.5){float g=max(0.,1.-d);gl_FragColor=vec4((k.rgb+g*.5)*g*g*k.a,0.);return;}
  float z=sqrt(max(0.,1.-d*d)),a=smoothstep(1.,1.-px,d),b=1.-z,p=u.y-1.,s=dot(q,vec2(.57,.82))*.5+.5;
  // le liquide bouge à peine ; là où il est épais, sa couleur est plus profonde
@@ -4692,10 +4675,7 @@ function allumerLumiere(c) {
     q = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, q);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const maille = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, maille);
-  gl.bufferData(gl.ARRAY_BUFFER, quadrillage(), gl.STATIC_DRAW);
-  const fond = prog(SOLEIL_V, FOND_F, ['q']);
+  const fond = prog(FOND_V, FOND_F, ['q']);
   fond.U = Object.fromEntries(['res', 'cen', 'R', 't', 'en', 'on', 'dp', 'ma', 'ac'].map(n => [n, fond.u(n)]));
   const fil = prog(TRAIT_V, FIL_F, ['p', 'c']),
     point = prog(TRAIT_V, POINT_F, ['p', 'c']);
@@ -4710,7 +4690,7 @@ function allumerLumiere(c) {
   gl.enableVertexAttribArray(0);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const bon = allumerBonhomme(gl, prog);
-  return { gl, fond, fil, point, maq, bon, nuage, q, maille, b: gl.createBuffer(), d: new Float32Array(8 * 48000) };
+  return { gl, fond, fil, point, maq, bon, nuage, q, b: gl.createBuffer(), d: new Float32Array(8 * 48000) };
 }
 // S : où il est et comment il va (6-sphere.js) ; dt : le temps passé
 function dessinerLumiere(c, S, dt) {
@@ -4802,8 +4782,6 @@ function dessinerLumiere(c, S, dt) {
   const nFils = n;
   for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.en)), 0, [0.55, 0.7, 1], p.a * (0.3 + S.en * 0.2));
   for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * ((p.niv > 1 ? 4 : 5.2) + p.eclat * 2.5)), 0, p.c, p.a * p.a * ((p.niv > 1 ? 0.28 : 0.42) + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
-  // la lumière qui traverse chaque bulle tombe derrière elle, de sa couleur
-  for (const p of P) if (p.niv && p.a > 0.03) som(p.px + T * p.t * p.f * 0.91, p.py - T * p.t * p.f * 1.31, Math.min(500, T * p.t * p.f * 3.2), 4, p.c, p.a * p.a * (0.5 + p.eclat * 0.4));
   // les plus loin d'abord
   for (const p of [...P].sort((x, y) => x.pz - y.pz)) {
     // un projet est un petit être de vapeur (6-chefs.js)
@@ -4834,10 +4812,10 @@ function dessinerLumiere(c, S, dt) {
   gl.uniform2f(fond.U.cen, cx, cy);
   gl.uniform3fv(fond.U.ac, LUM.coul);
   for (const k of ['R', 't', 'en', 'on', 'dp', 'ma']) gl.uniform1f(fond.U[k], S[k]);
-  gl.bindBuffer(gl.ARRAY_BUFFER, LUM.gl.maille);
+  gl.bindBuffer(gl.ARRAY_BUFFER, q);
   gl.disableVertexAttribArray(1);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  gl.drawArrays(gl.TRIANGLES, 0, MAILLE * MAILLE * 6);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.enable(gl.BLEND);
   if (S.ma > 0.01) {
     gl.useProgram(maq.p);
@@ -5137,10 +5115,6 @@ const SUJETS = [
     const f = chantiersDe(b).map(s => champChantier(s, 'fiche')).sort((x, y) => travailDe(y) - travailDe(x))[0],
       t = f ? travailDe(f) : 0;
     return t > 3600 ? [[a, b, inedit(['Tu passes tes journées sur « ' + raccourcir(f.titre, 34) + ' », non ?', 'Dis, « ' + raccourcir(f.titre, 34) + ' », ça fait longtemps ?']), 0, 'songe'], [b, a, dureeTravail(t) + ' de travail, mine de rien.', 0, 'hausse'], [a, b, inedit(['Respect.', 'Ah oui, quand même !', 'Et ça se voit.']), 0, 'hoche']] : null;
-  },
-  (P, a, b) => {
-    const f = chantiersDe(b).map(s => champChantier(s, 'fiche')).find(f => f.avance > 0 && !FINIS.includes(f.etat) && !ficheVieille(f));
-    return f ? [[a, b, inedit(['C’est bientôt fini, ' + b.nom + ' ?', 'Tu en es à combien, ' + b.nom + ' ?'])], [b, a, f.avance + ' % sur « ' + raccourcir(f.titre, 34) + ' ».', 0, 'hoche'], [a, b, f.avance > 70 ? inedit(['La fin est proche !', 'Plus qu’un petit bout.']) : inedit(['Prends ton temps.', 'On est avec toi.']), 0, 'salue']] : null;
   },
   (P, a, b) => ([a, b].some(p => p.etat !== 'calme') ? null : [[a, b, inedit(['Tu fais quoi, ' + b.nom + ' ?', 'Tout va bien, ' + b.nom + ' ?'])], [b, a, inedit(parlerDe(b).calme), 0, 'hausse'], [a, b, inedit(parlerDe(a).calme), 0, 'rit']]),
   (P, a, b) => (P.length > 2 ? [[null, a, inedit(['Tout le monde est là ?', 'On m’entend, là-bas ?']), 0, 'salue'], [a, null, inedit(['Présent !', 'Toujours là.']), 0, 'saute'], [b, null, inedit(['Ici aussi !', 'Fidèle au poste.']), 0, 'salue']] : null)
@@ -6333,7 +6307,7 @@ try {
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version
-const VERSION = 'aac8a7d25c62';
+const VERSION = '6095b9bef5f0';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || DEM.s || MEM.el) return;
   try {
