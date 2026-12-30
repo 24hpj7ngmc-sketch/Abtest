@@ -78,6 +78,7 @@ function poseChef(p, t, S) {
     }
   }
   if (e !== 'sent') jouerGeste(p, P);
+  if (p.jeu) p.jeu(P);
   return P;
 }
 function dessinerChefs(gl, p, q, c, S, dt) {
@@ -98,20 +99,22 @@ function dessinerChefs(gl, p, q, c, S, dt) {
     // son attitude se relit quatre fois par seconde
     if (!((x.tEtat = (x.tEtat || 0) - dt) > 0) || (x.etat === 'sent') !== performance.now() - Math.max(x.senti || -1e9, x.bat ? x.bat.t + 500 : -1e9) < 900) (x.etat = attitudeChef(x)), (x.tEtat = 0.25);
     const P = poseChef(x, t, S),
-      k = 1 - Math.exp(-dt * (x.etat === 'calme' || x.etat === 'dort' ? 5 : 15));
+      k = 1 - Math.exp(-dt * (x.jeu ? 13 : x.etat === 'calme' || x.etat === 'dort' ? 5 : 15));
     if (!x.v) x.v = P;
     const vers = (a, b) => (isFinite(b) ? (isFinite(a) ? a + (b - a) * k : b) : isFinite(a) ? a : 0);
     for (const n in P) x.v[n] = Array.isArray(P[n]) ? P[n].map((y, i) => vers(x.v[n][i], y)) : vers(x.v[n], P[n]);
     if (!((x.clin = (x.clin === undefined ? 1 + x.ph / 2 : x.clin) - dt) > 0)) x.clin = 2 + Math.random() * 4;
     const v = x.v,
       // sa hauteur suit la taille de sa bulle ; le milieu du corps est à la place de la bulle
-      H = x.rr / 0.55 / 2.05,
-      X = x.px,
-      Y = x.py + (v.y + 0.1) * H,
+      H = haut1(x),
+      // en scène, il quitte sa place (6-scenes.js)
+      vol = x.vol || { x: 0, y: 0, ro: 0, w: 0 },
+      X = x.px + vol.x,
+      Y = x.py + (v.y + 0.1) * H + vol.y,
       r = Math.ceil(H * 1.65);
     if (H < 2) continue;
     // plus haut que large : un tiers de calcul en moins
-    const l = Math.ceil(H * (v.baton > 0.02 ? 1.45 : 1.08));
+    const l = Math.ceil(H * (vol.ro ? 1.65 : v.baton > 0.02 ? 1.45 : 1.08));
     gl.scissor(Math.floor(X - l), Math.floor(Y - r), 2 * l, 2 * r);
     gl.uniform2f(U.cen, X, Y);
     gl.uniform1f(U.H, H);
@@ -122,7 +125,8 @@ function dessinerChefs(gl, p, q, c, S, dt) {
     gl.uniform1f(U.vif, x.etat === 'dort' ? 0 : 0.5 + 0.5 * Math.sin(t * 2.4 + x.ph) + x.eclat);
     gl.uniform1f(U.ty, x.car.signe);
     gl.uniform1f(U.ye, 1.3);
-    gl.uniform3f(U.fe, 0, 0, 0);
+    tourner(gl, U, x);
+    gl.uniform3f(U.fe, 0, 0, vol.w * 0.13);
     gl.uniform4f(U.go, 0, 0, 0, 0);
     gl.uniform1f(U.bo, 0);
     baguette(gl, U, x, X, Y, H, 2 * S.dp);

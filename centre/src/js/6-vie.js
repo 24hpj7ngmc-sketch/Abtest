@@ -62,6 +62,7 @@ function animerVie(dt) {
   VIE.confettis = VIE.confettis.filter(o => (o.k += dt * o.v) < 1);
   if (calme.matches || CC.pack || (VIE.t -= dt) > 0) return;
   VIE.t = 1.6 + Math.random() * 2.6;
+  if (SCENE.s) return;
   const L = P.filter(p => p.car && p.voir > 0.6 && libreDeJouer(p));
   if (!L.length) return;
   const p = tirer1(L),
@@ -82,6 +83,9 @@ function feter(f, P) {
   gester(p, 'saute');
   gester(BON, 'applaudit');
   if (!calme.matches) for (let i = 0; i < 46; i++) VIE.confettis.push({ p, k: -Math.random() * 0.25, v: 0.45 + Math.random() * 0.4, a: Math.random() * 6.283, r: 0.6 + Math.random() * 2.6, c: tirer1(P).c });
+  // et tous se retrouvent autour de Synapse
+  const la = P.filter(q => q.car && !q.sc && q.voir > 0.9 && q.etat !== 'attend');
+  if (la.length && regieLibre()) SCENE.ronde = [la.sort((a, b) => (b === p) - (a === p)).slice(0, 9), performance.now()];
   PAROLE.file = [[p, null, 'C’est validé : ' + raccourcir(f.titre, 50) + ' !', 0, 'saute'], [null, p, tirer1(['Bravo ', 'Magnifique, ', 'Beau travail, ']) + p.nom + ' !', 0, 'applaudit']];
   PAROLE.pause = 0.1;
 }

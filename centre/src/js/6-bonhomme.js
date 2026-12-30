@@ -3,7 +3,7 @@
 // rien ne tourne. Tout le gaz est calculé par la carte graphique dans un seul petit carré, à sa taille : rien d'autre n'est redessiné.
 // Autour de lui, un vide (ecarter) : ni bulle, ni fil, ni nom ne le traverse, quel que soit l'angle ou le zoom.
 const BON = { etat: 'repos', H: 0, vide: 0, main: { px: 0, py: 0, f: 1, a: 1 }, v: null, clin: 2, t: 0, traine: 0, points: [], bat: null };
-const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif,ty,ye;uniform vec4 te,ma,oe;uniform vec3 co,ba,fe,gc;uniform vec4 go;uniform float bo;
+const GAZ_F = `precision highp float;uniform vec2 cen;uniform float H,t,al,cl,tr,vif,ty,ye;uniform vec4 te,ma,oe;uniform vec3 co,ba,fe,gc;uniform vec4 go;uniform float bo;uniform vec2 ro;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float b(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
 float n(vec2 p){return b(p)*.6+b(p*2.1+7.)*.4;}
@@ -11,7 +11,7 @@ float u(float a,float c,float k){float q=clamp(.5+.5*(c-a)/k,0.,1.);return mix(c
 // un bras, une queue : un trait qui change d'épaisseur
 float s(vec2 p,vec2 a,vec2 c,float r,float e){vec2 d=c-a;float q=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*q)-mix(r,e,q);}
 float el(vec2 p,vec2 r,float d){return smoothstep(d,-d,length(p/r)-1.);}
-void main(){vec2 p=(gl_FragCoord.xy-cen)/H;p*=vec2(1.+fe.z*.7,1.-fe.z*.8);vec2 m=vec2(n(p*2.3+vec2(t*.13,-t*.55)),n(p*2.3+vec2(9.-t*.1,-t*.45)))-.5;
+void main(){vec2 p=(gl_FragCoord.xy-cen)/H;p=vec2(ro.x*p.x+ro.y*p.y,ro.x*p.y-ro.y*p.x);p*=vec2(1.+fe.z*.7,1.-fe.z*.8);vec2 m=vec2(n(p*2.3+vec2(t*.13,-t*.55)),n(p*2.3+vec2(9.-t*.1,-t*.45)))-.5;
  // le gaz ondule à peine en haut, s'effiloche en bas
  float bas=smoothstep(-.1,-1.15,p.y);vec2 w=p+m*(.13+.42*bas);
  float c=cos(te.z),i=sin(te.z);vec2 v=mat2(c,-i,i,c)*(p-te.xy),g=mat2(c,-i,i,c)*(w-te.xy);
@@ -54,7 +54,7 @@ void main(){vec2 p=(gl_FragCoord.xy-cen)/H;p*=vec2(1.+fe.z*.7,1.-fe.z*.8);vec2 m
  float l=ty>.5?smoothstep(1.62,1.45,length(p)):smoothstep(1.95,1.5,length(p));gl_FragColor=vec4(z*al*l,max(bi,min(.9,e*.8+o))*al*l);}`;
 function allumerBonhomme(gl, prog) {
   const p = prog(FOND_V, GAZ_F, ['q']);
-  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co', 'ty', 'ye', 'ba', 'fe', 'go', 'gc', 'bo'].map(n => [n, p.u(n)]));
+  p.U = Object.fromEntries(['cen', 'H', 't', 'al', 'cl', 'tr', 'vif', 'te', 'ma', 'oe', 'co', 'ty', 'ye', 'ba', 'fe', 'go', 'gc', 'bo', 'ro'].map(n => [n, p.u(n)]));
   return p;
 }
 // ce que Claude fait vraiment, en ce moment
@@ -179,6 +179,7 @@ function poseBonhomme(t, S) {
     P.yeux = [((q.px - BON.cx) / l) * 0.11, ((q.py - BON.cy) / l) * 0.07, 1];
   }
   if (e !== 'dirige') jouerGeste(BON, P);
+  if (BON.jeu) BON.jeu(P);
   return P;
 }
 function animerBonhomme(S, dt) {
@@ -193,15 +194,16 @@ function animerBonhomme(S, dt) {
   // à l'échelle du cerveau, posé au milieu : lui ne tourne pas autour, c'est tout le reste qui tourne
   animerSpectacle(dt);
   // il grandit avec le travail
-  B.H = S.R * 0.235 * (1 + 0.17 * B.feu + 0.35 * Math.max(0, B.res)) * (1 + 0.34 * (B.grand || 0));
-  B.cx = cx;
+  B.H = S.R * 0.235 * (1 + 0.17 * B.feu + 0.35 * Math.max(0, B.res)) * (1 + 0.34 * Math.max(B.grand || 0, B.vol ? B.vol.g * 0.7 : 0));
+  // (en scène, il quitte sa place : 6-scenes.js)
+  B.cx = cx + (B.vol ? B.vol.x : 0);
   const P = poseBonhomme(t, S),
-    k = 1 - Math.exp(-dt * (B.etat === 'code' || B.etat === 'attend' || B.envoi ? 42 : B.etat === 'dirige' ? 10 : 6));
+    k = 1 - Math.exp(-dt * (B.etat === 'code' || B.etat === 'attend' || B.envoi ? 42 : B.jeu ? 13 : B.etat === 'dirige' ? 10 : 6));
   if (!B.v) B.v = P;
   // d'une attitude à l'autre, il glisse ; une valeur abîmée ne reste jamais (il perdrait son visage)
   const vers = (a, b) => (isFinite(b) ? (isFinite(a) ? a + (b - a) * k : b) : isFinite(a) ? a : 0);
   for (const n in P) B.v[n] = Array.isArray(P[n]) ? P[n].map((x, i) => vers(B.v[n][i], x)) : vers(B.v[n], P[n]);
-  B.cy = cy + B.v.y * B.H;
+  B.cy = cy + B.v.y * B.H + (B.vol ? B.vol.y : 0);
   if ((B.clin -= dt) < 0) B.clin = 2 + Math.random() * 3.5;
   // sa queue reste en arrière quand on fait tourner le cerveau
   B.traine += (Math.max(-0.7, Math.min(0.7, -SPH.va * 0.12)) - B.traine) * Math.min(1, dt * 4);
@@ -237,7 +239,8 @@ function dessinerBonhomme(gl, p, q, c, S) {
   gl.uniform1f(U.H, B.H);
   gl.uniform1f(U.ty, 0);
   gl.uniform1f(U.ye, 1);
-  gl.uniform3f(U.fe, B.feu, B.charge, B.res);
+  tourner(gl, U, B);
+  gl.uniform3f(U.fe, B.feu, B.charge, B.res + (B.vol ? B.vol.w * 0.13 : 0));
   gl.uniform4f(U.go, ...B.go);
   gl.uniform3fv(U.gc, B.gc);
   gl.uniform1f(U.bo, v.bouche || 0);
@@ -257,6 +260,8 @@ function dessinerBonhomme(gl, p, q, c, S) {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.disable(gl.SCISSOR_TEST);
 }
+// couché dans le vol : tout son corps tourne
+const tourner = (gl, U, q) => gl.uniform2f(U.ro, Math.cos(q.vol ? q.vol.ro : 0), Math.sin(q.vol ? q.vol.ro : 0));
 // le doigt est-il sur lui ? (x, y dans l'écran) ; le toucher ouvre son direct
 function surBonhomme(x, y) {
   const d = LUM.dpr;

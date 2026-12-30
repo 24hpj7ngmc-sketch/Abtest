@@ -469,6 +469,9 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 @keyframes cherche{0%{opacity:0}15%,40%{opacity:1}55%{opacity:.45}75%{opacity:1}88%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#direct .parole.cherche,#direct .parole.cherche::after{animation:none}}
 /* les branches affichées (6-arbre.js, majBranches ; 30/12) : un petit bouton, au pouce, et sa liste au-dessus */
+/* pendant une scène, les noms s'effacent devant ceux qui volent (6-scenes.js) */
+#direct #dicmur .bulnom.arb.projet{transition:opacity .5s}
+#direct #dicmur.scene .bulnom.arb.projet.vu{opacity:.28}
 #direct #branches{position:absolute;left:0;top:0;z-index:3;width:116px;height:40px}
 #direct #branches button{display:flex;align-items:center;gap:8px;min-height:40px;border:0;border-radius:14px;color:#e9f0ff;font:600 13px/18px inherit;font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #direct #branches>button{width:116px;padding:0 14px;background:rgba(14,22,42,.6);box-shadow:inset 0 0 0 1px rgba(160,190,255,.16);transition:background .2s}

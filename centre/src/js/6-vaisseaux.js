@@ -154,6 +154,9 @@ function eclair(route, c, o) {
   // Synapse prend son élan avant de lancer (6-spectacle.js)
   // (un geste à la fois : le suivant attend que son bras soit libre)
   if (!o.retour) {
+    // parfois, le fichier passe de main en main (6-scenes.js)
+    if (o.ecrit && confierFichier(LUM.eclairs[LUM.eclairs.length - 1])) return void LUM.eclairs.pop();
+    if (!o.ecrit) laisserPlace(route);
     const e = LUM.eclairs[LUM.eclairs.length - 1],
       t = performance.now() / 1000;
     // une avalanche de fichiers : ceux de trop partent tout de suite, sans geste, pour ne jamais montrer une chose passée

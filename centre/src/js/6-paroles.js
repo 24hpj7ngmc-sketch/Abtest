@@ -129,7 +129,8 @@ function poserParole(e, c, dpr) {
 function faireParler(c, dpr) {
   const now = performance.now(),
     dt = Math.min(0.1, (now - PAROLE.a) / 1000),
-    la = !CC.pack && !ARB.chemin.length && ARB.zone && VUE.z < 1.2 && VUE.z > 0.7 && LUM.intro > 0.95 && !$('#suivi').classList.contains('ouvert');
+    // pendant une scène, pas un mot (6-scenes.js)
+    la = !SCENE.s && !CC.pack && !ARB.chemin.length && ARB.zone && VUE.z < 1.2 && VUE.z > 0.7 && LUM.intro > 0.95 && !$('#suivi').classList.contains('ouvert');
   PAROLE.a = now;
   if (!PAROLE.els.length) PAROLE.els = [0, 1].map(() => {
     const el = $('#dicmur').appendChild(cree('div', 'parole'));

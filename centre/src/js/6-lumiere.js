@@ -109,7 +109,7 @@ function voyager(g, dt) {
     blanc = [1, 1, 1];
   const fin = () => (recevoir(bout), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom));
   // il écrit : une goutte porte ce qu'il écrit (6-spectacle.js) ; il lit : une goutte va chercher, deux rapportent
-  if (ecrit) eclair(R, blanc, { fin, dit: true });
+  if (ecrit) eclair(R, blanc, { fin, dit: true, ecrit });
   else {
     eclair(R, blanc, { fin, dit: true });
     const e = LUM.eclairs[LUM.eclairs.length - 1],
@@ -128,7 +128,7 @@ const gober = p => {
 function courir(g, nom) {
   const p = (nom && g.infos.get(nom)) || g.P[0];
   // un geste est en route : celui-là suffit
-  if (!p.par || BON.envoi || LUM.eclairs.some(e => !e.retour && e.attente > 0)) return;
+  if (!p.par || BON.envoi || (SCENE.s && SCENE.s.h.vrai) || LUM.eclairs.some(e => !e.retour && e.attente > 0)) return;
   const R = routeVers(p),
     bout = R[R.length - 1];
   eclair(R, p.c, { fin: () => (bout.eclat = Math.max(bout.eclat, 0.7)) });
@@ -329,8 +329,13 @@ function dessinerLumiere(c, S, dt) {
     ce = Math.cos(S.re),
     se = Math.sin(S.re),
     placer = (p, vu) => {
-      const x = p.x + Math.sin(S.t * 0.7 * p.r + p.ph) * 0.028,
-        y = p.y + Math.cos(S.t * 0.6 * p.r + p.ph * 1.7) * 0.034,
+      // chacune flotte à son rythme ; là où ça travaille, elle bouge plus et plus vite (30/12, « qu'elles ressentent, quand elles sont actives ou pas »)
+      const vit = p.niv > 0 && p.g ? (p.g.actif ? 1 : 0) : 0;
+      p.anime = (p.anime || 0) + (vit - (p.anime || 0)) * doux(1.2);
+      p.tt = (p.tt === undefined ? S.t : p.tt + dt * (1 + 1.1 * p.anime)) % 6e4;
+      const am = p.niv > 0 ? 1.15 + 0.85 * p.anime + p.eclat * 0.5 : 1,
+        x = p.x + Math.sin(p.tt * 0.7 * p.r + p.ph) * 0.028 * am,
+        y = p.y + Math.cos(p.tt * 0.6 * p.r + p.ph * 1.7) * 0.034 * am,
         X = x * ca + p.z * sa,
         Z0 = p.z * ca - x * sa,
         Y = y * ce - Z0 * se,
@@ -375,7 +380,7 @@ function dessinerLumiere(c, S, dt) {
     });
   }
   const la = S.vu > 0.02 && LUM.noyaux.length;
-  if (la) animerBonhomme(S, dt);
+  if (la) animerScenes(S, dt), animerBonhomme(S, dt);
   let n = 0;
   const c0 = c;
   const som = (x, y, u, w, c, a) => {
@@ -396,7 +401,7 @@ function dessinerLumiere(c, S, dt) {
     som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.12 + gober(p) + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.76 + 0.22) : p.c, Math.min(1, p.a * 1.15));
   }
   if (la) for (const [x, y, t, a] of BON.points) som(x, y, t * 2, 3, [0.6, 0.8, 1], a * S.vu);
-  if (la) dessinerSpectacle(S, som), animerVie(dt), dessinerVie(S, som);
+  if (la) dessinerSpectacle(S, som), animerVie(dt), dessinerVie(S, som), dessinerScenes(S, som, dt);
   dessinerBaguettes(S, som);
   dessinerEclairs(S, som);
   LUM.cometes = LUM.cometes.filter(o => (o.k += dt * o.v) < 1.25);

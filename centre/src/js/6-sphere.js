@@ -30,13 +30,17 @@ function gestesSphere(b) {
     VUE.doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     VUE.vx = VUE.vy = 0;
     VUE.tDoigt = e.timeStamp;
-    if (!e.isPrimary) return void (g && (g.loin = 99));
+    if (!e.isPrimary) return void (g && (g.loin = 99), lacher());
     g = { id: e.pointerId, x: e.clientX, y: e.clientY, loin: 0 };
+    // le doigt posé, sans bouger, sur un chef ou sur Synapse : une caresse (6-scenes.js)
+    const moi = g;
+    setTimeout(() => g === moi && g.loin < 8 && VUE.doigts.size === 1 && caresser(g.x, g.y) && (g.caresse = 1), 340);
     SPH.energie = Math.min(1, SPH.energie + 0.25);
   });
   b.addEventListener('pointermove', e => {
     if (!VUE.doigts.has(e.pointerId)) return;
     if (!g || e.pointerId !== g.id) return;
+    if (g.caresse) return void suivreDoigt(e.clientX, e.clientY);
     // de près, le même doigt tourne moins
     const k = 1 / Math.sqrt(Math.max(1, VUE.z)),
       dx = (e.clientX - g.x) * k,
@@ -53,7 +57,7 @@ function gestesSphere(b) {
     VUE.doigts.delete(e.pointerId);
     // le doigt s'est arrêté avant de partir : pas d'élan
     if (e.timeStamp - VUE.tDoigt > 90) VUE.vx = VUE.vy = 0;
-    if (g && e.pointerId === g.id) b.dataset.glisse = g.loin > 10 ? 1 : 0;
+    if (g && e.pointerId === g.id) (b.dataset.glisse = g.loin > 10 || g.caresse ? 1 : 0), lacher();
     g = null;
   };
   b.addEventListener('pointerup', fin);

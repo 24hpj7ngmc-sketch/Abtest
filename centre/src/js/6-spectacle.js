@@ -68,6 +68,7 @@ function animerSpectacle(dt) {
     B.vres += ((but - B.res) * 150 - B.vres * 13) * pas;
     B.res += B.vres * pas;
   }
+  B.charge = Math.max(B.charge, B.plein || 0);
   B.res = nette(B.res, -0.24, 0.26);
   // il s'avance vers nous le temps du geste
   B.grand = (B.grand || 0) + ((E && E.t < E.elan + 0.5 ? 1 : 0) - (B.grand || 0)) * (1 - Math.exp(-dt * (E ? 9 : 4)));
