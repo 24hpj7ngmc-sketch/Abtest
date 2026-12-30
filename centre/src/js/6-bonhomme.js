@@ -64,7 +64,8 @@ function attitude() {
   if (f && f.etat === 'attend') return 'attend';
   if ((BON.bat && performance.now() - BON.bat.t < 1500) || BON.envoi) return 'dirige';
   // au repos, il fait signe si un autre chantier attend une réponse
-  if (!f || FINIS.includes(f.etat) || Date.now() - Date.parse(f.heure) > 12e5) return SPH.attend ? 'attend' : 'repos';
+  // un autre chantier travaille : il est debout et le mène, même entre deux fichiers (30/12, « mon Synapse, il bouge pas »)
+  if (!f || FINIS.includes(f.etat) || Date.now() - Date.parse(f.heure) > 12e5) return SPH.attend ? 'attend' : ARB.projets.some(p => p.etat === 'travaille' || p.etat === 'sent') ? 'veille' : 'repos';
   return rythmeChantier(s) === 'Écrit le code' ? 'code' : 'pense';
 }
 // chef d'orchestre (29/12, « à chaque veine qui traverse, on les voit bouger ») : chaque éclair qui entre dans un vaisseau est un temps de la mesure. La baguette
@@ -121,11 +122,29 @@ function poseBonhomme(t, S) {
     r = Math.sin(S.ra) * 0.1,
     P = { d: [0.4, -0.36 + s(t * 1.1) * 0.04], g: [-0.4, -0.36 + s(t * 1.1 + 1) * 0.04], tete: [r * 0.4, 0.44, s(t * 0.5) * 0.05], yeux: [r, 0.02, 1], clavier: 0, baton: 0, bouche: 0, y: s(t * 1.3) * 0.05 };
   if (e === 'repos') {
-    P.d = [0.24, -0.34];
-    P.g = [-0.24, -0.34];
-    P.tete = [0.05 + s(t * 0.4) * 0.03, 0.38 + s(t * 0.8) * 0.02, 0.16];
-    P.yeux = [0.02, -0.06, 0];
-    P.y = s(t * 0.8) * 0.04;
+    // rien ne tourne : il ne dort pas pour autant. Il se balance, et son regard passe d'un chef à l'autre ; parfois il ferme les yeux, le temps d'un soupir
+    const L = ARB.projets,
+      q = L[Math.floor(t / 4.3) % (L.length || 1)] || { px: BON.cx, py: BON.cy + 1 },
+      l = Math.hypot(q.px - BON.cx, q.py - BON.cy) || 1,
+      vx = (q.px - BON.cx) / l,
+      doux = s(t * 0.21) > 0.86;
+    P.d = [0.36 + s(t * 0.9) * 0.07, -0.3 + s(t * 1.1) * 0.07];
+    P.g = [-0.36 + s(t * 0.9) * 0.07, -0.3 + s(t * 1.1 + 1.4) * 0.07];
+    P.tete = [vx * 0.07 + s(t * 0.9) * 0.05, 0.42 + s(t * 0.8) * 0.03, -vx * 0.07 + s(t * 0.9 + 0.6) * 0.07];
+    P.yeux = [vx * 0.1, ((q.py - BON.cy) / l) * 0.06, doux ? 0 : 0.92];
+    P.y = s(t * 0.8) * 0.09;
+  } else if (e === 'veille') {
+    // quelqu'un travaille : il le regarde, et bat doucement la mesure pour lui
+    const q = ARB.projets.find(p => p.etat === 'travaille') || ARB.projets.find(p => p.etat === 'sent') || { px: BON.cx + 1, py: BON.cy },
+      l = Math.hypot(q.px - BON.cx, q.py - BON.cy) || 1,
+      vx = (q.px - BON.cx) / l,
+      vy = (q.py - BON.cy) / l;
+    P.d = [0.56 + s(t * 2.1) * 0.2, 0.2 + Math.abs(s(t * 2.1)) * 0.26];
+    P.g = [-0.42 + s(t * 1.05) * 0.08, -0.06 + s(t * 2.1 + 1) * 0.1];
+    P.tete = [vx * 0.08 + s(t * 1.05) * 0.03, 0.44 + Math.abs(s(t * 2.1)) * 0.02, s(t * 1.05) * 0.09];
+    P.yeux = [vx * 0.11, vy * 0.07, 1.05];
+    P.baton = 0.85;
+    P.y = Math.abs(s(t * 2.1)) * 0.07;
   } else if (e === 'pense') {
     P.d = [0.2, 0.02 + s(t * 2.2) * 0.015];
     P.g = [-0.05, -0.32];
@@ -154,7 +173,7 @@ function poseBonhomme(t, S) {
     P.yeux = [0, 0.03, 1.15];
   }
   // il écoute celui qui lui parle, et répond d'un geste (6-vie.js)
-  if (PAROLE.aQui === null && PAROLE.qui && (e === 'repos' || e === 'pense')) {
+  if (PAROLE.aQui === null && PAROLE.qui && (e === 'repos' || e === 'veille' || e === 'pense')) {
     const q = PAROLE.qui,
       l = Math.hypot(q.px - BON.cx, q.py - BON.cy) || 1;
     P.yeux = [((q.px - BON.cx) / l) * 0.11, ((q.py - BON.cy) / l) * 0.07, 1];
@@ -166,6 +185,7 @@ function animerBonhomme(S, dt) {
   const B = BON,
     t = (B.t += dt),
     [cx, cy] = S.cen;
+  if (!isFinite(B.cx + B.cy)) (B.cx = cx), (B.cy = cy);
   const avant = B.etat;
   B.etat = B.force || attitude();
   // pour les tests : ce qu'il fait
@@ -178,8 +198,9 @@ function animerBonhomme(S, dt) {
   const P = poseBonhomme(t, S),
     k = 1 - Math.exp(-dt * (B.etat === 'code' || B.etat === 'attend' || B.envoi ? 42 : B.etat === 'dirige' ? 10 : 6));
   if (!B.v) B.v = P;
-  // d'une attitude à l'autre, il glisse
-  for (const n in P) B.v[n] = Array.isArray(P[n]) ? P[n].map((x, i) => B.v[n][i] + (x - B.v[n][i]) * k) : B.v[n] + (P[n] - B.v[n]) * k;
+  // d'une attitude à l'autre, il glisse ; une valeur abîmée ne reste jamais (il perdrait son visage)
+  const vers = (a, b) => (isFinite(b) ? (isFinite(a) ? a + (b - a) * k : b) : isFinite(a) ? a : 0);
+  for (const n in P) B.v[n] = Array.isArray(P[n]) ? P[n].map((x, i) => vers(B.v[n][i], x)) : vers(B.v[n], P[n]);
   B.cy = cy + B.v.y * B.H;
   if ((B.clin -= dt) < 0) B.clin = 2 + Math.random() * 3.5;
   // sa queue reste en arrière quand on fait tourner le cerveau
@@ -225,12 +246,12 @@ function dessinerBonhomme(gl, p, q, c, S) {
   gl.uniform1f(U.al, Math.min(1, S.vu * 1.2) * Math.min(1, S.t0));
   gl.uniform1f(U.cl, v.clavier);
   gl.uniform1f(U.tr, B.traine);
-  gl.uniform1f(U.vif, B.etat === 'repos' ? 0 : 0.5 + 0.5 * Math.sin(B.t * 2.4));
+  gl.uniform1f(U.vif, (B.etat === 'repos' ? 0.35 : 0.5) * (1 + Math.sin(B.t * (B.etat === 'repos' ? 1.3 : 2.4))));
   gl.uniform4f(U.te, v.tete[0], v.tete[1], v.tete[2], 0);
   gl.uniform4f(U.ma, v.d[0], v.d[1], v.g[0], v.g[1]);
-  gl.uniform4f(U.oe, v.yeux[0], v.yeux[1], v.yeux[2] * (B.clin < 0.13 && B.etat !== 'repos' ? 0.08 : 1), 0);
+  gl.uniform4f(U.oe, v.yeux[0], v.yeux[1], v.yeux[2] * (B.clin < 0.13 ? 0.08 : 1), 0);
   // ambre quand on l'attend, plus sombre quand il dort
-  const but = B.etat === 'attend' ? [1, 0.72, 0.3] : B.etat === 'repos' ? [0.4, 0.48, 0.85] : [0.5, 0.72, 1];
+  const but = B.etat === 'attend' ? [1, 0.72, 0.3] : B.etat === 'repos' ? [0.45, 0.58, 0.94] : [0.5, 0.72, 1];
   B.co = (B.co || but).map((x, i) => x + (but[i] - x) * 0.08);
   gl.uniform3fv(U.co, B.co);
   gl.drawArrays(gl.TRIANGLES, 0, 3);

@@ -8,7 +8,7 @@ const PACKS = [
   { cle: 'livraison', nom: 'CD Test', ac: '#5eeaf5', titres: /\b(cd test|livraison|livreur|hennebont|ville)\b/ },
   { cle: 'boutique', nom: 'EF Test', ac: '#ffb27a', titres: /\b(ef test|purple store|boutique)\b/ },
   { cle: 'atelier', nom: 'Atelier', ac: '#86efac', titres: /\b(atelier|sites?|studio|bibliotheque)\b/ },
-  { cle: 'synapse', nom: 'Synapse', ac: '#93b4ff', titres: /\b(synapse|centre de controle|bulles)\b/ }
+  { cle: 'synapse', nom: 'Cerveau', ac: '#93b4ff', titres: /\b(synapse|centre de controle|bulles)\b/ }
 ];
 CC.pack = 0;
 // le chantier « Centre de contrôle » est Claude lui-même : Synapse, au cœur du cerveau (6-synapse.js), sans panneau

@@ -150,7 +150,10 @@ function connexion(ok) {
   PANNE.depuis = PANNE.depuis || Date.now();
   PANNE.attente = Date.now() + Math.min(10000, 1000 * 2 ** PANNE.rates++);
 }
-const enPanne = f => (PANNE.depuis > 0 && Date.now() - PANNE.depuis > 3000) || (!!f && (!!f.trou || (!!f.panne && !['fini', 'enligne'].includes(f.etat) && Date.now() - Date.parse(f.heure) < 12e5)));
+// le guetteur donne un signe de vie chaque minute (direct_guetteur.py, battre) ; plus rien depuis trois minutes et demie : on l'avoue, au lieu de laisser croire que rien ne travaille
+const signalPerdu = f => !!f && !!f.bat && ['encours', 'pense'].includes(f.etat) && ((a = Date.now() - Date.parse(f.heure)) => a > 21e4 && a < 12e5)();
+const motPanne = f => (signalPerdu(f) && !(PANNE.depuis > 0) ? 'Signal coupé' : 'Réparation en cours');
+const enPanne = f => signalPerdu(f) || (PANNE.depuis > 0 && Date.now() - PANNE.depuis > 3000) || (!!f && (!!f.trou || (!!f.panne && !['fini', 'enligne'].includes(f.etat) && Date.now() - Date.parse(f.heure) < 12e5)));
 // le réseau ou l'appli revient : tout de suite
 for (const [o, n] of [[window, 'online'], [document, 'visibilitychange']])
   o.addEventListener(n, () => {
@@ -1004,7 +1007,7 @@ function majChantier() {
   p.toggleAttribute('data-valide', valide);
   $('#diouvrir').hidden = !valide || !pageDe(f);
   p.classList.toggle('sansmodele', !k);
-  $('#dietat').lastChild.textContent = hors ? (panne ? 'Réparation en cours' : 'Reconnexion') : et === 'fini' ? (valide ? 'Validé' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
+  $('#dietat').lastChild.textContent = hors ? (panne ? motPanne(f) : 'Reconnexion') : et === 'fini' ? (valide ? 'Validé' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
   $('#dinom').textContent = f.titre || 'Direct';
   // tout ce qui est fait est montré, et la suite s'écrit : on dit que ça réfléchit, à quoi, et depuis quand
   const pense = f.etat === 'pense' && et === 'encours' && k === N && CH.mode === 'direct' && !(CH.cours && performance.now() < CH.cours.fin);

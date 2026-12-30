@@ -341,7 +341,7 @@ function majTuile(s) {
   t.el.dataset.etat = CH.reseau === 'horsligne' ? 'pause' : et;
   const panne = enPanne(f);
   t.el.toggleAttribute('data-panne', panne);
-  mettre(t.n.children[0], panne ? 'Réparation en cours' : CH.reseau === 'horsligne' ? 'Reconnexion' : et === 'encours' ? rythmeChantier(s) : et === 'enligne' ? valideLe(f) : ETATS_CC[et]);
+  mettre(t.n.children[0], panne ? motPanne(f) : CH.reseau === 'horsligne' ? 'Reconnexion' : et === 'encours' ? rythmeChantier(s) : et === 'enligne' ? valideLe(f) : ETATS_CC[et]);
   // une tâche d'un chantier (chantier.py --tache) : son nom en gras, le chantier au-dessus
   const projet = projetDe(f.titre);
   mettre(t.n.children[1], projet ? f.titre.slice(projet.length + 3) : f.titre || 'Chantier');

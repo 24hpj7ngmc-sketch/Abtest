@@ -1259,7 +1259,10 @@ function connexion(ok) {
   PANNE.depuis = PANNE.depuis || Date.now();
   PANNE.attente = Date.now() + Math.min(10000, 1000 * 2 ** PANNE.rates++);
 }
-const enPanne = f => (PANNE.depuis > 0 && Date.now() - PANNE.depuis > 3000) || (!!f && (!!f.trou || (!!f.panne && !['fini', 'enligne'].includes(f.etat) && Date.now() - Date.parse(f.heure) < 12e5)));
+// le guetteur donne un signe de vie chaque minute (direct_guetteur.py, battre) ; plus rien depuis trois minutes et demie : on l'avoue, au lieu de laisser croire que rien ne travaille
+const signalPerdu = f => !!f && !!f.bat && ['encours', 'pense'].includes(f.etat) && ((a = Date.now() - Date.parse(f.heure)) => a > 21e4 && a < 12e5)();
+const motPanne = f => (signalPerdu(f) && !(PANNE.depuis > 0) ? 'Signal coupé' : 'Réparation en cours');
+const enPanne = f => signalPerdu(f) || (PANNE.depuis > 0 && Date.now() - PANNE.depuis > 3000) || (!!f && (!!f.trou || (!!f.panne && !['fini', 'enligne'].includes(f.etat) && Date.now() - Date.parse(f.heure) < 12e5)));
 // le réseau ou l'appli revient : tout de suite
 for (const [o, n] of [[window, 'online'], [document, 'visibilitychange']])
   o.addEventListener(n, () => {
@@ -2113,7 +2116,7 @@ function majChantier() {
   p.toggleAttribute('data-valide', valide);
   $('#diouvrir').hidden = !valide || !pageDe(f);
   p.classList.toggle('sansmodele', !k);
-  $('#dietat').lastChild.textContent = hors ? (panne ? 'Réparation en cours' : 'Reconnexion') : et === 'fini' ? (valide ? 'Validé' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
+  $('#dietat').lastChild.textContent = hors ? (panne ? motPanne(f) : 'Reconnexion') : et === 'fini' ? (valide ? 'Validé' : f.etat === 'attend' ? 'T’attend' : 'Terminé') : f.etat === 'attend' && k === N ? 'T’attend' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
   $('#dinom').textContent = f.titre || 'Direct';
   // tout ce qui est fait est montré, et la suite s'écrit : on dit que ça réfléchit, à quoi, et depuis quand
   const pense = f.etat === 'pense' && et === 'encours' && k === N && CH.mode === 'direct' && !(CH.cours && performance.now() < CH.cours.fin);
@@ -2820,7 +2823,7 @@ function majTuile(s) {
   t.el.dataset.etat = CH.reseau === 'horsligne' ? 'pause' : et;
   const panne = enPanne(f);
   t.el.toggleAttribute('data-panne', panne);
-  mettre(t.n.children[0], panne ? 'Réparation en cours' : CH.reseau === 'horsligne' ? 'Reconnexion' : et === 'encours' ? rythmeChantier(s) : et === 'enligne' ? valideLe(f) : ETATS_CC[et]);
+  mettre(t.n.children[0], panne ? motPanne(f) : CH.reseau === 'horsligne' ? 'Reconnexion' : et === 'encours' ? rythmeChantier(s) : et === 'enligne' ? valideLe(f) : ETATS_CC[et]);
   // une tâche d'un chantier (chantier.py --tache) : son nom en gras, le chantier au-dessus
   const projet = projetDe(f.titre);
   mettre(t.n.children[1], projet ? f.titre.slice(projet.length + 3) : f.titre || 'Chantier');
@@ -3079,7 +3082,7 @@ const PACKS = [
   { cle: 'livraison', nom: 'CD Test', ac: '#5eeaf5', titres: /\b(cd test|livraison|livreur|hennebont|ville)\b/ },
   { cle: 'boutique', nom: 'EF Test', ac: '#ffb27a', titres: /\b(ef test|purple store|boutique)\b/ },
   { cle: 'atelier', nom: 'Atelier', ac: '#86efac', titres: /\b(atelier|sites?|studio|bibliotheque)\b/ },
-  { cle: 'synapse', nom: 'Synapse', ac: '#93b4ff', titres: /\b(synapse|centre de controle|bulles)\b/ }
+  { cle: 'synapse', nom: 'Cerveau', ac: '#93b4ff', titres: /\b(synapse|centre de controle|bulles)\b/ }
 ];
 CC.pack = 0;
 // le chantier « Centre de contrôle » est Claude lui-même : Synapse, au cœur du cerveau (6-synapse.js), sans panneau
@@ -4076,7 +4079,8 @@ function attitude() {
   if (f && f.etat === 'attend') return 'attend';
   if ((BON.bat && performance.now() - BON.bat.t < 1500) || BON.envoi) return 'dirige';
   // au repos, il fait signe si un autre chantier attend une réponse
-  if (!f || FINIS.includes(f.etat) || Date.now() - Date.parse(f.heure) > 12e5) return SPH.attend ? 'attend' : 'repos';
+  // un autre chantier travaille : il est debout et le mène, même entre deux fichiers (30/12, « mon Synapse, il bouge pas »)
+  if (!f || FINIS.includes(f.etat) || Date.now() - Date.parse(f.heure) > 12e5) return SPH.attend ? 'attend' : ARB.projets.some(p => p.etat === 'travaille' || p.etat === 'sent') ? 'veille' : 'repos';
   return rythmeChantier(s) === 'Écrit le code' ? 'code' : 'pense';
 }
 // chef d'orchestre (29/12, « à chaque veine qui traverse, on les voit bouger ») : chaque éclair qui entre dans un vaisseau est un temps de la mesure. La baguette
@@ -4133,11 +4137,29 @@ function poseBonhomme(t, S) {
     r = Math.sin(S.ra) * 0.1,
     P = { d: [0.4, -0.36 + s(t * 1.1) * 0.04], g: [-0.4, -0.36 + s(t * 1.1 + 1) * 0.04], tete: [r * 0.4, 0.44, s(t * 0.5) * 0.05], yeux: [r, 0.02, 1], clavier: 0, baton: 0, bouche: 0, y: s(t * 1.3) * 0.05 };
   if (e === 'repos') {
-    P.d = [0.24, -0.34];
-    P.g = [-0.24, -0.34];
-    P.tete = [0.05 + s(t * 0.4) * 0.03, 0.38 + s(t * 0.8) * 0.02, 0.16];
-    P.yeux = [0.02, -0.06, 0];
-    P.y = s(t * 0.8) * 0.04;
+    // rien ne tourne : il ne dort pas pour autant. Il se balance, et son regard passe d'un chef à l'autre ; parfois il ferme les yeux, le temps d'un soupir
+    const L = ARB.projets,
+      q = L[Math.floor(t / 4.3) % (L.length || 1)] || { px: BON.cx, py: BON.cy + 1 },
+      l = Math.hypot(q.px - BON.cx, q.py - BON.cy) || 1,
+      vx = (q.px - BON.cx) / l,
+      doux = s(t * 0.21) > 0.86;
+    P.d = [0.36 + s(t * 0.9) * 0.07, -0.3 + s(t * 1.1) * 0.07];
+    P.g = [-0.36 + s(t * 0.9) * 0.07, -0.3 + s(t * 1.1 + 1.4) * 0.07];
+    P.tete = [vx * 0.07 + s(t * 0.9) * 0.05, 0.42 + s(t * 0.8) * 0.03, -vx * 0.07 + s(t * 0.9 + 0.6) * 0.07];
+    P.yeux = [vx * 0.1, ((q.py - BON.cy) / l) * 0.06, doux ? 0 : 0.92];
+    P.y = s(t * 0.8) * 0.09;
+  } else if (e === 'veille') {
+    // quelqu'un travaille : il le regarde, et bat doucement la mesure pour lui
+    const q = ARB.projets.find(p => p.etat === 'travaille') || ARB.projets.find(p => p.etat === 'sent') || { px: BON.cx + 1, py: BON.cy },
+      l = Math.hypot(q.px - BON.cx, q.py - BON.cy) || 1,
+      vx = (q.px - BON.cx) / l,
+      vy = (q.py - BON.cy) / l;
+    P.d = [0.56 + s(t * 2.1) * 0.2, 0.2 + Math.abs(s(t * 2.1)) * 0.26];
+    P.g = [-0.42 + s(t * 1.05) * 0.08, -0.06 + s(t * 2.1 + 1) * 0.1];
+    P.tete = [vx * 0.08 + s(t * 1.05) * 0.03, 0.44 + Math.abs(s(t * 2.1)) * 0.02, s(t * 1.05) * 0.09];
+    P.yeux = [vx * 0.11, vy * 0.07, 1.05];
+    P.baton = 0.85;
+    P.y = Math.abs(s(t * 2.1)) * 0.07;
   } else if (e === 'pense') {
     P.d = [0.2, 0.02 + s(t * 2.2) * 0.015];
     P.g = [-0.05, -0.32];
@@ -4166,7 +4188,7 @@ function poseBonhomme(t, S) {
     P.yeux = [0, 0.03, 1.15];
   }
   // il écoute celui qui lui parle, et répond d'un geste (6-vie.js)
-  if (PAROLE.aQui === null && PAROLE.qui && (e === 'repos' || e === 'pense')) {
+  if (PAROLE.aQui === null && PAROLE.qui && (e === 'repos' || e === 'veille' || e === 'pense')) {
     const q = PAROLE.qui,
       l = Math.hypot(q.px - BON.cx, q.py - BON.cy) || 1;
     P.yeux = [((q.px - BON.cx) / l) * 0.11, ((q.py - BON.cy) / l) * 0.07, 1];
@@ -4178,6 +4200,7 @@ function animerBonhomme(S, dt) {
   const B = BON,
     t = (B.t += dt),
     [cx, cy] = S.cen;
+  if (!isFinite(B.cx + B.cy)) (B.cx = cx), (B.cy = cy);
   const avant = B.etat;
   B.etat = B.force || attitude();
   // pour les tests : ce qu'il fait
@@ -4190,8 +4213,9 @@ function animerBonhomme(S, dt) {
   const P = poseBonhomme(t, S),
     k = 1 - Math.exp(-dt * (B.etat === 'code' || B.etat === 'attend' || B.envoi ? 42 : B.etat === 'dirige' ? 10 : 6));
   if (!B.v) B.v = P;
-  // d'une attitude à l'autre, il glisse
-  for (const n in P) B.v[n] = Array.isArray(P[n]) ? P[n].map((x, i) => B.v[n][i] + (x - B.v[n][i]) * k) : B.v[n] + (P[n] - B.v[n]) * k;
+  // d'une attitude à l'autre, il glisse ; une valeur abîmée ne reste jamais (il perdrait son visage)
+  const vers = (a, b) => (isFinite(b) ? (isFinite(a) ? a + (b - a) * k : b) : isFinite(a) ? a : 0);
+  for (const n in P) B.v[n] = Array.isArray(P[n]) ? P[n].map((x, i) => vers(B.v[n][i], x)) : vers(B.v[n], P[n]);
   B.cy = cy + B.v.y * B.H;
   if ((B.clin -= dt) < 0) B.clin = 2 + Math.random() * 3.5;
   // sa queue reste en arrière quand on fait tourner le cerveau
@@ -4237,12 +4261,12 @@ function dessinerBonhomme(gl, p, q, c, S) {
   gl.uniform1f(U.al, Math.min(1, S.vu * 1.2) * Math.min(1, S.t0));
   gl.uniform1f(U.cl, v.clavier);
   gl.uniform1f(U.tr, B.traine);
-  gl.uniform1f(U.vif, B.etat === 'repos' ? 0 : 0.5 + 0.5 * Math.sin(B.t * 2.4));
+  gl.uniform1f(U.vif, (B.etat === 'repos' ? 0.35 : 0.5) * (1 + Math.sin(B.t * (B.etat === 'repos' ? 1.3 : 2.4))));
   gl.uniform4f(U.te, v.tete[0], v.tete[1], v.tete[2], 0);
   gl.uniform4f(U.ma, v.d[0], v.d[1], v.g[0], v.g[1]);
-  gl.uniform4f(U.oe, v.yeux[0], v.yeux[1], v.yeux[2] * (B.clin < 0.13 && B.etat !== 'repos' ? 0.08 : 1), 0);
+  gl.uniform4f(U.oe, v.yeux[0], v.yeux[1], v.yeux[2] * (B.clin < 0.13 ? 0.08 : 1), 0);
   // ambre quand on l'attend, plus sombre quand il dort
-  const but = B.etat === 'attend' ? [1, 0.72, 0.3] : B.etat === 'repos' ? [0.4, 0.48, 0.85] : [0.5, 0.72, 1];
+  const but = B.etat === 'attend' ? [1, 0.72, 0.3] : B.etat === 'repos' ? [0.45, 0.58, 0.94] : [0.5, 0.72, 1];
   B.co = (B.co || but).map((x, i) => x + (but[i] - x) * 0.08);
   gl.uniform3fv(U.co, B.co);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -4368,7 +4392,8 @@ function dessinerChefs(gl, p, q, c, S, dt) {
     const P = poseChef(x, t, S),
       k = 1 - Math.exp(-dt * (x.etat === 'calme' || x.etat === 'dort' ? 5 : 15));
     if (!x.v) x.v = P;
-    for (const n in P) x.v[n] = Array.isArray(P[n]) ? P[n].map((y, i) => x.v[n][i] + (y - x.v[n][i]) * k) : x.v[n] + (P[n] - x.v[n]) * k;
+    const vers = (a, b) => (isFinite(b) ? (isFinite(a) ? a + (b - a) * k : b) : isFinite(a) ? a : 0);
+    for (const n in P) x.v[n] = Array.isArray(P[n]) ? P[n].map((y, i) => vers(x.v[n][i], y)) : vers(x.v[n], P[n]);
     if (!((x.clin = (x.clin === undefined ? 1 + x.ph / 2 : x.clin) - dt) > 0)) x.clin = 2 + Math.random() * 4;
     const v = x.v,
       // sa hauteur suit la taille de sa bulle ; le milieu du corps est à la place de la bulle
@@ -4511,7 +4536,7 @@ function voyager(g, dt) {
   const R = routeVers(p),
     bout = R[R.length - 1],
     blanc = [1, 1, 1];
-  const fin = () => ((bout.eclat = 1), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom));
+  const fin = () => (recevoir(bout), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom));
   // il écrit : une goutte porte ce qu'il écrit (6-spectacle.js) ; il lit : une goutte va chercher, deux rapportent
   if (ecrit) eclair(R, blanc, { fin });
   else {
@@ -4521,6 +4546,13 @@ function voyager(g, dt) {
     for (let i = 0; i < 2; i++) eclair(R, p.c, { retour: true, attente: la + i * 0.17 });
   }
 }
+// la bulle visée avale le fichier (30/12, « on arrivera directement à savoir qu'est-ce qui est visé ») : elle se tasse, gonfle, rebondit, et reste allumée un
+// moment. Celles que le fichier traverse ne font que luire
+const recevoir = p => ((p.eclat = 1), (p.recu = performance.now()));
+const gober = p => {
+  const a = (performance.now() - (p.recu || -1e9)) / 1000;
+  return a > 1.6 ? 0 : a < 0.12 ? (-0.22 * a) / 0.12 : Math.exp(-(a - 0.12) * 2.6) * Math.cos((a - 0.12) * 11 + 2.2) * -0.7 - (a < 0.16 ? 0.1 : 0);
+};
 // pendant qu'un fichier s'écrit, lettre par lettre, les éclairs ne cessent de courir jusqu'à lui
 function courir(g, nom) {
   const p = (nom && g.infos.get(nom)) || g.P[0];
@@ -4781,13 +4813,13 @@ function dessinerLumiere(c, S, dt) {
   n = dessinerVaisseaux(S, dt, d, n);
   const nFils = n;
   for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.en)), 0, [0.55, 0.7, 1], p.a * (0.3 + S.en * 0.2));
-  for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * ((p.niv > 1 ? 4 : 5.2) + p.eclat * 2.5)), 0, p.c, p.a * p.a * ((p.niv > 1 ? 0.28 : 0.42) + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
+  for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * ((p.niv > 1 ? 4 : 5.2) + (performance.now() - (p.recu || -1e9) < 2500 ? 5 : 1.6) * p.eclat)), 0, p.c, p.a * p.a * ((p.niv > 1 ? 0.28 : 0.42) + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
   // les plus loin d'abord
   for (const p of [...P].sort((x, y) => x.pz - y.pz)) {
     // un projet est un petit être de vapeur (6-chefs.js)
     if (p.niv === 0) continue;
     // chacune respire à son rythme
-    som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.25 + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.76 + 0.22) : p.c, Math.min(1, p.a * 1.15));
+    som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.12 + gober(p) + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.76 + 0.22) : p.c, Math.min(1, p.a * 1.15));
   }
   if (la) for (const [x, y, t, a] of BON.points) som(x, y, t * 2, 3, [0.6, 0.8, 1], a * S.vu);
   if (la) dessinerSpectacle(S, som), animerVie(dt), dessinerVie(S, som);
@@ -5822,6 +5854,8 @@ function dessinerVaisseaux(S, dt, d, n) {
     const { a: A, b: B } = f,
       v = Math.min(A.a, B.a);
     f.l *= Math.exp(-dt * 1.6);
+    // il vient de porter un vrai fichier : tout le vaisseau reste allumé, puis s'éteint en deux secondes (30/12, « une lueur, une surbrillance »)
+    f.feu = (f.feu || 0) * Math.exp(-dt * 1.3);
     // tout entier hors de l'écran : rien à tracer
     f.vu = v >= 0.02 && !(Math.max(A.px, B.px) < -60 || Math.min(A.px, B.px) > S.w + 60 || Math.max(A.py, B.py) < -60 || Math.min(A.py, B.py) > S.h + 60);
     if (!f.vu) {
@@ -5835,9 +5869,9 @@ function dessinerVaisseaux(S, dt, d, n) {
       // gros selon le travail fait, rapide selon ce qui se passe, rempli jusqu'où il en est (6-arbre.js, nourrir)
       V = B.sang || SANG,
       // de 0, au repos, à 3 : on y travaille en ce moment (6-lumiere.js, FIL_F : gouttes plus grosses, plus claires, queue plus longue)
-      actif = V.vite > 2 ? 3 : V.vite > 1 ? 2 : V.vite > 0.5 ? 1 : 0,
+      actif = f.feu > 0.12 || V.vite > 2 ? 3 : V.vite > 1 ? 2 : V.vite > 0.5 ? 1 : 0,
       // une branche qui ne travaille pas s'efface un peu devant celles qui travaillent (29/12, « un petit peu moins visibles ») ; un fichier qui y passe la rallume
-      al = Math.min(1, f.base * (1 + S.en * 0.4) + vif * 0.5) * Math.min(1, v * 1.5) * v * Math.max([0.5, 0.55, 0.68, 1.2][actif], vif),
+      al = Math.min(1, f.base * (1 + S.en * 0.4) + vif * 0.5) * Math.min(1, v * 1.5) * v * Math.max([0.5, 0.55, 0.68, 0.95][actif], vif, 2.2 * (f.feu || 0)),
       // la goutte gonfle le vaisseau : la paroi au repos n'en prend que la moitié
       large = [5.6, 4.6, 3.7, 3.1][B.niv] * V.gros * S.dp * Math.min(1.5, Math.sqrt(B.f * Math.max(1, VUE.z * 0.8))) * (VUE.z < 1 ? Math.max(0.3, Math.pow(VUE.z, 0.7)) : 1),
       cA = A.centre ? [0.62, 0.78, 1] : A.c,
@@ -5953,7 +5987,7 @@ function avancerEclairs(dt) {
       }
       if (p.fil) {
         (p.fil.imps = p.fil.imps || []).push({ k: e.retour ? 1 - k : k, s: e.retour ? -1 : 1 });
-        p.fil.l = 1;
+        p.fil.l = p.fil.feu = 1;
       }
       // il passe par un chef : le chef le sent (6-chefs.js)
       if (p.niv === 0) p.senti = performance.now();
@@ -5966,21 +6000,22 @@ function dessinerEclairs(S, som) {
   for (const e of LUM.eclairs) {
     if (e.attente > 0) continue;
     const n = e.route.length;
-    for (let j = 13; j >= 0; j--) {
-      const s = e.s - j * 0.042;
+    for (let j = 42; j >= 0; j--) {
+      const s = e.s - j * 0.026;
       if (s < 0 || s >= n) continue;
       const i = Math.floor(s),
         p = e.route[e.retour ? n - 1 - i : i],
         f = p.fil;
       if (!f || !f.vu || !f.pts) continue;
       const [x, y] = surVaisseau(f, e.retour ? 1 - (s - i) : s - i),
-        q = 1 - j / 14;
+        q = 1 - j / 43;
       if (!j) (e.x = x), (e.y = y);
       // le fichier : une bulle de verre à la couleur du projet, qui roule dans le vaisseau, et sa traîne
       const a = Math.min(1, p.a + 0.3),
         c = e.route[0].c;
-      if (j > 1) som(x, y, (3 + 15 * q * q) * S.dp, 3, c, q * q * 0.36 * a);
-      if (!j) som(x, y, 40 * S.dp, 0, c, 0.7 * a), som(x, y, 15.5 * S.dp, 1, c, a);
+      // le cœur lumineux du vaisseau, presque blanc derrière la bulle, puis à la couleur du projet, qui s'éteint derrière elle
+      if (j) som(x, y, (3.5 + 9 * q * q) * S.dp, 3, c.map(v => v + (1 - v) * 0.75 * q * q * q), (0.1 + 0.5 * q * q) * a);
+      if (!j) som(x, y, 54 * S.dp, 0, c, a), som(x, y, 17 * S.dp, 1, c, a);
     }
   }
 }
@@ -6307,7 +6342,7 @@ try {
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && garderEcranDirect(true));
 requestAnimationFrame(boucle);
 // l'appli passe seule à la nouvelle version (jamais sous un doigt) ; une seule fois par version
-const VERSION = '6095b9bef5f0';
+const VERSION = '7c59267d63b6';
 async function passerALaNouvelle() {
   if (document.visibilityState !== 'visible' || CC.prise || DEM.s || MEM.el) return;
   try {

@@ -71,6 +71,8 @@ function dessinerVaisseaux(S, dt, d, n) {
     const { a: A, b: B } = f,
       v = Math.min(A.a, B.a);
     f.l *= Math.exp(-dt * 1.6);
+    // il vient de porter un vrai fichier : tout le vaisseau reste allumé, puis s'éteint en deux secondes (30/12, « une lueur, une surbrillance »)
+    f.feu = (f.feu || 0) * Math.exp(-dt * 1.3);
     // tout entier hors de l'écran : rien à tracer
     f.vu = v >= 0.02 && !(Math.max(A.px, B.px) < -60 || Math.min(A.px, B.px) > S.w + 60 || Math.max(A.py, B.py) < -60 || Math.min(A.py, B.py) > S.h + 60);
     if (!f.vu) {
@@ -84,9 +86,9 @@ function dessinerVaisseaux(S, dt, d, n) {
       // gros selon le travail fait, rapide selon ce qui se passe, rempli jusqu'où il en est (6-arbre.js, nourrir)
       V = B.sang || SANG,
       // de 0, au repos, à 3 : on y travaille en ce moment (6-lumiere.js, FIL_F : gouttes plus grosses, plus claires, queue plus longue)
-      actif = V.vite > 2 ? 3 : V.vite > 1 ? 2 : V.vite > 0.5 ? 1 : 0,
+      actif = f.feu > 0.12 || V.vite > 2 ? 3 : V.vite > 1 ? 2 : V.vite > 0.5 ? 1 : 0,
       // une branche qui ne travaille pas s'efface un peu devant celles qui travaillent (29/12, « un petit peu moins visibles ») ; un fichier qui y passe la rallume
-      al = Math.min(1, f.base * (1 + S.en * 0.4) + vif * 0.5) * Math.min(1, v * 1.5) * v * Math.max([0.5, 0.55, 0.68, 1.2][actif], vif),
+      al = Math.min(1, f.base * (1 + S.en * 0.4) + vif * 0.5) * Math.min(1, v * 1.5) * v * Math.max([0.5, 0.55, 0.68, 0.95][actif], vif, 2.2 * (f.feu || 0)),
       // la goutte gonfle le vaisseau : la paroi au repos n'en prend que la moitié
       large = [5.6, 4.6, 3.7, 3.1][B.niv] * V.gros * S.dp * Math.min(1.5, Math.sqrt(B.f * Math.max(1, VUE.z * 0.8))) * (VUE.z < 1 ? Math.max(0.3, Math.pow(VUE.z, 0.7)) : 1),
       cA = A.centre ? [0.62, 0.78, 1] : A.c,
@@ -202,7 +204,7 @@ function avancerEclairs(dt) {
       }
       if (p.fil) {
         (p.fil.imps = p.fil.imps || []).push({ k: e.retour ? 1 - k : k, s: e.retour ? -1 : 1 });
-        p.fil.l = 1;
+        p.fil.l = p.fil.feu = 1;
       }
       // il passe par un chef : le chef le sent (6-chefs.js)
       if (p.niv === 0) p.senti = performance.now();
@@ -215,21 +217,22 @@ function dessinerEclairs(S, som) {
   for (const e of LUM.eclairs) {
     if (e.attente > 0) continue;
     const n = e.route.length;
-    for (let j = 13; j >= 0; j--) {
-      const s = e.s - j * 0.042;
+    for (let j = 42; j >= 0; j--) {
+      const s = e.s - j * 0.026;
       if (s < 0 || s >= n) continue;
       const i = Math.floor(s),
         p = e.route[e.retour ? n - 1 - i : i],
         f = p.fil;
       if (!f || !f.vu || !f.pts) continue;
       const [x, y] = surVaisseau(f, e.retour ? 1 - (s - i) : s - i),
-        q = 1 - j / 14;
+        q = 1 - j / 43;
       if (!j) (e.x = x), (e.y = y);
       // le fichier : une bulle de verre à la couleur du projet, qui roule dans le vaisseau, et sa traîne
       const a = Math.min(1, p.a + 0.3),
         c = e.route[0].c;
-      if (j > 1) som(x, y, (3 + 15 * q * q) * S.dp, 3, c, q * q * 0.36 * a);
-      if (!j) som(x, y, 40 * S.dp, 0, c, 0.7 * a), som(x, y, 15.5 * S.dp, 1, c, a);
+      // le cœur lumineux du vaisseau, presque blanc derrière la bulle, puis à la couleur du projet, qui s'éteint derrière elle
+      if (j) som(x, y, (3.5 + 9 * q * q) * S.dp, 3, c.map(v => v + (1 - v) * 0.75 * q * q * q), (0.1 + 0.5 * q * q) * a);
+      if (!j) som(x, y, 54 * S.dp, 0, c, a), som(x, y, 17 * S.dp, 1, c, a);
     }
   }
 }

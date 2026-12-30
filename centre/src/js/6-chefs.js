@@ -100,7 +100,8 @@ function dessinerChefs(gl, p, q, c, S, dt) {
     const P = poseChef(x, t, S),
       k = 1 - Math.exp(-dt * (x.etat === 'calme' || x.etat === 'dort' ? 5 : 15));
     if (!x.v) x.v = P;
-    for (const n in P) x.v[n] = Array.isArray(P[n]) ? P[n].map((y, i) => x.v[n][i] + (y - x.v[n][i]) * k) : x.v[n] + (P[n] - x.v[n]) * k;
+    const vers = (a, b) => (isFinite(b) ? (isFinite(a) ? a + (b - a) * k : b) : isFinite(a) ? a : 0);
+    for (const n in P) x.v[n] = Array.isArray(P[n]) ? P[n].map((y, i) => vers(x.v[n][i], y)) : vers(x.v[n], P[n]);
     if (!((x.clin = (x.clin === undefined ? 1 + x.ph / 2 : x.clin) - dt) > 0)) x.clin = 2 + Math.random() * 4;
     const v = x.v,
       // sa hauteur suit la taille de sa bulle ; le milieu du corps est à la place de la bulle

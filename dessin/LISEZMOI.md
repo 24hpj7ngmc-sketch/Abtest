@@ -327,6 +327,8 @@ L'idée du dessinateur : **tu fais le gros du travail** (un modèle 3D en code, 
 
 ## 12. Le Direct : montre le modèle sur lequel tu travailles (tous les Claude du projet)
 
+**Le guetteur repart seul (30/12)** : après un redémarrage de la machine ou une pause, `.claude/hooks/direct-veille.sh` (à chaque message et à chaque outil de Claude) et `chantier.py` (à chaque étape) le relancent, sur les mêmes fichiers. Le réglage est lu au démarrage d'une conversation : les plus anciennes comptent sur `chantier.py`. Entre deux messages, machine arrêtée, rien ne part.
+
 Depuis le 07/12 (demande de Grand Dieu tout-puissant), l'Atelier a un 4e onglet, **Direct** (Accueil | 3D | 2D | Direct ; en ligne : https://24hpj7ngmc-sketch.github.io/Abtest/dessin/#direct). Il montre en grand le modèle sur lequel un Claude travaille, avec sa phrase et l'heure, et **se met à jour tout seul** : la page relit `dessin/direct/direct.json` toutes les 10 secondes, sans se recharger et sans perdre l'angle de vue ; les 5 dernières étapes sont en vignettes (toucher : avant / après). Grand Dieu tout-puissant et le dessinateur le regardent sur leur téléphone pendant que tu travailles.
 
 **La règle : quand tu travailles sur un modèle 3D (une proposition de `dessin/modeles/`, un modèle du jeu, sur `main` ou sur une branche), pousse chaque étape visible dans le Direct**, dès qu'elle est faite (après ta planche d'aperçu, pas à chaque petite retouche : une étape toutes les quelques minutes au plus) :

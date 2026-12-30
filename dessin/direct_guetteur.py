@@ -202,9 +202,10 @@ def battre(sac, dossier):
         muet = time.time() - os.stat(os.path.join(sac, 'lignes')).st_mtime
     except OSError:
         return
-    if muet > 300 and claude_travaille():
+    # toutes les minutes (30/12) : `bat` dit au centre que ce signe de vie existe ; s'il cesse plus de trois minutes, le panneau l'avoue (« Signal coupé »)
+    if (muet > 60 or not f.get('bat')) and claude_travaille():
         f.pop('lus', None)
-        ajouter_ligne(sac, 'F', dict(f, heure=maintenant()))
+        ajouter_ligne(sac, 'F', dict(f, bat=1, heure=maintenant()))
         lancer_facteur(sac, {'dossier': dossier})
 
 
@@ -494,7 +495,29 @@ def suivre(sac, dossier):
             time.sleep(0.5)
 
 
+def reveiller():
+    # la machine a redémarré, ou la conversation a fait une pause : chaque guetteur arrêté en plein travail repart, sur les mêmes fichiers (30/12, « fais en sorte
+    # que ça n'arrive plus »). Lancé par .claude/hooks/direct-veille.sh, à chaque message et à chaque outil de Claude ; rien n'est relancé deux fois (verrou)
+    import glob
+    for sac in glob.glob('/tmp/direct-*.direct'):
+        for quoi, plus in (('suivi', ['suivre']), ('modele', [])):
+            m = lire_json(os.path.join(sac, quoi + '.json'), {})
+            if not m or m.get('fini') or 'dossier' not in m:
+                continue
+            try:
+                with open(os.path.join(sac, quoi + '.verrou'), 'a') as v:
+                    fcntl.flock(v, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                continue
+            copie = os.path.join(sac, 'outils', 'direct_guetteur.py')
+            with open(os.path.join(sac, 'journal'), 'a') as j:
+                subprocess.Popen([sys.executable, copie if plus and os.path.exists(copie) else os.path.abspath(__file__), sac, m['dossier'] or '', *plus],
+                                 stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
+
+
 if __name__ == '__main__':
+    if sys.argv[1:] == ['--reveiller']:
+        sys.exit(reveiller())
     if len(sys.argv) > 3:
         tenir(suivre, sys.argv[1], sys.argv[2] or None)
         sys.exit()

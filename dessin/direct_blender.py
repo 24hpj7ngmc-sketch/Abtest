@@ -299,6 +299,7 @@ class Chantier:
             m.update(fichier=os.path.abspath(modele), cle=cle)
         m['niveau'] = niveau or m.get('niveau', 1)
         m.pop('fini', None)
+        m['dossier'] = self.dossier or ''
         ecrire_json(q, m)
         with open(os.path.join(self.sac, 'journal'), 'a') as j:
             subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_guetteur.py'), self.sac] + ([self.dossier] if self.dossier else []),
@@ -335,7 +336,7 @@ class Chantier:
         return False
 
     def suivre_fichiers(self, chemins, page, avant, couche=False):
-        ecrire_json(os.path.join(self.sac, 'suivi.json'), {'chemins': [os.path.abspath(c) for c in chemins], 'page': page, 'avant': avant, 'couche': couche})
+        ecrire_json(os.path.join(self.sac, 'suivi.json'), {'chemins': [os.path.abspath(c) for c in chemins], 'page': page, 'avant': avant, 'couche': couche, 'dossier': self.dossier or ''})
         # les outils recopiés dans le sac : si on les modifie pendant le chantier, le direct ne s'arrête pas
         ici, outils = os.path.dirname(os.path.abspath(__file__)), os.path.join(self.sac, 'outils')
         os.makedirs(outils, exist_ok=True)

@@ -105,7 +105,7 @@ function voyager(g, dt) {
   const R = routeVers(p),
     bout = R[R.length - 1],
     blanc = [1, 1, 1];
-  const fin = () => ((bout.eclat = 1), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom));
+  const fin = () => (recevoir(bout), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom));
   // il écrit : une goutte porte ce qu'il écrit (6-spectacle.js) ; il lit : une goutte va chercher, deux rapportent
   if (ecrit) eclair(R, blanc, { fin });
   else {
@@ -115,6 +115,13 @@ function voyager(g, dt) {
     for (let i = 0; i < 2; i++) eclair(R, p.c, { retour: true, attente: la + i * 0.17 });
   }
 }
+// la bulle visée avale le fichier (30/12, « on arrivera directement à savoir qu'est-ce qui est visé ») : elle se tasse, gonfle, rebondit, et reste allumée un
+// moment. Celles que le fichier traverse ne font que luire
+const recevoir = p => ((p.eclat = 1), (p.recu = performance.now()));
+const gober = p => {
+  const a = (performance.now() - (p.recu || -1e9)) / 1000;
+  return a > 1.6 ? 0 : a < 0.12 ? (-0.22 * a) / 0.12 : Math.exp(-(a - 0.12) * 2.6) * Math.cos((a - 0.12) * 11 + 2.2) * -0.7 - (a < 0.16 ? 0.1 : 0);
+};
 // pendant qu'un fichier s'écrit, lettre par lettre, les éclairs ne cessent de courir jusqu'à lui
 function courir(g, nom) {
   const p = (nom && g.infos.get(nom)) || g.P[0];
@@ -375,13 +382,13 @@ function dessinerLumiere(c, S, dt) {
   n = dessinerVaisseaux(S, dt, d, n);
   const nFils = n;
   for (const p of LUM.noyaux) som(p.px, p.py, Math.min(500, T * p.t * p.f * (3.6 + S.en)), 0, [0.55, 0.7, 1], p.a * (0.3 + S.en * 0.2));
-  for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * ((p.niv > 1 ? 4 : 5.2) + p.eclat * 2.5)), 0, p.c, p.a * p.a * ((p.niv > 1 ? 0.28 : 0.42) + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
+  for (const p of P) som(p.px, p.py, Math.min(500, T * p.t * p.f * ((p.niv > 1 ? 4 : 5.2) + (performance.now() - (p.recu || -1e9) < 2500 ? 5 : 1.6) * p.eclat)), 0, p.c, p.a * p.a * ((p.niv > 1 ? 0.28 : 0.42) + p.eclat * 0.5 + (p.g.actif ? 0.16 + 0.12 * Math.sin(S.t * 3 + p.ph) : 0)));
   // les plus loin d'abord
   for (const p of [...P].sort((x, y) => x.pz - y.pz)) {
     // un projet est un petit être de vapeur (6-chefs.js)
     if (p.niv === 0) continue;
     // chacune respire à son rythme
-    som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.25 + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.76 + 0.22) : p.c, Math.min(1, p.a * 1.15));
+    som(p.px, p.py, T * p.t * p.f * (1.02 + p.eclat * 0.12 + gober(p) + Math.sin(S.t * 1.1 * p.r + p.ph) * 0.035), p.blanc || p.mem ? 2 : 1, p.mem ? p.c.map(x => x * 0.76 + 0.22) : p.c, Math.min(1, p.a * 1.15));
   }
   if (la) for (const [x, y, t, a] of BON.points) som(x, y, t * 2, 3, [0.6, 0.8, 1], a * S.vu);
   if (la) dessinerSpectacle(S, som), animerVie(dt), dessinerVie(S, som);

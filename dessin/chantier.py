@@ -8,7 +8,7 @@
 #   python3 dessin/chantier.py "Premier jour sur Mars" "Les huit monstres sont faits." --tache "Les monstres" --fin
 # Où il en est vraiment (les étapes faites sur le total) : --avance 60, avec n'importe quelle étape ; son vaisseau se remplit au centre (29/12).
 # Le reste se passe à direct_blender.py : --nouveau, --ou atelier, --en-ligne… ; changer d'écran : direct_blender.py --chantier … --page … --ecran …
-import os, subprocess, sys
+import fcntl, os, subprocess, sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
@@ -23,6 +23,16 @@ def ecran_retenu(titre, suivi):
     except (OSError, ValueError):
         return {}
     return max(L, key=lambda f: f['heure'], default={})
+
+
+def mort(sac):
+    # la machine a redémarré, ou il s'est arrêté : plus personne ne regarde les fichiers, et rien ne part vers le centre (30/12, « mon Synapse, il bouge pas »)
+    try:
+        with open(os.path.join(sac, 'suivi.verrou')) as v:
+            fcntl.flock(v, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
 
 
 if __name__ == '__main__':
@@ -41,10 +51,16 @@ if __name__ == '__main__':
     suivi = lire_json(blend + '.direct/suivi.json', {})
     eteint = (not suivi or suivi.get('fini')) and not {'--en-ligne', '--fin', '--page', '--dossier'} & set(reste)
     ecran = ecran_retenu(entier, suivi) if eteint else {}
+    # un guetteur arrêté est relancé à l'étape suivante, sur les mêmes fichiers et le même écran
+    perdu = not eteint and suivi.get('page') and not {'--en-ligne', '--fin', '--page', '--dossier'} & set(reste) and mort(blend + '.direct')
     lance = lambda *o: subprocess.run([sys.executable, os.path.join(ICI, 'direct_blender.py'), '--chantier', titre, *tache, *o]).returncode
     if lance('--note', phrase, *reste):
         sys.exit(1)
     print('Direct : le panneau « %s » est allumé.' % entier if eteint else 'Direct : étape affichée.', flush=True)
+    if perdu:
+        chemins = [os.path.relpath(c, depot) for c in suivi.get('chemins') or []]
+        lance('--page', suivi['page'], '--avant', suivi.get('avant') or '', *(['--couche'] if suivi.get('couche') else []), *(['--suivre', *chemins] if chemins and chemins != ['.'] else []))
+        print('Direct : le guetteur s’était arrêté, il est relancé.')
     if ecran and lance('--page', ecran['page'], '--avant', ecran.get('avant') or '', *(['--couche'] if ecran.get('couche') else [])):
         print('Direct : l’écran d’avant n’a pas pu être photographié, donne le tien (--page … --ecran …).')
     elif eteint and not ecran and not tache:

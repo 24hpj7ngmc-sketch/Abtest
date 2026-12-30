@@ -377,7 +377,7 @@ async function essai(nav, url, appareil, onglets) {
 async function lArbre(p, { dit, attend, F, l, vw }) {
   // les éclairs (29/12) : rien ne court tant que rien ne travaille ; une lecture en fait partir, qui s'arrêtent ensuite
   const partis = () => p.evaluate(() => +document.querySelector('#sphere').dataset.eclairs || 0);
-  await attend('un petit être par projet, à son humeur', () => /Synapse:\w+/.test(document.querySelector('#sphere').dataset.chefs) && /Autres:attend/.test(document.querySelector('#sphere').dataset.chefs));
+  await attend('un petit être par projet, à son humeur', () => /Cerveau:\w+/.test(document.querySelector('#sphere').dataset.chefs) && /Autres:attend/.test(document.querySelector('#sphere').dataset.chefs));
   // les lectures déjà là à l'ouverture finissent de passer, puis plus rien ne part pendant 2,5 s
   let e0 = -1,
     calmeDepuis = Date.now();
@@ -424,7 +424,7 @@ async function lArbre(p, { dit, attend, F, l, vw }) {
   await attend('l’autre répond ce qui est vrai', () => [...document.querySelectorAll('.parole.vu')].some(e => e.textContent.replace(/\u00a0/g, ' ') === 'J’attends une réponse : Je publie ?'), null, 16000);
   dit('les paroles sont à l’écran, et ne prennent pas le doigt', await p.evaluate(() => [...document.querySelectorAll('.parole.vu')].every(e => ((r = e.getBoundingClientRect()) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && getComputedStyle(e).pointerEvents === 'none')())));
   await nomVu('Autres');
-  dit('les projets portent le nom des onglets', (await noms()).sort().join() === 'Atelier,Autres,Synapse', await noms());
+  dit('les projets portent le nom des onglets', (await noms()).sort().join() === 'Atelier,Autres,Cerveau', await noms());
   await toucher('Autres');
   if (process.env.PHOTOS) await p.waitForTimeout(1500), await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + '-autres.png') });
   await attend('une branche ouverte : les chefs se taisent', () => !document.querySelector('.parole.vu'));
@@ -453,7 +453,7 @@ async function lArbre(p, { dit, attend, F, l, vw }) {
   await p.locator('#packs button').first().tap();
   await attend('retoucher « En direct » referme l’arbre', () => !document.querySelector('#dicmur').classList.contains('ouvre') && document.querySelector('#direct').classList.contains('centre'));
   // le chemin continue (29/12, « il va plus nulle part ») : du sujet au dossier, du dossier au fichier, qui s'ouvre ; toucher le vide remonte
-  await toucher('Synapse');
+  await toucher('Cerveau');
   // son seul sujet s'ouvre avec lui
   await nomVu('Centre de contrôle');
   await nomVu('src/');
@@ -479,7 +479,7 @@ async function lesOnglets(p, { dit, attend, F, L, l, vw }) {
     L['o' + i] = [];
     F.push({ session: 'o' + i, titre: t, ou: 'centre', qui: 'Claude', etat: 'pense', pense: '', n: 0, heure: ici() });
   }
-  await attend('six onglets, au nom des projets', () => [...document.querySelectorAll('#packs button')].filter(b => !b.hidden).map(b => b.firstChild.textContent).join() === 'En direct,AB Test,CD Test,EF Test,Atelier,Synapse', null, 14000);
+  await attend('six onglets, au nom des projets', () => [...document.querySelectorAll('#packs button')].filter(b => !b.hidden).map(b => b.firstChild.textContent).join() === 'En direct,AB Test,CD Test,EF Test,Atelier,Cerveau', null, 14000);
   for (const [i, t] of [[2, 'Appli CD Test'], [3, 'EF Test'], [4, 'Atelier des sites,Atelier et bibliothèque,Chantier c'], [5, 'Synapse,Synapse, le cerveau général']]) {
     await pack(i).tap();
     dit('onglet ' + i + ' : seulement les siens', (await titres()).sort().join() === t, await titres());
