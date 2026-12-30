@@ -2,6 +2,26 @@
 
 Un rapport par ménage, le plus récent en haut.
 
+## Ménage du 30/12 · V27.2
+
+Demande : « un gros tri, un bon gros rangement, une mise à jour, les codes morts ». `centre/` laissé à son propre fil. Rien ne change pour le joueur.
+
+- **Retiré** : 65 règles de style mortes dans l'île, 7 dans L'Île des Cinq, 3 dans Dernier Toit, 2 dans l'Atelier (anciens panneaux Hall, éléments, Marchand, coffre, ancien menu DEV) ; noms jamais lus (`toit2`, `l4BatLieu`, `l4PersoMesh`, `l3EnChantier`, `ldvNb`, `ipOn`, quelques variables, `TYPES` dans `livraison/`).
+- **Preuve** : les règles restantes sont les mêmes, dans le même ordre ; aucun nom manquant nouveau (`tsc --checkJs` avant / après).
+- **Rangé** : `atelier/NOTES.md` passe de 90 à 25 Ko, les versions V21.6 à V25.9 sont dans `docs/HISTORIQUE.md`, avec une table « Où retrouver un sujet ». 34 fichiers du lobby manquaient dans `atelier/src/LISEZMOI.md`. `README.md` complété.
+- **Test réparé** : `dessin/test.js` prenait pour une erreur la lecture de `a-jour.json` en `file://`.
+
+**Tests** (190, avant et après, mêmes machine et outils) : aucun raté dû au ménage. Rouges avant comme après :
+- `runroue` (« sans » puis Annuler : la hauteur du terrain diffère), `runsanctuaire` (+150 or du coffre du jour) ;
+- `ecrans` de Dernier Toit : 12 captures sur 14, de 74 à 300 pixels (déjà signalé le 22/12) ;
+- l'Atelier : `interface` (ne trouve plus une tuile), `outils` (2), `page3d` (« Bestiaire de Mars » coupé dans sa tuile), `volet` (1).
+
+**Au hasard, verts ou rouges avec le même code** : `runabsence`, `runabsence3` (une récolte de la Carrière arrive ou non pendant le test), `runnuage`, `runvagues`, `runtouche` (temps de calcul), `rungains`, `runperso`, `armes2`, `sprinttest`.
+
+**Gardé exprès** : les deux sortes d'îles ; les fonctions que seuls les tests appellent (`palVoir`, `ileVie`, `pastListe`, `heroLigne`, `CAMPN`…) ; les palettes répétées des modèles communs (trois copies, vues aussi par l'Atelier) ; `tm` de `musique.js` et `CAMPW` ; les captures de `claude/` (environ 190 Mo, elles ne servent pas au jeu : à lui de décider).
+
+**Pas vérifié** : un vrai iPhone.
+
 ## Ménage du 09/12 · V22.3
 
 - **Départ** : `main` à la V22.2 (commit `4ccaa8c`). **Arrivée** : V22.3 (commit de publication `2486248`, suivi de ce rapport).
