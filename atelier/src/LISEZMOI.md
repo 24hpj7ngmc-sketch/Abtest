@@ -146,3 +146,19 @@ L'ordre d'assemblage mêle les dossiers : tables et début de l'interface, modè
 - `lobby/chauffe.js` : (V25.9) shaders et images préparés à l'arrivée sur l'île, avant d'être vus en marchant (`chauffeTick`).
 - `lobby/ile-pres.js` : (V25.3, « l'île vue de près », lots A, B, D, île d'essai) la grande montagne en falaises de rochers enneigés, sapins enneigés (`packs/nat-neige`), éboulis ; la cascade en trois chutes et la grotte cachée derrière (`IPC`, `ipTerrain` dans `terraPlan`) ; les petites cascades de la Pelle (`save.cascP`).
 - `lobby/ile-pres-sol.js` : (V25.3, lot C) les chemins en vraie 3D près du joueur : pavés de lune, terre battue, dalles moussues (peinture 4) ; le dessin plat au loin (`ipSolShader`).
+
+### Ajoutés au ménage du 30/12 (ils manquaient ici ; le détail est en tête de chaque fichier)
+
+- `lobby/citadelle.js` : la Citadelle des portails, au centre de la place (`docs/CITADELLE-CONTRAT.md`).
+- `lobby/construire.js`, `lobby/pelle.js`, `lobby/archi.js`, `lobby/roue.js` : construire en se promenant sur l'île d'essai : le Marteau, la Pelle libre, la vue d'en haut, la roue (`roueOn`, module `commun/roue.js`).
+- `lobby/paliers.js` : les niveaux 1 à 6 de l'île d'essai (`palMettre` change l'île ; `palVoir`, l'ancien aperçu, ne sert plus qu'aux tests).
+- `lobby/combat-comp.js`, `lobby/combat-multi.js` : les compétences et ultimes des héros au lobby ; le combat à plusieurs.
+- `lobby/dragon.js` : le dragon du ciel.
+- `lobby/perso-table.js`, `perso.js`, `perso-modeles.js`, `perso-monde.js`, `perso-panneaux.js` : (le Livre, lot 4) mon perso et ses compagnons : chiffres, règles (`save.l4`), modèles, ce qui se voit, les pages.
+- `lobby/expe-table.js`, `expe.js`, `expe-modeles.js`, `expe-monde.js`, `expe-panneaux.js` : (le Livre, lot 5) les expéditions et le Port des nuages (`save.l5`).
+- `lobby/quetes-suite-table.js`, `quetes-suite.js`, `quetes-suite-monde.js` : (lot A) la suite des quêtes.
+- `lobby/batis-table.js`, `batis.js`, `batis-modeles.js`, `batis-cel.js`, `batis-monde.js`, `batis-panneaux.js` : (lot B) les chantiers « Bientôt » qui s'ouvrent. `batis-cel.js` : les bâtiments des places refaits le 19/12 dans la famille des grands bâtiments.
+- `lobby/gardien-table.js`, `gardien-modeles.js`, `gardien.js` : (lot C) le chapitre 5, le gardien des nuages.
+- `lobby/crewsix-table.js`, `crewsix.js` : (lot D) tout compte pour le crew.
+- `lobby/ile-vue.js` : un pote en visite voit la même île que le chef.
+- `../commun/` (`cadence.js`, `carte-menu.js`, `portail-menu.js`, `charte.js`, `roue.js`, `glb.js`…) : les modules communs, voir `commun/LISEZMOI.md`.

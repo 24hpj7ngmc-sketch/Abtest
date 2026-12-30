@@ -93,7 +93,6 @@
   // ---- les imprévus : une rue barrée, évitée par tous les trajets jusqu'à son heure de fin, gardée sur ce téléphone
   const CLE_B = 'livraison.barrages';
   let barrages = [];
-  const TYPES = { accident: 'Accident', travaux: 'Travaux' };
   // travaux : jusqu'au prochain 6 h du matin, donc la journée et la soirée
   const jusqua = type => { const d = new Date(); if (type === 'accident') return +d + 20 * 6e4; if (d.getHours() >= 2) d.setDate(d.getDate() + 1); d.setHours(6, 0, 0, 0); return +d; };
   const garder = () => { try { localStorage.setItem(CLE_B, JSON.stringify(barrages.filter(b => !b.demo).map(({ i, ...b }) => b))); } catch (e) { /* pas gardé */ } };

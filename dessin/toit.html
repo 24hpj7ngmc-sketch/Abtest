@@ -1051,8 +1051,6 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #v3 #v3voir3d[hidden]{display:none}
 #p3lignes .e3d{display:inline-flex;align-items:center;gap:4px;margin-right:6px;color:var(--a-tx2);font-weight:600}
 #p3lignes .e3d .ico{width:13px;height:13px;flex:none}
-#p3lignes .e3d-envoyee{color:#8fa5ff}
-#p3lignes .e3d-faite{color:#3ecf8e}
 #p3lignes .f3bleu{color:#8fa5ff;font-weight:600}
 #mmcorps .f3vig{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s2)}
 #mmcorps .f3vig .vigw{flex:none;width:96px;height:64px;border-radius:9px;background:#fff;overflow:hidden}
@@ -8013,7 +8011,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=252;
+const NUMERO_ATELIER=256;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -9963,7 +9961,7 @@ const jumeau = r => (PAS_PAREILS.includes(r) ? r : r.slice(r.indexOf('|') + 1));
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = '251055d737548632';
+const EMPREINTE_PAGE = '3a1a698e4cf6fb35';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {

@@ -1,4 +1,4 @@
-# L'Île des Cinq — notes de travail (V3.8)
+# L'Île des Cinq — notes de travail
 
 Fiche courte, à lire en 5 minutes. Tout l'historique (ce qui a été demandé et fait, version par version, avec les mesures et les « non vérifié ») est dans `HISTORIQUE.md`. Le contrat avec le lobby est dans `LOBBY.md`. Le détail fichier par fichier du code est dans `src/LISEZMOI.md`.
 

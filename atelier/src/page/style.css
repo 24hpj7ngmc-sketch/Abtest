@@ -52,9 +52,7 @@ body {
   padding-left: max(16px, env(safe-area-inset-top, 0px));
   padding-right: max(16px, env(safe-area-inset-bottom, 0px));
 }
-.rot .grid5 {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
+
 .ver {
   font-family: var(--display);
   font-size: 12px;
@@ -168,16 +166,7 @@ button:focus-visible {
   color: var(--mute);
   line-height: 1.4;
 }
-.grid5 {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-}
-@media (max-width: 520px) {
-  .grid5 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
+
 .pick {
   background: rgba(255, 255, 255, 0.05);
   border: 2px solid var(--c);
@@ -542,20 +531,7 @@ button:focus-visible {
 #mapOpt .solid {
   margin-top: auto;
 }
-#mapOpt .verb {
-  min-height: 44px;
-  flex: none;
-  border: 0;
-  background: none;
-  color: var(--mute);
-  font: inherit;
-  text-align: left;
-  padding: 0;
-  touch-action: manipulation;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
+
 #mapBox {
   flex: 1;
   min-width: 0;
@@ -653,20 +629,6 @@ button:focus-visible {
   color: var(--fg);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-
-.ghost {
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px 14px;
-  font-weight: 600;
-  touch-action: manipulation;
-}
-.ghost.hot {
-  border-color: var(--gold);
-  color: var(--gold);
-  box-shadow: 0 0 12px rgba(255, 207, 90, 0.45);
 }
 
 /* ---- le Sanctuaire céleste (lobby) : on cache l'interface de combat, on garde le joystick et le saut */
@@ -853,30 +815,14 @@ button:focus-visible {
 .srow button:disabled {
   opacity: 0.45;
 }
-#shopB {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-#shopB h2 {
-  margin-top: 4px;
-}
+
 .gold {
   color: var(--gold);
   font-family: var(--display);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-#lootB {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-@media (max-width: 520px) {
-  #lootB {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
+
 .lcell {
   border: 1px dashed var(--line);
   border-radius: 10px;
@@ -910,31 +856,14 @@ button:focus-visible {
 .lcell:not(.has) em {
   color: var(--mute);
 }
-/* au Musée : la pièce devant laquelle on a ouvert le panneau ; à la Maison : la ligne de l'objet */
-.lcell.vu,
-#homeB .srow.vu,
-#lootS .tchip.vu {
+/* au Musée : la pièce devant laquelle on a ouvert le panneau */
+.lcell.vu {
   opacity: 1;
   box-shadow:
     0 0 0 2px var(--gold),
     0 0 14px rgba(255, 207, 90, 0.45);
 }
-/* à la Taverne : le défi (ou les lignes du renom) devant lequel on a ouvert le panneau */
-#tavB .srow.vu {
-  box-shadow:
-    0 0 0 2px var(--gold),
-    0 0 14px rgba(255, 207, 90, 0.45);
-}
-/* au Marchand : la marchandise devant laquelle on a ouvert le panneau */
-#shopB .srow.vu {
-  border-color: var(--gold);
-  box-shadow: 0 0 14px rgba(255, 207, 90, 0.45);
-}
-#lootS {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
+
 .pick.cur {
   background: rgba(255, 255, 255, 0.14);
   box-shadow: 0 0 0 2px var(--c);
@@ -999,16 +928,6 @@ button:focus-visible {
   display: block;
 }
 
-/* V12.1 : six héros par rangée ; la rangée « Son élément » d'une arme ; le bouton de départ grisé quand le jeu ne connaît pas le héros */
-.grid5.g6,
-.rot .grid5.g6 {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-@media (max-width: 520px) {
-  .grid5.g6 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 .row.wel,
 #tWel {
   justify-content: flex-start;
@@ -1029,69 +948,6 @@ button:focus-visible {
   box-shadow: 0 0 0 2px currentColor inset;
 }
 
-/* V12.2 : le choix de la voie au Hall */
-#hallVoie {
-  justify-content: flex-start;
-  align-items: stretch;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-#hallVoie h2,
-#hallVoie small {
-  flex-basis: 100%;
-  margin: 0;
-}
-#hallVoie small {
-  color: var(--mute);
-}
-#hallVoie .tchip {
-  flex: 1;
-  min-width: 220px;
-  text-align: left;
-  padding: 8px 12px;
-  border-color: var(--c);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-#hallVoie .tchip b {
-  color: var(--c);
-}
-#hallVoie .tchip span {
-  color: var(--mute);
-  font-size: 12px;
-}
-#hallVoie .tchip.sel {
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 0 0 2px var(--c) inset;
-}
-
-/* V14.0 : le Hall des éléments — une ligne par élément (sa couleur à gauche), dix pastilles de maîtrise ; la ligne de l'autel devant lequel on a ouvert le panneau */
-#elemB {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-#elemB .erow {
-  border-left: 4px solid var(--c);
-}
-#elemB .erow b {
-  color: var(--c);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-#elemB .erow b em {
-  font-style: normal;
-  font-family: var(--body);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fg);
-}
-#elemB .erow.lock b {
-  color: var(--mute);
-}
-#elemB .erow svg,
 .tchip.lock svg {
   width: 13px;
   height: 13px;
@@ -1115,72 +971,6 @@ button:focus-visible {
 .mdots i.on {
   background: var(--c);
   box-shadow: 0 0 6px var(--c);
-}
-#elemB .srow.vu {
-  box-shadow:
-    0 0 0 2px var(--c),
-    0 0 14px color-mix(in srgb, var(--c) 55%, transparent);
-}
-/* V16.2 : le Hall des éléments, haut du panneau : onglets Héros / Armes, héros ou armes possédés, sept pastilles (Neutre et les six éléments) */
-.elemrow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 6px 0;
-}
-#elemSev {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
-  gap: 6px;
-  margin: 6px 0 10px;
-}
-#elemSev .ech {
-  border: 1px solid var(--c);
-  border-radius: 10px;
-  background: var(--panel-solid);
-  color: var(--c);
-  padding: 6px 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  min-height: 52px;
-  justify-content: center;
-  touch-action: manipulation;
-}
-#elemSev .ech b {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-}
-#elemSev .ech small {
-  color: var(--mute);
-  font-size: 11px;
-}
-#elemSev .ech.sel {
-  background: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 0 0 2px var(--c) inset;
-}
-#elemSev .ech.sel small {
-  color: var(--gold);
-  font-weight: 700;
-}
-#elemSev .ech.lock {
-  border-style: dashed;
-  color: var(--mute);
-}
-#elemSev .ech.lock svg {
-  width: 13px;
-  height: 13px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-}
-#elemSev .ech .solid {
-  padding: 4px 8px;
-  font-size: 12px;
-  white-space: nowrap;
 }
 
 /* une pastille d'élément scellé (Hall des héros, salle d'armes, portails) : grisée, son cadenas */
@@ -1232,20 +1022,7 @@ button:focus-visible {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-#hallBuy {
-  justify-content: flex-start;
-  gap: 10px;
-}
-#hallBuy[hidden],
-#hallEl[hidden],
-#hallVoie[hidden],
-#hallU[hidden] {
-  display: none;
-}
-#hallBuy small {
-  color: var(--mute);
-  font-size: 13px;
-}
+
 /* à la salle d'armes : une arme pas encore à soi, et son bloc « Débloquer » */
 #tArms .tchip.lock {
   opacity: 0.6;
@@ -3672,9 +3449,7 @@ html.pivert #gBub button.end {
   box-shadow: 0 3px 0 var(--ok-ombre);
   color: var(--encre);
 }
-html.pivert .ghost.hot {
-  box-shadow: 0 0 12px rgba(220, 195, 90, 0.45);
-}
+
 html.pivert .raz-voile {
   background: rgba(38, 26, 18, 0.72);
 }
@@ -3690,21 +3465,12 @@ html.pivert.lobby .veil {
 html.pivert .lcell.has {
   background: rgba(220, 195, 90, 0.08);
 }
-html.pivert .lcell.vu,
-html.pivert #homeB .srow.vu,
-html.pivert #lootS .tchip.vu {
+html.pivert .lcell.vu {
   box-shadow:
     0 0 0 2px var(--gold),
     0 0 14px rgba(220, 195, 90, 0.45);
 }
-html.pivert #tavB .srow.vu {
-  box-shadow:
-    0 0 0 2px var(--gold),
-    0 0 14px rgba(220, 195, 90, 0.45);
-}
-html.pivert #shopB .srow.vu {
-  box-shadow: 0 0 14px rgba(220, 195, 90, 0.45);
-}
+
 html.pivert.lobby .veil.pm {
   background: rgba(38, 26, 18, 0.62);
 }
@@ -5025,9 +4791,7 @@ html.pivert .pm-prix:active {
   background: var(--pv-vert, #7da35a);
   color: var(--pv-encre, #24170f);
 }
-.ldv-bdb {
-  background: var(--pv-ardoise, #6c90bd);
-}
+
 .ldv .ldv-off {
   margin-top: auto;
   flex: none;
@@ -5149,13 +4913,7 @@ html.pivert .pm-prix:active {
 .ldv-l > .ldv-c {
   flex: 1 1 60%;
 }
-.ldv-vis > .ldv-c {
-  flex-direction: column;
-  align-items: stretch;
-}
-.ldv-vis .ldv-c .ldv-c {
-  flex: none;
-}
+
 .ldv .dv-past {
   font-size: 12px;
   min-height: 26px;
@@ -5211,9 +4969,7 @@ html.pivert .pm-prix:active {
   padding: 3px 8px;
   border-radius: 10px;
 }
-.ldv-hsw .dv-sw {
-  margin-left: 4px;
-}
+
 .ldv-zr,
 .ldv-st {
   margin: 6px 0 0 2px;
@@ -5226,39 +4982,7 @@ html.pivert .pm-prix:active {
 .ldv-zr {
   color: #e88a9a;
 }
-.ldv-bas {
-  margin-top: auto;
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding-top: 6px;
-}
-.ldv-tuiles {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.ldv .dv-tuile {
-  border-color: var(--c);
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  padding: 8px 12px;
-  gap: 2px;
-}
-.ldv .dv-tuile b {
-  color: var(--c);
-  font-size: 15px;
-}
-.ldv .dv-tuile small {
-  color: var(--pv-doux, #b9a68a);
-  font-weight: 400;
-}
-.ldv .dv-tuile.dv-off {
-  align-items: flex-start;
-}
+
 .ldv-jou .ldv-t {
   flex: 0 1 150px;
 }
@@ -5273,9 +4997,7 @@ html.pivert .pm-prix:active {
   letter-spacing: 0.14em;
   color: var(--pv-doux, #b9a68a);
 }
-.ldv-rec {
-  flex: none;
-}
+
 .ldv .dv-ess {
   border-radius: 12px;
 }

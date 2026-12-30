@@ -37,7 +37,6 @@ function frame(now) {
     const h = sim.hero;
     if (tuto && running && !ov()) tutoTick(h);
     if (running && (!ov() || net.n > 1)) {
-      const mag = Math.hypot(joy.f, joy.r);
       // sprint : joystick tenu à fond vers l'avant (déplacement commun, MARCHE)
       inp.f = joy.f;
       inp.r = joy.r;

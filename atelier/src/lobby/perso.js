@@ -345,16 +345,6 @@ function l4BatNiv(e) {
   if (typeof l3On === 'function' && l3On() && l3Ouv(k)) return l3B(k).l; // (le livre, lot 5) le Port des nuages aussi : Zéphyr arrive quand il ouvre
   return 0;
 }
-// où est son bâtiment sur l'île : { x, z, r } ou null
-function l4BatLieu(e) {
-  const k = L4_COMP[e].bat;
-  if (k === 'mine') {
-    const B = myVil().find(b => b.t === 'mine');
-    return B ? { x: B.x, z: B.z, r: rOf(B), B } : null;
-  }
-  const S = typeof l3Site === 'function' ? l3Site(k) : null;
-  return S ? { x: S.x, z: S.z, r: S.rc + 1.5, ry: S.ry } : null;
-}
 // a-t-il rejoint le crew ? pourquoi pas ('' : il est là)
 function l4CompPourquoi(e) {
   const D = L4_COMP[e],

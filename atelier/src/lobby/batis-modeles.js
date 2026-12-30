@@ -11,10 +11,6 @@
     BOIS = 0x6e4f33,
     BOIS2 = 0x8f6236,
     BOISF = 0x5e3f22,
-    TUILE = 0xa8482f,
-    TUILE2 = 0xc9603a,
-    ARD = 0x3a4a6a,
-    ARD2 = 0x50628a,
     OR = 0xe0b04a,
     LUEUR = 0xffd98a,
     FER = 0x4a4f58,
@@ -31,7 +27,6 @@
     vent: [0x5fb8a8, 0xc8f4e8]
   };
   window.L6_ELC = L6_ELC;
-  const bake = { ground: 0.1, groundH: 0.6 };
   // ---- de petites pièces qui servent partout
   const colonne = (b, x, z, h, r, y0) => {
       y0 = y0 || 0;
@@ -51,30 +46,6 @@
         b.add(K.box(w + 0.18, h + 0.18, 0.12), { p: [0, 0, 0], c: BOIS, ch: 's', jit: 0 });
         b.add(K.box(w, h, 0.14), { p: [0, 0, 0.01], c: LUEUR, ch: 'g', jit: 0 });
       });
-    },
-    // un toit à deux pans (le faîte selon X) : largeur w, profondeur d, hauteur h, au-dessus de y
-    toit2 = (b, y, w, d, h, c, c2) => {
-      // (le prisme : profil dans (x, z), tiré selon y ; couché par r = −π/2 sur X, puis tourné d'un quart de tour : le faîte selon X)
-      b.group({ p: [0, y, 0], r: [0, PI / 2, 0] }, () =>
-        b.add(
-          K.prism(
-            [
-              [-d / 2 - 0.3, 0],
-              [d / 2 + 0.3, 0],
-              [0, h]
-            ],
-            w + 0.6
-          ),
-          {
-            p: [0, 0, (w + 0.6) / 2],
-            r: [-PI / 2, 0, 0],
-            c: c || TUILE,
-            c2: c2 || TUILE2,
-            ch: 's',
-            jit: 0.03
-          }
-        )
-      );
     },
     fanion = (b, parts, x, y, z, c, seed) => {
       b.add(K.cyl(0.06, 0.07, 2.2, 5), { p: [x, y + 1.1, z], c: BOISF, ch: 's' });

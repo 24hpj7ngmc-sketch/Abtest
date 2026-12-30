@@ -294,7 +294,6 @@ const cbSum = M => M.hist.reduce((a, h) => a + h[1], 0);
 function cbManTick(M, dt, now) {
   while (M.hist.length && now - M.hist[0][0] > CBMAN.win * 1000) M.hist.shift();
   // le vacillement : le corps pivote autour de son pied sous le coup, revient en oscillant ; étourdi, il tourne un instant
-  const k = Math.min(1, dt * 7);
   M.vx += (-M.sx * 60 - M.vx * 6) * dt;
   M.vz += (-M.sz * 60 - M.vz * 6) * dt;
   M.sx += M.vx * dt;

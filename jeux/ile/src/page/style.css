@@ -661,23 +661,7 @@ button:focus-visible {
 .ob.warn {
   color: var(--danger);
 }
-.ob2 {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  color: var(--mute);
-  font-size: 12px;
-}
-.ob2 > div {
-  display: flex;
-  gap: 6px;
-}
-.ob2 .ob {
-  flex: 1;
-  justify-content: center;
-  padding: 8px 6px;
-  color: var(--fg);
-}
+
 #bossL {
   display: flex;
   flex-direction: column;
@@ -1455,20 +1439,7 @@ button:focus-visible {
     grid-template-columns: 1fr 1fr;
   }
 }
-#mapOpt .optTop {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-#mapOpt .optTop h2 {
-  flex: 1;
-  margin: 0;
-}
-#mapOpt .optTop .solid {
-  margin-top: 0;
-  padding: 6px 11px;
-  font-size: 13px;
-}
+
 /* pendant le tuto dans le ciel, la fiche du tuto est sous la mini-carte : les boutiques n'y servent pas (et la chevaucheraient) */
 .tu #cShops {
   display: none;
@@ -1619,18 +1590,4 @@ button:focus-visible {
 .slot canvas {
   width: 18px;
   height: 18px;
-}
-#mapOpt .verb {
-  min-height: 44px;
-  flex: none;
-  border: 0;
-  background: none;
-  color: var(--mute, #8aa);
-  font: inherit;
-  text-align: left;
-  padding: 0;
-  touch-action: manipulation;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
 }

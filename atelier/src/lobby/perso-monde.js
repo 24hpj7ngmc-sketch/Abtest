@@ -311,10 +311,6 @@ function l4PersoCtx(look, sansTitre) {
     cle: [Lk.vis, Lk.coif, Lk.peau, Lk.chev, Lk.c1, Lk.c2, T.id, c].join('.')
   };
 }
-const l4PersoMesh = (look, sansTitre) => {
-  const q = l4PersoCtx(look, sansTitre);
-  return mdlOf('l4.perso', q.ctx, q.cle, { cast: false });
-};
 function pmStatueJeter() {
   const S = PM.st;
   if (!S) return;

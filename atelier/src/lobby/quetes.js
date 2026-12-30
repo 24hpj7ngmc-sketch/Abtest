@@ -91,7 +91,6 @@ function qtEtapeTexte(H, E) {
     a = H.a ? qtPers(H.a) : null,
     nom = d ? d.n : H.c ? l4CompNom(H.c) : 'lui',
     art = k => (typeof parArt === 'function' ? parArt(k) : CAT[k].n),
-    du = k => ('de ' + art(k)).replace('de le ', 'du ').replace('de les ', 'des '),
     au = k => ('à ' + art(k)).replace('à le ', 'au ').replace('à les ', 'aux '),
     n = qtCombien(E),
     cpt = n > 1 ? ' (' + Math.min(n, Math.floor(H.e === qtEtapes(D).indexOf(E) ? H.n || 0 : 0)) + ' / ' + n + ')' : '';

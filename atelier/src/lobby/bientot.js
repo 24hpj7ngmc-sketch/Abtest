@@ -249,7 +249,6 @@ function l3B(k) {
   return b;
 }
 const l3Bati = k => l3Ouv(k) && l3B(k).l >= 1,
-  l3EnChantier = k => l3Ouv(k) && l3B(k).fin > 0,
   // (le livre, lot 4) le compagnon qui y travaille (Sylve à la Serre) : l4Bonus (lobby/perso.js)
   l3Taux = (k, l) =>
     Math.round(

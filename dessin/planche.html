@@ -523,8 +523,6 @@ body.v3colle #suiv{top:max(48px,calc(50% - 16px));margin-top:0}
 #v3 #v3voir3d[hidden]{display:none}
 #p3lignes .e3d{display:inline-flex;align-items:center;gap:4px;margin-right:6px;color:var(--a-tx2);font-weight:600}
 #p3lignes .e3d .ico{width:13px;height:13px;flex:none}
-#p3lignes .e3d-envoyee{color:#8fa5ff}
-#p3lignes .e3d-faite{color:#3ecf8e}
 #p3lignes .f3bleu{color:#8fa5ff;font-weight:600}
 #mmcorps .f3vig{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s2)}
 #mmcorps .f3vig .vigw{flex:none;width:96px;height:64px;border-radius:9px;background:#fff;overflow:hidden}
@@ -1159,7 +1157,7 @@ const F3 = (() => {
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = '7809fb2d403ed0e4';
+const EMPREINTE_PAGE = 'a701231d4dc18a33';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -4060,7 +4058,7 @@ function dessinsCharges2() {
   if (P2.suivre) suivre2();
 }
 // le numéro de version de l'Atelier (le même que dans l'Atelier : fabriquer.py numero()), à côté de « Abtest »
-const NUMERO_ATELIER=252;
+const NUMERO_ATELIER=256;
 function remplirHaut2() {
   const h = $('#ahaut'),
     l1 = cree('div', 'al1'),

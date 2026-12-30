@@ -439,7 +439,6 @@ function ipsRemplir(cx, cz, fx, fz) {
   const im = IPS.im,
     n = { pav: 0, cai: 0, dal: 0, mou: 0, bor: 0, her: 0 },
     R = IPS_R,
-    R2 = R * R,
     vu = (x, z, r) => {
       const dx = x - cx,
         dz = z - cz,

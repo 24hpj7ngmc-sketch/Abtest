@@ -38,7 +38,6 @@ const ipVoulu = () =>
   packsVoulu() &&
   palN() >= 5 &&
   !solPlat(); // (V25.6) ni montagne ni cascade sur une île à plat
-const ipOn = () => !!(ipVoulu() && PKS.on && PKS.lib && PKS.libN);
 const ipH = (i, j, s) => pksHash(i, j, s);
 const ipL2W = (a, b) => [IPC.x + IPC.tx * a + IPC.fx * b, IPC.z + IPC.tz * a + IPC.fz * b];
 const ipW2L = (x, z) => {
@@ -370,7 +369,6 @@ function ipArbreLoin(k) {
     C = [],
     vert = [0.07, 0.24, 0.08],
     blanc = [0.86, 0.9, 0.95],
-    tronc = [0.25, 0.17, 0.11],
     tri = (p, c) => {
       for (const v of p) P.push(v[0], v[1], v[2]);
       for (const k2 of c) C.push(k2[0], k2[1], k2[2]);

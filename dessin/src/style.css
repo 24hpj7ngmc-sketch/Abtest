@@ -1032,8 +1032,6 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #v3 #v3voir3d[hidden]{display:none}
 #p3lignes .e3d{display:inline-flex;align-items:center;gap:4px;margin-right:6px;color:var(--a-tx2);font-weight:600}
 #p3lignes .e3d .ico{width:13px;height:13px;flex:none}
-#p3lignes .e3d-envoyee{color:#8fa5ff}
-#p3lignes .e3d-faite{color:#3ecf8e}
 #p3lignes .f3bleu{color:#8fa5ff;font-weight:600}
 #mmcorps .f3vig{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s2)}
 #mmcorps .f3vig .vigw{flex:none;width:96px;height:64px;border-radius:9px;background:#fff;overflow:hidden}

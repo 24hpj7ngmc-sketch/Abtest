@@ -304,17 +304,8 @@ button {
   color: var(--fg);
   opacity: 0.85;
   text-shadow: 0 2px 6px #000;
-} /* V4.2 : l'écran de paie (fin de partie en mode fuite) : ce qu'on a gagné, en gros */
+}
 
-#eT.paie {
-  font-size: 44px;
-  color: var(--gold) !important;
-}
-#eP small {
-  display: block;
-  margin-top: 4px;
-  opacity: 0.8;
-}
 #big b {
   display: block;
   font-family: var(--display);
@@ -979,17 +970,4 @@ button {
   background: #3fa9ff;
   opacity: 0.85;
 }
-#mapOpt .verb {
-  min-height: 44px;
-  flex: none;
-  border: 0;
-  background: none;
-  color: rgba(255, 255, 255, 0.5);
-  font: inherit;
-  text-align: left;
-  padding: 0;
-  touch-action: manipulation;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
+

@@ -69,7 +69,6 @@ const LDEV_LOTS = [
 const LDEV = { sous: '', arm: '', armT: 0, jl: [], q: '', it: {}, pris: false, lpFait: false, bv: null };
 const ldvEsc = s =>
   String(s == null ? '' : s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
-const ldvNb = n => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 // les boutons qu'une fonction *DevHtml(B) annonce, sans HTML
 function ldevCol(f) {
   const L = [];
