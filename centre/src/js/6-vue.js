@@ -156,6 +156,7 @@ function choisirNoms(c, dpr) {
     if (L.some(e => e._p === p)) continue;
     const e = L.find(e => !e._p) || (L.push(m.appendChild(cree('span', 'bulnom fixe'))), L[L.length - 1]);
     e._p = p;
+    e.ox = e.oy = undefined;
     e.textContent = p.nom;
     e.classList.toggle('dossier', !!p.dos);
     e.classList.toggle('memoire', !!p.mem);
@@ -168,5 +169,5 @@ function poserNoms(c, dpr, now) {
     VUE.tNoms = now;
     choisirNoms(c, dpr);
   }
-  for (const e of VUE.noms) if (e._p) e.style.transform = `translate(${placeNom(e._p, e._l, c.height, dpr).map(v => v.toFixed(1) + 'px').join()})`;
+  for (const e of VUE.noms) if (e._p) e.style.transform = `translate(${placeNom(e._p, e._l, c.height, dpr).map((v, i) => (v + ((i ? e.oy : e.ox) || 0)).toFixed(1) + 'px').join()})`;
 }
