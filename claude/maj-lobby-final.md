@@ -1,8 +1,10 @@
 # Fiche : commande LOBBY_FINAL (lots A à D, V22.23 à V22.26)
 
+> Images citées ici : retirées du dépôt le 30/12 pour l'alléger. Pour les revoir : `git show 1edeb54:<chemin de l'image> > image.png`.
+
 Branche `claude/intelligent-cerf-7in1vz` (la branche de la session ; la commande disait `lobby-final`). Lots A à D publiés sur `main` le 15/12 (premier « go »). Lot E (les vraies îles) : refusé le 16/12 (« on ne publie rien sur les autres îles ») ; tout reste sur l'île d'essai.
 Tout est sur l'île d'essai, chacun derrière son bouton DEV (menu DEV, onglets A, B, C, D ; `localStorage['ile5-livre']` : la, lb, lc, ld). Vraies îles et mini-jeux : inchangés.
-Test : `./mktest.sh && node tests/runfinal.js` (≈ 8 min, `SEUL=A|B|C|D|vraie`) ; captures : `THREE_R128=<three r128> node tests/finalshot.js A,B,C,D` → `claude/lobby-final/<lot>/`.
+Test : `./mktest.sh && node tests/runfinal.js` (≈ 8 min, `SEUL=A|B|C|D|vraie`) ; captures : `THREE_R128=<three r128> node tests/finalshot.js A,B,C,D` → `atelier/shots/lobby-final/<lot>/`.
 Les 3 planches de croquis n'étaient pas jointes : les bâtiments sont aux places de `L3_BAT` (LE_LIVRE 3.1).
 
 ## Lot A (V22.23) : chapitres 3 et 4, 24 quêtes des compagnons, quête de la semaine

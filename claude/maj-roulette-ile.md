@@ -1,5 +1,7 @@
 # Fiche : la roulette, la main au centre et « L'île » (V25.6, master prod, 21/12)
 
+> Images citées ici : retirées du dépôt le 30/12 pour l'alléger. Pour les revoir : `git show 1edeb54:<chemin de l'image> > image.png`.
+
 - Commande : `claude/COMMANDE_ROULETTE_ILE.md`. Branche : `claude/sharp-franklin-vnti54`. **Publiée le 22/12** (oui de Grand Dieu tout-puissant). Détails : `atelier/NOTES.md` V25.6. Images du vrai jeu : `claude/roulette-ile/apres-1-roulette.jpg`, `apres-2-ile.jpg`.
 - Fait : lots A (main au centre, « Armes »), B (« L'île », cinq cases, plus rien de tout ça dans la Pelle) et C (1 seconde, Annuler rend tout).
 - Ajouté à sa demande : les cinq actions et Annuler au menu DEV (Construire, « L'île »).

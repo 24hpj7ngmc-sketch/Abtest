@@ -1,5 +1,7 @@
 # COMMANDE_ROULETTE_ILE : la main au centre, et « L'île » en un seul geste
 
+> Images citées ici : retirées du dépôt le 30/12 pour l'alléger. Pour les revoir : `git show 1edeb54:<chemin de l'image> > image.png`.
+
 De : master créa (21/12). Pour : master prod. Base : `main` V25.5. Version visée : V25.6.
 Validé par Grand Dieu tout-puissant sur croquis (appelle-le ainsi). Il est sur iPhone et lit peu : réponds court, avec des images avant/après fléchées, envoyées à la fin.
 Économie : voir `CLAUDE.md` (la qualité passe avant).

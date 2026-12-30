@@ -9,5 +9,5 @@ Le jeu du projet Jv : le lobby (l'Île céleste) et ses mini-jeux. L'appli : htt
   - Le détail des mini-jeux (sources, règles, tests) : `jeux/ile/` (L'Île des Cinq), `jeux/dt/` (Dernier Toit), `jeux/mars/` (Premier jour sur Mars).
 - `qualite/` : le contrôle avant publication, les séries de tests, les bilans de ménage.
 - `dessin/` : l'Atelier 3D (modèles, dessins, journal). `packs/` : modèles et textures venus d'ailleurs, avec leurs licences.
-- `claude/`, `maquettes/` : fiches des travaux passés, croquis et captures (ne servent pas au jeu).
+- `claude/`, `maquettes/` : fiches des travaux passés et maquettes (ne servent pas au jeu).
 - À part du jeu : `centre/` (Centre de contrôle), `synapse/` (mémoire privée), `livraison/`, `ef-test/`, `sites/`. Chacun a son `LISEZMOI.md`.

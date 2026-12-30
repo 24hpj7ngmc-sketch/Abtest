@@ -1,5 +1,5 @@
 // (commande LOBBY_FINAL, lots A à D) les captures, avec le vrai three.js r128 et l'interface, à la taille d'un téléphone (844 × 390, ×2)
-//   ./mktest.sh puis THREE_R128=<three.min.js> node tests/finalshot.js [A,B]   → ../claude/lobby-final/<lot>/<vue>.png
+//   ./mktest.sh puis THREE_R128=<three.min.js> node tests/finalshot.js [A,B]   → shots/lobby-final/<lot>/<vue>.png (non suivi par git)
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
@@ -144,7 +144,7 @@ const RACINE = path.resolve(__dirname, '..', '..'),
   };
   let LOT = 'A';
   const shot = async (n, clip) => {
-    const dir = path.join(RACINE, 'claude/lobby-final', LOT);
+    const dir = path.join(RACINE, 'atelier/shots/lobby-final', LOT);
     fs.mkdirSync(dir, { recursive: true });
     const f = path.join(dir, n + '.png');
     await p.screenshot(clip ? { path: f, clip } : { path: f });

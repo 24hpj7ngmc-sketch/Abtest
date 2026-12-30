@@ -18,7 +18,9 @@ Demande : « un gros tri, un bon gros rangement, une mise à jour, les codes mor
 
 **Au hasard, verts ou rouges avec le même code** : `runabsence`, `runabsence3` (une récolte de la Carrière arrive ou non pendant le test), `runnuage`, `runvagues`, `runtouche` (temps de calcul), `rungains`, `runperso`, `armes2`, `sprinttest`.
 
-**Gardé exprès** : les deux sortes d'îles ; les fonctions que seuls les tests appellent (`palVoir`, `ileVie`, `pastListe`, `heroLigne`, `CAMPN`…) ; les palettes répétées des modèles communs (trois copies, vues aussi par l'Atelier) ; `tm` de `musique.js` et `CAMPW` ; les captures de `claude/` (environ 190 Mo, elles ne servent pas au jeu : à lui de décider).
+**Gardé exprès** : les deux sortes d'îles ; les fonctions que seuls les tests appellent (`palVoir`, `ileVie`, `pastListe`, `heroLigne`, `CAMPN`…) ; les palettes répétées des modèles communs (trois copies, vues aussi par l'Atelier) ; `tm` de `musique.js` et `CAMPW`.
+
+**Images de `claude/`** (196 fichiers, 193 Mo) : supprimées le 30/12 avec son accord, aucune page ni aucun test ne s'en servait ; elles restent dans l'historique (commit `1edeb54`).
 
 **Pas vérifié** : un vrai iPhone.
 

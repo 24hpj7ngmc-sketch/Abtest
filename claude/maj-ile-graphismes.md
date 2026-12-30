@@ -1,5 +1,7 @@
 # Fiche : le nouveau rendu de l'île (commande du 11/12 de Grand Dieu tout-puissant)
 
+> Images citées ici : retirées du dépôt le 30/12 pour l'alléger. Pour les revoir : `git show 1edeb54:<chemin de l'image> > image.png`.
+
 Fabriqué et publié sur `main` par le même Claude (demandé dans la commande). Versions : **V22.5** (11/12, première partie), **V22.6**, **V22.7** puis **V22.8** (12/12) ;
 **V22.9** (12/12, la suite) : sur la branche, pas encore publiée.
 Tout est **sur l'île d'essai seulement**, derrière le bouton DEV « Nouveau rendu » et ses sous-boutons ; rien dans la sauvegarde ni sur le réseau

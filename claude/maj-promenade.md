@@ -1,5 +1,7 @@
 # V22.22 — Promenade avec mon perso (master prod, branche `promenade-perso`)
 
+> Images citées ici : retirées du dépôt le 30/12 pour l'alléger. Pour les revoir : `git show 1edeb54:<chemin de l'image> > image.png`.
+
 Commande : `COMMANDE_PROMENADE_PERSO.md`. Île d'essai avec le lot 4 seulement ; vraies îles, mini-jeux et réseau inchangés ; aucune clé de sauvegarde nouvelle.
 
 ## Fait
