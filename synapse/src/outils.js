@@ -17,7 +17,12 @@ function serveur(b) {
     'synapse_lire',
     { title: 'Lire la mémoire', description: 'Où en est chaque sujet, le plus récent d’abord. Avec `sujet` : sa fiche complète et ses dernières notes.', inputSchema: { sujet: court(120).optional() }, annotations: { readOnlyHint: true, openWorldHint: false } },
     async ({ sujet }) => {
-      if (!sujet) return dire({ sujets: await sujets(b) });
+      if (!sujet) {
+        // au-delà de 40, le nom et l’état suffisent : rien ne disparaît, et la lecture reste courte
+        const tous = await sujets(b, 1000),
+          suite = tous.slice(40).map(({ titre, projet, etat }) => ({ titre, projet, etat }));
+        return dire({ sujets: tous.slice(0, 40), ...(suite.length && { plus_anciens: suite }) });
+      }
       const f = await fiche(b, sujet);
       return f ? dire(f) : dire('Aucun sujet à ce nom. Essaie synapse_chercher.');
     }

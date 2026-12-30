@@ -95,6 +95,11 @@ try {
   dit('mis de côté : il disparaît partout', (await outil('synapse_lire')).d.sujets.length === 1 && (await outil('synapse_chercher', { texte: 'note' })).d.notes.length === 0);
   await outil('synapse_noter', { sujet: 'Ensemble', origine: 'code', etat: 'encours' });
   dit('une nouvelle note le ramène', (await outil('synapse_lire')).d.sujets.length === 2);
+  for (let i = 0; i < 41; i++) await outil('synapse_noter', { sujet: 'Plein ' + i, origine: 'code', etat: 'encours' });
+  const P = (await outil('synapse_lire')).d;
+  dit('au-delà de 40 sujets, les plus anciens restent nommés', P.sujets.length === 40 && P.plus_anciens.length === 3 && P.plus_anciens.some(x => x.titre === 'Forêt enchantée' && x.etat === 'fini'), P.plus_anciens);
+  for (let i = 0; i < 41; i++) await outil('synapse_retirer', { sujet: 'Plein ' + i });
+  dit('à 40 ou moins, pas de suite', !('plus_anciens' in (await outil('synapse_lire')).d));
   a.g.t = { ...a.g.t, access_token: 'perime' };
   const b2 = await brancher(a);
   dit('l’accès se renouvelle seul', !b2.e && a.g.t.access_token !== 'perime', String(b2.e));
