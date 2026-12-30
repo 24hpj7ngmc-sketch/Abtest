@@ -449,6 +449,22 @@ async function lArbre(p, { dit, attend, F, l, vw }) {
   await p.evaluate(() => { const c = document.querySelector('#sphere'); for (let y = innerHeight - 6; y > 150; y -= 20) if (document.querySelector('#dicmur').classList.contains('ouvre')) { c.dispatchEvent(new MouseEvent('click', { clientX: 4, clientY: y, bubbles: true })); break; } });
   await toucher('Fiche de A');
   if (process.env.PHOTOS) await p.waitForTimeout(900), await p.screenshot({ path: path.join(process.env.PHOTOS, (l ? 'c' : 'd') + '-arbre.png') });
+  // les bulles flottent (30/12) : pendant 4 s, jamais deux noms l'un sur l'autre plus d'un quart de seconde
+  const colle = await p.evaluate(() => new Promise(fin => {
+    const t0 = performance.now(), D = {};
+    let pire = [0];
+    const T = setInterval(() => {
+      const t = performance.now(), L = [...document.querySelectorAll('.bulnom.arb.vu, .bulnom.fixe.vu')].filter(e => +getComputedStyle(e).opacity > 0.3).map(e => [e.textContent, e.getBoundingClientRect()]), la = new Set();
+      L.forEach(([a, r], i) => L.slice(i + 1).forEach(([b, s]) => {
+        if (r.right <= s.left + 2 || s.right <= r.left + 2 || r.bottom <= s.top + 2 || s.bottom <= r.top + 2) return;
+        const c = a + ' / ' + b;
+        la.add(c), (D[c] = D[c] || t), t - D[c] > pire[0] && (pire = [Math.round(t - D[c]), c]);
+      }));
+      for (const c in D) if (!la.has(c)) delete D[c];
+      if (t - t0 > 4000) clearInterval(T), fin(pire);
+    }, 50);
+  }));
+  dit('une branche ouverte : les noms ne se chevauchent pas quand les bulles flottent', colle[0] < 250, colle);
   await toucher('Sa fiche');
   await attend('la fiche d’un chantier aussi', () => /La porte est peinte/.test((document.querySelector('#feuille') || { innerText: '' }).innerText));
   await p.locator('.feuretour').tap();

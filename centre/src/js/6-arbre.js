@@ -636,13 +636,44 @@ function suivreArbre(dt, rx, ry, R, dpr) {
     f.gros = [2, 1.5, 1.2, 1][p.niv];
   }
 }
+// une branche ouverte : les bulles flottent, leurs noms se rapprochent ; ceux qui vont se toucher s'écartent doucement (30/12). Q : [qui, x, y, l, h] ; l'écart est dans qui.ox, qui.oy
+function desserrer(Q) {
+  const t = performance.now(),
+    k = 1 - Math.exp(-Math.min(0.1, Math.max(0, t - (ARB.tNoms || t)) / 1000) * 14),
+    J = 5,
+    P = Q.map(([, x, y, l, h]) => [x, y, l, h]);
+  ARB.tNoms = t;
+  for (let n = 0, bouge = ARB.chemin.length > 0; bouge && n < 8; n++) {
+    bouge = false;
+    for (let i = 0; i < P.length; i++)
+      for (let j = i + 1; j < P.length; j++) {
+        const [a, b] = [P[i], P[j]],
+          mx = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]) + J,
+          my = Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]) + J;
+        if (mx < 0.1 || my < 0.1) continue;
+        bouge = true;
+        // par le chemin le plus court, chacun la moitié
+        const v = my <= mx ? 1 : 0,
+          e = ((v ? my : mx) / 2) * (a[v] + a[v + 2] / 2 <= b[v] + b[v + 2] / 2 ? 1 : -1);
+        a[v] -= e;
+        b[v] += e;
+      }
+  }
+  Q.forEach(([q, x, y], i) => {
+    // un nom qui naît se pose tout de suite à sa place
+    const f = q.ox === undefined ? 1 : k;
+    q.ox = (q.ox || 0) + (P[i][0] - x - (q.ox || 0)) * f;
+    q.oy = (q.oy || 0) + (P[i][1] - y - (q.oy || 0)) * f;
+  });
+}
 // les noms suivent leur bulle
 function poserArbre(c, dpr) {
   const T = LUM.rayon * 0.105,
     z = VUE.z,
     // de loin, les noms rapetissent, puis seuls les chefs gardent le leur
     ech = z < 1 ? Math.max(0.55, Math.pow(z, 0.6)) : 1,
-    pris = [];
+    pris = [],
+    Q = [];
   for (const p of ARB.N) {
     if (!p.el) continue;
     // de près, la bulle grossit : le nom s'écarte d'autant
@@ -656,12 +687,18 @@ function poserArbre(c, dpr) {
       y = Y + p.ey * ech + (p.ey + p.h < 0 ? -g : p.ey > 0 ? g : 0),
       x = z > 1.05 || !dedans ? x0 : nette(x0, 2, innerWidth - l - 2),
       vu = !!p.et && !CC.pack && LUM.intro > 0.7 && p.voir > 0.35 && z > (p.niv ? 0.6 : 0.16) && !(ARB.chemin.length && p.voir1 < 1 && (x < 2 || y < 2 || x + l > innerWidth - 2 || y + h > innerHeight - 2)) && !(z < 0.7 && pris.some(q => x < q[0] + q[2] && q[0] < x + l && y < q[1] + q[3] && q[1] < y + h));
-    if (vu !== p.elVu) p.el.classList.toggle('vu', (p.elVu = vu));
+    if (vu !== p.elVu) p.el.classList.toggle('vu', (p.elVu = vu)), (p.ox = undefined);
     if (!vu) continue;
     pris.push([x, y, l, h]);
-    p.bx0 = x;
-    p.by0 = y;
-    p.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` + (ech < 1 ? ` scale(${ech.toFixed(3)})` : '');
+    Q.push([p, x, y, l, h]);
+  }
+  for (const e of VUE.noms) if (e._p) Q.push([e, ...placeNom(e._p, e._l, c.height, dpr), e._l, 21]);
+  desserrer(Q);
+  for (const [p, x, y] of Q) {
+    if (!p.el) continue;
+    p.bx0 = x + p.ox;
+    p.by0 = y + p.oy;
+    p.el.style.transform = `translate(${p.bx0.toFixed(1)}px,${p.by0.toFixed(1)}px)` + (ech < 1 ? ` scale(${ech.toFixed(3)})` : '');
   }
 }
 // ---------------------------------------------------------------- le doigt
