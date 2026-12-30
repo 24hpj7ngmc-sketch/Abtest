@@ -1,5 +1,5 @@
 {
-  "name": "synapse",
+  "name": "synapse-partage",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -19,7 +19,7 @@
   "cloudflare": {
     "bindings": {
       "PHRASE": {
-        "description": "Ta phrase secrète, 12 lettres au moins. Elle ouvre ta mémoire : ne la donne à personne, pas même à Claude."
+        "description": "Une phrase secrète neuve, 12 lettres au moins, différente de celle de ta Synapse personnelle. Elle ouvre la mémoire partagée : ne la donne jamais à Claude."
       }
     }
   }

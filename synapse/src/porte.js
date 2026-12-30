@@ -9,22 +9,11 @@ export const page = (titre, corps, etat = 200, entetes = {}) => {
   if (!h.has('content-security-policy')) h.set('content-security-policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
   return new Response(
     `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>${net(titre)}</title>
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#05070f;color:#eef2ff;font:17px/1.45 -apple-system,system-ui,sans-serif}main{width:100%;max-width:400px}h1{font-size:28px;line-height:1.15;margin:0 0 10px}p{color:#b6c1e2;margin:0 0 16px}b{color:#fff}input,button{width:100%;font:inherit;min-height:52px;border-radius:14px;padding:0 16px;margin-top:10px}input{background:#10172e;color:#fff;border:1px solid #3a4a86}button{border:0;background:#dfe7ff;color:#0a1024;font-weight:650}button.non{background:transparent;color:#b6c1e2}code{display:block;background:#10172e;border-radius:12px;padding:14px;overflow-wrap:anywhere;color:#fff;font-size:15px;-webkit-user-select:all;user-select:all}.mal{color:#ffd166}</style><main>${corps}</main></html>`,
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#05070f;color:#eef2ff;font:17px/1.45 -apple-system,system-ui,sans-serif}main{width:100%;max-width:400px}h1{font-size:28px;line-height:1.15;margin:0 0 10px}p{color:#b6c1e2;margin:0 0 16px}b{color:#fff}input,button{width:100%;font:inherit;min-height:52px;border-radius:14px;padding:0 16px;margin-top:10px}input{background:#10172e;color:#fff;border:1px solid #3a4a86}button{border:0;background:#dfe7ff;color:#0a1024;font-weight:650}button.non{background:transparent;color:#b6c1e2}code{display:block;background:#10172e;border-radius:12px;padding:14px;overflow-wrap:anywhere;color:#fff;font-size:15px;-webkit-user-select:all;user-select:all}.mal{color:#ffd166}h2{font-size:20px;margin:28px 0 4px}label{display:flex;gap:12px;align-items:center;background:#10172e;border-radius:14px;padding:12px 14px;margin-top:10px;color:#b6c1e2}input[type=radio]{width:22px;min-height:22px;margin:0;flex:none}</style><main>${corps}</main></html>`,
     { status: etat, headers: h }
   );
 };
 export { net };
-
-// La clé du chemin de secours : tirée au sort, montrée une seule fois ; seule son empreinte est gardée. En créer une autre éteint la précédente.
-export async function creerCle(b) {
-  const cle = 'syn_' + hexa(crypto.getRandomValues(new Uint8Array(24)));
-  await b.prepare("INSERT INTO cles (nom, empreinte) VALUES ('code', ?1) ON CONFLICT (nom) DO UPDATE SET empreinte = ?1").bind(hexa(await hache(cle))).run();
-  return cle;
-}
-export async function cleBonne(req, b) {
-  const dite = /^Bearer (syn_[0-9a-f]{48})$/.exec(req.headers.get('authorization') || '')?.[1];
-  return !!dite && !!(await b.prepare("SELECT 1 FROM cles WHERE nom = 'code' AND empreinte = ?").bind(hexa(await hache(dite))).first());
-}
 
 const PAR_QUI = 5,
   PAR_TOUS = 60,

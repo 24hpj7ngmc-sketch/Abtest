@@ -11,8 +11,12 @@ Ne note jamais de mot de passe, de code, de clé ni de numéro de carte. Ce que 
 const court = max => z.string().trim().max(max),
   dire = (o, erreur) => ({ content: [{ type: 'text', text: typeof o === 'string' ? o : JSON.stringify(o, (k, v) => (v === null || k === 'cle' || k === 'retire' ? undefined : v)) }], ...(erreur && { isError: true }) });
 
-function serveur(b) {
-  const s = new McpServer({ name: 'Synapse', version: '1.0.0' }, { instructions: CONSIGNE });
+// PARTAGE=1 : la même appli, avec sa propre base, pour une mémoire à plusieurs
+const A_PLUSIEURS = `Cette Synapse est PARTAGÉE : plusieurs personnes la lisent. N'y note que le travail commun. Jamais rien de privé (argent, santé, travail salarié, vie personnelle), même si la personne en parle ; dans le doute, demande avant de noter. Elle est séparée de toute autre mémoire Synapse : ne recopie rien de l'une à l'autre sans une demande claire.
+`;
+
+function serveur(b, partage) {
+  const s = new McpServer({ name: partage ? 'Synapse partagée' : 'Synapse', version: '1.0.0' }, { instructions: partage ? A_PLUSIEURS + CONSIGNE.replace('la mémoire commune et privée de cette personne : tout ce qu\'elle fait', 'la mémoire du travail commun : ce qui se fait') : CONSIGNE });
   s.registerTool(
     'synapse_lire',
     { title: 'Lire la mémoire', description: 'Où en est chaque sujet, le plus récent d’abord. Avec `sujet` : sa fiche complète et ses dernières notes.', inputSchema: { sujet: court(120).optional() }, annotations: { readOnlyHint: true, openWorldHint: false } },
@@ -59,8 +63,8 @@ function serveur(b) {
   return s;
 }
 // sans session : chaque demande se suffit
-export async function repondre(req, b) {
+export async function repondre(req, b, partage) {
   const t = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
-  await serveur(b).connect(t);
+  await serveur(b, partage).connect(t);
   return t.handleRequest(req);
 }

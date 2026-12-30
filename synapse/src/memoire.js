@@ -12,13 +12,17 @@ export const preparer = b =>
       b.prepare('CREATE TABLE IF NOT EXISTS sujets (cle TEXT PRIMARY KEY, titre TEXT NOT NULL, projet TEXT, origine TEXT, etat TEXT, voulu TEXT, fait TEXT, reste TEXT, lien TEXT, maj TEXT NOT NULL, retire INTEGER NOT NULL DEFAULT 0)'),
       b.prepare('CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY AUTOINCREMENT, cle TEXT NOT NULL, heure TEXT NOT NULL, origine TEXT, voulu TEXT, fait TEXT, reste TEXT, cherche TEXT NOT NULL)'),
       b.prepare('CREATE INDEX IF NOT EXISTS notes_cle ON notes (cle, id)'),
-      b.prepare('CREATE TABLE IF NOT EXISTS essais (qui TEXT PRIMARY KEY, n INTEGER NOT NULL, fin INTEGER NOT NULL)'),
-      b.prepare('CREATE TABLE IF NOT EXISTS cles (nom TEXT PRIMARY KEY, empreinte TEXT NOT NULL)')
+      b.prepare('CREATE TABLE IF NOT EXISTS vus (acces TEXT PRIMARY KEY, heure INTEGER NOT NULL)'),
+      b.prepare('CREATE TABLE IF NOT EXISTS essais (qui TEXT PRIMARY KEY, n INTEGER NOT NULL, fin INTEGER NOT NULL)')
     ])
     .catch(e => {
       prete = null;
       throw e;
     }));
+
+// quand chaque branchement a servi pour la dernière fois, pour savoir lequel couper
+export const voir = (b, acces) => b.prepare('INSERT INTO vus (acces, heure) VALUES (?, ?) ON CONFLICT (acces) DO UPDATE SET heure = excluded.heure').bind(acces, Date.now()).run();
+export const vus = async b => new Map((await b.prepare('SELECT acces, heure FROM vus').all()).results.map(v => [v.acces, v.heure]));
 
 // un champ absent garde ce qu'on savait déjà ; un champ vide ('') l'efface
 export async function noter(b, n) {

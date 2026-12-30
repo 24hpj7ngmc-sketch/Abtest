@@ -78,6 +78,7 @@ try {
       return { ...r, d: t };
     }
   };
+  dit('la mémoire partagée se présente comme telle', c.getServerVersion().name === 'Synapse partagée' && /PARTAGÉE/.test(c.getInstructions()));
   dit('la consigne arrive à Claude', /synapse_noter/.test(c.getInstructions() || ''));
   dit('quatre outils', (await c.listTools()).tools.map(t => t.name).sort().join() === 'synapse_chercher,synapse_lire,synapse_noter,synapse_retirer');
   dit('vide au départ', (await outil('synapse_lire')).d.sujets.length === 0);
@@ -103,19 +104,26 @@ try {
   a.g.t = { ...a.g.t, access_token: 'perime' };
   const b2 = await brancher(a);
   dit('l’accès se renouvelle seul', !b2.e && a.g.t.access_token !== 'perime', String(b2.e));
-  // le chemin de secours : une seule demande, avec la clé
-  const direct = cle => fetch(U + '/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...(cle && { authorization: 'Bearer ' + cle }) }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'synapse_lire', arguments: {} } }) });
-  const cleDe = async phrase => /syn_[0-9a-f]{48}/.exec(await (await poste('/', { phrase, choix: 'cle' })).text())?.[0];
-  dit('pas de clé sans la phrase', !(await cleDe('mauvaise phrase')));
-  const cle1 = await cleDe(PHRASE),
-    dr = await direct(cle1);
-  dit('la clé ouvre le chemin direct', dr.status === 200 && JSON.parse((await dr.json()).result.content[0].text).sujets.length === 2);
-  dit('sans la clé, ou avec une fausse : fermé', (await direct()).status === 401 && (await direct('syn_' + '0'.repeat(48))).status === 401 && (await direct(PHRASE)).status === 401);
-  const cle2 = await cleDe(PHRASE);
-  dit('une nouvelle clé éteint l’ancienne', (await direct(cle1)).status === 401 && (await direct(cle2)).status === 200);
   // la page
   const p = await (await poste('/', { phrase: PHRASE })).text();
   dit('la page donne l’adresse du branchement', p.includes(U + '/mcp') && p.includes('2 sujets'), p.slice(-300));
+  // deux Claude branchés : on en coupe un, l'autre reste
+  const z = acces(),
+    z1 = await brancher(z);
+  await z1.t.finishAuth(new URL((await ouvrir(z.g.u, PHRASE)).lieu).searchParams.get('code'));
+  dit('un deuxième Claude se branche', !(await brancher(z)).e);
+  const nom = x => x.g.t.access_token.split(':')[1],
+    liste = async () => (await poste('/', { phrase: PHRASE })).text(),
+    l1 = await liste();
+  dit('la page montre les deux, avec leur dernier passage', l1.includes(nom(a)) && l1.includes(nom(z)) && /A servi le/.test(l1));
+  dit('la page ne montre aucun jeton', !l1.includes(z.g.t.access_token) && !l1.includes(z.g.t.refresh_token));
+  dit('couper sans la phrase : refusé', (await poste('/', { phrase: 'faux', couper: nom(z) })).status === 403 && !(await brancher(z)).e);
+  const l2 = await (await poste('/', { phrase: PHRASE, couper: nom(z) })).text();
+  dit('coupé : il quitte la liste', !l2.includes(nom(z)) && l2.includes(nom(a)));
+  const direct = await fetch(U + '/mcp', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + z.g.t.access_token }, body: '{}' }),
+    durable = await poste('/oauth/token', { grant_type: 'refresh_token', refresh_token: z.g.t.refresh_token, client_id: z.g.i.client_id });
+  dit('coupé : ni son accès ni son accès durable ne marchent', direct.status === 401 && durable.status === 400, [direct.status, durable.status, await durable.text()]);
+  dit('l’autre Claude reste branché et garde tout', !(await brancher(a)).e && (await outil('synapse_lire')).d.sujets.length === 2);
   dit('sans la phrase, elle ne dit rien', !/sujets|\/mcp/.test(await (await fetch(U)).text()));
   for (let i = 0; i < 5; i++) await poste('/', { phrase: 'non' + i });
   const f = await poste('/', { phrase: PHRASE });

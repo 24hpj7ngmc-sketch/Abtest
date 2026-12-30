@@ -1,11 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "synapse",
+  "name": "synapse-partage",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // sans identifiants : Cloudflare crée la base et le coffre des connexions à la première mise en ligne
-  "d1_databases": [{ "binding": "BASE", "database_name": "synapse" }],
+  "d1_databases": [{ "binding": "BASE", "database_name": "synapse-partage" }],
   "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  // la mémoire à plusieurs : autre nom, autre consigne ; sans cette ligne, une mémoire pour une seule personne
+  "vars": { "PARTAGE": "1" },
   "observability": { "enabled": false }
 }

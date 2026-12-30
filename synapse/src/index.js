@@ -1,15 +1,15 @@
 // Synapse : la mémoire privée de tous ses Claude. /mcp : le branchement (jamais sans jeton) ; /authorize : la porte ; / : l'adresse à copier.
 import { AuthorizationError, CimdFetchError, OAuthProvider } from '@cloudflare/workers-oauth-provider';
-import { preparer, sujets } from './memoire.js';
+import { preparer, sujets, voir, vus } from './memoire.js';
 import { repondre } from './outils.js';
-import { cleBonne, creerCle, net, page, verifier } from './porte.js';
+import { net, page, verifier } from './porte.js';
 
 const PORTEE = 'memoire';
 // un jeton ne part que vers Claude, ou vers Claude Code sur l'ordinateur de la personne
 const connu = d => d.redirectIsLoopback || ['claude.ai', 'claude.com'].includes(d.redirectHost.replace(/:\d+$/, ''));
 
-function formulaire(d, mal) {
-  return `<h1>Ouvrir ta mémoire à Claude ?</h1><p><b>${net(d.clientName)}</b> pourra lire Synapse et y noter. L’accès part vers <b>${net(d.redirectHost)}</b>.</p>${
+function formulaire(d, mal, partage) {
+  return `<h1>Ouvrir ${partage ? 'la mémoire partagée' : 'ta mémoire'} à Claude ?</h1><p><b>${net(d.clientName)}</b> pourra lire Synapse et y noter. L’accès part vers <b>${net(d.redirectHost)}</b>.</p>${
     d.redirectIsLoopback ? '<p class="mal">C’est une application sur un ordinateur : continue seulement si tu viens de lancer Claude Code.</p>' : ''
   }${mal ? `<p class="mal" role="alert">${net(mal)}</p>` : ''}<form method="post"><input type="password" name="phrase" aria-label="Ta phrase secrète" placeholder="Ta phrase secrète" autocomplete="current-password" autofocus><button name="choix" value="oui">Ouvrir</button><button class="non" name="choix" value="non">Refuser</button></form>`;
 }
@@ -20,7 +20,7 @@ async function autoriser(req, env) {
     const q = await o.parseAuthRequest(new Request(req.url, { headers: req.headers })),
       d = await o.describeConsent(q);
     if (!connu(d)) return page('Synapse', '<h1>Refusé</h1><p>Cette application n’est pas Claude.</p>', 403);
-    if (req.method !== 'POST') return page('Ouvrir Synapse', formulaire(d));
+    if (req.method !== 'POST') return page('Ouvrir Synapse', formulaire(d, '', env.PARTAGE === '1'));
     const f = await req.formData();
     if (f.get('choix') !== 'oui') {
       const non = new URL(q.redirectUri);
@@ -30,7 +30,7 @@ async function autoriser(req, env) {
       return repartir(non);
     }
     const mal = await verifier(req, env, f.get('phrase'));
-    if (mal) return page('Ouvrir Synapse', formulaire(d, mal), 403);
+    if (mal) return page('Ouvrir Synapse', formulaire(d, mal, env.PARTAGE === '1'), 403);
     const scope = [PORTEE, 'offline_access'],
       { redirectTo } = await o.completeAuthorization({ request: { ...q, scope }, userId: 'moi', metadata: {}, scope, props: { qui: 'moi' } });
     return repartir(redirectTo);
@@ -43,15 +43,34 @@ async function autoriser(req, env) {
 }
 const repartir = vers => new Response(null, { status: 302, headers: { location: String(vers), 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
 async function accueil(req, env) {
-  const saisie = mal => `<h1>Synapse</h1><p>Ta mémoire privée.</p>${mal ? `<p class="mal" role="alert">${net(mal)}</p>` : ''}<form method="post"><input type="password" name="phrase" aria-label="Ta phrase secrète" placeholder="Ta phrase secrète" autocomplete="current-password"><button name="choix" value="entrer">Entrer</button><button class="non" name="choix" value="cle">Créer la clé de Claude Code</button></form>`;
+  const saisie = mal => `<h1>${env.PARTAGE === '1' ? 'Synapse partagée</h1><p>La mémoire du travail commun.' : 'Synapse</h1><p>Ta mémoire privée.'}</p>${mal ? `<p class="mal" role="alert">${net(mal)}</p>` : ''}<form method="post"><input type="password" name="phrase" aria-label="Ta phrase secrète" placeholder="Ta phrase secrète" autocomplete="current-password"><button>Entrer</button></form>`;
   if (req.method !== 'POST') return page('Synapse', saisie());
   const f = await req.formData(),
     mal = await verifier(req, env, f.get('phrase'));
   if (mal) return page('Synapse', saisie(mal), 403);
-  if (f.get('choix') === 'cle')
-    return page('Synapse', `<h1>La clé de Claude Code</h1><p>Copie-la maintenant : elle ne s’affichera plus. Colle-la seulement dans les réglages de Claude, jamais dans une discussion.</p><code>${net(await creerCle(env.BASE))}</code>`);
+  const coupe = f.get('couper');
+  if (coupe) await env.OAUTH_PROVIDER.revokeGrant(String(coupe), 'moi');
   const n = (await sujets(env.BASE, 1000)).length;
-  return page('Synapse', `<h1>Synapse est prête</h1><p>${n ? n + (n > 1 ? ' sujets gardés.' : ' sujet gardé.') : 'Elle est encore vide.'}</p><p>L’adresse à donner à Claude :</p><code>${net(new URL(req.url).origin)}/mcp</code>`);
+  return page('Synapse', `<h1>Synapse est prête</h1><p>${n ? n + (n > 1 ? ' sujets gardés.' : ' sujet gardé.') : 'Elle est encore vide.'}</p><p>L’adresse à donner à Claude :</p><code>${net(new URL(req.url).origin)}/mcp</code>${await branchements(env, coupe)}`);
+}
+// les Claude branchés, et de quoi en couper un ; la phrase est redemandée à chaque coupure
+async function branchements(env, coupe) {
+  const L = [],
+    quand = await vus(env.BASE),
+    dit = ms => new Date(ms).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  let cursor;
+  do {
+    const r = await env.OAUTH_PROVIDER.listUserGrants('moi', { cursor });
+    L.push(...r.items);
+    cursor = r.cursor;
+  } while (cursor);
+  // le coffre de Cloudflare peut montrer encore une minute un accès déjà coupé
+  const G = L.filter(g => g.id !== coupe).sort((a, b) => (quand.get(b.id) || 0) - (quand.get(a.id) || 0) || b.createdAt - a.createdAt);
+  return `${coupe ? '<p class="mal" role="status">Branchement coupé. Compte une minute au plus.</p>' : ''}<h2>Claude branchés</h2>${
+    G.length
+      ? `<form method="post">${G.map(g => `<label><input type="radio" name="couper" value="${net(g.id)}" required><span><b>Branché le ${dit(g.createdAt * 1000)}</b><br>${quand.has(g.id) ? 'A servi le ' + dit(quand.get(g.id)) : 'Pas servi depuis que cette liste existe'}</span></label>`).join('')}<input type="password" name="phrase" aria-label="Ta phrase secrète" placeholder="Ta phrase secrète" autocomplete="current-password" required><button>Couper ce branchement</button></form>`
+      : '<p>Aucun.</p>'
+  }`;
 }
 const reste = {
   async fetch(req, env) {
@@ -65,13 +84,17 @@ const reste = {
 export default {
   async fetch(req, env, ctx) {
     await preparer(env.BASE);
-    const u = new URL(req.url),
-      o = u.origin;
-    // chemin de secours des sessions Claude Code en ligne : une clé à part, ajoutée par leur environnement
-    if (u.pathname === '/mcp' && (await cleBonne(req, env.BASE))) return repondre(req, env.BASE);
+    const o = new URL(req.url).origin;
     return new OAuthProvider({
       apiRoute: '/mcp',
-      apiHandler: { fetch: r => repondre(r, env.BASE) },
+      apiHandler: {
+        fetch: (r, _, c) => {
+          // le jeton, déjà vérifié ici, porte le nom de son branchement : moi:<branchement>:<secret>
+          const acces = (r.headers.get('authorization') || '').split(':')[1];
+          if (acces) c.waitUntil(voir(env.BASE, acces).catch(() => {}));
+          return repondre(r, env.BASE, env.PARTAGE === '1');
+        }
+      },
       defaultHandler: reste,
       authorizeEndpoint: '/authorize',
       tokenEndpoint: '/oauth/token',
