@@ -32,6 +32,14 @@ for f in F:
 if D:
     with open(os.path.join(ICI, 'dossiers.json'), 'w', encoding='utf-8') as f:
         json.dump(D, f, ensure_ascii=False, separators=(',', ':'))
+# la vraie taille de chaque fichier du dépôt, en octets : celle des bulles (6-arbre.js, tailleBulle)
+P, RAC = {}, os.path.dirname(ICI)
+for f in subprocess.run(['git', '-C', RAC, 'ls-files'], capture_output=True, text=True).stdout.split('\n'):
+    if f and not f.startswith(('dessin/direct/', 'centre/index.html', 'centre/poids.json', 'centre/arbre.json')) and os.path.isfile(os.path.join(RAC, f)):
+        P.setdefault(os.path.dirname(f) or '.', {})[os.path.basename(f)] = os.path.getsize(os.path.join(RAC, f))
+if P:
+    with open(os.path.join(ICI, 'poids.json'), 'w', encoding='utf-8') as f:
+        json.dump(P, f, ensure_ascii=False, separators=(',', ':'))
 # tout le dépôt, dossier par dossier : la suite des chemins de l'arbre (6-arbre.js, prolonger)
 T = {}
 for f in F:

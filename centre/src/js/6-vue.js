@@ -125,8 +125,10 @@ function choisirNoms(c, dpr) {
     libre = (x, y, l, m) => Q.every(q => x + l - m < q[0] || x + m > q[0] + q[2] || y + 23 - m < q[1] || y + m > q[1] + q[3]),
     bloc = e => e && !e.hidden && ((r = e.getBoundingClientRect()) => r.width && Q.push([r.left - 4, r.top - 2, r.width + 8, r.height + 4]))();
   let P = [];
-  if (!CC.pack && LUM.intro > 1.5) {
-    for (const s of ['#packs', '.bulnom.vu:not(.fixe)', '#synapse', ...(VUE.z > 1.3 ? [] : ['#suivi'])]) document.querySelectorAll('#direct ' + s).forEach(bloc);
+  // (30/12, « que ça arrête d'afficher tous les noms ») : les chefs gardent le leur ; celui d'une bulle vient quand un vrai fichier l'atteint (6-lumiere.js, nommer) ou
+  // quand on ouvre sa branche du doigt. Ici, seulement ce qui est sous l'étage ouvert, s'il est vraiment tout près
+  if (!CC.pack && LUM.intro > 1.5 && ARB.chemin.length) {
+    for (const s of ['#packs', '.bulnom.vu:not(.fixe)', '#synapse', '#branches > button', ...(VUE.z > 1.3 ? [] : ['#suivi'])]) document.querySelectorAll('#direct ' + s).forEach(bloc);
     if (VUE.z <= 1.3 && !ARB.chemin.length) document.querySelectorAll('#dicc .diccarte').forEach(bloc);
     // les étages ouverts ont déjà leur nom (6-arbre.js) ; de près, les bulles qui n'en ont pas le montrent aussi
     P = ARB.N.filter(p => !p.et && p.nom && p.voir1 > (ARB.chemin.length ? 0.9 : 0.3) && !pris.includes(p) && p.a > (la(p) ? 0.06 : 0.14) && (ARB.chemin.length || VUE.z > (la(p) ? 1.2 : 1.4) - (p.niv === 1 ? 0.35 : 0)));

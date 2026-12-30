@@ -375,8 +375,9 @@ def suivre(sac, dossier):
     import base64
     etat, fin = os.path.join(sac, 'suivi.json'), time.time() + 3 * 3600
     with open(os.path.join(sac, 'suivi.verrou'), 'w') as v:
-        # celui d'avant, en veille, s'efface en trois secondes
-        for i in range(8):
+        # celui d'avant s'efface en trois secondes, mais il peut être en train de filmer la page. Partir trop tôt laissait le travail sans personne pour le
+        # signaler (30/12 : 7 min de silence en plein travail) : on attend donc deux minutes, bien plus qu'un film
+        for i in range(170):
             try:
                 fcntl.flock(v, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 break
@@ -402,6 +403,9 @@ def suivre(sac, dossier):
                 relance = time.time()
                 if not lire_json(etat, {}).get('fini'):
                     battre(sac, dossier)
+                    # tant que Claude travaille, il reste, même des heures sans un fichier
+                    if claude_travaille():
+                        fin = time.time() + 3 * 3600
                 if reste_a_partir(sac):
                     lancer_facteur(sac, {'dossier': dossier})
                 elif not repris:

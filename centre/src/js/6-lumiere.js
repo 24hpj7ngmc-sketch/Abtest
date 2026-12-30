@@ -99,6 +99,8 @@ function voyager(g, dt) {
   if (!g.file || !g.file.length || (g.pause = (g.pause || 0) - dt) > 0) return;
   // rien ne part tant que l'arbre n'est pas en place
   if (!g.P[0].par) return;
+  // sa branche pousse encore : le fichier attend qu'elle soit là
+  for (let q = g.P[0]; q; q = q.par) if (!(q.voir > 0.6)) return;
   g.pause = 1.1;
   const [p, ecrit] = g.file.shift();
   if (!g.P.includes(p) || !p.par) return;
@@ -107,12 +109,12 @@ function voyager(g, dt) {
     blanc = [1, 1, 1];
   const fin = () => (recevoir(bout), nommer(bout, (ecrit ? 'écrit ' : 'lit ') + p.nom));
   // il écrit : une goutte porte ce qu'il écrit (6-spectacle.js) ; il lit : une goutte va chercher, deux rapportent
-  if (ecrit) eclair(R, blanc, { fin });
+  if (ecrit) eclair(R, blanc, { fin, dit: true });
   else {
-    eclair(R, blanc, { fin });
+    eclair(R, blanc, { fin, dit: true });
     const e = LUM.eclairs[LUM.eclairs.length - 1],
       la = (e && e.route === R ? e.attente : 0) + R.length / 4.6 + 0.25;
-    for (let i = 0; i < 2; i++) eclair(R, p.c, { retour: true, attente: la + i * 0.17 });
+    for (let i = 0; i < 2; i++) eclair(R, p.c, { retour: true, attente: la + i * 0.17, dit: !i });
   }
 }
 // la bulle visée avale le fichier (30/12, « on arrivera directement à savoir qu'est-ce qui est visé ») : elle se tasse, gonfle, rebondit, et reste allumée un
@@ -131,20 +133,23 @@ function courir(g, nom) {
     bout = R[R.length - 1];
   eclair(R, p.c, { fin: () => (bout.eclat = Math.max(bout.eclat, 0.7)) });
 }
-// le nom du fichier s'affiche à côté de sa bulle, quelques secondes ; trois à la fois
+// le nom du fichier s'affiche à côté de sa bulle, quelques secondes ; quatre à la fois
 function nommer(p, texte) {
   const m = $('#dicmur');
-  LUM.noms = (LUM.noms || Array.from({ length: 3 }, () => m.appendChild(cree('span', 'bulnom')))).sort((a, b) => (a._t || 0) - (b._t || 0));
+  LUM.noms = (LUM.noms || Array.from({ length: 4 }, () => m.appendChild(cree('span', 'bulnom pop')))).sort((a, b) => (a._t || 0) - (b._t || 0));
   const e = LUM.noms.find(e => e._p === p) || LUM.noms[0];
   e._p = p;
   e._t = performance.now();
   e.textContent = texte;
+  // il éclot (style.css, .pop)
+  if (e.getAnimations) for (const a of e.getAnimations()) a.cancel();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) e.animate([{ scale: 0.3, filter: 'brightness(2.4)' }, { scale: 1.16, filter: 'brightness(1.5)', offset: 0.45 }, { scale: 1, filter: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,1.2,.4,1)' });
 }
 function suivreNoms(c, dpr) {
   const pris = [];
   // le plus récent d'abord : un nom plus ancien qui se retrouve dessous s'en va
   for (const e of [...(LUM.noms || [])].sort((a, b) => (b._t || 0) - (a._t || 0))) {
-    let vu = e._p && performance.now() - e._t < 5000 && !CC.pack && VUE.z > 0.6;
+    let vu = e._p && performance.now() - e._t < (e._d || 3200) && !CC.pack && VUE.z > 0.6;
     if (vu) {
       const l = e.offsetWidth,
         [X, Y] = placeNom(e._p, l, c.height, dpr),

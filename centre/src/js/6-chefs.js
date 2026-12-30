@@ -14,7 +14,7 @@ const CARACTERES = {
 function attitudeChef(p) {
   if (performance.now() - Math.max(p.senti || -1e9, p.bat ? p.bat.t + 500 : -1e9) < 900) return 'sent';
   const G = [];
-  const voir = q => (q.g.s && q.niv === 1 && G.push(q.g), q.enf.forEach(voir));
+  const voir = q => (q.g.s && q.niv === 1 && G.push(q.g), q.enf.forEach(x => (x.niv || x.sc) && voir(x)));
   voir(p);
   if (G.some(g => champChantier(g.s, 'fiche').etat === 'attend')) return 'attend';
   if (G.some(g => g.actif)) return 'travaille';

@@ -172,6 +172,7 @@ function routeVers(p) {
   return n < 0 ? R : R.slice(0, Math.max(1, n));
 }
 function avancerEclairs(dt) {
+  souffler(dt);
   LUM.eclairs = LUM.eclairs.filter(e => {
     if ((e.attente -= dt) > 0) {
       if (!e.retour && !e.pris && e.geste && e.attente <= e.geste.elan) (e.pris = 1), prendreElan(e);
@@ -198,6 +199,9 @@ function avancerEclairs(dt) {
         k = e.s - i;
       // il entre dans un vaisseau : celui qui le tient, Synapse ou un chef, bat la mesure vers lui (dirige)
       if (e.i !== i) {
+        // « boum, centre de contrôle, boum, image 3D, boum, retour » (30/12) : chaque bulle atteinte dit son nom, l'une après l'autre, puis il s'efface
+        const la = e.dit && i > 0 && e.route[e.retour ? n - 1 - i : i - 1];
+        if (la && la.niv > 0) nommer(la, la.nom), (la.eclat = Math.max(la.eclat, 0.45));
         e.i = i;
         const chef = !p.par ? BON : p.par.niv === 0 ? p.par : null;
         if (chef) chef.bat = { p, t: performance.now(), n: ((chef.bat && chef.bat.n) || 0) + 1 };
@@ -212,8 +216,44 @@ function avancerEclairs(dt) {
     return true;
   });
 }
+// il travaille, même sans toucher de fichier (30/12, « quand tu travailles normalement, ça s'affiche normalement ») : tant que le signal du chantier est vivant,
+// sa branche reste allumée et une vague de lumière à sa couleur la remonte sans cesse, de Synapse à son sujet. Ce n'est pas un fichier : pas de bulle, pas de nom.
+const enTravail = p => p.niv === 1 && p.g.actif && !!p.g.s && !signalPerdu(champChantier(p.g.s, 'fiche'));
+function souffler(dt) {
+  for (const p of ARB.N) {
+    if (!enTravail(p)) {
+      p.vague = undefined;
+      continue;
+    }
+    const R = routeVers(p);
+    for (const q of R) if (q.fil) q.fil.feu = Math.max(q.fil.feu || 0, 0.34);
+    if (calme.matches) continue;
+    const avant = p.vague === undefined ? R.length + 0.2 : p.vague;
+    p.vague = avant + dt * 1.15;
+    if (avant < R.length && p.vague >= R.length) (p.eclat = Math.max(p.eclat, 0.55)), ($('#sphere').dataset.vagues = LUM.vagues = (LUM.vagues || 0) + 1);
+    // arrivée, elle reprend son souffle, puis repart
+    if (p.vague > R.length + 0.7) p.vague = 0;
+    const i = Math.floor(p.vague);
+    if (i < R.length && R[i].fil) (R[i].fil.imps = R[i].fil.imps || []).push({ k: p.vague - i, s: 1 });
+  }
+}
+function dessinerVagues(S, som) {
+  for (const p of ARB.N) {
+    if (p.vague === undefined) continue;
+    const R = routeVers(p);
+    for (let j = 30; j >= 0; j--) {
+      const s = p.vague - j * 0.022,
+        f = s >= 0 && s < R.length && R[Math.floor(s)].fil;
+      if (!f || !f.vu || !f.pts) continue;
+      const [x, y] = surVaisseau(f, s % 1),
+        q = 1 - j / 31;
+      som(x, y, (5 + 15 * q) * S.dp, 3, p.c.map(v => v + (1 - v) * 0.45 * q), 0.34 * q * q * p.a);
+    }
+  }
+}
 // la tête blanche, et sa traînée le long du vaisseau
 function dessinerEclairs(S, som) {
+  dessinerVagues(S, som);
   for (const e of LUM.eclairs) {
     if (e.attente > 0) continue;
     const n = e.route.length;

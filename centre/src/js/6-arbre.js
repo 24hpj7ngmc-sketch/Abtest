@@ -24,11 +24,12 @@ function planter(T) {
   const vues = new Set(),
     projets = new Map(),
     sujets = [];
+  for (const g of LUM.groupes.values()) if (g.P[0].niv === 0) g.P[0].par = null;
   // un projet : le nom et la couleur de son onglet ; un titre qu'aucun onglet ne connaît va dans « Autres »
   const projet = i => {
     const k = 'p:' + i;
     if (!projets.has(i)) {
-      projets.set(i, grappeSeule(k, i ? PACKS[i].nom : 'Autres', i ? rvb(PACKS[i].ac) : [0.72, 0.78, 0.9], { niv: 0, rang: i || 99, enf: [] }));
+      projets.set(i, grappeSeule(k, i ? PACKS[i].nom : 'Autres', i ? rvb(PACKS[i].ac) : [0.72, 0.78, 0.9], { niv: 0, rang: i || 99, enf: [], sc: false }));
       vues.add(k);
     }
     return projets.get(i);
@@ -69,8 +70,15 @@ function planter(T) {
     }
     for (const q of p.g.P.slice(1)) q.par.enf.push(q);
   }
+  // l'ordre (30/12) : Synapse mène l'Atelier et le Cerveau ; c'est l'Atelier qui fait naître les dossiers tests, alors c'est lui qui les porte
+  const tests = [...projets].filter(([i]) => !DIRECTS.includes((PACKS[i] || {}).cle) || !i);
+  if (tests.length) {
+    const at = projet(PACKS.findIndex(p => p.cle === 'atelier'));
+    for (const [, p] of tests) at.enf.push(Object.assign(p, { par: at }));
+  }
   for (const p of sujets) prolonger(p, vues);
   nourrir(sujets, projets);
+  for (const p of [...projets.values()]) sousChefs(p, projets, vues);
   for (const [k, g] of LUM.groupes) if (!vues.has(k)) oublierGrappe(k, g);
   ARB.projets = [...projets.values()].sort((a, b) => a.rang - b.rang);
   ARB.N = [];
@@ -79,11 +87,115 @@ function planter(T) {
     p.enf.sort((a, b) => (a.rang || 0) - (b.rang || 0) || ordreNoms(a, b));
     p.enf.forEach(descendre);
   };
-  ARB.projets.forEach(descendre);
+  ARB.projets.filter(p => !p.par).forEach(descendre);
+  montrer();
   // sa place se calcule avant la prochaine image
   ARB.t = 0;
   // une branche par bulle, vers son étage du dessus
   LUM.fils = ARB.N.map(p => Object.assign((p.fil = p.fil || { l: 0, base: 0, gros: 1 }), { a: p.par || LUM.noyaux[0], b: p }));
+}
+// ceux que Synapse mène lui-même ; tous les autres, les tests d'aujourd'hui et de demain, tiennent à l'Atelier
+const DIRECTS = ['atelier', 'synapse'];
+// un projet qui grandit (30/12, « s'il a besoin de sous-chefs… c'est ton job de les penser ») : au-delà de six sujets, ceux qui vivent dans le même vrai dossier
+// du dépôt se rangent derrière un sous-chef, qui porte le nom de ce dossier. Rien n'est regroupé sans raison : deux sujets au moins, et pas tous dans le même
+const NOMS_CHEFS = { centre: 'Centre', synapse: 'Synapse', 'jeux/mars': 'Mars', 'jeux/horloge': 'Horloge', 'jeux/dt': 'Dernier Toit', 'jeux/ile': 'Île des Cinq', 'dessin/hennebont': 'Hennebont', livraison: 'Livraison', 'ef-test': 'Boutique', sites: 'Sites', 'dessin/modeles': 'Modèles', dessin: 'Atelier 3D', atelier: 'Lobby' };
+function sousChefs(p, projets, vues) {
+  const S = p.enf.filter(q => q.niv === 1),
+    T = new Map();
+  if (S.length < 7) return;
+  for (const q of S) {
+    const d = racineDe(q);
+    if (d) T.set(d, [...(T.get(d) || []), q]);
+  }
+  for (const [d, L] of T) {
+    if (L.length < 2 || L.length === S.length) continue;
+    const k = 'c:' + p.rang + d,
+      c = grappeSeule(k, NOMS_CHEFS[d] || d.split('/').pop(), p.c, { niv: 0, sc: true, rang: p.rang, par: p, enf: L });
+    vues.add(k);
+    projets.set(k, c);
+    for (const q of L) q.par = c;
+    c.sang = { gros: 0.8 + Math.min(1, L.length * 0.12), vite: Math.max(0.35, ...L.map(q => (q.sang ? q.sang.vite : 0.35))) };
+    p.enf = p.enf.filter(q => !L.includes(q)).concat(c);
+  }
+}
+// quelles branches se voient (30/12, « quand il y en a pas d'active, il y a rien… on peut choisir d'en activer d'autres ») : celles qui travaillent ou attendent une
+// réponse (la règle de « En direct », avec son petit délai), celles qu'il a choisi de garder (le bouton « Branches »), et celle qu'il est en train de regarder
+const BRANCHES = { cle: 'centre.branches', L: null, el: null, ouvert: false };
+function gardees() {
+  if (!BRANCHES.L)
+    try {
+      BRANCHES.L = JSON.parse(localStorage.getItem(BRANCHES.cle)) || [];
+    } catch (e) {
+      BRANCHES.L = [];
+    }
+  return BRANCHES.L;
+}
+const vivante = p => (p.g.s && p.niv === 1 && enDirect(p.g.s)) || p.enf.some(vivante);
+function montrer() {
+  const vu = p => {
+    // l'Atelier se montre dès qu'il porte quelqu'un : le chemin depuis Synapse reste entier
+    const la = p.niv === 0 && !p.sc ? gardees().includes(p.cle) || p.enf.some(q => (q.niv === 1 && vivante(q)) || (q.sc && vivante(q))) || ARB.chemin.includes(p.cle) : p.par.la;
+    p.la = p.enf.filter(q => q.niv === 0 && !q.sc).map(vu).some(Boolean) || la;
+    const noter = q => ((q.la = p.la), q.enf.forEach(x => (x.niv > 0 || x.sc) && noter(x)));
+    // un chef venu seulement pour en porter un autre garde ses propres sujets pour lui
+    p.enf.forEach(q => (q.niv > 0 || q.sc) && noter(q));
+    p.porte = !la;
+    if (!la) for (const q of p.enf) if (q.niv > 0 || q.sc) (q.la = false), cacher(q);
+    return p.la;
+  };
+  ARB.projets.filter(p => !p.par).forEach(vu);
+  majBranches();
+}
+const cacher = p => ((p.la = false), p.enf.forEach(cacher));
+// un bouton discret, au pouce ; il ouvre la liste des branches : allumée = elle reste affichée. Celle qui travaille s'affiche seule, et le dit
+function majBranches() {
+  const B = BRANCHES;
+  if (!B.el) {
+    B.el = $('#dicmur').appendChild(cree('div'));
+    B.el.id = 'branches';
+    B.liste = B.el.appendChild(cree('div'));
+    B.liste.setAttribute('role', 'group');
+    B.liste.setAttribute('aria-label', 'Branches affichées');
+    B.b = B.el.appendChild(btnAcc('', () => ouvrirBranches(!B.ouvert), cree('i'), cree('span', '', 'Branches')));
+    B.b.setAttribute('aria-expanded', 'false');
+    document.addEventListener('pointerdown', e => B.ouvert && !B.el.contains(e.target) && ouvrirBranches(false), true);
+  }
+  const P = ARB.projets.filter(p => !p.sc),
+    sig = P.map(p => p.cle + p.nom + gardees().includes(p.cle) + vivante(p)).join();
+  B.el.hidden = !P.length;
+  if (sig === B.sig) return;
+  B.sig = sig;
+  B.liste.replaceChildren(
+    ...P.map(p => {
+      const garde = gardees().includes(p.cle),
+        vit = p.enf.some(q => (q.niv === 1 || q.sc) && vivante(q)),
+        b = btnAcc('', () => garderBranche(p.cle), cree('i'), cree('span', '', p.nom), cree('small', '', vit ? 'travaille' : garde ? 'affichée' : 'cachée'));
+      b.style.setProperty('--c', 'rgb(' + p.c.map(v => Math.round(v * 255)) + ')');
+      b.setAttribute('aria-pressed', garde);
+      b.toggleAttribute('data-vit', vit);
+      return b;
+    })
+  );
+}
+function ouvrirBranches(oui) {
+  BRANCHES.ouvert = oui;
+  BRANCHES.el.classList.toggle('ouvert', oui);
+  BRANCHES.b.setAttribute('aria-expanded', oui);
+}
+function garderBranche(cle) {
+  const L = gardees(),
+    i = L.indexOf(cle);
+  if (i < 0) L.push(cle);
+  else L.splice(i, 1);
+  try {
+    localStorage.setItem(BRANCHES.cle, JSON.stringify(L));
+  } catch (e) {}
+  // cachée pendant qu'on la regarde : on revient à la vue d'ensemble
+  if (i >= 0 && ARB.chemin.includes(cle)) ARB.chemin = [];
+  SPH.energie = 1;
+  montrer();
+  ARB.t = 0;
+  if (!CC.pack && ARB.zone) ranger();
 }
 // ce que porte chaque vaisseau (29/12, « plus ou moins gros, plus ou moins rapides… si c'est bientôt fini ou pas »). Tout est vrai :
 // gros : le temps de travail passé (tempsChantier) ; vite : ce qui tourne file, ce qui dort coule à peine ; avance : seulement si le chantier l'a dit (`--avance 60`)
@@ -97,12 +209,13 @@ function nourrir(sujets, projets) {
     p.sang = { gros: p.gros, vite: p.g.actif ? 2.6 : age < 36e5 ? 1.3 : age < 864e5 ? 0.7 : 0.35, avance: cours && f.avance > 0 ? Math.min(1, f.avance / 100) : undefined };
     for (const q of p.enf) q.sang = { gros: q.enf.length ? 1.1 : 0.9, vite: p.sang.vite };
   }
-  for (const p of projets.values()) p.sang = { gros: 0.8 + Math.min(1, p.enf.reduce((n, q) => n + (q.gros || 0) - 0.72, 0) * 0.45), vite: Math.max(0.35, ...p.enf.map(q => (q.sang ? q.sang.vite : 0.35))) };
+  // l'Atelier en dernier : le sien porte aussi tout ce qui va aux tests
+  for (const p of [...projets.values()].sort((a, b) => !!b.par - !!a.par)) p.sang = { gros: 0.8 + Math.min(1, p.enf.reduce((n, q) => n + (q.niv ? (q.gros || 0.72) - 0.72 : ((q.sang || SANG).gros - 0.8) / 2), 0) * 0.45), vite: Math.max(0.35, ...p.enf.map(q => (q.sang ? q.sang.vite : 0.35))) };
 }
 // les étages ouverts, du projet à la bulle au milieu ; un étage disparu referme jusqu'au précédent
 function cheminArbre() {
   const C = [];
-  let L = ARB.projets;
+  let L = ARB.projets.filter(p => !p.par);
   for (const k of ARB.chemin) {
     const p = L.find(p => p.cle === k);
     if (!p || !(p.enf.length || p.plein)) break;
@@ -111,6 +224,30 @@ function cheminArbre() {
   }
   ARB.chemin.length = C.length;
   return C;
+}
+// la taille d'une bulle : celle de ce qu'elle représente (30/12, « en fonction de réellement la taille des dossiers »), en octets, lue dans le dépôt par
+// fabriquer.py (poids.json). L'échelle est douce : dix fois plus gros se voit bien, et le plus petit reste facile à toucher
+function octets(p) {
+  const T = DEPOT.T;
+  if (!T) return 0;
+  if (p.fich) return T.get(p.fich) || 0;
+  if (p.chem) return T.get(p.chem + '/') || 0;
+  const c = String(p.cle);
+  if (c.startsWith('D:')) return T.get(c.slice(2) + '/') || 0;
+  // un paquet de fichiers : leur somme
+  if (c.startsWith('q:')) return p.enf.reduce((n, q) => n + octets(q), 0) || 4e4;
+  if (p.niv === 1) return T.get(racineDe(p) + '/') || 0;
+  // un fichier vu en direct : par son nom, s'il n'existe qu'une fois
+  const d = p.nom && VUE.dossiers.get(p.nom);
+  return d === undefined ? 0 : T.get((d === '.' ? '' : d + '/') + p.nom) || 0;
+}
+function tailleBulle(p) {
+  const o = octets(p),
+    k = o ? Math.pow(nette((Math.log10(o) - 2.4) / 4.9, 0, 1), 1.25) : 0,
+    dossier = p.enf.length || p.plein || p.dos;
+  if (p.niv === 1) return o ? 15 + 21 * k : 15 + Math.min(9, (p.gros || 1) * 4);
+  if (p.mem || p.dir) return 12;
+  return dossier ? 10.5 + 15 * k : 8 + 11 * k;
 }
 const nette = (v, a, b) => Math.max(a, Math.min(b, v));
 // où pousse chaque bulle (29/12, « trop ordonné… il va être immense », puis « trop brouillon, les couleurs se mélangent ») : un monde sans bord autour de Synapse,
@@ -125,7 +262,7 @@ function pousser(debout) {
     ilot = s => {
       const L = [],
         met = (p, x, y, an, par) => {
-          Object.assign(p, { d: p.niv === 1 ? 17 + Math.min(9, (p.gros || 1) * 4) : p.enf.length || p.plein || p.mem || p.dir ? 13 : 9.5, marge: p.niv === 1 ? 24 : 12 });
+          Object.assign(p, { d: p.sc ? 36 : tailleBulle(p), marge: p.sc ? 34 : p.niv === 1 ? 24 : 12 });
           const o = { p, x, y, par };
           L.push(o);
           const E = p.enf,
@@ -135,7 +272,7 @@ function pousser(debout) {
             ouvre = par ? Math.min(2.4, 0.8 * (n - 1)) : Math.min(3.9, 0.85 * (n - 1));
           E.forEach((q, i) => {
             const a = foule ? an + i * 2.39996 : an + (n > 1 ? (i / (n - 1) - 0.5) * ouvre : 0) + (h(q) - 0.5) * (n > 1 ? Math.min(0.5, ouvre / n) : 0.5),
-              r = foule ? 34 + 15.5 * Math.sqrt(i + 1) : Math.max(q.niv === 1 ? 70 : par ? 28 : 34, n > 3 ? (n * 23) / ouvre : 0) + h2(q) * (par ? 16 : 24);
+              r = foule ? 34 + 15.5 * Math.sqrt(i + 1) : Math.max(q.niv === 1 ? 70 : par ? 28 : 34, n > 3 ? (n * 23) / ouvre : 0, p.sc ? 96 : 0) + h2(q) * (par ? 16 : 24) + Math.max(0, p.d - 20) * 0.5;
             met(q, x + Math.cos(a) * r, y + Math.sin(a) * r, a, o);
           });
         };
@@ -160,52 +297,49 @@ function pousser(debout) {
         cy = (Math.min(...Y) + Math.max(...Y)) / 2;
       return { s, L, cx, cy, R: Math.max(...L.map(o => Math.hypot(o.x - cx, o.y - cy) + o.p.d / 2)) + 5 };
     },
-    Q = P.map(p => ({ p, I: p.enf.map(ilot) })),
-    // la part de chacun : ce qu'il porte ; un sujet déplié ne pousse pas les voisins, il va plus loin
-    poids = Q.map(q => 130 + q.I.reduce((n, o) => n + Math.min(80, o.R), 0)),
-    tot = poids.reduce((a, b) => a + b, 0) || 1,
-    // plus de projets : les chefs s'écartent, pour que deux voisins ne se touchent pas
-    large = Math.max(1, (84 / 112) / Math.max(0.1, (Math.min(...poids) / tot) * 2 * Math.PI));
-  let a = (debout ? -Math.PI / 2 : Math.PI) - (poids[0] / tot) * Math.PI,
-    bout = 200;
-  Q.forEach(({ p, I }, i) => {
-    const part = (poids[i] / tot) * 2 * Math.PI,
-      libre = Math.min(2.7, part - Math.min(0.16, part * 0.14)),
-      b = a + part / 2 + (h(p) - 0.5) * (part - libre) * 0.6,
-      [A, B] = debout ? [112, 136] : [176, 88],
-      r = (large * (0.92 + h2(p) * 0.22)) / Math.hypot(Math.cos(b) / A, Math.sin(b) / B);
-    a += part;
-    Object.assign(p, { mx: Math.cos(b) * r, my: Math.sin(b) * r, d: 46, marge: 34 });
-    // chaque îlot se pose au plus près de son chef, dans son quartier, sans toucher un autre îlot ni barrer le chemin de personne
-    const mis = [],
+    // chaque chef et ses îlots (un sous-chef et ses sujets n'en font qu'un)
+    quartier = p => ({ p, I: p.enf.filter(q => (q.niv > 0 || q.sc) && q.la).map(ilot) }),
+    poids = q => 130 + q.I.reduce((n, o) => n + Math.min(80, o.R), 0),
+    vus = P.filter(p => p.la && !p.sc),
+    racines = vus.filter(p => !p.par),
+    at = racines.find(p => vus.some(q => q.par === p)),
+    bas = debout ? Math.PI / 2 : 0;
+  let bout = 170;
+  // un quartier : un chef à r du centre (cx, cy), et ses îlots au-delà, dans une ouverture où personne d'autre ne pousse
+  const planter1 = ({ p, I }, cx, cy, b, libre, r) => {
+    if (p) Object.assign(p, { mx: cx + Math.cos(b) * r, my: cy + Math.sin(b) * r, d: p.enf.some(q => q.niv === 0 && !q.sc) ? 54 : 46, marge: 34 });
+    const x0 = p ? p.mx : cx,
+      y0 = p ? p.my : cy,
+      // chaque îlot se pose au plus près de son chef, dans son quartier, sans toucher un autre îlot ni barrer le chemin de personne
+      mis = [],
       seg = (x, y, X, Y) => {
         // à quelle distance passe la branche qui va du chef à (X, Y)
-        const dx = X - p.mx,
-          dy = Y - p.my,
-          k = nette(((x - p.mx) * dx + (y - p.my) * dy) / (dx * dx + dy * dy || 1), 0, 1);
-        return Math.hypot(x - p.mx - dx * k, y - p.my - dy * k);
+        const dx = X - x0,
+          dy = Y - y0,
+          k = nette(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+        return Math.hypot(x - x0 - dx * k, y - y0 - dy * k);
       };
     for (const o of I) {
       let x = 0,
         y = 0,
         mieux = 1e9;
-      for (let d = r + 30 + o.R * 0.8; d < mieux; d += 9) {
+      for (let d = r + 30 + o.R * 0.8; d < mieux && d < 9000; d += 9) {
         const demi = Math.asin(Math.min(1, o.R / d)),
           bord = libre / 2 - demi;
         if (bord < 0) continue;
         // les angles possibles, en commençant à un endroit bien à lui
         for (let t = 0; t < 15; t++) {
           const an = b + (((h(o.s) + t / 15) % 1) * 2 - 1) * bord,
-            X = Math.cos(an) * d,
-            Y = Math.sin(an) * d;
-          if (Math.hypot(X - p.mx, Y - p.my) < o.R + 54 || mis.some(q => Math.hypot(q.x - X, q.y - Y) < q.R + o.R)) continue;
+            X = cx + Math.cos(an) * d,
+            Y = cy + Math.sin(an) * d;
+          if (Math.hypot(X - x0, Y - y0) < o.R + 54 || mis.some(q => Math.hypot(q.x - X, q.y - Y) < q.R + o.R)) continue;
           // passer à travers un îlot coûte un détour : il préfère aller un peu plus loin
           const cout = d + mis.reduce((n, q) => n + (seg(q.x, q.y, X, Y) < q.R * 0.7 ? 170 : 0) + (seg(X, Y, q.x, q.y) < o.R * 0.7 ? 170 : 0), 0);
           if (cout < mieux) (mieux = cout), (x = X), (y = Y);
         }
       }
       mis.push({ x, y, R: o.R });
-      const tour = Math.atan2(y - p.my, x - p.mx) + (h2(o.s) - 0.5) * 0.6,
+      const tour = Math.atan2(y - y0, x - x0) + (h2(o.s) - 0.5) * 0.6,
         C = Math.cos(tour),
         S = Math.sin(tour);
       for (const q of o.L) {
@@ -215,7 +349,41 @@ function pousser(debout) {
       }
       bout = Math.max(bout, Math.hypot(x, y) + o.R);
     }
-  });
+  };
+  // plusieurs quartiers autour d'un même centre se partagent une ouverture, selon ce qu'ils portent
+  const partager = (Q, cx, cy, milieu, ouvre, A, B) => {
+    const W = Q.map(poids),
+      tot = W.reduce((a, b) => a + b, 0) || 1,
+      // plus de projets : les chefs s'écartent, pour que deux voisins ne se touchent pas
+      large = Math.max(1, 84 / A / Math.max(0.1, (Math.min(...W) / tot) * ouvre));
+    let a = milieu - ouvre / 2;
+    Q.forEach((q, i) => {
+      const part = (W[i] / tot) * ouvre,
+        libre = Math.min(2.7, part - Math.min(0.16, part * 0.14)),
+        b = a + part / 2 + (q.p ? (h(q.p) - 0.5) * (part - libre) * 0.6 : 0),
+        r = (large * (q.p ? 0.94 + h2(q.p) * 0.16 : 0.75)) / Math.hypot(Math.cos(b) / A, Math.sin(b) / B);
+      a += part;
+      planter1(q, cx, cy, b, libre, r);
+    });
+  };
+  // l'Atelier d'un côté de Synapse, et derrière lui, en éventail, ses propres sujets et chacun des tests ; de l'autre côté, ceux qui tiennent à Synapse seul.
+  // Les deux éventails s'ouvrent dos à dos : ils ne se croisent jamais, même très loin
+  const seuls = racines.filter(p => p !== at);
+  if (at) {
+    const haut = seuls.length ? 2.5 : 1.3,
+      D = debout ? 128 : 122,
+      ax = Math.cos(bas) * D + (debout ? 16 : 0),
+      ay = Math.sin(bas) * D + (debout ? 0 : 10),
+      Q = vus.filter(p => p.par === at).map(quartier),
+      soi = quartier(at);
+    Object.assign(at, { mx: ax, my: ay, d: 54, marge: 34 });
+    // ses propres sujets au milieu de l'éventail
+    if (soi.I.length) Q.splice(Math.ceil(Q.length / 2), 0, { p: null, I: soi.I });
+    partager(Q, ax, ay, bas, 2 * Math.PI - haut, debout ? 116 : 118, debout ? 122 : 128);
+    if (seuls.length) partager(seuls.map(quartier), 0, 0, bas + Math.PI + (seuls.length > 1 ? 0 : debout ? -0.3 : 0.2), haut - (seuls.length > 1 ? 0.1 : 0.7), debout ? 112 : 118, debout ? 112 : 88);
+  } else if (seuls.length) partager(seuls.map(quartier), 0, 0, bas + Math.PI, 2 * Math.PI, debout ? 112 : 176, debout ? 136 : 88);
+  // ce qui est caché rentre dans l'étage du dessus : c'est de là qu'il repoussera
+  for (const p of ARB.N) if (!p.la) Object.assign(p, { mx: p.par ? p.par.mx || 0 : 0, my: p.par ? p.par.my || 0 : 0, d: p.d || 12, marge: 0 });
   ARB.bout = bout;
 }
 function ranger() {
@@ -237,32 +405,35 @@ function ranger() {
     }
     Z.y1 = Math.max(Z.y1, Z.y0 + 180);
     // Synapse reste où il est quand une branche s'ouvre : c'est la vue qui part
-    ARB.sx = (Z.x0 + Z.x1) / 2;
-    ARB.sy = (Z.y0 + Z.y1) / 2;
     ARB.maison = Z;
   } else if (!ARB.sx) (ARB.sx = W / 2), (ARB.sy = H / 2);
   ARB.zone = Z;
-  const sig = debout + ARB.N.map(p => p.cle + p.enf.length).join();
+  const sig = debout + !!DEPOT.T + ARB.N.map(p => p.cle + p.enf.length + (p.la ? 1 : 0)).join();
   if (sig !== ARB.sig) {
     ARB.sig = sig;
     pousser(debout);
   }
   // l'écran d'accueil montre au moins tous les chefs, même le jour où ils seront vingt
   const M = ARB.maison || Z,
-    tient = Math.min(1, ...ARB.projets.map(p => Math.min((M.x1 - M.x0 - 70) / 2 / Math.abs(p.mx || 1), (M.y1 - M.y0 - 76) / 2 / Math.abs(p.my || 1)))),
+    // (Synapse et ses chefs, ensemble, au milieu de la place)
+    chefs = [{ mx: 0, my: 0 }, ...ARB.projets.filter(p => p.la && !p.sc)],
+    cote = (k, v) => Math[v](...chefs.map(p => p[k])),
+    [cx0, cx1, cy0, cy1] = [cote('mx', 'min'), cote('mx', 'max'), cote('my', 'min'), cote('my', 'max')],
+    tient = Math.min(1, (M.x1 - M.x0 - 74) / Math.max(1, cx1 - cx0), (M.y1 - M.y0 - 92) / Math.max(1, cy1 - cy0)),
     ici = C[C.length - 1];
+  if (!ouvert) (ARB.sx = (M.x0 + M.x1) / 2 - ((cx0 + cx1) / 2) * tient), (ARB.sy = (M.y0 + M.y1) / 2 - ((cy0 + cy1) / 2) * tient - (chefs.length > 1 ? 6 : 0));
   ARB.ech = tient;
-  for (const p of ARB.N) Object.assign(p, { X: ARB.sx + p.mx * tient, Y: ARB.sy + p.my * tient, et: p.niv === 0 ? 1 : 0, voir1: 1 });
+  for (const p of ARB.N) Object.assign(p, { X: ARB.sx + p.mx * tient, Y: ARB.sy + p.my * tient, et: p.la && p.niv === 0 ? 1 : 0, voir1: p.la ? 1 : 0 });
   if (ici) {
     // le chemin et ce qui part de l'étage ouvert se lisent ; le reste du monde s'efface un peu
     const dedans = new Set(C),
       noter = p => (dedans.add(p), p.enf.forEach(noter));
     noter(ici);
-    for (const p of ARB.N) if (!dedans.has(p)) p.voir1 = p.niv ? 0.4 : 0.8;
+    for (const p of ARB.N) if (p.la && !dedans.has(p)) p.voir1 = p.niv ? 0.4 : 0.8;
     for (const p of C) p.et = 1;
-    if (ici.enf.length < 15) for (const q of ici.enf) q.et = 1;
+    if (ici.enf.length < 15) for (const q of ici.enf) q.et = q.la ? 1 : 0;
     // de quoi voir toutes ses branches, le nom compris
-    const L = [ici, ...ici.enf],
+    const L = [ici, ...ici.enf.filter(q => q.la)],
       x0 = Math.min(...L.map(p => p.X)),
       x1 = Math.max(...L.map(p => p.X)),
       y0 = Math.min(...L.map(p => p.Y)),
@@ -270,6 +441,11 @@ function ranger() {
       z = nette(Math.min((Z.x1 - Z.x0 - 128) / Math.max(30, x1 - x0), (Z.y1 - Z.y0 - 92) / Math.max(30, y1 - y0)), 0.66, 3.4);
     ARB.vue = { z, x: (x0 + x1) / 2, y: (y0 + y1) / 2, ex: (Z.x0 + Z.x1) / 2, ey: (Z.y0 + Z.y1) / 2 };
   } else ARB.vue = null;
+  // le bouton « Branches » : en bas à gauche de la place libre
+  if (!BRANCHES.el) majBranches();
+  BRANCHES.el.style.transform = `translate(${(M.x0 + 4).toFixed(0)}px,${(M.y1 - 40).toFixed(0)}px)`;
+  BRANCHES.el.classList.toggle('loin', ouvert);
+  ARB.bouton = [M.x0 + 4, M.y1 - 42, 116, 40];
   placerEtiquettes(Z);
 }
 // la suite du chemin (29/12, « il y a plus rien, il va plus nulle part ») : sous chaque sujet, son vrai dossier du dépôt (arbre.json, fabriqué avec la page),
@@ -279,7 +455,24 @@ const RACINES = [
   [/hennebont|ville/, 'dessin/hennebont'], [/livraison|livreur|cd test/, 'livraison'], [/ef test|boutique/, 'ef-test'], [/\bsites?\b/, 'sites'], [/dragon|phare|hall/, 'dessin/modeles'],
   [/atelier|bibliotheque|studio/, 'dessin'], [/\bile\b|lobby|jeu\b/, 'atelier']
 ];
-const DEPOT = { D: null };
+const DEPOT = { D: null, T: null };
+fetch('poids.json')
+  .then(r => r.json())
+  .then(D => {
+    // chaque fichier, et la somme de chaque dossier (« dossier/ »)
+    const T = new Map();
+    for (const d in D)
+      for (const f in D[d]) {
+        T.set((d === '.' ? '' : d + '/') + f, D[d][f]);
+        for (let x = d; ; x = x.includes('/') ? x.slice(0, x.lastIndexOf('/')) : '.') {
+          T.set(x + '/', (T.get(x + '/') || 0) + D[d][f]);
+          if (x === '.') break;
+        }
+      }
+    DEPOT.T = T;
+    ARB.t = 0;
+  })
+  .catch(() => {});
 fetch('arbre.json')
   .then(r => r.json())
   .then(D => {
@@ -376,8 +569,8 @@ function placerEtiquettes(Z) {
     },
     [sx, sy] = ou({ X: ARB.sx, Y: ARB.sy }),
     gr = Math.pow(vue.z, 0.55),
-    pris = [[sx - 36, sy - 44, 72, 92]],
-    V = ARB.N.filter(p => (([x, y]) => x > -40 && x < innerWidth + 40 && y > -40 && y < innerHeight + 40)(ou(p)));
+    pris = [[sx - 36, sy - 44, 72, 92], ...(ARB.chemin.length ? [] : [ARB.bouton])],
+    V = ARB.N.filter(p => p.la && (([x, y]) => x > -40 && x < innerWidth + 40 && y > -40 && y < innerHeight + 40)(ou(p)));
   for (const p of V) {
     // les bulles flottent : on leur garde une marge ; un chef est plus haut que large
     const l = p.d * gr * (p.niv ? 0.5 : 0.36) + (p.niv ? 4 : 0),
@@ -492,6 +685,7 @@ function lireSujet(p) {
   if (s && CC.tous.has(s) && champChantier(s, 'fiche').page && !champChantier(s, 'G').length) lireLots(s).catch(() => {});
 }
 function toucherBulle(p) {
+  ouvrirBranches(false);
   const C = cheminArbre(),
     s = p.g.s;
   SPH.energie = 1;

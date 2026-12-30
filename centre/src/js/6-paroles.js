@@ -7,7 +7,7 @@ const raccourcir = (t, n = 84) => ((t = String(t).trim()), t.length <= n ? t : t
 // ce qu'un chef peut dire de vrai
 function nouvellesDe(p) {
   const G = [],
-    voir = q => (q.g.s && q.niv === 1 && G.push(q.g.s), q.enf.forEach(voir));
+    voir = q => (q.g.s && q.niv === 1 && G.push(q.g.s), q.enf.forEach(x => (x.niv || x.sc) && voir(x)));
   voir(p);
   const f = G.map(s => ({ s, f: champChantier(s, 'fiche') })),
     a = f.find(x => x.f.etat === 'attend' && x.f.pense),
@@ -59,7 +59,7 @@ const SUJETS = [
 ];
 function chantiersDe(p) {
   const G = [],
-    voir = q => (q.g.s && q.niv === 1 && G.push(q.g.s), q.niv < 1 && q.enf.forEach(voir));
+    voir = q => (q.g.s && q.niv === 1 && G.push(q.g.s), q.niv < 1 && q.enf.forEach(x => (x.niv || x.sc) && voir(x)));
   voir(p);
   return G;
 }

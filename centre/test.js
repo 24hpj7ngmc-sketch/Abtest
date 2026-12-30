@@ -26,6 +26,8 @@ async function essai(nav, url, appareil, onglets) {
   p.on('pageerror', e => erreurs.push(e.message));
   p.on('request', r => !/\/centre\/|essai\/|^data:|^blob:/.test(r.url()) && dehors.push(r.url()));
   await p.addInitScript(() => {
+    // toutes les branches affichées, sauf quand un essai choisit (6-arbre.js, gardees)
+    try { if (!localStorage.getItem('centre.branches')) localStorage.setItem('centre.branches', JSON.stringify(['p:0', 'p:1', 'p:2', 'p:3', 'p:4', 'p:5'])); } catch (e) {}
     window.DITS = [];
     const s = { speak: u => (DITS.push(u.text), u.onstart && u.onstart(), setTimeout(() => u.onend && u.onend(), 200)), cancel() {}, getVoices: () => [], pending: false };
     Object.defineProperty(window, 'speechSynthesis', { value: s });
@@ -83,7 +85,8 @@ async function essai(nav, url, appareil, onglets) {
   for (let i = 1; i < 9; i++) await doigts('touchMove', [mx, my - 25 - i * 4], [mx, my + 25 + i * 4]);
   await doigts('touchEnd');
   dit('deux doigts : on zoome, les panneaux s’effacent', await p.evaluate(() => document.querySelector('#dicmur').classList.contains('pres')));
-  await attend('de près, un sujet se lit', () => document.querySelectorAll('.bulnom.fixe.vu').length > 0);
+  // (30/12, « que ça arrête d'afficher tous les noms ») : de près aussi, une bulle ne dit son nom que si un vrai fichier l'atteint
+  dit('de près, les bulles gardent leur nom pour elles', await p.evaluate(() => !document.querySelector('.bulnom.fixe.vu')));
   const avantGlisse = await coeur();
   await doigts('touchStart', [mx, my - 30], [mx, my + 30]);
   for (let i = 1; i < 5; i++) await doigts('touchMove', [mx - i * 12, my - 30], [mx - i * 12, my + 30]);
@@ -423,6 +426,9 @@ async function lArbre(p, { dit, attend, F, l, vw }) {
   await attend('un chef en interroge un autre', () => [...document.querySelectorAll('.parole.vu')].some(e => / \?$/.test(e.textContent.replace(/\u00a0/g, ' ')) && !/réponse/.test(e.textContent)), null, 16000);
   await attend('l’autre répond ce qui est vrai', () => [...document.querySelectorAll('.parole.vu')].some(e => e.textContent.replace(/\u00a0/g, ' ') === 'J’attends une réponse : Je publie ?'), null, 16000);
   dit('les paroles sont à l’écran, et ne prennent pas le doigt', await p.evaluate(() => [...document.querySelectorAll('.parole.vu')].every(e => ((r = e.getBoundingClientRect()) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && getComputedStyle(e).pointerEvents === 'none')())));
+  // réfléchir se voit aussi (30/12, « il y a pas lieu que ça s'arrête ») : sans un seul fichier, la lumière remonte la branche du chantier en cours
+  const vag = await p.evaluate(() => +document.querySelector('#sphere').dataset.vagues || 0);
+  await attend('il travaille sans toucher de fichier : sa branche vit quand même', v => +document.querySelector('#sphere').dataset.vagues > v + 1, vag, 15000);
   await nomVu('Autres');
   dit('les projets portent le nom des onglets', (await noms()).sort().join() === 'Atelier,Autres,Cerveau', await noms());
   await toucher('Autres');
@@ -452,6 +458,23 @@ async function lArbre(p, { dit, attend, F, l, vw }) {
   await p.locator('#dictout').tap();
   await p.locator('#packs button').first().tap();
   await attend('retoucher « En direct » referme l’arbre', () => !document.querySelector('#dicmur').classList.contains('ouvre') && document.querySelector('#direct').classList.contains('centre'));
+  // les branches (30/12) : le bouton les affiche ou les cache, son choix est retenu ; celle qui travaille ou attend reste là, avec l'Atelier qui la porte
+  const branche = async t => {
+    await p.locator('#branches>button').tap();
+    await p.locator('#branches>div button', { hasText: t }).tap();
+    await p.locator('#branches>button').tap();
+  };
+  dit('chaque nom de la liste est assez grand pour le pouce', await p.evaluate(() => [...document.querySelectorAll('#branches>div button')].every(b => b.offsetHeight >= 44) && document.querySelector('#branches>button').offsetHeight >= 40));
+  await nomVu('Cerveau');
+  await branche('Cerveau');
+  await attend('une branche cachée s’en va', () => ![...document.querySelectorAll('.bulnom.arb.vu')].some(e => e.textContent === 'Cerveau'));
+  dit('c’est retenu', await p.evaluate(() => !JSON.parse(localStorage.getItem('centre.branches')).includes('p:5')));
+  await branche('Autres');
+  await p.waitForTimeout(700);
+  dit('celle qui attend une réponse reste, avec l’Atelier', (N => N.includes('Autres') && N.includes('Atelier'))(await noms()), await noms());
+  dit('au repos, seuls les chefs ont leur nom', await p.evaluate(() => [...document.querySelectorAll('.bulnom.vu:not(.pop)')].every(e => e.classList.contains('projet'))), await p.evaluate(() => [...document.querySelectorAll('.bulnom.vu')].map(e => e.className + ':' + e.textContent)));
+  await branche('Cerveau');
+  await branche('Autres');
   // le chemin continue (29/12, « il va plus nulle part ») : du sujet au dossier, du dossier au fichier, qui s'ouvre ; toucher le vide remonte
   await toucher('Cerveau');
   // son seul sujet s'ouvre avec lui

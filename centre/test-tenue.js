@@ -17,6 +17,8 @@ async function page(nav, url, avant) {
     return j ? r.fulfill({ json: j }) : r.fulfill({ status: 404 });
   });
   await p.addInitScript(() => {
+    // toutes les branches affichées, sauf quand un essai choisit (6-arbre.js, gardees)
+    try { if (!localStorage.getItem('centre.branches')) localStorage.setItem('centre.branches', JSON.stringify(['p:0', 'p:1', 'p:2', 'p:3', 'p:4', 'p:5'])); } catch (e) {}
     // l'horloge peut sauter en avant ; pas(n) dessine n images de suite
     let saut = 0, Q = [];
     const D = Date.now.bind(Date), P = performance.now.bind(performance), raf = window.requestAnimationFrame.bind(window);
@@ -64,7 +66,8 @@ async function page(nav, url, avant) {
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const url = 'http://127.0.0.1:' + srv.address().port + '/centre/',
     nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc'] }),
-    deux = 'AB Test,EF Test';
+    // (l'Atelier est toujours là dès qu'un des tests l'est : c'est lui qui les porte)
+    deux = 'AB Test,Atelier,EF Test';
   await Promise.all([
     (async () => {
       // le réseau tombe, puis revient avec du neuf
@@ -76,10 +79,10 @@ async function page(nav, url, avant) {
       E.memoire.push({ titre: 'La ville de Hennebont', etat: 'fini', ou: 'Neuf.', maj: ici() });
       E.coupe = false;
       await p.evaluate(() => sauter(61000));
-      await E.attend('réseau revenu : le nouveau projet arrive seul', 'AB Test,CD Test,EF Test');
+      await E.attend('réseau revenu : le nouveau projet arrive seul', 'AB Test,Atelier,CD Test,EF Test');
       E.memoire.splice(1, 1);
       await p.evaluate(() => sauter(61000));
-      await E.attend('un projet parti s’en va seul', 'AB Test,CD Test');
+      await E.attend('un projet parti s’en va seul', 'AB Test,Atelier,CD Test');
       dit('coupure : aucune erreur', !E.erreurs.length, E.erreurs);
       await c.close();
     })(),
@@ -91,7 +94,7 @@ async function page(nav, url, avant) {
       E.memoire.push({ titre: 'La ville de Hennebont', etat: 'fini', ou: 'Neuf.', maj: ici() });
       await p.waitForTimeout(800);
       await p.evaluate(() => (sauter(8 * 36e5), cacher(false)));
-      await E.attend('après huit heures de veille : là, et à jour', 'AB Test,CD Test,EF Test');
+      await E.attend('après huit heures de veille : là, et à jour', 'AB Test,Atelier,CD Test,EF Test');
       await E.image('après la veille, les bulles sont dessinées');
       await p.evaluate(() => {
         const g = document.querySelector('#sphere canvas').getContext('webgl');

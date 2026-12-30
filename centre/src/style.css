@@ -468,3 +468,23 @@ button{font:inherit;color:inherit;background:transparent;border:0;border-radius:
 @keyframes trouve{0%,84%{color:transparent}100%{color:#f2f6ff}}
 @keyframes cherche{0%{opacity:0}15%,40%{opacity:1}55%{opacity:.45}75%{opacity:1}88%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#direct .parole.cherche,#direct .parole.cherche::after{animation:none}}
+/* les branches affichées (6-arbre.js, majBranches ; 30/12) : un petit bouton, au pouce, et sa liste au-dessus */
+#direct #branches{position:absolute;left:0;top:0;z-index:3;width:116px;height:40px}
+#direct #branches button{display:flex;align-items:center;gap:8px;min-height:40px;border:0;border-radius:14px;color:#e9f0ff;font:600 13px/18px inherit;font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#direct #branches>button{width:116px;padding:0 14px;background:rgba(14,22,42,.6);box-shadow:inset 0 0 0 1px rgba(160,190,255,.16);transition:background .2s}
+#direct #branches.ouvert>button{background:rgba(36,52,92,.92)}
+#direct #branches>button i{flex:none;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bcd0ff' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 22V11M12 15 6 9M12 12l6-6'/%3E%3Ccircle cx='5' cy='7.5' r='2.6'/%3E%3Ccircle cx='19' cy='5' r='2.6'/%3E%3Ccircle cx='12' cy='7.5' r='2.6'/%3E%3C/svg%3E") center/contain no-repeat}
+#direct #branches>div{position:absolute;left:0;bottom:48px;width:212px;max-height:60vh;overflow:auto;padding:6px;border-radius:18px;background:rgba(12,18,36,.94);box-shadow:inset 0 0 0 1px rgba(160,190,255,.16),0 14px 40px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(8px) scale(.97);transform-origin:0 100%;transition:opacity .18s,transform .18s,visibility .18s}
+#direct #branches.ouvert>div{opacity:1;visibility:visible;transform:none}
+#direct #branches>div button{width:100%;min-height:44px;padding:0 12px;background:none;font-size:15px}
+#direct #branches>div button:active{background:rgba(255,255,255,.07)}
+#direct #branches>div i{flex:none;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--c);opacity:.55}
+#direct #branches>div button[aria-pressed=true] i,#direct #branches>div button[data-vit] i{background:var(--c);opacity:1}
+#direct #branches>div button[data-vit] i{box-shadow:0 0 10px var(--c)}
+#direct #branches>div span{flex:1}
+#direct #branches>div small{color:#a9b8dc;font-size:12px;font-weight:500}
+#direct #branches>div button[data-vit] small{color:var(--c)}
+#direct #branches.loin,#direct #dicmur.pres #branches:not(.ouvert){opacity:0;pointer-events:none}
+#direct #branches.loin *{pointer-events:none}
+@media (orientation:landscape) and (max-height:620px){#direct #branches>div{bottom:auto;top:auto;left:124px;bottom:0;max-height:78vh}}
+@media (prefers-reduced-motion:reduce){#direct #branches>div{transition:none}}
