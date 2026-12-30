@@ -3,6 +3,12 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-30 — Le Hall des héros hawaïen (Claude de Grand Dieu tout-puissant)
+- `dessin/modeles/lobby/hall-hawaien.js` (`cel.hall-hawaien`, proposition, faite en direct) : grande case à toit de palmes, tikis, dragon de jade sur le faîte. Six niveaux : la case · les six couleurs · palmiers et planches de surf · ailes et gardiens · lave · or et cristaux.
+- Porte, socles des héros (`spots`), `col`, `porte`, `lab`, `rad` : mêmes places que `vil.hall`. Environ 20 000 (niv. 1) à 27 500 triangles (niv. 6), contre 9 500 à 12 500 pour la cathédrale ; les palmes dépassent un peu `rad`. Rien ne bouge.
+- Pas essayé dans le jeu (marche, voisins, fluidité). Dossier Studio : à remplir quand il l'aura validé.
+- À réparer, déjà là avant : `dessin/test.js` s'arrête à l'interface (tuile de `#p3tuiles` introuvable) ; garde-fou : `atelier/dt/dt-pour-lobby.js` n'est plus le même que `jeux/dt/`.
+
 ## 2026-12-28 — Mars : sept postes et trente-trois objets (Claude de Frédéric)
 - `dessin/modeles/lobby/mars-base.js` : établi, coffre, réchaud, forge, extracteur, couture, infirmerie (`mars.sept` : ensemble). `mars-objets.js` : `objet.<nom>`. Déjà dans le jeu de Mars.
 
