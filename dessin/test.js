@@ -53,7 +53,8 @@ function cas(it) {
     const errs = [];
     p.on('pageerror', e => errs.push(e.message));
     p.on('console', m => {
-      if (m.type() === 'error') errs.push(m.text());
+      // (30/12) a-jour.json se lit par fetch, refusé en file:// : normal ici, la mise à jour toute seule a son test (test-a-jour.js)
+      if (m.type() === 'error' && !/a-jour\.json/.test(m.text())) errs.push(m.text());
     });
     await p.goto('file://' + path.join(__dirname, f));
     await p.waitForFunction(() => window.VIS && window.VIS.tous);
