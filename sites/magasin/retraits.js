@@ -142,6 +142,16 @@ RETRAITS[13] = {
   },
   merci: (c, n) => `<div class="arrive carte n${n}"><div class="vue"></div><div class="dos"><p>${['', 'Bien reçue !', 'On remplit le sac.', 'C’est prêt, venez !'][n]}</p><img src="f/bouee.webp" alt="">${CACHET.replace('></text>', '>' + c.no + '</text>')}</div></div>`
 };
+// la radio : on tourne le bouton, l'aiguille s'arrête sur l'heure
+RETRAITS[14] = {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Réglez votre heure', qui: 'À quel nom ?',
+  heure: {
+    html: d => { const n = []; const pas = d.a - d.de < 3 ? .5 : 1; for (let v = pas < 1 ? d.de : Math.ceil(d.de); v <= d.a; v += pas) n.push(v); return `<div class="radio" data-de="${d.de}" data-a="${d.a}"><div class="cadran14">${n.map(v => `<span style="--x:${(v - d.de) / Math.max(.5, d.a - d.de)}">${n.length > 8 && (v - n[0]) % 2 ? '' : v % 1 ? Math.floor(v) + 'h30' : v}</span>`).join('')}<i></i></div><div class="bas14"><output></output><b class="bouton14"></b></div><input type="range" min="${d.de}" max="${d.a}" step=".5" aria-label="Heure de retrait"></div>` },
+    branche(regle) { const z = document.querySelector('.radio'), i = z.querySelector('input'), a = +i.min, b = +i.max, c = z.querySelector('.cadran14'), k = z.querySelector('.bouton14'); let t = null; const suis = e => { const r = c.getBoundingClientRect(); regle(a + Math.min(1, Math.max(0, (e.clientX - r.left - 36) / (r.width - 72))) * (b - a)) }, an = e => { const r = k.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) }; c.onpointerdown = e => { t = 'c'; try { c.setPointerCapture(e.pointerId) } catch {} suis(e) }; c.onpointermove = e => t === 'c' && suis(e); k.onpointerdown = e => { t = { a: an(e), h: +i.value }; try { k.setPointerCapture(e.pointerId) } catch {} }; k.onpointermove = e => { if (!t?.h) return; const x = an(e), d = Math.atan2(Math.sin(x - t.a), Math.cos(x - t.a)); t.a = x; t.h = Math.min(b, Math.max(a, t.h + d * 1.2)); regle(t.h) }; c.onpointerup = c.onpointercancel = k.onpointerup = k.onpointercancel = () => t = null; i.oninput = () => regle(+i.value) },
+    peint(h) { const z = document.querySelector('.radio'); if (!z) return; const a = +z.dataset.de, b = +z.dataset.a; z.style.setProperty('--p', (h - a) / Math.max(.5, b - a)); z.style.setProperty('--r', (h - a) * 48 + 'deg'); z.querySelector('output').textContent = heure(h); const i = z.querySelector('input'); i.value = h; i.setAttribute('aria-valuetext', heure(h)) }
+  },
+  merci: (c, n) => `<div class="arrive onde n${n}"><div class="barres">${[...Array(21)].map((_, i) => `<i style="--i:${i};--h:${(30 + Math.abs(Math.sin(i * 1.7)) * 70).toFixed(0)}%"></i>`).join('')}</div><p>${['', 'Message reçu', 'On prépare', 'C’est prêt'][n]}</p></div>`
+};
 // le rideau du magasin : on le tire, il s'arrête sur l'heure
 RETRAITS[11] = {
   panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Tirez le rideau', qui: 'À quel nom ?',

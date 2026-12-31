@@ -204,5 +204,15 @@ const RAYONS_VUS = {
     },
     change() { this.coche?.() },
     ajoute: (id, r) => { RAYONS_VUS[15].coche?.(); vole(id, r, 60, ...VOL) }
+  },
+  16: { // le distributeur : chaque produit a son code, on touche la case ou on tape le code
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<h2 class="gros">Faites tomber vos courses.</h2><nav id="plan" aria-label="Rayons"></nav><div class="machine"><div id="listes"></div><div class="clavier"><output aria-live="polite">Votre code ?</output><div class="touches">${'ABCDEFGH'.split('').map(x => `<button data-t="${x}">${x}</button>`).join('')}${'12345678'.split('').map(x => `<button data-t="${x}">${x}</button>`).join('')}</div></div><div class="trappe"><i></i></div></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const CODES = {}; RAYONS.filter(([id]) => id !== 'promos').forEach(([id], r) => duRayon(id).forEach((p, i) => CODES[p.id] ??= 'ABCDEFGH'[r] + (i + 1))); const ligne = p => `<article class="art" data-id="${p.id}"><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${detoure(p.id)}" alt="" loading="lazy" width="200" height="200"></button><svg class="ressort" viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true"><path d="M2 14${'q5-22 11 0t-4 0'.repeat(16)}"/></svg><p class="code"><b>${CODES[p.id] || ''}</b> ${barre(p)}${euros(p.prix)}${p.kilo ? '/kg' : ''}</p><h3>${p.nom}</h3>${dose(p)}</article>`, bloc = (id, nom, l) => `<section class="rayon" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}<div class="grille">${l.map(ligne).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon');
+      const o = $('.clavier output'); let code = ''; $('.touches').onclick = e => { const x = e.target.closest('[data-t]')?.dataset.t; if (!x) return; if (/[A-H]/.test(x)) { code = x; o.textContent = code + ' _'; return } if (!code) { o.textContent = 'Une lettre d’abord'; return } const id = Object.keys(CODES).find(k => CODES[k] === code + x); if (id) { M.ajoute(id); o.textContent = `${code + x} · ${P[id].nom}`; this.tombe(id) } else o.textContent = `${code + x} : case vide`; code = '' }
+    },
+    tombe(id) { const t = $('.trappe i'); if (!t) return; t.style.backgroundImage = `url(${detoure(id)})`; t.classList.remove('chute'); void t.offsetWidth; t.classList.add('chute') },
+    ajoute(id, r) { RAYONS_VUS[16].tombe(id); vole(id, r, 60, ...VOL) }
   }
 };
