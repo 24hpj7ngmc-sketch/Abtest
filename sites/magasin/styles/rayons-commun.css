@@ -11,3 +11,4 @@
 .rc #barre{position:fixed;z-index:6;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));height:60px;padding:0 20px;border-radius:calc(var(--coin)*1.2);display:flex;justify-content:space-between;align-items:center;background:var(--accent);color:var(--suracc,#fff);font-weight:700;font-size:17px;animation:monte-rc .5s var(--doux)}.rc #barre.saut{animation:saut-rc .4s var(--doux)}@keyframes monte-rc{from{transform:translateY(130%)}}@keyframes saut-rc{35%{transform:translateY(-8px)}}
 .vole{position:fixed;z-index:9;pointer-events:none}
 @media(min-width:700px){.rc #barre{left:auto;right:28px;bottom:28px;width:420px}}
+.rc #haut .lien{white-space:nowrap}.rc #haut{gap:18px}.rc #haut .nom{font-size:clamp(17px,5vw,21px)}

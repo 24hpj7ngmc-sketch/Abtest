@@ -1,0 +1,8 @@
+.o10{--encre:#2a1206;background:#ffc93c;font:500 17px/1.4 Rubik,system-ui,sans-serif}.o10 #film{height:460svh;background:#ffc93c}.o10 .scene{background:#ffc93c}
+.o10 .t{font:400 clamp(50px,14.5vw,150px)/.9 Bowlby,Impact,sans-serif;letter-spacing:-.03em;color:#e2331c;max-width:6.2em}
+.o10 #etages button{position:absolute;z-index:3;top:0;right:var(--g);display:grid;justify-items:start;min-height:48px;align-content:center;padding:4px 14px;border-radius:12px;background:#fff;font-weight:700;font-size:15px;line-height:1.2;text-align:left;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}.o10 #etages .g{right:auto;left:var(--g)}.o10 #etages b{font-size:18px;color:#c4220f}.o10 .ouvert #etages button{opacity:1;visibility:visible}
+.o10 .scene>.bouton{background:var(--encre);color:#fff;border-radius:14px}.o10 .scene>.tout{bottom:calc(max(26px,env(safe-area-inset-bottom)) + 68px);background:#e2331c;opacity:0;visibility:hidden;transition:.35s}.o10 .pret>.tout{opacity:1;visibility:visible}
+.o10 #abord{background:#fff;border-radius:14px}.o10 .pret #abord{bottom:172px}
+@media(min-width:700px){.o10 .t{top:auto;bottom:130px;max-width:4em;font-size:min(7.4vw,100px)}.o10 .t+.t{bottom:190px}}
+@media(max-height:480px){.o10 .t+.t{bottom:auto}.o10 .scene>.tout{bottom:max(26px,env(safe-area-inset-bottom));left:calc(var(--g) + 252px)}.o10 .t{font-size:42px;top:70px;bottom:auto}.o10 #etages button{min-height:44px;font-size:14px}}
+.o10 #etages i{font:400 14px Rubik}

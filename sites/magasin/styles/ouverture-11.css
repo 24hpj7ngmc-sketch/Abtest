@@ -1,0 +1,7 @@
+.o11{--encre:#ffe9c9;background:#0d0906;font:400 17px/1.4 Instrument,system-ui,sans-serif}.o11 #film{height:520svh;background:#0d0906}.o11 .scene.jour{--encre:#2a1206}.o11 .sur{color:inherit}.o11 .scene{color:var(--encre);transition:color .5s}.o11 .sur{color:var(--encre);transition:color .5s}
+.o11 .t{font:300 clamp(52px,15vw,150px)/.92 Fraunces,Georgia,serif;letter-spacing:-.045em;color:var(--encre);max-width:5.4em}.o11 .aide{font-weight:500;color:#ffd08a}.o11 .jour .aide{opacity:0}
+.o11 #bouees button{background:#ffe9c9;color:#2a1206;border-radius:4px}.o11 #bouees b{font:600 21px Fraunces}
+.o11 .scene>.bouton{background:#ffb347;color:#2a1206;border-radius:4px}.o11 #abord{background:#ffe9c9;color:#2a1206;border-radius:4px}.o11 #ecran{cursor:none}
+@media(max-height:480px){.o11 .t{font-size:50px;top:64px}.o11 .aide{bottom:34px}}
+
+.o11 .jour>.bouton{background:#2a1206;color:#ffe9c9}@media(min-width:700px) and (min-height:481px){.o11 .t{font-size:min(9vw,118px)}}
