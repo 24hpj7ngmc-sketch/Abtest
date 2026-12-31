@@ -164,5 +164,17 @@ const RAYONS_VUS = {
       $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon'); const cache = $('#q').oninput; $('#q').oninput = () => { cache(); $('#recettes').hidden = !!$('#q').value.trim() }
     },
     ajoute: (id, r) => vole(id, r, 60, ...VOL)
+  },
+  12: { // le plan : le magasin vu d'en haut, on touche un rayon pour y aller
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<section id="carte"><h2>Par où on commence ?</h2><div class="sol3d"><div class="sol"></div></div></section><nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const PL = { fruits: [0, 0, 5, 3], pain: [5.6, 0, 4.4, 3], frais: [0, 3.7, 2.6, 6], boucherie: [7.4, 3.7, 2.6, 6], boissons: [3.3, 3.7, 1.5, 6], epicerie: [5.2, 3.7, 1.5, 6], glaces: [0, 10.4, 5, 2.4], plage: [5.6, 10.4, 4.4, 2.4], promos: [3.3, 10, 3.4, .2] };
+      $('.sol').innerHTML = RAYONS.map(([id, nom]) => { const [x, y, w, h] = PL[id] || [0, 0, 1, 1], im = duRayon(id).slice(0, 2); return `<a href="#r-${id}" class="bloc b-${id}" style="--x:${x};--y:${y};--w:${w};--h:${h}" aria-label="${nom}"><span>${nom.replace('Fruits et légumes', 'Fruits, légumes')}</span>${im.map(p => `<img src="${detoure(p.id)}" alt="">`).join('')}<b hidden></b></a>` }).join('') + '<i class="entree">Entrée</i>';
+      const nb = () => $$('.sol .bloc').forEach(b => { const id = b.getAttribute('href').slice(3), n = duRayon(id).filter(p => M.panier[p.id]).length, z = b.querySelector('b'); z.hidden = !n; z.textContent = n }); this.nb = nb; nb();
+      const ligne = p => `<article class="art" data-id="${p.id}">${vignette(p)}<div><h3>${p.nom}</h3><p>${p.detail}</p><p class="cout">${barre(p)}${prixUnite(p)}</p></div>${dose(p)}</article>`, bloc = (id, nom, l) => `<section class="rayon b-${id}" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}<div class="grille">${l.map(ligne).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('#plan').innerHTML = '<a href="#rayons" class="retour">Le plan</a>' + RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon'); const cache = $('#q').oninput; $('#q').oninput = () => { cache(); $('#carte').hidden = !!$('#q').value.trim() }
+    },
+    change() { this.nb?.() },
+    ajoute: (id, r) => { RAYONS_VUS[12].nb?.(); vole(id, r, 60, ...VOL) }
   }
 };
