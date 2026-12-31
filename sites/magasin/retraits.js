@@ -98,6 +98,17 @@ Object.assign(RETRAITS, {
   merci: (c, n) => `<div class="arrive n${n}"><p class="enseigne">${['', 'Reçu', 'On prépare', 'C’est prêt'][n]}</p></div>`
  }
 });
+// le panneau des départs : les palettes tournent jusqu'à la bonne heure
+const palettes = t => [...t].map(c => `<i class="pal${c === ' ' ? ' vide' : ''}" data-c="${c}"><b>${c}</b></i>`).join('');
+RETRAITS[9] = {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Prochain retrait', qui: 'À quel nom ?',
+  heure: {
+    html: d => `<div class="gare"><div class="rang gros-rang" id="pal"></div><div class="rang petit-rang" aria-hidden="true">${palettes('À L’HEURE')}</div></div><input class="regle" type="range" min="${d.de}" max="${d.a}" step=".5" aria-label="Heure de retrait"><div class="bouts" aria-hidden="true"><span>${heure(d.de)}</span><span>${heure(d.a)}</span></div>`,
+    branche(regle) { const i = document.querySelector('.regle'); i.oninput = () => regle(+i.value); this.vu = '' },
+    peint(h) { const z = document.querySelector('#pal'); if (!z) return; const t = String(Math.floor(h)).padStart(2, '0') + ':' + (h % 1 ? '30' : '00'); if (!z.children.length) z.innerHTML = palettes(t); [...t].forEach((c, k) => { const p = z.children[k]; if (p.dataset.c === c) return; const S = '0123456789'; clearInterval(p.t); if (calme || c === ':') { p.dataset.c = c; p.firstChild.textContent = c; return } let n = Math.max(0, S.indexOf(p.firstChild.textContent)); p.dataset.c = c; p.t = setInterval(() => { n = (n + 1) % 10; p.firstChild.textContent = S[n]; p.classList.remove('tourne'); void p.offsetWidth; p.classList.add('tourne'); if (S[n] === c) clearInterval(p.t) }, 55) }); const i = document.querySelector('.regle'); i.value = h; i.setAttribute('aria-valuetext', heure(h)); z.setAttribute('aria-label', heure(h)); z.setAttribute('role', 'img') }
+  },
+  merci: (c, n) => `<div class="arrive gare"><div class="rang petit-rang">${palettes('N° ' + c.no)}</div><div class="rang petit-rang etat">${palettes(['', 'REÇUE    ', 'EN COURS ', 'PRÊTE    '][n])}</div></div>`
+};
 const IMG = {}; const img = id => IMG[id] ||= Object.assign(new Image(), { src: `f/${id}.webp` });
 
 // la commande passée : les courses flottent ensemble, de plus en plus haut

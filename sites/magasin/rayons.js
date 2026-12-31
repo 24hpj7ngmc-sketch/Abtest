@@ -133,5 +133,24 @@ const RAYONS_VUS = {
       $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon')
     },
     ajoute: (id, r) => vole(id, r, 60, ...VOL)
+  },
+  9: { // la liste : on l'écrit, le magasin la trouve
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<section id="ecrire"><h2>Écrivez votre liste.</h2><label class="cache" for="ma-liste">Votre liste, séparée par des virgules</label><textarea id="ma-liste" rows="3" placeholder="pain, tomates, beurre…"></textarea><div class="idees"><button data-idee="pain, beurre, confiture, jus">Petit déjeuner</button><button data-idee="chips, saucisson, citronnade, camembert">Apéro</button><button data-idee="baguette, tomates, sardines, eau, cornets">Pique-nique</button></div><div id="trouve" aria-live="polite"></div></section><nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const ligne = p => `<article class="art" data-id="${p.id}">${vignette(p)}<div><h3>${p.nom}</h3><p>${barre(p)}${prixUnite(p)}</p></div>${dose(p)}</article>`, bloc = (id, nom, l) => `<section class="rayon" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}${l.map(ligne).join('')}</section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon');
+      const t = $('#ma-liste'), z = $('#trouve'), lit = () => { const mots = t.value.split(/[,;\n]| et /).map(m => m.trim().replace(/^\d+\s*(x\s+)?/, '').replace(/^(des|du|de la|de l’|de l'|de|les|le|la|une|un)\s+/i, '')).filter(m => m.length > 2), l = [], non = []; for (const m of mots) { const r = M.cherche(m), n = m.toLowerCase(), p = r.find(p => p.nom.toLowerCase().startsWith(n.replace(/s$/, ''))) || r[0]; p ? l.includes(p) || l.push(p) : non.push(m) } z.innerHTML = l.map(ligne).join('') + (non.length ? `<p class="non">Pas trouvé : ${non.map(x => x.replace(/[<>&"]/g, '')).join(', ')}.</p>` : '') + (l.length > 1 ? `<button class="bouton" id="tout-mettre">Tout mettre dans le panier</button>` : ''); const b = $('#tout-mettre'); if (b) b.onclick = () => { l.forEach(p => M.panier[p.id] || M.ajoute(p.id)); b.textContent = 'C’est dans le panier' } };
+      t.oninput = lit; $('.idees').onclick = e => { if (e.target.dataset.idee) { t.value = e.target.dataset.idee; lit() } }
+    },
+    ajoute: (id, r) => vole(id, r, 60, ...VOL)
+  },
+  10: { // plein écran : un rayon par écran, un produit par page
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const art = (p, i, l) => `<article class="art" data-id="${p.id}"><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${detoure(p.id)}" alt="" loading="lazy"></button><div class="bas"><h3>${p.nom}</h3><p>${p.detail}</p><div class="achat"><p class="cout">${barre(p)}<b>${euros(p.prix)}</b> ${p.kilo ? 'le kilo' : p.unite}</p>${dose(p)}</div></div></article>`, bloc = (id, nom, l) => `<section class="rayon r-${id}" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}<div class="file">${l.map(art).join('')}</div><div class="points" aria-hidden="true">${l.map((_, i) => `<i class="${i ? '' : 'ici'}"></i>`).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon');
+      $('#listes').addEventListener('scroll', e => { const f = e.target; if (!f.classList?.contains('file')) return; const w = f.children[0].offsetWidth, k = Math.round(f.scrollLeft / w); [...f.nextElementSibling.children].forEach((x, i) => x.classList.toggle('ici', i === k)); if (!calme) for (const [i, a] of [...f.children].entries()) { const d = Math.max(-1, Math.min(1, i - f.scrollLeft / w)); a.querySelector('img').style.transform = `translateX(${d * 34}%) rotate(${d * 24}deg) scale(${1 - Math.abs(d) * .25})` } }, { capture: true, passive: true })
+    },
+    ajoute: (id, r) => vole(id, r, 60, ...VOL)
   }
 };

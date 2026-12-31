@@ -1,0 +1,3 @@
+.o14{--encre:#1f3a52;background:#fdfaf2;font:500 17px/1.4 Nunito,system-ui,sans-serif}.o14 #film{height:380svh;background:#fdfaf2}.o14 .scene{background:#fdfaf2}.o14 #ecran{cursor:crosshair}.o14 .sur{color:#0b2a40}.o14 .sur{background:linear-gradient(#fdfaf2e6,#fdfaf200);padding-bottom:26px}
+.o14 .t{font:400 clamp(52px,15.5vw,150px)/.9 Journal,Georgia,serif;letter-spacing:-.035em;color:#12324a;max-width:6em;top:auto;bottom:116px}.o14 .t+.t{color:#3a1c05}.o14 .scene>.bouton{background:#12324a;color:#fdfaf2;border-radius:99px}
+@media(max-height:480px){.o14 .t{font-size:58px;bottom:96px}}
