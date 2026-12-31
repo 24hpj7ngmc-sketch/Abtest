@@ -152,6 +152,16 @@ RETRAITS[14] = {
   },
   merci: (c, n) => `<div class="arrive onde n${n}"><div class="barres">${[...Array(21)].map((_, i) => `<i style="--i:${i};--h:${(30 + Math.abs(Math.sin(i * 1.7)) * 70).toFixed(0)}%"></i>`).join('')}</div><p>${['', 'Message reçu', 'On prépare', 'C’est prêt'][n]}</p></div>`
 };
+// l'ascenseur : chaque heure est un étage, les portes s'ouvrent quand le sac est prêt
+RETRAITS[15] = {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Quel étage ?', qui: 'À quel nom ?',
+  heure: {
+    html: d => { const n = []; for (let v = d.de; v <= d.a; v += d.a - d.de > 8 ? 1 : .5) n.push(v); return `<div class="ascenseur"><output></output><div class="etages">${n.map(v => `<button type="button" data-v="${v}" aria-label="${heure(v)}">${heure(v).replace(/ /g, '')}</button>`).join('')}</div></div>` },
+    branche(regle) { document.querySelector('.etages').onclick = e => { const b = e.target.closest('button'); if (b) regle(+b.dataset.v) } },
+    peint(h) { const z = document.querySelector('.ascenseur'); if (!z) return; const o = z.querySelector('output'), a = +(o.dataset.h || h); o.dataset.h = h; o.innerHTML = `<i class="${h < a ? 'desc' : ''}"></i>${heure(h)}`; z.querySelectorAll('button').forEach(b => b.classList.toggle('ici', +b.dataset.v === h)) }
+  },
+  merci: (c, n) => `<div class="arrive cabine n${n}"><div class="fond15">${Object.keys(c.panier).slice(0, 3).map(i => `<img src="f/${i}.webp" alt="">`).join('')}</div><div class="porte g"></div><div class="porte d"></div><p>${['', '1', '2', '3'][n]}<small>/3</small></p></div>`
+};
 // le rideau du magasin : on le tire, il s'arrête sur l'heure
 RETRAITS[11] = {
   panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Tirez le rideau', qui: 'À quel nom ?',

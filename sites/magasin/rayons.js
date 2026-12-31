@@ -214,5 +214,13 @@ const RAYONS_VUS = {
     },
     tombe(id) { const t = $('.trappe i'); if (!t) return; t.style.backgroundImage = `url(${detoure(id)})`; t.classList.remove('chute'); void t.offsetWidth; t.classList.add('chute') },
     ajoute(id, r) { RAYONS_VUS[16].tombe(id); vole(id, r, 60, ...VOL) }
+  },
+  17: { // la mosaïque : des cases de tailles différentes, une couleur par rayon
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<h2 class="gros">Tout le magasin, bien rangé.</h2><nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const ligne = p => `<article class="art" data-id="${p.id}"><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${detoure(p.id)}" alt="" loading="lazy" width="200" height="200"></button><div class="etiq"><h3>${p.nom}</h3><p class="cout">${barre(p)}${prixUnite(p)}</p></div>${dose(p)}</article>`, bloc = (id, nom, l) => `<section class="rayon m-${id} n${l.length % 3}" id="r-${id}"><div class="grille">${nom ? `<div class="titre"><h2>${nom}</h2>${FIN(id) || `<p>${l.length} produits</p>`}</div>` : ''}${l.map(ligne).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon')
+    },
+    ajoute: (id, r) => vole(id, r, 60, ...VOL)
   }
 };

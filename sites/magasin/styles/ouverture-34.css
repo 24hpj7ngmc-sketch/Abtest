@@ -1,0 +1,3 @@
+.o34{--encre:#24305e;background:#ffe0b0;font:600 17px/1.4 Familjen,system-ui,sans-serif}.o34 #film{height:100svh}.o34 .scene{background:linear-gradient(#ffe9c6,#ffd79c)}
+.o34 .fixe{font:700 clamp(46px,13.4vw,118px)/.88 Familjen,system-ui,sans-serif;letter-spacing:-.06em}.o34 .aide{bottom:98px}.o34 .scene>.bouton{background:#24305e;color:#fff6e4;border-radius:14px}.o34 #abord{background:#fff;border-radius:14px;bottom:134px}
+@media(min-width:700px){.o34 .fixe{max-width:4em;top:24vh}.o34 .aide{text-align:left;bottom:100px}}@media(max-height:480px){.o34 .fixe{font-size:44px;top:66px}}
