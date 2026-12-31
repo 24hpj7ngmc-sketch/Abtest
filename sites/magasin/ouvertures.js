@@ -28,7 +28,10 @@ const OUVERTURES = {
     <section class="k k3"><b class="bruit">BRRR !</b>${bdProd('batonnets', 'glaces')}</section>
     <section class="k k4"><p class="recit">Un doigt suffit.</p>${bdProd('tomates', 'chips', 'camembert')}<b class="bruit">HOP !</b></section>
     <section class="k k5"><p class="recit">Midi pile.</p><img src="dessins/bd-magasin.webp" alt="" class="plein"><p class="bulle">C’est prêt !</p></section>
-  </div><p id="abord" role="status"></p>` + entrer('Voir les rayons'), lance: () => planche() }
+  </div><p id="abord" role="status"></p>` + entrer('Voir les rayons'), lance: () => planche() },
+  16: { html: toile + sur + '<p class="aide" role="status">Glissez, puis attrapez.</p><p id="abord" role="status"></p><button class="bouton attrape">Attraper</button>' + entrer('Rayons'), lance: () => { const a = $('.aide'), choisit = prise(), w = Mondes[16]($('#film'), $('#ecran'), { choisit, dit: t => a.textContent = t }); $('.attrape').onclick = () => w?.attrape() } },
+  17: { html: toile + sur + titres([[0, .09, 'Le musée des bonnes choses.'], [.93, 1.2, 'La sortie donne sur la mer.']]) + '<div id="bouees"><button></button></div><p id="abord" role="status"></p>' + entrer('Voir les rayons'), lance: () => { const l = $$('#film .t'), choisit = prise(), bt = $('#bouees button'); let ici, monde; bt.onclick = () => { monde?.prendre(ici); choisit(ici) }; monde = Mondes[17]($('#film'), $('#ecran'), { choisit, suit(v, o) { Titres(l, v); o = v > .09 && v < .93 ? o : null; bt.classList.toggle('la', !!o); if (o && ici !== o.id) { ici = o.id; const p = P[ici]; bt.innerHTML = `<i>Salle ${o.no} sur ${o.sur}</i><strong>${p.nom}</strong><em>${p.detail}</em><b>${prixUnite(p).replace(/<[^>]+>/g, '')}</b><u>Prendre</u>`; bt.setAttribute('aria-label', `Ajouter ${p.nom}, ${euros(p.prix)}`) } } }) } },
+  18: { html: toile + sur + titres([[.2, .36, 'Ce matin, la mer est belle.'], [.55, .67, 'Au marché, tout est prêt.'], [.88, 1.2, 'À table ! Servez‑vous.']]) + '<p class="aide">Ouvrez le livre.</p><p id="abord" role="status"></p>' + entrer('Voir les rayons'), lance: () => { const l = $$('#film .t'); Mondes[18]($('#film'), $('#ecran'), { choisit: prise(), suit(v) { Titres(l, v); $('.scene').classList.toggle('conduit', v > .02) } }) } }
 };
 // ---------- 13. l'affiche : le mot remplit l'écran, le doigt étire les lettres
 const affiche = () => {
