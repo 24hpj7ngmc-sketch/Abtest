@@ -1,0 +1,3 @@
+.o45{--encre:#0d2a4f;background:#f5a57f;font:600 17px/1.4 Figtree,system-ui,sans-serif}.o45 #film{height:100svh}.o45 .scene{background:#f5a57f}
+.o45 .fixe{font:700 clamp(38px,11vw,96px)/.94 Fraunces,Georgia,serif;letter-spacing:-.05em}.o45 .aide{bottom:98px}.o45 .scene>.bouton{background:#0d2a4f;color:#fff;border-radius:99px}.o45 #abord{background:#fff;color:#0d2a4f;border-radius:99px;bottom:134px}
+@media(min-width:700px){.o45 .fixe{max-width:5em;top:22vh}.o45 .aide{text-align:left;bottom:100px;max-width:15em}}@media(max-height:480px){.o45 .fixe{font-size:36px;top:62px}}

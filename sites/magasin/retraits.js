@@ -218,6 +218,17 @@ RETRAITS[20] = {
   },
   merci: (c, n) => `<div class="arrive sonne20 n${n}"><svg viewBox="0 0 220 170"><g class="combine"><path d="M22 52Q24 14 110 14T198 52v12q0 6-6 6h-30q-6 0-6-6V52q-14-8-46-8t-46 8v12q0 6-6 6H28q-6 0-6-6z" fill="#fff3e2"/></g><path d="M62 62h20v10h56V62h20l26 82q3 14-12 14H48q-15 0-12-14z" fill="#ff5f45"/><circle cx="110" cy="112" r="31" fill="#fff3e2"/><circle cx="110" cy="112" r="13" fill="#ff5f45"/><g fill="#3a1420"><circle cx="110" cy="90" r="4.500"/><circle cx="129" cy="101" r="4.500"/><circle cx="129" cy="123" r="4.500"/><circle cx="110" cy="134" r="4.500"/><circle cx="91" cy="123" r="4.500"/><circle cx="91" cy="101" r="4.500"/></g></svg><p>${['', 'Bien reçu.', 'On s’en occupe.', 'Dring ! C’est prêt.'][n]}</p></div>`
 };
+// l'éphéméride : une page par heure, on l'arrache pour passer à la suivante
+RETRAITS[21] = {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Arrachez la page', qui: 'À quel nom ?',
+  heure: {
+    html: d => `<div class="bloc21" data-de="${d.de}" data-a="${d.a}"><i></i><i></i><div class="page21"><small></small><output></output><em>Tirez vers le bas</em></div><input type="range" min="${d.de}" max="${d.a}" step=".5" aria-label="Heure de retrait"></div>`,
+    branche(regle) { const z = document.querySelector('.bloc21'), p = z.querySelector('.page21'), i = z.querySelector('input'), a = +i.min, b = +i.max, calme = matchMedia('(prefers-reduced-motion:reduce)').matches; let t = null; const arrache = s => { const h = +i.value + s * .5; if (h > b || h < a) return; if (!calme && s > 0) { const c = p.cloneNode(true); c.classList.add('part21'); z.append(c); c.animate([{ transform: p.style.transform || 'none' }, { transform: 'translate(60px,380px) rotate(38deg)', opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.4,0,.8,.6)' }).onfinish = () => c.remove() } p.style.transform = ''; regle(h) };
+      p.onpointerdown = e => { t = { x: e.clientX, y: e.clientY }; try { p.setPointerCapture(e.pointerId) } catch {} }; p.onpointermove = e => { if (t) { const y = Math.max(-20, e.clientY - t.y); p.style.transform = `translateY(${y * .7}px) rotate(${y * .06}deg)` } }; p.onpointerup = e => { if (!t) return; const y = e.clientY - t.y; t = null; if (y > 34 || Math.abs(y) < 7) arrache(1); else if (y < -34) arrache(-1); p.style.transform = '' }; p.onpointercancel = () => { t = null; p.style.transform = '' }; i.oninput = () => regle(+i.value) },
+    peint(h) { const z = document.querySelector('.bloc21'); if (!z) return; z.querySelector('.page21 small').textContent = h < 12 ? 'Matin' : h < 18 ? 'Après-midi' : 'Soir'; z.querySelector('.page21 output').innerHTML = `${Math.floor(h)}<sup>h${h % 1 ? '30' : ''}</sup>`; z.querySelector('.page21').dataset.m = h < 12 ? 'matin' : h < 18 ? 'jour' : 'soir'; z.querySelector('.page21 em').textContent = h >= +z.dataset.a ? 'Dernière page' : 'Tirez vers le bas'; const i = z.querySelector('input'); i.value = h; i.setAttribute('aria-valuetext', heure(h)) }
+  },
+  merci: (c, n) => `<div class="arrive note21 n${n}"><div class="page21"><small>Votre commande</small><ul>${['Reçue', 'Préparée', 'Prête'].map((x, i) => `<li class="${i < n ? 'fait' : ''}">${x}<svg viewBox="0 0 40 30"><path d="M4 16l11 10L37 3"/></svg></li>`).join('')}</ul></div></div>`
+};
 // le rideau du magasin : on le tire, il s'arrête sur l'heure
 RETRAITS[11] = {
   panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Tirez le rideau', qui: 'À quel nom ?',
