@@ -16,3 +16,4 @@
 @font-face{font-family:Bowlby;src:url(../polices/bowlby.woff2);font-display:swap}
 @font-face{font-family:Fraunces;src:url(../polices/fraunces.woff2);font-weight:100 900;font-display:swap}
 @font-face{font-family:Shoulders;src:url(../polices/shoulders.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Pixel;src:url(../polices/pixel.woff2);unicode-range:U+0-20AB,U+20AD-FFFF;font-weight:400 700;font-display:swap}

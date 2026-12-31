@@ -176,5 +176,15 @@ const RAYONS_VUS = {
     },
     change() { this.nb?.() },
     ajoute: (id, r) => { RAYONS_VUS[12].nb?.(); vole(id, r, 60, ...VOL) }
+  },
+  13: { // le tapis de caisse : chaque rayon défile sur son tapis, l'afficheur compte
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<h2 class="gros">Posez tout sur le tapis.</h2><div class="afficheur" aria-hidden="true"><span></span><b></b></div><nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const ligne = p => `<article class="art" data-id="${p.id}"><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${detoure(p.id)}" alt="" width="200" height="200"></button><div class="etiq"><h3>${p.nom}</h3><p class="cout">${barre(p)}${prixUnite(p)}</p></div>${dose(p)}</article>`, bloc = (id, nom, l) => `<section class="rayon" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}<div class="tapis">${l.map(ligne).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon'); this.dit()
+    },
+    dit(id) { const a = $('.afficheur'); if (!a) return; $('span', a).textContent = id ? P[id].nom : 'Bonjour'; $('b', a).textContent = euros(M.total()); if (id) { a.classList.remove('bip'); void a.offsetWidth; a.classList.add('bip') } },
+    change(q, id) { this.dit(id) },
+    ajoute: (id, r) => { RAYONS_VUS[13].dit(id); vole(id, r, 60, ...VOL) }
   }
 };
