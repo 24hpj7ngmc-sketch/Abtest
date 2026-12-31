@@ -229,6 +229,17 @@ RETRAITS[21] = {
   },
   merci: (c, n) => `<div class="arrive note21 n${n}"><div class="page21"><small>Votre commande</small><ul>${['Reçue', 'Préparée', 'Prête'].map((x, i) => `<li class="${i < n ? 'fait' : ''}">${x}<svg viewBox="0 0 40 30"><path d="M4 16l11 10L37 3"/></svg></li>`).join('')}</ul></div></div>`
 };
+// la bougie : elle fond jusqu'à l'heure choisie
+const FLAMME = '<span class="flamme22"><i></i></span>';
+RETRAITS[22] = {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'La bougie fond jusqu’à…', qui: 'À quel nom ?',
+  heure: {
+    html: d => { const n = []; const p = d.a - d.de > 6 ? 2 : d.a - d.de > 2 ? 1 : .5; for (let v = p < 1 ? d.de : Math.ceil(d.de); v <= d.a; v += p) n.push(v); return `<div class="cire22" data-de="${d.de}" data-a="${d.a}"><div class="regle22">${n.map(v => `<span style="--y:${(v - d.de) / Math.max(.5, d.a - d.de)}">${v % 1 ? Math.floor(v) + ' h 30' : v + ' h'}</span>`).join('')}</div><div class="bougie22">${FLAMME}</div><output></output><input type="range" min="${d.de}" max="${d.a}" step=".5" aria-label="Heure de retrait"></div>` },
+    branche(regle) { const z = document.querySelector('.cire22'), i = z.querySelector('input'), a = +i.min, b = +i.max; let t = 0; const suis = e => { const r = z.getBoundingClientRect(); regle(a + Math.min(1, Math.max(0, (e.clientY - r.top - 84) / (r.height - 138))) * (b - a)) }; z.onpointerdown = e => { t = 1; try { z.setPointerCapture(e.pointerId) } catch {} suis(e) }; z.onpointermove = e => t && suis(e); z.onpointerup = z.onpointercancel = () => t = 0; i.oninput = () => regle(+i.value) },
+    peint(h) { const z = document.querySelector('.cire22'); if (!z) return; const a = +z.dataset.de, b = +z.dataset.a; z.style.setProperty('--p', (h - a) / Math.max(.5, b - a)); z.querySelector('output').textContent = heure(h); const i = z.querySelector('input'); i.value = h; i.setAttribute('aria-valuetext', heure(h)) }
+  },
+  merci: (c, n) => `<div class="arrive lueur22 n${n}">${[0, 1, 2].map(i => `<div class="bougie22 b${i}${i < n ? ' feu' : ''}">${FLAMME}</div>`).join('')}</div>`
+};
 // le rideau du magasin : on le tire, il s'arrête sur l'heure
 RETRAITS[11] = {
   panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Tirez le rideau', qui: 'À quel nom ?',

@@ -282,5 +282,15 @@ const RAYONS_VUS = {
       $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); const q = $('#q').oninput; $('#q').oninput = () => { q(); $('#idee').hidden = !!$('#q').value.trim() }; loupe($('#loupe')); suitBarre($('#plan'), '.rayon')
     },
     ajoute: (id, r) => vole(id, r, 60, ...VOL)
+  },
+  24: { // le budget : on règle ce qu'on veut dépenser, le magasin montre ce qui tient dedans
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<section id="budget"><h2 class="gros">J’ai <output for="bourse">20 €</output></h2><input id="bourse" type="range" min="2" max="50" step="1" value="20" aria-label="Mon budget en euros"><p id="reste" role="status"></p><div class="jauge24"><i></i></div></section><nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const cout = p => Math.round(p.prix * p.pas * 100 + 1e-6) / 100, ligne = p => `<article class="art" data-id="${p.id}"><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${detoure(p.id)}" alt="" loading="lazy" width="200" height="200"></button><h3>${p.nom}</h3><p class="cout">${barre(p)}${prixUnite(p)}</p><p class="trop">Au-dessus du budget</p>${dose(p)}</article>`, bloc = (id, nom, l) => `<section class="rayon m-${id}" id="r-${id}">${nom ? `<div class="titre"><h2>${nom}</h2>${FIN(id) || '<p class="combien"></p>'}</div>` : ''}<div class="grille">${l.map(ligne).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join(''), i = $('#bourse');
+      this.compte = () => { const b = +i.value, t = M.total(), r = Math.round((b - t) * 100) / 100; $('#budget output').textContent = b + ' €'; i.setAttribute('aria-valuetext', b + ' euros'); i.style.setProperty('--p', (b - 2) / 48); $('#reste').textContent = r < 0 ? `Le panier dépasse de ${euros(-r)}.` : t ? `Il reste ${euros(r)}.` : 'Tout ce qui tient dedans est en couleur.'; $('.jauge24 i').style.width = Math.min(100, t / b * 100) + '%'; $('#budget').classList.toggle('plein24', r < 0); $$('.rayon').forEach(z => { let n = 0; $$('.art', z).forEach(a => { const p = P[a.dataset.id], o = !M.panier[p.id] && cout(p) > r; a.classList.toggle('cher', o); n += !o }); const c = $('.combien', z); if (c) c.textContent = n ? `${n} ${n > 1 ? 'produits' : 'produit'} dans le budget` : 'Rien dans le budget' }) };
+      i.oninput = () => this.compte(); $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); const q = $('#q').oninput; $('#q').oninput = () => { q(); this.compte() }; loupe($('#loupe')); suitBarre($('#plan'), '.rayon'); this.compte()
+    },
+    change() { this.compte?.() },
+    ajoute(id, r) { this.compte?.(); vole(id, r, 60, ...VOL) }
   }
 };
