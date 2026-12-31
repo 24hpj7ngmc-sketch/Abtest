@@ -186,5 +186,14 @@ const RAYONS_VUS = {
     dit(id) { const a = $('.afficheur'); if (!a) return; $('span', a).textContent = id ? P[id].nom : 'Bonjour'; $('b', a).textContent = euros(M.total()); if (id) { a.classList.remove('bip'); void a.offsetWidth; a.classList.add('bip') } },
     change(q, id) { this.dit(id) },
     ajoute: (id, r) => { RAYONS_VUS[13].dit(id); vole(id, r, 60, ...VOL) }
+  },
+  14: { // l'ardoise : la liste du jour à la craie, on coche ce qu'on veut
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<h2 class="gros">Aujourd’hui, on a :</h2><nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const ligne = p => `<article class="art" data-id="${p.id}"><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${detoure(p.id)}" alt="" loading="lazy" width="200" height="200"></button><div class="etiq"><h3>${p.nom}<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 13C40 5 70 16 104 9S170 6 197 11"/></svg></h3><p class="cout">${barre(p)}${prixUnite(p)}</p></div>${dose(p)}</article>`, bloc = (id, nom, l) => `<section class="rayon" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}<div class="grille">${l.map(ligne).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); const chr = () => $$('.art').forEach(a => a.classList.toggle('pris', !!M.panier[a.dataset.id])); this.coche = chr; $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon'); chr(); const f = $('#q').oninput; $('#q').oninput = () => { f(); chr() }
+    },
+    change() { this.coche?.() },
+    ajoute: (id, r) => { RAYONS_VUS[14].coche?.(); vole(id, r, 60, ...VOL) }
   }
 };
