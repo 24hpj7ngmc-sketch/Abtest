@@ -173,6 +173,17 @@ RETRAITS[16] = {
   },
   merci: (c, n) => `<div class="arrive pose16 n${n}"><i class="colline"></i><div class="ballon">${BALLON}</div>${Object.keys(c.panier).slice(0, 3).map((i, k) => `<img style="--k:${k}" src="f/${i}.webp" alt="">`).join('')}</div>`
 };
+// le grille-pain : on baisse la manette jusqu'à son heure, la tartine saute quand c'est prêt
+const TOAST = '<svg class="tartine" viewBox="0 0 100 96"><path d="M14 36C2 26 8 4 30 4h40c22 0 28 22 16 32v52q0 6-6 6H20q-6 0-6-6z" fill="#c07a35"/><path d="M21 34C12 26 16 11 31 11h38c15 0 19 15 10 23v50q0 3-3 3H24q-3 0-3-3z" fill="#f3cd8b"/><path d="M50 66c-14-10-19-16-19-23 0-9 13-12 19-3 6-9 19-6 19 3 0 7-5 13-19 23z" fill="#c07a35"/></svg>';
+RETRAITS[17] = {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Chaud pour quelle heure ?', qui: 'À quel nom ?',
+  heure: {
+    html: d => `<div class="grille17" data-de="${d.de}" data-a="${d.a}">${TOAST}<div class="corps17"><output></output><div class="fente17"><b class="manette17"></b></div><small>Baissez la manette</small></div><input type="range" min="${d.de}" max="${d.a}" step=".5" aria-label="Heure de retrait"></div>`,
+    branche(regle) { const z = document.querySelector('.grille17'), i = z.querySelector('input'), f = z.querySelector('.fente17'), a = +i.min, b = +i.max; let t = 0; const suis = e => { const r = f.getBoundingClientRect(); regle(a + Math.min(1, Math.max(0, (e.clientY - r.top - 20) / (r.height - 40))) * (b - a)) }; z.onpointerdown = e => { t = 1; try { z.setPointerCapture(e.pointerId) } catch {} suis(e) }; z.onpointermove = e => t && suis(e); z.onpointerup = z.onpointercancel = () => t = 0; i.oninput = () => regle(+i.value) },
+    peint(h) { const z = document.querySelector('.grille17'); if (!z) return; const a = +z.dataset.de, b = +z.dataset.a; z.style.setProperty('--p', (h - a) / Math.max(.5, b - a)); z.querySelector('output').textContent = heure(h); const i = z.querySelector('input'); i.value = h; i.setAttribute('aria-valuetext', heure(h)) }
+  },
+  merci: (c, n) => `<div class="arrive chaud17 n${n}">${TOAST}<div class="corps17"><i></i><i></i><i></i></div></div>`
+};
 // le rideau du magasin : on le tire, il s'arrête sur l'heure
 RETRAITS[11] = {
   panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Tirez le rideau', qui: 'À quel nom ?',
