@@ -162,6 +162,17 @@ RETRAITS[15] = {
   },
   merci: (c, n) => `<div class="arrive cabine n${n}"><div class="fond15">${Object.keys(c.panier).slice(0, 3).map(i => `<img src="f/${i}.webp" alt="">`).join('')}</div><div class="porte g"></div><div class="porte d"></div><p>${['', '1', '2', '3'][n]}<small>/3</small></p></div>`
 };
+// la montgolfière : plus elle monte, plus il est tard ; elle se pose quand le sac est prêt
+const BALLON = '<svg viewBox="0 0 120 170"><path d="M60 4C24 4 6 30 6 58c0 32 32 50 40 70h28c8-20 40-38 40-70C114 30 96 4 60 4z" fill="#ff5a3c"/><path d="M60 4C44 4 34 30 34 58c0 32 12 50 16 70h20c4-20 16-38 16-70C86 30 76 4 60 4z" fill="#ffd15c"/><path d="M60 4c-6 0-11 26-11 54 0 32 5 50 6 70h10c1-20 6-38 6-70C71 30 66 4 60 4z" fill="#fff6e4"/><path d="M47 128l5 16M73 128l-5 16" stroke="#5b3a29" stroke-width="2"/><path d="M48 143h24l-3 21q-9 4-18 0z" fill="#b0713f"/><path d="M47 143h26v5H47z" fill="#7d4a28"/></svg>';
+RETRAITS[16] = {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Montez jusqu’à votre heure', qui: 'À quel nom ?',
+  heure: {
+    html: d => { const n = []; for (let v = Math.ceil(d.de); v <= d.a; v += d.a - d.de > 6 ? 2 : 1) n.push(v); return `<div class="vol16" data-de="${d.de}" data-a="${d.a}"><i class="nu1"></i><i class="nu2"></i>${n.map(v => `<span style="--y:${(v - d.de) / Math.max(.5, d.a - d.de)}">${v} h</span>`).join('')}<div class="ballon">${BALLON}</div><output></output><input type="range" min="${d.de}" max="${d.a}" step=".5" aria-label="Heure de retrait"></div>` },
+    branche(regle) { const z = document.querySelector('.vol16'), i = z.querySelector('input'), a = +i.min, b = +i.max; let t = 0; const suis = e => { const r = z.getBoundingClientRect(); regle(a + Math.min(1, Math.max(0, (r.bottom - 74 - e.clientY) / (r.height - 148))) * (b - a)) }; z.onpointerdown = e => { t = 1; try { z.setPointerCapture(e.pointerId) } catch {} suis(e) }; z.onpointermove = e => t && suis(e); z.onpointerup = z.onpointercancel = () => t = 0; i.oninput = () => regle(+i.value) },
+    peint(h) { const z = document.querySelector('.vol16'); if (!z) return; const a = +z.dataset.de, b = +z.dataset.a, j = Math.min(1, Math.max(0, (h - 7.5) / 12)); z.style.setProperty('--p', (h - a) / Math.max(.5, b - a)); const c = [[255, 214, 170], [140, 210, 255], [120, 196, 250], [255, 170, 120], [70, 62, 130]], u = j * 4, k = Math.min(3, Math.floor(u)), f = u - k, m = c[k].map((v, q) => Math.round(v + (c[k + 1][q] - v) * f)); z.style.setProperty('--ciel', `rgb(${m})`); z.classList.toggle('soir', j > .86); z.querySelector('output').textContent = heure(h); const i = z.querySelector('input'); i.value = h; i.setAttribute('aria-valuetext', heure(h)) }
+  },
+  merci: (c, n) => `<div class="arrive pose16 n${n}"><i class="colline"></i><div class="ballon">${BALLON}</div>${Object.keys(c.panier).slice(0, 3).map((i, k) => `<img style="--k:${k}" src="f/${i}.webp" alt="">`).join('')}</div>`
+};
 // le rideau du magasin : on le tire, il s'arrête sur l'heure
 RETRAITS[11] = {
   panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Tirez le rideau', qui: 'À quel nom ?',

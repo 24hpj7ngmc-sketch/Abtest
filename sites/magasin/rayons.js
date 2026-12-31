@@ -222,5 +222,15 @@ const RAYONS_VUS = {
       $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon')
     },
     ajoute: (id, r) => vole(id, r, 60, ...VOL)
+  },
+  18: { // les mots géants : chaque produit est un titre, il s'ouvre quand on le touche
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const ligne = p => `<article class="art" data-id="${p.id}"><h3><button class="mot18" aria-expanded="false"><span>${p.nom}</span><small>${euros(p.prix)}${p.kilo ? '/kg' : ''}</small></button></h3><div class="plie"><div><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${detoure(p.id)}" alt="" loading="lazy" width="300" height="300"></button><p class="cout">${barre(p)}${prixUnite(p)}</p>${dose(p)}</div></div></article>`, bloc = (id, nom, l) => `<section class="rayon m-${id}" id="r-${id}">${nom ? `<p class="titre"><b>${nom}</b>${FIN(id)}</p>` : ''}${l.map(ligne).join('')}</section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      const taille = () => $$('.mot18 span').forEach(s => { s.style.fontSize = '100px'; const l = s.parentElement.clientWidth, w = s.offsetWidth; s.style.fontSize = Math.min(innerWidth > 799 ? 150 : 104, 100 * l / w * .985) + 'px' }), ouvre = (a, o) => { a.classList.toggle('ouvert', o); $('.mot18', a).setAttribute('aria-expanded', o); $('.plie', a).inert = !o }, cale = () => { taille(); $$('.art').forEach(a => ouvre(a, false)); const p = $('.art'); p && ouvre(p, true) };
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon');
+      const q = $('#q').oninput; $('#q').oninput = () => { q(); cale() }; $('#listes').addEventListener('click', e => { const b = e.target.closest('.mot18'); if (!b) return; const a = b.closest('.art'), o = a.classList.contains('ouvert'), y = b.getBoundingClientRect().top; $$('.art.ouvert').forEach(x => ouvre(x, false)); ouvre(a, !o); scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }) }); cale(); document.fonts?.ready.then(taille); addEventListener('resize', taille)
+    },
+    ajoute: (id, r) => vole(id, r, 60, ...VOL)
   }
 };
