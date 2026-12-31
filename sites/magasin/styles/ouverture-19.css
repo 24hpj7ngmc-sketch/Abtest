@@ -1,0 +1,4 @@
+.o19{--encre:#fff3dd;background:#0d3b3a;font:600 17px/1.4 Bricolage,system-ui,sans-serif}.o19 #film{height:320svh;background:#0d3b3a}.o19 .sur{color:var(--encre)}
+.o19 .t{font:800 clamp(38px,11vw,96px)/.95 Bricolage;letter-spacing:-.045em;top:66px;max-width:8em}.o19 .aide{bottom:98px;font-size:19px}.o19 .scene>.bouton{background:#fff3dd;color:#0d3b3a;border-radius:16px}.o19 #abord{background:#fff;color:#0d3b3a;border-radius:16px;bottom:134px}
+@media(min-width:700px){.o19 .t{max-width:4.4em;top:24vh;font-size:min(7.6vw,100px)}.o19 .aide{text-align:left;bottom:100px}.o19 #abord{left:var(--g);transform:none!important;bottom:140px}}@media(max-height:480px){.o19 .t{font-size:44px;top:70px}}
+@media(max-width:699px){.o19 .t+.t{display:none}.o19 .t{font-size:clamp(34px,9.4vw,44px)}}

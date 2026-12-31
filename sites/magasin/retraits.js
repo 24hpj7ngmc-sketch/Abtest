@@ -109,6 +109,17 @@ RETRAITS[9] = {
   },
   merci: (c, n) => `<div class="arrive gare"><div class="rang petit-rang">${palettes('N° ' + c.no)}</div><div class="rang petit-rang etat">${palettes(['', 'REÇUE    ', 'EN COURS ', 'PRÊTE    '][n])}</div></div>`
 };
+// le phare : son faisceau balaie la baie et s'arrête sur l'heure
+RETRAITS[10] = {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Éclairez votre heure', qui: 'À quel nom ?',
+  heure: {
+    html: d => { const n = []; for (let v = Math.ceil(d.de); v <= d.a; v++) n.push(v); return `<div class="baie"><svg viewBox="0 0 390 330" aria-hidden="true"><defs><linearGradient id="fais" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></linearGradient></defs><g id="faisceau"><path d="M-5 0L-44 -260H44L5 0Z" fill="url(#fais)"/></g>${n.map(v => { const [x, y] = polaire(v, 178); return `<text x="${x}" y="${y}" data-v="${v}">${v}</text>` }).join('')}<path d="M0 292Q50 276 100 292T200 292T300 292T400 292V330H0Z" fill="#0f5f8f"/><path d="M165 300Q195 270 225 300Z" fill="#0a2036"/><path d="M181 292L187 232H203L209 292Z" fill="#fff6e6"/><path d="M184.500 257L183 272H207L205.500 257ZM186.500 238L185.700 246H204.300L203.500 238Z" fill="#ff5a3c"/><rect x="186" y="220" width="18" height="12" fill="#ffe58a"/><path d="M183 220L195 208L207 220Z" fill="#ff5a3c"/></svg><output></output><input type="range" min="${d.de}" max="${d.a}" step=".5" aria-label="Heure de retrait"></div>` },
+    branche(regle) { const z = document.querySelector('.baie'), i = z.querySelector('input'); let t; const suis = e => { const r = z.getBoundingClientRect(), k = 390 / r.width, x = (e.clientX - r.left) * k - 195, y = 226 - (e.clientY - r.top) * k; regle(13.5 + Math.atan2(x, Math.max(6, y)) / 1.3 * 6) }; z.onpointerdown = e => { t = 1; try { z.setPointerCapture(e.pointerId) } catch {} suis(e) }; z.onpointermove = e => t && suis(e); z.onpointerup = z.onpointercancel = () => t = 0; i.oninput = () => regle(+i.value) },
+    peint(h) { const z = document.querySelector('.baie'); if (!z) return; z.querySelector('#faisceau').style.transform = `translate(195px,226px) rotate(${(h - 13.5) / 6 * 1.3 * 57.3}deg)`; z.querySelector('output').textContent = heure(h); z.querySelectorAll('text').forEach(x => x.classList.toggle('ici', Math.abs(+x.dataset.v - h) <= .5)); const i = z.querySelector('input'); i.value = h; i.setAttribute('aria-valuetext', heure(h)) }
+  },
+  merci: (c, n) => `<div class="arrive nuit n${n}"><svg viewBox="0 0 390 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="f"><path d="M0 -4L-420 -60V70L0 5Z" fill="#ffe58a"/></g><path d="M0 190Q50 174 100 190T200 190T300 190T400 190V230H0Z" fill="#0f5f8f"/><g class="b"><path d="M-30 0H34L24 20H-22Z" fill="#ff5a3c"/><path d="M3 -4V-72L42 -4ZM-3 -4V-58L-26 -4Z" fill="#fff6e6"/></g><path d="M296 194L304 100H326L334 194Z" fill="#fff6e6"/><path d="M301 138L299 160H331L329 138Z" fill="#ff5a3c"/><rect x="302" y="82" width="26" height="18" fill="#ffe58a"/><path d="M298 82L315 66L332 82Z" fill="#ff5a3c"/></svg></div>`
+};
+const polaire = (v, r) => { const a = (v - 13.5) / 6 * 1.3; return [(195 + Math.sin(a) * r).toFixed(1), (226 - Math.cos(a) * r + 5).toFixed(1)] };
 const IMG = {}; const img = id => IMG[id] ||= Object.assign(new Image(), { src: `f/${id}.webp` });
 
 // la commande passée : les courses flottent ensemble, de plus en plus haut

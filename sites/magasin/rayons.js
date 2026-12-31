@@ -152,5 +152,17 @@ const RAYONS_VUS = {
       $('#listes').addEventListener('scroll', e => { const f = e.target; if (!f.classList?.contains('file')) return; const w = f.children[0].offsetWidth, k = Math.round(f.scrollLeft / w); [...f.nextElementSibling.children].forEach((x, i) => x.classList.toggle('ici', i === k)); if (!calme) for (const [i, a] of [...f.children].entries()) { const d = Math.max(-1, Math.min(1, i - f.scrollLeft / w)); a.querySelector('img').style.transform = `translateX(${d * 34}%) rotate(${d * 24}deg) scale(${1 - Math.abs(d) * .25})` } }, { capture: true, passive: true })
     },
     ajoute: (id, r) => vole(id, r, 60, ...VOL)
+  },
+  11: { // les recettes : tout ce qu'il faut, d'un seul geste
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<section id="recettes"><h2>On mange quoi ?</h2><div class="cartes"></div></section><nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const R = [['Omelette du jardin', '15 min, pour 3', ['oeufs', 'courgettes', 'beurre'], 'Battez, versez, repliez.'], ['Pique-nique de plage', '5 min, pour 4', ['baguette', 'camembert', 'saucisson', 'tomates', 'eau'], 'Un couteau, et c’est prêt.'], ['Goûter au soleil', '2 min, pour 4', ['boule', 'confiture', 'lait', 'pommes'], 'Des tartines, comme avant.'], ['Apéro au large', '5 min, pour 4', ['sardines', 'chips', 'citrons', 'citronnade'], 'Un filet de citron sur les sardines.']];
+      const cout = l => l.reduce((s, id) => s + Math.round(P[id].prix * P[id].pas * 100 + 1e-6) / 100, 0);
+      $('.cartes').innerHTML = R.map(([nom, temps, l, geste], i) => `<article class="recette c${i}"><div class="plat" aria-hidden="true">${l.map((id, k) => `<img src="${detoure(id)}" alt="" style="--k:${k};--n:${l.length}">`).join('')}</div><h3>${nom}</h3><p>${temps}. ${geste}</p><ul>${l.map(id => `<li>${P[id].nom}</li>`).join('')}</ul><button class="bouton" data-recette="${i}">Tout prendre, ${euros(cout(l))}</button></article>`).join('');
+      $('.cartes').onclick = e => { const b = e.target.closest('[data-recette]'); if (!b) return; R[b.dataset.recette][2].forEach(id => M.panier[id] || M.ajoute(id)); b.textContent = 'C’est dans le panier'; b.closest('.recette').classList.add('pris') };
+      const art = p => `<article class="art" data-id="${p.id}">${vignette(p)}<h3>${p.nom}</h3><p>${barre(p)}${prixUnite(p)}</p>${dose(p)}</article>`, bloc = (id, nom, l) => `<section class="rayon" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}<div class="grille">${l.map(art).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon'); const cache = $('#q').oninput; $('#q').oninput = () => { cache(); $('#recettes').hidden = !!$('#q').value.trim() }
+    },
+    ajoute: (id, r) => vole(id, r, 60, ...VOL)
   }
 };
