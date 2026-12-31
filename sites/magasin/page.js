@@ -1,0 +1,4 @@
+// La page : le morceau choisi pour chaque ligne, dans son enveloppe de style (.oN ouverture, .rN rayons, .hN retrait).
+const THEME = { ...RETRAITS[MIX.retrait], ajoute: (...a) => RAYONS_VUS[MIX.rayons].ajoute(...a), change: (...a) => RAYONS_VUS[MIX.rayons].change?.(...a) };
+document.body.dataset.rayons = MIX.rayons; document.body.dataset.ouverture = MIX.ouverture;
+document.body.insertAdjacentHTML('afterbegin', `<div class="o${STYLE}"><section id="film" aria-label="Ouverture"><div class="scene">${OUVERTURES[MIX.ouverture].html}</div></section></div><div class="r${MIX.rayons}">${RAYONS_VUS[MIX.rayons].html()}</div><div class="h${MIX.retrait}"><dialog id="fiche" aria-label="Produit"></dialog><dialog id="caisse" aria-label="Panier et retrait"></dialog><dialog id="magasin" aria-label="Côté magasin"></dialog></div>`);

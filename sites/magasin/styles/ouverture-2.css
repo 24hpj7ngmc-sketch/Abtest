@@ -1,0 +1,18 @@
+.o2{color-scheme:light;--encre:#04283f;--eau:#0b93a8;--g:max(20px,4vw);--doux:cubic-bezier(.2,.8,.2,1)}
+.o2 *{box-sizing:border-box;min-width:0;margin:0}.o2{-webkit-text-size-adjust:100%}
+.o2{background:#fff;color:var(--encre);font:400 17px/1.45 Familjen,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.o2 h1,.o2 h2,.o2 h3{font-weight:700;letter-spacing:-.035em;line-height:.98;text-wrap:balance}
+.o2 button,.o2 input{font:inherit;color:inherit}.o2 button{background:none;border:0;cursor:pointer;padding:0}.o2 a{color:inherit;text-decoration:none}
+.o2 :focus-visible{outline:3px solid var(--eau);outline-offset:3px}.o2 [hidden]{display:none!important}
+.o2 .bouton{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 30px;border-radius:29px;background:var(--encre);color:#fff;font-weight:700;font-size:18px;transition:transform .25s var(--doux)}.o2 .bouton:active{transform:scale(.96)}.o2 .bouton[disabled]{opacity:.35}.o2 .clair{background:none;box-shadow:inset 0 0 0 2px;color:inherit}
+.o2 .lien{min-height:44px;font-weight:700}
+.o2 #film{height:440svh;background:#0c6f8c}.o2 .scene{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff}.o2 #ecran{position:absolute;inset:0;width:100%;height:100%}
+.o2 .scene header{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;height:64px;padding:0 var(--g);font-weight:700;font-size:18px}.o2 .scene header a{line-height:44px}.o2 .scene .nom{font-size:22px}
+.o2 .t{position:absolute;left:var(--g);right:var(--g);top:84px;font-size:clamp(52px,14.6vw,132px);opacity:0;will-change:transform,opacity;text-shadow:0 2px 30px #04466480}
+@media(max-width:799px){.o2 .t[data-de=".30"]{top:auto;bottom:122px}}
+.o2 .scene>.bouton{position:absolute;left:var(--g);right:var(--g);bottom:max(26px,env(safe-area-inset-bottom));background:#fff;color:var(--encre)}
+@media(min-width:800px){
+ .o2 .scene{background:#0a7f97}.o2 #ecran{left:auto;width:min(50vw,68svh)}.o2 .t{top:22svh;right:calc(min(50vw,68svh) + 20px);font-size:clamp(60px,7.4vw,132px)}.o2 .scene>.bouton{right:auto;bottom:72px;min-width:260px}.o2 .scene header{padding-right:calc(min(50vw,68svh) + 30px)}
+}
+@media(max-height:480px){.o2 .t{font-size:48px;top:64px}}
+@media(prefers-reduced-motion:reduce){.o2 *{animation:none!important;transition:none!important}.o2 #film{height:100svh}}

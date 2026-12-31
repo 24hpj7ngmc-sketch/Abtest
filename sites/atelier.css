@@ -29,3 +29,9 @@ label{display:block;color:var(--doux);font-size:14px}input{display:block;width:1
 @media(max-height:480px),(min-width:900px){header{grid-template-columns:auto 1fr;align-items:center;gap:24px}h1{display:block}nav{max-width:420px}#mixer{flex-direction:row;justify-content:center;gap:20px}#scene{flex:0 1 auto;padding-top:8px}#bas{width:min(46vw,520px);align-self:center;padding-top:0}.essai #scene{flex:1}#choix span{height:clamp(90px,34dvh,260px)}}
 @media(max-height:480px){#dit{display:none}h1{display:none}#choix span{height:78px}#cases{width:44px;gap:4px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* le site qu'on mélange, et les lignes de plus de trois morceaux : elles glissent */
+#quel{margin-left:auto;min-height:40px;max-width:170px;padding:0 30px 0 12px;border:1px solid var(--trait);border-radius:11px;color:var(--texte);font:inherit;font-weight:600;font-size:16px;-webkit-appearance:none;appearance:none;background:var(--carte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.500 5 5 5-5' fill='none' stroke='%23aab' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 11px center/11px no-repeat}#quel option{color:#111;background:#fff}
+#choix.file{overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:3px 16px 12px;scroll-padding:16px}#choix.file::-webkit-scrollbar{display:none}#choix.file button{flex:0 0 102px;max-width:none}
+@media(min-height:481px) and (max-height:760px) and (max-width:899px){header{grid-template-columns:1fr}.marque svg{width:26px}h1{display:block}}
+@media(max-height:480px){.marque{gap:8px}#quel{max-width:150px}}

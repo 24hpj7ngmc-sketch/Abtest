@@ -1,0 +1,98 @@
+// Les cinq façons de ranger les produits. Chacune : sa page, ce qu'elle dessine, ses gestes quand on ajoute.
+const REGLAGES = `<details><summary>Réglages de la démonstration</summary><label for="nom">Nom affiché sur le site</label><input id="nom" class="champ" maxlength="28" placeholder="Votre magasin"><button class="bouton clair" id="comptoir">Voir le côté magasin</button><p>Maquette. Aucune commande n’est envoyée et aucun paiement n’est demandé.</p></details><p><a id="modif" href="#"><u>Modifier ce mélange</u></a></p>`;
+const EXEMPLE = `Site d’exemple : les produits${MIX.ouverture === 6 ? ', les prix et les promos' : ' et les prix'} sont inventés.`, HEURES = 'Ouvert tous les jours, de 7 h 30 à 19 h 30.';
+const BARRE = mot => `<button id="barre" data-ouvre-panier data-si-panier hidden><span><b data-nb>0</b> <span data-mot>article</span></span><b data-total>0 €</b><span>Voir le ${mot}</span></button>`;
+const TROUVE = (t, r) => !t ? '' : r.length ? `${r.length} ${r.length > 1 ? 'produits' : 'produit'}` : 'Rien à ce nom. Essayez un mot plus court, ou regardez dans les rayons.';
+const vignette = p => `<button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${photo(p.id)}" alt="" loading="lazy" width="480" height="480"></button>`;
+const prixCarte = p => `<p class="prix">${barre(p)}${prixUnite(p)}</p>`;
+const FIN = id => id === 'promos' ? `<p class="fin">Jusqu’au ${dimanche}.</p>` : '';
+// le rayon qu'on lit s'allume dans la barre
+const suitBarre = (barre, sections) => { const f = () => { if (barre.hidden) return; let ici; for (const s of $$(sections)) if (!ici || s.getBoundingClientRect().top < innerHeight * .4) ici = s.id; const a = ici && $(`a[href="#${ici}"]`, barre); if (!a || a.classList.contains('ici')) return; $$('a', barre).forEach(x => x.classList.toggle('ici', x === a)); barre.scrollTo({ left: a.offsetLeft - barre.clientWidth / 2 + a.offsetWidth / 2, behavior: calme ? 'auto' : 'smooth' }) }; addEventListener('scroll', f, { passive: true }); f() };
+const chercheEn = (liste, dessine, tous, plan) => { $('#q').oninput = () => { const t = $('#q').value.trim(), r = t ? M.cherche(t) : []; plan.hidden = !!t; $(liste).innerHTML = !t ? tous() : r.length ? dessine('q', '', r) : ''; $('#q-dit').textContent = TROUVE(t, r) } };
+const loupe = b => b.onclick = () => { const r = $('#recherche'); r.hidden = !r.hidden; $('#rayons').scrollIntoView(); if (!r.hidden) $('#q').focus({ preventScroll: true }); else { $('#q').value = ''; $('#q').oninput() } };
+const vole = (id, r, dx, pas, fin) => { const b = $('#barre'), z = b.getBoundingClientRect(), c = new Image(); c.src = photo(id); c.className = 'vole'; c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; ($('dialog[open]') || document.body).append(c); const x = z.left + dx - r.left - r.width / 2, y = z.top + 20 - r.top - r.height / 2; c.animate(pas(x, y), fin).onfinish = () => { c.remove(); b.classList.remove('saut'); void b.offsetWidth; b.classList.add('saut') } };
+
+const MOMENTS = [
+  ['matin', 'Petit déjeuner', 'Avant la plage, tartines au beurre demi-sel.', ['baguette', 'beurre', 'confiture', 'jus', 'oranges'], 'images/matin.webp'],
+  ['midi', 'Pique-nique', 'Rien à cuisiner. Un couteau suffit.', ['boule', 'tomates', 'camembert', 'sardines', 'citrons'], 'images/midi.webp'],
+  ['gouter', 'Goûter', 'Les glaces restent au congélateur jusqu’à votre arrivée.', ['batonnets', 'glaces', 'pommes', 'eau'], 'images/gouter.webp'],
+  ['apero', 'Apéro', 'Pour le coucher du soleil, à partager.', ['citronnade', 'chips', 'saucisson', 'camembert', 'citrons'], 'images/apero.webp']
+];
+const peintTout = b => { const l = MOMENTS.find(m => m[0] === b.dataset.tout)[3], a = l.filter(i => Magasin.panier[i]).length, t = l.reduce((s, i) => s + (Magasin.panier[i] ? 0 : Math.round(P[i].prix * P[i].pas * 100 + 1e-6) / 100), 0); b.classList.toggle('pris', a === l.length); b.textContent = a === l.length ? 'Tout est dans le sac' : a ? `Ajouter le reste, ${euros(t)}` : `Tout prendre, ${euros(t)}` };
+/* ---------- la vague : ce qu'on ajoute y tombe et y flotte */
+const Vague = {
+  objets: [], t: 0, marche: false,
+  range() { const ids = Object.keys(Magasin.panier); this.objets = this.objets.filter(o => ids.includes(o.id)); for (const id of ids) if (!this.objets.some(o => o.id === id)) this.objets.push({ id, x: Math.random(), y: 0, v: 0, a: 0, chute: 0 }); this.objets.slice(-7).forEach((o, i, l) => o.cx = (i + .5) / l.length); this.lance() },
+  lache(id, r) {
+    const c = new Image(); c.src = photo(id); c.style.cssText = `position:fixed;z-index:9;pointer-events:none;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; (document.querySelector('dialog[open]') || document.body).append(c);
+    const o = this.objets.find(o => o.id === id), z = Math.min(64, innerWidth / 7), y = innerHeight - 92 - r.top - r.height / 2, x = (o?.cx ?? .5) * innerWidth - r.left - r.width / 2; if (o) o.cache = true;
+    c.animate([{ transform: 'none' }, { transform: `translate(${x * .3}px,-46px) rotate(-10deg) scale(.86)`, offset: .3, easing: 'cubic-bezier(.6,0,.9,.5)' }, { transform: `translate(${x}px,${y}px) rotate(30deg) scale(${z * 1.5 / r.width})` }], { duration: 680, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => { c.remove(); if (o) { o.cache = false; o.v = 5.5; o.y = 8 } this.eclat = { x: o?.cx ?? .5, t: 0, g: Array.from({ length: 16 }, () => [(Math.random() - .5) * 5, -3 - Math.random() * 6, 1.5 + Math.random() * 3]) } }
+  },
+  lance() { if (this.marche || document.querySelector('#vague').hidden) return; this.marche = true; const tour = () => { if (document.querySelector('#vague').hidden) { this.marche = false; return } if (!document.querySelector('dialog[open]')) this.peint(); if (calme) { this.marche = false; return } requestAnimationFrame(tour) }; tour() },
+  peint() {
+    const c = document.querySelector('#vague canvas'), d = net(c), g = c.getContext('2d'), W = c.width, H = c.height, t = this.t += .016, n = 84 * d; g.clearRect(0, 0, W, H); eau(c, n, t, 5 * d, [BLEUS[0]]);
+    const z = Math.min(66 * d, W / 6.2) * 1.5; for (const o of this.objets.slice(-7)) { o.v += -o.y * .05; o.v *= .93; o.y += o.v; if (o.cache) continue; const im = img(o.id); if (!im.complete || !im.width) continue; const x = o.cx * W, y = H - n - 6 * d + o.y * d + Math.sin(t * 1.7 + o.cx * 9) * 3 * d; g.save(); g.translate(x, y); g.rotate(Math.sin(t * 1.2 + o.cx * 7) * .12); g.drawImage(im, -z / 2, -z / 2, z, z); g.restore() }
+    eau(c, n - 5 * d, t + 4, 5 * d, BLEUS.slice(1)); const e = this.eclat; if (e) { e.t++; g.fillStyle = '#fff'; for (const p of e.g) { g.globalAlpha = Math.max(0, 1 - e.t / 34); g.beginPath(); g.arc(e.x * W + p[0] * e.t * d, H - n + (p[1] * e.t + .22 * e.t * e.t) * d, p[2] * d, 0, 7); g.fill() } g.globalAlpha = 1; if (e.t > 34) this.eclat = null }
+  }
+};
+
+const RAYONS_VUS = {
+  1: {
+    html: () => `<header id="haut"><a href="#film" class="nom" data-nom>Votre magasin</a><button class="lien" id="loupe">Rechercher</button><button class="lien" data-ouvre-panier>Panier <b data-nb>0</b></button></header>
+<main id="rayons"><nav id="onglets" aria-label="Rayons"></nav><div id="recherche" hidden><label for="q">Que cherchez-vous ?</label><div><input id="q" type="search" placeholder="Pain, citron, apéro…" autocomplete="off"></div><p id="q-dit" role="status"></p></div><div id="etals"></div><p class="note">${EXEMPLE}</p></main>
+<section id="passer"><h2>Passez, c’est prêt.</h2><ol><li><h3>Vous choisissez</h3><p>Dans les rayons, comme au magasin.</p></li><li><h3>On prépare</h3><p>Votre sac est fait à la main. Le frais reste au froid jusqu’à votre arrivée.</p></li><li><h3>Vous passez</h3><p>À l’heure que vous avez choisie. Vous payez sur place.</p></li></ol></section>
+<footer><p class="nom" data-nom>Votre magasin</p><p>${HEURES}<br>Retrait en magasin uniquement.</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() { const etal = (id, nom, l) => `<section class="etal" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}<div class="grille">${l.map(p => `<article class="art" data-id="${p.id}">${vignette(p)}<h3>${p.nom}</h3>${prixCarte(p)}${dose(p)}</article>`).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => etal(id, nom, duRayon(id))).join(''); $('#onglets').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#etals').innerHTML = tous(); chercheEn('#etals', etal, tous, $('#onglets')); loupe($('#loupe')); suitBarre($('#onglets'), '.etal') },
+    ajoute: (id, r) => vole(id, r, 60, (x, y) => [{ transform: 'none' }, { transform: `translate(${x * .35}px,${Math.min(-70, y * .2 - 90)}px) scale(.72) rotate(-9deg)`, offset: .38, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: `translate(${x}px,${y}px) scale(.12) rotate(14deg)`, opacity: .9 }], { duration: 620, easing: 'cubic-bezier(.2,.7,.4,1)' })
+  },
+  2: {
+    html: () => `<main id="rayons"><div class="tableau"><h2>Commandez ici.<br>Passez au magasin.</h2><label class="cherche" for="q"><span>Chercher un produit</span><input id="q" type="search" placeholder="Citron, pain, apéro…" autocomplete="off"></label><nav id="index" aria-label="Rayons"></nav><p id="q-dit" role="status"></p><div id="trouve"></div></div><div id="bandes"></div></main>
+<footer><h2>${HEURES}</h2><p>Retrait en magasin uniquement. Vous payez sur place, une fois le sac entre les mains.</p><p>${EXEMPLE}</p>${REGLAGES}</footer>
+<button id="vague" data-ouvre-panier data-si-panier hidden><canvas aria-hidden="true"></canvas><span class="dit"><b><span data-nb>0</span> <span data-mot>article</span></b><b data-total>0 €</b><b>Voir le panier</b></span></button>`,
+    lance() { const carte = p => `<article class="art" data-id="${p.id}">${vignette(p)}<h3>${p.nom}</h3>${prixCarte(p)}${dose(p)}</article>`; $('#index').innerHTML = RAYONS.map(([id, nom]) => `<a class="r-${id}" href="#r-${id}">${nom}<img src="${photo(duRayon(id)[0].id)}" alt=""></a>`).join(''); $('#bandes').innerHTML = RAYONS.map(([id, nom]) => `<section class="bande r-${id}" id="r-${id}"><h2>${nom}</h2><div class="file">${duRayon(id).map(carte).join('')}</div></section>`).join(''); $('#q').oninput = e => { const t = e.target.value.trim(), r = t ? M.cherche(t) : []; $('#index').hidden = !!t; $('#trouve').innerHTML = r.map(carte).join(''); $('#q-dit').textContent = TROUVE(t, r) } },
+    ajoute: (id, r) => Vague.lache(id, r), change: () => Vague.range()
+  },
+  3: {
+    html: () => `<header id="enseigne"><div class="planche-bleue"><span class="nom" data-nom>Votre magasin</span><button class="lien" id="loupe">Chercher</button><button class="lien" data-ouvre-panier>Panier <b data-nb>0</b></button></div><i class="toile" aria-hidden="true"></i></header>
+<main id="rayons"><div id="recherche" hidden><label for="q">Que vous faut-il ?</label><input id="q" class="champ" type="search" placeholder="Beurre, apéro, plage…" autocomplete="off"><p id="q-dit" role="status"></p></div><nav id="plan" aria-label="Rayons"></nav><div id="meubles"></div></main>
+<section id="retrait"><h2>On prépare, vous passez.</h2><p>Choisissez vos produits et votre heure. L’équipe remplit le sac, garde le frais au froid, et vous le remet au comptoir. Vous payez sur place.</p><p>${HEURES} Retrait en magasin uniquement.</p></section>
+<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() { const meuble = (id, nom, l) => `<section class="meuble" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}<div class="etages">${l.map(p => `<article class="art" data-id="${p.id}">${vignette(p)}<div class="bord"><p class="etq">${barre(p)}${euros(p.prix)} <small>${p.kilo ? 'le kilo' : p.unite}</small></p><h3>${p.nom}</h3>${dose(p)}</div></article>`).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => meuble(id, nom, duRayon(id))).join(''); $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#meubles').innerHTML = tous(); chercheEn('#meubles', meuble, tous, $('#plan')); loupe($('#loupe')) },
+  ajoute(id, r) {
+    const b = document.querySelector('#barre'), z = b.getBoundingClientRect(), c = new Image(); c.src = photo(id); c.className = 'vole'; c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; (document.querySelector('dialog[open]') || document.body).append(c); const x = z.left + 50 - r.left - r.width / 2, y = z.top + 20 - r.top - r.height / 2;
+    c.animate([{ transform: 'none' }, { transform: 'translateY(-34px) rotate(-6deg)', offset: .25 }, { transform: `translate(${x}px,${y}px) scale(.16) rotate(10deg)`, opacity: .85 }], { duration: 640, easing: 'cubic-bezier(.45,0,.55,1)' }).onfinish = () => { c.remove(); b.classList.remove('saut'); void b.offsetWidth; b.classList.add('saut') }
+  }
+  },
+  4: {
+    html: () => `<header id="haut"><span class="nom" data-nom>Votre magasin</span><button class="lien" data-ouvre-panier>Panier <b data-nb>0</b></button></header>
+<main id="rayons"><div class="entree"><h2>Des courses pour toute la journée</h2><p>Prenez un panier déjà composé, ou choisissez dans les rayons. On prépare, vous passez au magasin.</p><label for="q">Chercher un produit</label><input id="q" class="champ" type="search" placeholder="Fromage, plage, apéro…" autocomplete="off"><div class="choix" role="group" aria-label="Ranger les produits"><button data-vue="moments">Par moment</button><button data-vue="rayons">Par rayon</button></div><p id="q-dit" role="status"></p></div><nav id="plan" aria-label="Aller à"></nav><div id="listes"></div></main>
+<footer><h2>À tout à l’heure, au magasin.</h2><p>${HEURES} Retrait en magasin uniquement, vous payez sur place.</p><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const rang = p => `<article class="art" data-id="${p.id}">${vignette(p)}<div><h3>${p.nom}</h3>${prixCarte(p)}</div>${dose(p)}</article>`; let vue = 'moments'; if (MIX.ouverture === 6) MOMENTS.unshift(['promos', 'Les promos', `Jusqu’au ${dimanche}.`, duRayon('promos').map(p => p.id), 'images/arrivee.webp']);
+      const peint = () => {
+        const t = $('#q').value.trim(), r = t ? M.cherche(t) : null; $('#plan').hidden = !!t; $('#q-dit').textContent = TROUVE(t, r);
+        $('#plan').innerHTML = (vue === 'moments' ? MOMENTS : RAYONS).map(x => `<a href="#v-${x[0]}">${x[1]}</a>`).join('');
+        $('#listes').innerHTML = r ? `<section class="moment plat"><div class="rangs">${r.map(rang).join('')}</div></section>` : vue === 'moments' ? MOMENTS.map(([id, nom, dit, l, im]) => `<section class="moment" id="v-${id}"><div class="vue"><img src="${im}" alt="" loading="lazy"></div><header><h2>${nom}</h2><p>${dit}</p><button class="bouton" data-tout="${id}"></button></header><div class="rangs">${l.map(i => rang(P[i])).join('')}</div></section>`).join('') : RAYONS.map(([id, nom]) => `<section class="moment plat" id="v-${id}"><header><h2>${nom}</h2></header><div class="rangs">${duRayon(id).map(rang).join('')}</div></section>`).join('');
+        $$('[data-vue]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vue === vue)); $$('[data-tout]').forEach(peintTout)
+      };
+      $('#q').oninput = peint; peint();
+      document.addEventListener('click', e => { const v = e.target.closest('[data-vue]'); if (v) { vue = v.dataset.vue; $('#q').value = ''; peint(); return } const b = e.target.closest('[data-tout]'); if (b) { const s = b.closest('.moment'); let k = 0; for (const i of MOMENTS.find(m => m[0] === b.dataset.tout)[3]) if (!M.panier[i]) { const r = $(`[data-id="${i}"] img`, s).getBoundingClientRect(); M.ajoute(i); if (!calme) THEME.ajoute(i, r, k++) } } })
+    },
+  ajoute(id, r, k = 0) {
+    const b = document.querySelector('#barre'), z = b.getBoundingClientRect(), c = new Image(); c.src = photo(id); c.className = 'vole'; c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; (document.querySelector('dialog[open]') || document.body).append(c); const x = z.left + 60 - r.left - r.width / 2, y = z.top + 24 - r.top - r.height / 2;
+    c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${x * .4 + 30}px,${Math.min(-40, y * .3 - 60)}px) scale(1.25) rotate(-12deg)`, offset: .45 }, { transform: `translate(${x}px,${y}px) scale(.35) rotate(18deg)`, opacity: .9 }], { duration: 660, delay: k * 90, fill: 'backwards', easing: 'cubic-bezier(.4,0,.4,1)' }).onfinish = () => { c.remove(); b.classList.remove('saut'); void b.offsetWidth; b.classList.add('saut') }
+  },
+    change() { $$('[data-tout]').forEach(peintTout) }
+  },
+  5: {
+    html: () => `<header id="haut"><span class="nom" data-nom>Votre magasin</span><button class="lien" id="loupe">Chercher</button><button class="lien" data-ouvre-panier>Sac <b data-nb>0</b></button></header>
+<main id="rayons"><div id="recherche" hidden><label for="q">Que vous faut-il ?</label><input id="q" class="champ" type="search" placeholder="Beurre, apéro, plage…" autocomplete="off"><p id="q-dit" role="status"></p></div><nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>
+<section id="retrait"><h2>Le sac vous attend au comptoir.</h2><p>Choisissez l’heure. L’équipe prépare, garde le frais au froid, et vous payez sur place en passant.</p><p>${HEURES} Retrait en magasin uniquement.</p></section>
+<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('sac')}`,
+    lance() { const rayon = (id, nom, l) => `<section class="rayon" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}<div class="grille">${l.map(p => `<article class="art" data-id="${p.id}">${vignette(p)}${p.moins ? `<i class="moins">−${p.moins} %</i>` : ''}${dose(p)}<h3>${p.nom}</h3><p>${barre(p)}<b>${euros(p.prix)}</b> ${p.kilo ? 'le kilo' : p.unite}</p></article>`).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => rayon(id, nom, duRayon(id))).join(''); $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', rayon, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon') },
+  ajoute(id, r) {
+    const b = document.querySelector('#barre'), z = b.getBoundingClientRect(), c = new Image(); c.src = photo(id); c.className = 'vole'; c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; (document.querySelector('dialog[open]') || document.body).append(c); const x = z.left + 50 - r.left - r.width / 2, y = z.top + 20 - r.top - r.height / 2;
+    c.animate([{ transform: 'none' }, { transform: `translate(${x * .35}px,-46px) scale(.9) rotate(-10deg)`, offset: .35 }, { transform: `translate(${x}px,${y}px) scale(.2) rotate(14deg)`, opacity: .8 }], { duration: 620, easing: 'cubic-bezier(.4,0,.5,1)' }).onfinish = () => { c.remove(); b.classList.remove('saut'); void b.offsetWidth; b.classList.add('saut') }
+  }
+  }
+};

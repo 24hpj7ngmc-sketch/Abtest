@@ -6,6 +6,9 @@ En ligne : `/Abtest/sites/`. On compose un site ligne par ligne avec des morceau
 - `catalogue.js` : tout ce qui se mélange (lignes, morceaux, images) et les mélanges gardés pour toujours (`gardes`).
 - `index.html`, `atelier.css`, `atelier.js` : l'atelier (Mixer, Mes sites, Morceaux). L'aperçu est le vrai site dans un cadre, piloté par `EF.pose(recette, ligne)`.
 - `ef-test/` : le moteur, un seul site dont chaque ligne a ses versions. `socle.js` lit la recette ; un fichier par ligne (`accueil.js`, `menu.js`, `rayon.js`, `ventes.js`, `produit.js`, `commande.js`) ; `pages.js` passe d'un écran à l'autre ; `style.css` est commun, `morceaux.css` porte les différences (`[data-menu="2"]`…). Photos, film et lettres viennent de `/ef-test/`.
+- `magasin/` : « Votre magasin », une supérette de bord de mer inventée (31/12). Trois lignes : `ouverture` (6), `rayons` (5), `retrait` (5), 150 mélanges. `recette.js` lit l'adresse et charge un style par ligne (`styles/`, chacun dans son enveloppe `.oN`, `.rN`, `.hN`, donc sans se gêner) ; `moteur.js` : produits, panier, promos (seulement avec l'ouverture 6) ; `ouvertures.js`, `rayons.js`, `retraits.js` : les morceaux ; `caisse.js` : fiche, panier, commande, côté magasin. `mer.js` est fabriqué depuis `fabrique/mer.js` (esbuild et three : `--bundle --minify --format=iife --loader:.glb=binary`) ; vignettes et petites vidéos : `fabrique/clips.cjs`. Tout y est inventé : jamais le nom d'un vrai commerce.
+
+Le site mélangé se choisit en haut à droite (`?site=magasin` dans une adresse) ; chacun garde son mélange en cours. Une adresse `?mix=` sans nom de site est une ancienne adresse d'EF Test.
 
 ## La recette
 `ef-test/?mix=1-3-2-1-2-3&nom=…` : un numéro par ligne, dans l'ordre du catalogue (accueil, menu, rayons, ventes, produit, commande). Le numéro est celui de la version d'origine. **Un numéro donné ne change jamais et une nouvelle ligne s'ajoute à la fin** : sinon les adresses déjà partagées montrent autre chose. Un numéro inconnu ou absent prend celui de la version 3.
@@ -14,8 +17,9 @@ En ligne : `/Abtest/sites/`. On compose un site ligne par ligne avec des morceau
 
 ## Ajouter
 - **Un morceau** : son entrée dans `catalogue.js` (nouveau numéro, image, film), son cas dans le fichier de sa ligne (`M.menu===4`), son style dans `morceaux.css`, et son contrôle dans `tests/tous.js`.
-- **Un autre site** : une entrée au catalogue et un dossier avec sa page, qui comprend `?mix=` et `EF.pose`. L'atelier n'en montre qu'un aujourd'hui (`SITE` dans `atelier.js`) : le choix du site reste à dessiner.
+- **Un autre site** : une entrée au catalogue et un dossier avec sa page, qui comprend `?mix=` et `EF.pose`. L'atelier le propose alors tout seul dans la liste en haut.
 
 ## Vérifier (serveur lancé un dossier au-dessus du dépôt, adresse par `U`)
 - `tests/tous.js`, `PART=0` à `3` en même temps : les 486 mélanges, six écrans chacun.
 - `tests/usage.js` : créer, renommer, rouvrir, partager, modifier, supprimer, gestes dans les sites créés.
+- `tests/magasin.js` : les 150 mélanges de « Votre magasin », une commande entière, le passage d'un site à l'autre, cinq tailles d'écran.

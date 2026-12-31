@@ -1,0 +1,14 @@
+.o3{color-scheme:light;--bleu:#12305c;--mur:#fbf8f1;--rouge:#c8321c;--bois:#c99663;--g:max(20px,4vw);--doux:cubic-bezier(.2,.8,.2,1)}
+.o3 *{box-sizing:border-box;min-width:0;margin:0}.o3{-webkit-text-size-adjust:100%}
+.o3{background:var(--mur);color:var(--bleu);font:400 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.o3 h1,.o3 h2{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.04;letter-spacing:-.01em;text-wrap:balance}
+.o3 button,.o3 input{font:inherit;color:inherit}.o3 button{background:none;border:0;cursor:pointer;padding:0}.o3 a{color:inherit;text-decoration:none}.o3 :focus-visible{outline:2px solid var(--rouge);outline-offset:3px}.o3 [hidden]{display:none!important}
+.o3 .bouton{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:8px;background:var(--bleu);color:#fff;font-weight:600;font-size:17px;transition:transform .2s var(--doux)}.o3 .bouton:active{transform:translateY(2px)}.o3 .bouton[disabled]{opacity:.35}.o3 .clair{background:none;box-shadow:inset 0 0 0 1.5px;color:inherit}.o3 .lien{min-height:44px;font-weight:600}
+.o3 #film{height:460svh;background:#8fb9c6}.o3 .scene{position:sticky;top:0;height:100svh;overflow:hidden}.o3 #ecran{position:absolute;inset:0;width:100%;height:100%}
+.o3 .t{position:absolute;left:var(--g);right:var(--g);top:max(54px,7svh);text-align:center;font-size:clamp(46px,12.6vw,104px);opacity:0;will-change:transform,opacity}.o3 .t:nth-of-type(2){color:#fff}
+.o3 .scene .bouton{position:absolute;left:var(--g);right:var(--g);bottom:max(28px,env(safe-area-inset-bottom));background:#fff;color:var(--bleu)}
+@media(min-width:800px){
+ .o3 .scene{background:#8fb9c6}.o3 #ecran{left:auto;width:min(52vw,72svh)}.o3 .t{top:26svh;text-align:left;right:calc(min(52vw,72svh) + 24px);font-size:clamp(54px,6.4vw,112px);color:#fff!important}.o3 .scene{background:var(--bleu)}.o3 .scene .bouton{right:auto;min-width:220px;bottom:80px}
+}
+@media(max-height:480px){.o3 .t{font-size:40px;top:20px}}
+@media(prefers-reduced-motion:reduce){.o3 *{animation:none!important;transition:none!important}.o3 #film{height:100svh}}
