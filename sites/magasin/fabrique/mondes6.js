@@ -1,0 +1,50 @@
+// Les mondes des ouvertures 23 et 24 : la boule à neige, la balance.
+import * as T from 'three';
+import { mat, pose, groupe, cyl, boiteR } from './objets.js';
+import { calme, borne, ombre, produit, socle, soleil, hasard, auvent } from './socle.js';
+const trouve = (o, l) => { while (o && !l.includes(o)) o = o.parent; return o };
+const centre = (id, taille) => { const o = produit(id), h = new T.Group(), b = new T.Box3().setFromObject(o), v = b.getSize(new T.Vector3()), k = taille / Math.max(v.x, v.y, v.z), c = b.getCenter(new T.Vector3()); o.scale.multiplyScalar(k); o.position.set(-c.x * k, -b.min.y * k, -c.z * k); h.add(o); h.userData.H = v.y * k; return h };
+
+/* ---------- 23. la boule à neige : on la secoue, la neige tourbillonne sur le petit magasin */
+function boule(section, toile, { choisit, secoue }) {
+  const m = socle(section, toile, { alpha: true, fov: 28 }); if (!m) return; const { S, C } = m; m.R.setClearColor('#000', 0);
+  S.add(new T.HemisphereLight('#ffffff', '#ffb8a0', 1.7)); soleil(S, -7, 13, 9, '#fff1d6', 2.6, 8, 1536); const G = new T.Group(); S.add(G);
+  G.add(ombre(groupe(pose(cyl(3.1, 3.7, 1.5, mat('#d8362a', .35), 80), 0, -3.35, 0), pose(cyl(3.75, 3.85, .3, mat('#b3261d', .35), 80), 0, -4.15, 0), pose(cyl(3.14, 3.14, .14, mat('#ffd98a', .25, { metalness: .5 }), 80), 0, -2.62, 0))));
+  // dedans : la neige au sol, le magasin, les sapins et quatre produits
+  const D = new T.Group(); G.add(D); const R0 = 4, sol = new T.Mesh(new T.SphereGeometry(R0 * .97, 64, 20, 0, 6.2832, Math.PI * .7, Math.PI * .3), mat('#f4f9ff', .9)), plat = pose(cyl(3.13, 3.13, .1, mat('#ffffff', .9), 64), 0, -2.29, 0); sol.receiveShadow = plat.receiveShadow = true; D.add(sol, plat); const Y = -2.24;
+  const shop = groupe(pose(boiteR(2.5, 1.75, 1.5, mat('#ffe2b8', .7), .08), 0, .87, 0), pose(boiteR(2.8, .22, 1.8, mat('#ffffff', .9), .1), 0, 1.84, 0), pose(boiteR(.5, .95, .06, mat('#1f6f6a', .4), .05), .72, .5, .76), pose(boiteR(1.2, .72, .06, new T.MeshStandardMaterial({ color: '#ffd76a', emissive: '#ffb52e', emissiveIntensity: .8 }), .05), -.42, .72, .76)); const av = auvent(2.5, .7, '#e8443a', '#ffffff'); av.position.set(0, 1.42, 1.02); av.rotation.x = .3; shop.add(av); shop.position.set(0, Y, -.75); D.add(ombre(shop));
+  for (const [x, z, k] of [[-2.05, -.9, 1], [2.1, -1, .85], [-1.3, -2.1, .8], [1.4, -2.1, 1]]) { const a = groupe(pose(cyl(.1, .12, .4, mat('#8a5a34', .9), 10), 0, .2, 0), ...[[.75, .5], [.58, 1], [.38, 1.45]].map(([r, y]) => pose(new T.Mesh(new T.ConeGeometry(r, .85, 24), mat('#1f8a62', .85)), 0, y + .15, 0)), pose(new T.Mesh(new T.ConeGeometry(.24, .32, 20), mat('#ffffff', .9)), 0, 1.92, 0)); a.position.set(x, Y, z); a.scale.setScalar(k); D.add(ombre(a)) }
+  const P = [['oranges', -1.85, .75], ['confiture', -.62, 1.55], ['camembert', .65, 1.6], ['tomates', 1.85, .7]].map(([id, x, z], i) => { const h = centre(id, 1.02); h.position.set(x, Y, z); h.userData.id = id; h.userData.i = i; h.userData.saut = 0; D.add(h); return h });
+  // le verre
+  const verre = new T.Mesh(new T.SphereGeometry(R0, 72, 48), new T.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec3 n,v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec3 n,v;void main(){float f=pow(1.-abs(dot(n,v)),2.6);vec3 r=reflect(-v,n);float s=smoothstep(.9,.97,dot(r,normalize(vec3(-.6,.62,.5))))*.75+smoothstep(.965,.985,dot(r,normalize(vec3(.62,-.2,.75))))*.35;gl_FragColor=vec4(vec3(1.),f*.8+.05+s);\n#include <colorspace_fragment>\n}' })); verre.renderOrder = 5; G.add(verre);
+  const N = 520, neige = new T.InstancedMesh(new T.SphereGeometry(.052, 6, 5), new T.MeshBasicMaterial({ color: '#ffffff' }), N), O = new T.Object3D(), p = Array.from({ length: N }, () => { const a = hasard() * 6.28, r = Math.sqrt(hasard()) * 2.9; return { x: Math.cos(a) * r, y: Y + .06 + hasard() * 5 * (hasard() > .4), z: Math.sin(a) * r, u: 0, v: 0, w: 0, k: .6 + hasard() * .9, a } }); neige.frustumCulled = false; D.add(neige);
+  let force = calme ? 0 : .7, bx = 0, bz = 0, vx = 0, vz = 0, fait = 0; const pousse = (a, b) => { vx += a * .02; vz += b * .012; force = Math.min(1.6, force + (Math.abs(a) + Math.abs(b)) * .006); if (force > 1 && !fait) { fait = 1; secoue() } };
+  m.glisse((a, b) => pousse(a, b)); m.touche(e => { const o = trouve(m.vise(e, P)?.object, P); if (o) { o.userData.saut = 1; choisit(o.userData.id) } else pousse(60, -20) });
+  m.lance((d, t) => {
+    vx += (-bx * 60 - vx * 5) * d; vz += (-bz * 60 - vz * 5) * d; bx = borne(bx + vx * d, -.5, .5); bz = borne(bz + vz * d, -.35, .35); G.rotation.set(bz, calme ? 0 : Math.sin(t * .3) * .22 + bx * .8, -bx); force = Math.max(0, force - d * .38);
+    for (let i = 0; i < N; i++) { const q = p[i], s = force * force * 9; q.u += (-q.z * s * .9 + Math.sin(t * 3 + q.a * 9 + q.y * 2) * s) * d; q.w += (q.x * s * .9 + Math.cos(t * 2.6 + q.a * 7 + q.y) * s) * d; q.v += ((Math.sin(t * 2 + q.a * 5) + .75) * s - 1.15 * q.k) * d; const f = 1 - d * 1.7; q.u *= f; q.v *= f; q.w *= f; q.x += q.u * d; q.y += q.v * d; q.z += q.w * d; if (q.y < Y + .05) { q.y = Y + .05; q.v = 0; q.u *= .8; q.w *= .8 } const r = Math.hypot(q.x, q.y, q.z), L = 3.72; if (r > L) { q.x *= L / r; q.y *= L / r; q.z *= L / r } O.position.set(q.x, q.y, q.z); O.scale.setScalar(q.k); O.updateMatrix(); neige.setMatrixAt(i, O.matrix) } neige.instanceMatrix.needsUpdate = true;
+    for (const h of P) { const q = h.userData; q.saut = Math.max(0, q.saut - d * 1.5); h.position.y = Y + Math.sin(q.saut * Math.PI) * 1.5; h.rotation.y = q.saut * 6.28 + Math.sin(t * .6 + q.i) * .15 }
+    const x = m.haut ? 0 : -4.6; C.position.set(x, 2.6, m.haut ? 41 : 24); C.lookAt(x, m.haut ? -.5 : -.3, 0)
+  });
+  return {}
+}
+
+/* ---------- 24. la balance : on pose les courses sur le plateau, l'aiguille compte */
+function balance(section, toile, { choisit }) {
+  const m = socle(section, toile, { alpha: true, fov: 28 }); if (!m) return; const { S, C } = m; m.R.setClearColor('#000', 0);
+  S.add(new T.HemisphereLight('#ffffff', '#f7c9a0', 1.8)); soleil(S, -8, 14, 10, '#fff0d2', 2.7, 11, 1536); const G = new T.Group(); S.add(G); const table = new T.Mesh(new T.PlaneGeometry(90, 60), new T.ShadowMaterial({ opacity: .2 })); table.rotation.x = -Math.PI / 2; table.receiveShadow = true; G.add(table);
+  const tur = mat('#17a08f', .28), or = mat('#ffd98a', .22, { metalness: .6 }), corps = groupe(pose(boiteR(4, .5, 2.6, tur, .22), 0, .3, 0), pose(cyl(1.85, 1.85, 1.15, tur, 72), 0, 2.35, 0, Math.PI / 2), pose(boiteR(2.4, 1.6, 1.15, tur, .2), 0, 1.15, 0), pose(cyl(.24, .24, .9, or, 24), 0, 4.4, 0)); G.add(ombre(corps));
+  const k = document.createElement('canvas'); k.width = k.height = 640; const g = k.getContext('2d'); g.translate(320, 320); g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(0, 0, 320, 0, 7); g.fill(); g.fillStyle = g.strokeStyle = '#123f3b'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i <= 40; i++) { const a = -2.35 + i / 40 * 4.7, gr = i % 8 === 0; g.lineWidth = gr ? 9 : 4; g.beginPath(); g.moveTo(Math.sin(a) * 292, -Math.cos(a) * 292); g.lineTo(Math.sin(a) * (gr ? 254 : 272), -Math.cos(a) * (gr ? 254 : 272)); g.stroke(); if (gr) { g.font = '700 54px Familjen,sans-serif'; g.fillText(i / 8 * 5, Math.sin(a) * 206, -Math.cos(a) * 206) } } g.font = '700 58px Familjen,sans-serif'; g.fillText('euros', 0, -105);
+  const x = new T.CanvasTexture(k); x.colorSpace = T.SRGBColorSpace; x.anisotropy = 8; const cadran = new T.Mesh(new T.CircleGeometry(1.62, 72), new T.MeshStandardMaterial({ map: x, roughness: .5 })); cadran.position.set(0, 2.35, .59); const jonc = new T.Mesh(new T.TorusGeometry(1.68, .09, 16, 80), or); jonc.position.set(0, 2.35, .6); const aig = new T.Group(); aig.add(pose(boiteR(.09, 1.45, .05, mat('#ff4a30', .35), .03), 0, .5, 0), pose(cyl(.16, .16, .1, mat('#ff4a30', .35), 28), 0, 0, 0, Math.PI / 2)); aig.position.set(0, 2.35, .7); G.add(cadran, ombre(jonc), ombre(aig));
+  const plateau = new T.Group(), bol = new T.Mesh(new T.LatheGeometry([[0, 0], [1.6, .02], [2.5, .25], [2.85, .62], [2.78, .66], [2.42, .34], [1.55, .12], [0, .1]].map(q => new T.Vector2(...q)), 72), or); plateau.add(ombre(bol)); G.add(plateau);
+  const PL = [[-.95, .45], [.95, .5], [0, -.75], [-.1, .95], [-1.35, -.6], [1.35, -.6]], P = [['tomates', -2.7, 3.7], ['miel', 0, 4.1], ['camembert', 2.7, 3.7], ['citrons', -2.9, 6.4], ['glaces', 0, 6.8], ['oranges', 2.9, 6.4]].map(([id, a, b], i) => { const h = centre(id, 1.75); h.userData = { id, i, a, b, u: 0, but: 0 }; G.add(h); return h });
+  let ang = -2.35, va = 0, enf = 0, ve = 0, tq = 0, tot = 0, tour = 0; const lire = () => { const q = typeof M === 'undefined' ? null : M; if (!q) return; tot = q.total(); for (const h of P) h.userData.but = q.panier[h.userData.id] ? 1 : 0 };
+  m.glisse(a => tour = borne(tour + a * .004, -.5, .5)); m.touche(e => { const o = trouve(m.vise(e, P)?.object, P); if (o) { choisit(o.userData.id); lire() } });
+  m.lance((d, t) => {
+    tq += d; if (tq > .25) { tq = 0; lire() } const cible = -2.35 + Math.min(1, tot / 25) * 4.7; va += ((cible - ang) * 55 - va * 4.6) * d; ang += va * d; aig.rotation.z = -ang; const nb = P.filter(h => h.userData.u > .95).length; ve += ((-Math.min(.32, nb * .07) - enf) * 90 - ve * 6) * d; enf += ve * d; plateau.position.y = 4.8 + enf;
+    for (const h of P) { const q = h.userData, av = q.u; q.u = borne(q.u + (q.but ? 1 : -1) * d * (calme ? 9 : 1.7), 0, 1); if (av < .97 && q.u >= .97) ve -= 2.4; const s = q.u * q.u * (3 - 2 * q.u), [px, pz] = PL[q.i], y1 = plateau.position.y + .16; h.position.set(q.a + (px - q.a) * s, y1 * s + Math.sin(s * Math.PI) * 2.6, q.b + (pz - q.b) * s); h.rotation.y = s * 6.28 + (calme ? 0 : Math.sin(t * .7 + q.i) * .16); h.scale.setScalar(1 - s * .16) }
+    G.rotation.y = tour + (calme ? 0 : Math.sin(t * .35) * .1); const X = m.haut ? 0 : -5.2, D = m.haut ? 38 : 30; C.position.set(X, D * .36 + 2, D); C.lookAt(X, m.haut ? 2.1 : 1.9, 1.4)
+  });
+  return {}
+}
+window.Mondes = { 23: boule, 24: balance };

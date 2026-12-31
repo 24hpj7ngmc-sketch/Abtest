@@ -119,6 +119,16 @@ RETRAITS[10] = {
   },
   merci: (c, n) => `<div class="arrive nuit n${n}"><svg viewBox="0 0 390 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="f"><path d="M0 -4L-420 -60V70L0 5Z" fill="#ffe58a"/></g><path d="M0 190Q50 174 100 190T200 190T300 190T400 190V230H0Z" fill="#0f5f8f"/><g class="b"><path d="M-30 0H34L24 20H-22Z" fill="#ff5a3c"/><path d="M3 -4V-72L42 -4ZM-3 -4V-58L-26 -4Z" fill="#fff6e6"/></g><path d="M296 194L304 100H326L334 194Z" fill="#fff6e6"/><path d="M301 138L299 160H331L329 138Z" fill="#ff5a3c"/><rect x="302" y="82" width="26" height="18" fill="#ffe58a"/><path d="M298 82L315 66L332 82Z" fill="#ff5a3c"/></svg></div>`
 };
+// le rideau du magasin : on le tire, il s'arrête sur l'heure
+RETRAITS[11] = {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Tirez le rideau', qui: 'À quel nom ?',
+  heure: {
+    html: d => `<div class="vitrine" data-de="${d.de}" data-a="${d.a}"><div class="dedans">${['citrons', 'miel', 'tomates'].map(p => `<img src="p/${p}.webp" alt="">`).join('')}</div><div class="store"><output></output><i></i></div><div class="festons"></div><input type="range" min="${d.de}" max="${d.a}" step=".5" aria-label="Heure de retrait"></div>`,
+    branche(regle) { const z = document.querySelector('.vitrine'), i = z.querySelector('input'), a = +z.dataset.de, b = +z.dataset.a; let t; const suis = e => { const r = z.getBoundingClientRect(); regle(a + Math.min(1, Math.max(0, ((e.clientY - r.top) / r.height - .34) / .56)) * (b - a)) }; z.onpointerdown = e => { t = 1; try { z.setPointerCapture(e.pointerId) } catch {} suis(e) }; z.onpointermove = e => t && suis(e); z.onpointerup = z.onpointercancel = () => t = 0; i.oninput = () => regle(+i.value) },
+    peint(h) { const z = document.querySelector('.vitrine'); if (!z) return; const a = +z.dataset.de, b = +z.dataset.a; z.style.setProperty('--bas', 34 + (h - a) / Math.max(.5, b - a) * 56 + '%'); z.querySelector('output').textContent = heure(h); const i = z.querySelector('input'); i.value = h; i.setAttribute('aria-valuetext', heure(h)) }
+  },
+  merci: (c, n) => `<div class="arrive devanture n${n}"><div class="dedans">${['citrons', 'miel', 'tomates'].map(p => `<img src="p/${p}.webp" alt="">`).join('')}</div><div class="store"></div><div class="festons"></div></div>`
+};
 const polaire = (v, r) => { const a = (v - 13.5) / 6 * 1.3; return [(195 + Math.sin(a) * r).toFixed(1), (226 - Math.cos(a) * r + 5).toFixed(1)] };
 const IMG = {}; const img = id => IMG[id] ||= Object.assign(new Image(), { src: `f/${id}.webp` });
 
