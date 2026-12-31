@@ -197,6 +197,17 @@ RETRAITS[18] = {
   },
   merci: (c, n) => `<div class="arrive quai18 n${n}"><i class="abri"></i>${TRAM}<b></b>${Object.keys(c.panier).slice(0, 3).map((i, k) => `<img style="--k:${k}" src="f/${i}.webp" alt="">`).join('')}</div>`
 };
+// le sablier : on fait couler le sable jusqu'à son heure
+let nSable = 0; const SABLIER = () => { const i = 'sb' + ++nSable; return `<svg class="sablier" viewBox="0 0 200 270"><defs><clipPath id="${i}h"><path d="M44 28h112c0 58-48 74-50 104H94C92 102 44 86 44 28z"/></clipPath><clipPath id="${i}b"><path d="M94 138h12c2 30 50 46 50 104H44c0-58 48-74 50-104z"/></clipPath></defs><path d="M40 24h120c0 64-48 80-48 111s48 47 48 111H40c0-64 48-80 48-111S40 88 40 24z" fill="#ffffffb0" stroke="#16324f" stroke-width="5"/><g clip-path="url(#${i}h)"><path class="shaut" d="M30 0q70 16 140 0v140H30z" fill="#ffb53d"/></g><g clip-path="url(#${i}b)"><path class="sbas" d="M20 34Q100-26 180 34v120H20z" fill="#ffb53d"/></g><path class="filet" d="M100 128v112" stroke="#ffb53d" stroke-width="5" stroke-linecap="round"/><path d="M58 50c4 22 14 32 22 42" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/><rect x="24" y="6" width="152" height="22" rx="8" fill="#e8553f"/><rect x="24" y="242" width="152" height="22" rx="8" fill="#e8553f"/></svg>` };
+RETRAITS[19] = {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Laissez couler', qui: 'À quel nom ?',
+  heure: {
+    html: d => `<div class="temps19" data-de="${d.de}" data-a="${d.a}">${SABLIER()}<div><output></output><small>Glissez le sable vers le bas</small></div><input type="range" min="${d.de}" max="${d.a}" step=".5" aria-label="Heure de retrait"></div>`,
+    branche(regle) { const z = document.querySelector('.temps19'), i = z.querySelector('input'), a = +i.min, b = +i.max; let t = null; z.onpointerdown = e => { t = { y: e.clientY, h: +i.value }; try { z.setPointerCapture(e.pointerId) } catch {} }; z.onpointermove = e => { if (t) regle(Math.min(b, Math.max(a, t.h + (e.clientY - t.y) / 190 * Math.max(2, b - a)))) }; z.onpointerup = z.onpointercancel = () => t = null; i.oninput = () => regle(+i.value) },
+    peint(h) { const z = document.querySelector('.temps19'); if (!z) return; const a = +z.dataset.de, b = +z.dataset.a; z.style.setProperty('--p', (h - a) / Math.max(.5, b - a)); z.querySelector('output').textContent = heure(h); const i = z.querySelector('input'); i.value = h; i.setAttribute('aria-valuetext', heure(h)) }
+  },
+  merci: (c, n) => `<div class="arrive sable19 n${n}">${SABLIER()}${Object.keys(c.panier).slice(0, 2).map((i, k) => `<img style="--k:${k}" src="f/${i}.webp" alt="">`).join('')}</div>`
+};
 // le rideau du magasin : on le tire, il s'arrête sur l'heure
 RETRAITS[11] = {
   panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Tirez le rideau', qui: 'À quel nom ?',

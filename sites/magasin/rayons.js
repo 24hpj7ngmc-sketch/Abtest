@@ -253,5 +253,15 @@ const RAYONS_VUS = {
       $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon'); anime()
     },
     ajoute(id, r) { const z = $(`.art[data-id="${id}"]`)?.closest('.rayon'), o = z && $('.rep', z); if (o) { const D = ['C’est noté.', 'Très bon choix.', 'Je vous le mets de côté.', 'Et avec ça ?']; o.hidden = false; o.textContent = `${P[id].nom} ? ${D[this.n = ((this.n ?? -1) + 1) % 4]}`; o.classList.remove('pop'); void o.offsetWidth; o.classList.add('pop') } vole(id, r, 60, ...VOL) }
+  },
+  21: { // les casiers : une porte par produit, elle s'ouvre quand on la touche
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<h2 class="gros">Ouvrez les portes.</h2><nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      let n = 0; const ligne = p => `<article class="art" data-id="${p.id}"><div class="dedans"><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${detoure(p.id)}" alt="" loading="lazy" width="200" height="200"></button><b class="nom21">${p.nom}</b>${dose(p)}</div><button class="porte" aria-expanded="false" aria-label="Ouvrir : ${p.nom}"><i style="background-image:url(${detoure(p.id)})"></i><b>${p.nom}</b><small>${euros(p.prix)}${p.kilo ? '/kg' : ''}</small></button></article>`, bloc = (id, nom, l) => `<section class="rayon m-${id}" id="r-${id}">${nom ? `<div class="titre"><h2>${nom}</h2>${FIN(id) || `<button class="lien" data-toutes>Tout ouvrir</button>`}</div>` : ''}<div class="meuble">${l.map(ligne).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      const ouvre = (a, o) => { a.classList.toggle('ouvert', o); const b = $('.porte', a); b.setAttribute('aria-expanded', o); b.setAttribute('aria-label', `${o ? 'Fermer' : 'Ouvrir'} : ${P[a.dataset.id].nom}`); $('.dedans', a).inert = !o }, cale = () => $$('.art').forEach((a, i) => ouvre(a, i === 0 || !!M.panier[a.dataset.id] || $('#q').value.trim() !== ''));
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon'); const q = $('#q').oninput; $('#q').oninput = () => { q(); cale() }; cale();
+      $('#listes').addEventListener('click', e => { const t = e.target.closest('[data-toutes]'); if (t) { const l = $$('.art', t.closest('.rayon')), o = l.some(a => !a.classList.contains('ouvert')); l.forEach((a, i) => setTimeout(() => ouvre(a, o), calme ? 0 : i * 70)); t.textContent = o ? 'Tout fermer' : 'Tout ouvrir'; return } const p = e.target.closest('.porte'); if (p) { const a = p.closest('.art'); ouvre(a, !a.classList.contains('ouvert')) } })
+    },
+    ajoute: (id, r) => vole(id, r, 60, ...VOL)
   }
 };
