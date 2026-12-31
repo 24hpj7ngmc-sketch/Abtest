@@ -263,5 +263,13 @@ const RAYONS_VUS = {
       $('#listes').addEventListener('click', e => { const t = e.target.closest('[data-toutes]'); if (t) { const l = $$('.art', t.closest('.rayon')), o = l.some(a => !a.classList.contains('ouvert')); l.forEach((a, i) => setTimeout(() => ouvre(a, o), calme ? 0 : i * 70)); t.textContent = o ? 'Tout fermer' : 'Tout ouvrir'; return } const p = e.target.closest('.porte'); if (p) { const a = p.closest('.art'); ouvre(a, !a.classList.contains('ouvert')) } })
     },
     ajoute: (id, r) => vole(id, r, 60, ...VOL)
+  },
+  22: { // les prix géants : le prospectus du magasin, le prix d'abord
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<h2 class="gros">Les prix, en grand.</h2><nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const ligne = (p, i) => { const [a, b] = p.prix.toFixed(2).split('.'); return `<article class="art" data-id="${p.id}"><p class="prix22" aria-label="${euros(p.prix)}${p.kilo ? ' le kilo' : ''}"><b aria-hidden="true">${a}</b><span aria-hidden="true"><i>€</i>${b}</span></p><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${detoure(p.id)}" alt="" loading="lazy" width="240" height="240"></button><div class="etiq"><h3>${p.nom}</h3><p class="cout">${barre(p)}${prixUnite(p)}</p>${dose(p)}</div></article>` }, bloc = (id, nom, l) => `<section class="rayon m-${id}" id="r-${id}">${nom ? `<div class="titre"><h2>${nom}</h2>${FIN(id)}</div>` : ''}<div class="page22">${l.map(ligne).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon')
+    },
+    ajoute: (id, r) => vole(id, r, 60, ...VOL)
   }
 };

@@ -208,6 +208,16 @@ RETRAITS[19] = {
   },
   merci: (c, n) => `<div class="arrive sable19 n${n}">${SABLIER()}${Object.keys(c.panier).slice(0, 2).map((i, k) => `<img style="--k:${k}" src="f/${i}.webp" alt="">`).join('')}</div>`
 };
+// le téléphone à cadran : chaque trou est une heure, le cadran tourne et revient
+RETRAITS[20] = {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Composez votre heure', qui: 'À quel nom ?',
+  heure: {
+    html: d => { const l = [], pas = d.a - d.de > 5.5 ? 1 : .5; for (let v = pas < 1 ? d.de : Math.ceil(d.de); v <= d.a; v += pas) l.push(v); const n = l.length, T = 46, e = Math.min(26, 266 / Math.max(1, n - 1)); return `<div class="tel20"><div class="roue20">${l.map((v, i) => `<button type="button" data-v="${v}" data-i="${i}" style="--a:${T - 90 - i * e}deg;${n > 11 ? '--t:42px;' : ''}" aria-label="${heure(v)}">${v % 1 ? Math.floor(v) + '<small>30</small>' : v}</button>`).join('')}</div><i class="butee20"></i><output></output></div>` },
+    branche(regle) { const z = document.querySelector('.tel20'), r = z.querySelector('.roue20'), c = matchMedia('(prefers-reduced-motion:reduce)').matches; r.onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = 70 + +b.dataset.i * 20; regle(+b.dataset.v); if (!c) r.animate([{ rotate: '0deg' }, { rotate: n + 'deg', offset: .45, easing: 'cubic-bezier(.4,0,.6,1)' }, { rotate: '0deg' }], { duration: 500 + n * 2.6, easing: 'cubic-bezier(.3,0,.5,1)' }) } },
+    peint(h) { const z = document.querySelector('.tel20'); if (!z) return; z.querySelector('output').textContent = heure(h); z.querySelectorAll('button').forEach(b => b.classList.toggle('ici', +b.dataset.v === h)) }
+  },
+  merci: (c, n) => `<div class="arrive sonne20 n${n}"><svg viewBox="0 0 220 170"><g class="combine"><path d="M22 52Q24 14 110 14T198 52v12q0 6-6 6h-30q-6 0-6-6V52q-14-8-46-8t-46 8v12q0 6-6 6H28q-6 0-6-6z" fill="#fff3e2"/></g><path d="M62 62h20v10h56V62h20l26 82q3 14-12 14H48q-15 0-12-14z" fill="#ff5f45"/><circle cx="110" cy="112" r="31" fill="#fff3e2"/><circle cx="110" cy="112" r="13" fill="#ff5f45"/><g fill="#3a1420"><circle cx="110" cy="90" r="4.500"/><circle cx="129" cy="101" r="4.500"/><circle cx="129" cy="123" r="4.500"/><circle cx="110" cy="134" r="4.500"/><circle cx="91" cy="123" r="4.500"/><circle cx="91" cy="101" r="4.500"/></g></svg><p>${['', 'Bien reçu.', 'On s’en occupe.', 'Dring ! C’est prêt.'][n]}</p></div>`
+};
 // le rideau du magasin : on le tire, il s'arrête sur l'heure
 RETRAITS[11] = {
   panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Tirez le rideau', qui: 'À quel nom ?',
