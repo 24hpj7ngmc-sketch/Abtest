@@ -1,0 +1,3 @@
+.o40{--encre:#3d2412;background:#ffe08a;font:600 17px/1.4 Nunito,system-ui,sans-serif}.o40 #film{height:100svh}.o40 .scene{background:#ffe08a}
+.o40 .fixe{font:400 clamp(46px,13vw,108px)/.94 Caprasimo,Georgia,serif;letter-spacing:-.03em}.o40 .aide{bottom:98px;color:#fff3cf}.o40 .scene>.bouton{background:#ffc531;color:#3d2412;border-radius:99px}.o40 #abord{background:#fff;color:#3d2412;border-radius:99px;bottom:134px}
+@media(min-width:700px){.o40 .fixe{max-width:4.500em;top:22vh}.o40 .aide{text-align:left;bottom:100px}}@media(max-height:480px){.o40 .fixe{font-size:42px;top:66px}}

@@ -243,5 +243,15 @@ const RAYONS_VUS = {
       $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon'); const q = $('#q').oninput; $('#q').oninput = () => { q(); monte() }; monte()
     },
     ajoute: (id, r) => vole(id, r, 60, ...VOL)
+  },
+  20: { // la discussion : on demande, l'épicier répond avec ce qu'il a
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const DIT = { promos: ['Il y a des promos ?', 'Oui, et elles partent vite.'], fruits: ['Bonjour ! Qu’est-ce qui est mûr ?', 'Bonjour ! Tout ça, choisi ce matin.'], pain: ['Il reste du pain ?', 'Oui, encore tiède.'], frais: ['Et au frais ?', 'Du beurre, du lait, et de quoi faire un plateau.'], boucherie: ['Pour le barbecue, vous avez quoi ?', 'De quoi faire des heureux.'], boissons: ['On a soif !', 'Servez-vous, c’est bien frais.'], glaces: ['Et pour les enfants ?', 'Pour les grands aussi.'], epicerie: ['Je n’ai plus rien dans les placards.', 'On va arranger ça.'], plage: ['On part à la plage, il manque quoi ?', 'La bouée, je parie.'] };
+      const ligne = p => `<article class="art" data-id="${p.id}"><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${detoure(p.id)}" alt="" loading="lazy" width="200" height="200"></button><div class="etiq"><h3>${p.nom}</h3><p class="cout">${barre(p)}${prixUnite(p)}</p></div>${dose(p)}</article>`, bloc = (id, nom, l) => { const [a, b] = DIT[id] || ['Vous auriez ça ?', l.length > 1 ? 'Oui, j’ai ça :' : 'Oui, le voilà :']; return `<section class="rayon m-${id}" id="r-${id}">${nom ? `<h2 class="titre">${nom}</h2>` : ''}<p class="moi">${a}</p><p class="lui">${b}</p>${FIN(id)}<div class="envoi">${l.map(ligne).join('')}</div><p class="lui rep" hidden></p></section>` }, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      const vois = calme ? null : new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { e.target.classList.add('lu'); vois.unobserve(e.target) } }), { rootMargin: '0px 0px -12% 0px' }), anime = () => vois && $$('.rayon').forEach(r => { r.classList.add('attend'); vois.observe(r) });
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon'); anime()
+    },
+    ajoute(id, r) { const z = $(`.art[data-id="${id}"]`)?.closest('.rayon'), o = z && $('.rep', z); if (o) { const D = ['C’est noté.', 'Très bon choix.', 'Je vous le mets de côté.', 'Et avec ça ?']; o.hidden = false; o.textContent = `${P[id].nom} ? ${D[this.n = ((this.n ?? -1) + 1) % 4]}`; o.classList.remove('pop'); void o.offsetWidth; o.classList.add('pop') } vole(id, r, 60, ...VOL) }
   }
 };
