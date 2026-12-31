@@ -195,5 +195,14 @@ const RAYONS_VUS = {
     },
     change() { this.coche?.() },
     ajoute: (id, r) => { RAYONS_VUS[14].coche?.(); vole(id, r, 60, ...VOL) }
+  },
+  15: { // les timbres : chaque produit est un timbre de l'album
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<h2 class="gros">Une belle collection.</h2><nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const TEINTES = ['#ffd84d', '#ff9f8a', '#8ed8c8', '#9cc4f5', '#f7b4d4', '#cdb8f5'], ligne = (p, i) => `<article class="art" data-id="${p.id}"><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><span class="timbre" style="--c:${TEINTES[(i * 5 + p.nom.length) % 6]}"><b>${euros(p.prix)}</b><img src="${detoure(p.id)}" alt="" loading="lazy" width="200" height="200"><i>${p.nom}</i></span><svg class="cachet" viewBox="0 0 100 100" aria-hidden="true"><circle cx="38" cy="50" r="30"/><circle cx="38" cy="50" r="21"/><path d="M68 34q8-6 16 0t16 0M70 45q8-6 16 0t14 0M70 56q8-6 16 0t14 0M67 67q8-6 16 0t16 0"/></svg></button><h3>${p.nom}</h3><p class="cout">${barre(p)}${prixUnite(p)}</p>${dose(p)}</article>`, bloc = (id, nom, l) => `<section class="rayon" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}<div class="grille">${l.map(ligne).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); const chr = () => $$('.art').forEach(a => a.classList.toggle('pris', !!M.panier[a.dataset.id])); this.coche = chr; $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon'); chr(); const f = $('#q').oninput; $('#q').oninput = () => { f(); chr() }
+    },
+    change() { this.coche?.() },
+    ajoute: (id, r) => { RAYONS_VUS[15].coche?.(); vole(id, r, 60, ...VOL) }
   }
 };

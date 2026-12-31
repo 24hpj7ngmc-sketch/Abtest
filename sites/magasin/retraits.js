@@ -131,6 +131,17 @@ RETRAITS[12] = {
   },
   merci: (c, n) => `<div class="arrive plateau n${n}"><svg viewBox="-170 -140 340 270" aria-hidden="true"><rect x="-160" y="-126" width="320" height="250" rx="30" fill="#c98a4e"/><path d="M-160 -60H160M-160 10H160M-160 76H160" stroke="#b87a40" stroke-width="3"/><g transform="translate(0,-2) scale(.92)">${FROMAGE}</g></svg></div>`
 };
+// la carte postale : on tourne la roue du tampon, le cachet marque l'heure
+const CACHET = '<svg class="cachet13" viewBox="0 0 220 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.500"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="38"/><path d="M116 34q12-9 24 0t24 0 24 0 24 0M118 52q12-9 24 0t24 0 24 0 22 0M118 70q12-9 24 0t24 0 24 0 22 0M116 88q12-9 24 0t24 0 24 0 24 0"/></g><text x="60" y="68" text-anchor="middle" fill="currentColor"></text></svg>';
+RETRAITS[13] = {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Tamponnez votre heure', qui: 'À quel nom ?',
+  heure: {
+    html: d => { const n = []; for (let v = d.de; v <= d.a; v += .5) n.push(v); return `<div class="tampon"><div class="roue"><div class="tambour">${n.map((v, i) => `<span data-v="${v}" style="--i:${i}">${heure(v)}</span>`).join('')}</div></div><input type="range" min="${d.de}" max="${d.a}" step=".5" aria-label="Heure de retrait"></div>` },
+    branche(regle) { const z = document.querySelector('.tampon'), i = z.querySelector('input'); let t = null; z.onpointerdown = e => { t = { y: e.clientY, h: +i.value }; try { z.setPointerCapture(e.pointerId) } catch {} }; z.onpointermove = e => { if (t) regle(Math.min(+i.max, Math.max(+i.min, t.h - (e.clientY - t.y) / 44 * .5))) }; z.onpointerup = z.onpointercancel = () => t = null; i.oninput = () => regle(+i.value) },
+    peint(h) { const z = document.querySelector('.tampon'); if (!z) return; const i = z.querySelector('input'); z.querySelector('.tambour').style.setProperty('--n', (h - i.min) * 2); z.querySelectorAll('span').forEach(x => { x.classList.toggle('ici', +x.dataset.v === h); x.style.visibility = Math.abs(+x.dataset.v - h) > 2 ? 'hidden' : '' }); i.value = h; i.setAttribute('aria-valuetext', heure(h)) }
+  },
+  merci: (c, n) => `<div class="arrive carte n${n}"><div class="vue"></div><div class="dos"><p>${['', 'Bien reçue !', 'On remplit le sac.', 'C’est prêt, venez !'][n]}</p><img src="f/bouee.webp" alt="">${CACHET.replace('></text>', '>' + c.no + '</text>')}</div></div>`
+};
 // le rideau du magasin : on le tire, il s'arrête sur l'heure
 RETRAITS[11] = {
   panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Tirez le rideau', qui: 'À quel nom ?',

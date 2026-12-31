@@ -9,6 +9,6 @@
 </head>
 <body>
 <script src="moteur.js"></script><script src="retraits.js"></script><script src="rayons.js"></script><script src="ouvertures.js"></script><script src="page.js"></script><script src="caisse.js"></script>
-<script>if (MIX.ouverture > 4 && (MIX.ouverture < 13 || MIX.ouverture > 15) && (MIX.ouverture < 25 || MIX.ouverture > 27)) document.write(`<script src="${MIX.ouverture > 27 ? 'mondes7' : MIX.ouverture > 22 ? 'mondes6' : MIX.ouverture > 20 ? 'mondes5' : MIX.ouverture > 18 ? 'mondes4' : MIX.ouverture > 15 ? 'mondes3' : MIX.ouverture > 9 ? 'mondes2' : MIX.ouverture > 6 ? 'mondes' : 'mer'}.js"><\/script>`)</script><script src="depart.js"></script>
+<script>if (MIX.ouverture > 4 && (MIX.ouverture < 13 || MIX.ouverture > 15) && (MIX.ouverture < 25 || MIX.ouverture > 27) && MIX.ouverture !== 29) document.write(`<script src="${MIX.ouverture > 29 ? 'mondes8' : MIX.ouverture > 27 ? 'mondes7' : MIX.ouverture > 22 ? 'mondes6' : MIX.ouverture > 20 ? 'mondes5' : MIX.ouverture > 18 ? 'mondes4' : MIX.ouverture > 15 ? 'mondes3' : MIX.ouverture > 9 ? 'mondes2' : MIX.ouverture > 6 ? 'mondes' : 'mer'}.js"><\/script>`)</script><script src="depart.js"></script>
 </body>
 </html>
