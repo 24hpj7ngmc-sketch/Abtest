@@ -302,5 +302,16 @@ const RAYONS_VUS = {
       let t = 0, av; const suis = e => { const a = document.elementFromPoint(z.getBoundingClientRect().left + 20, e.clientY)?.closest('#plan a'); if (a && a !== av) { av = a; $(a.getAttribute('href')).scrollIntoView({ behavior: 'instant' }) } }; z.onpointerdown = e => { t = 1; av = null; try { z.setPointerCapture(e.pointerId) } catch {} suis(e) }; z.onpointermove = e => t && suis(e); z.onpointerup = z.onpointercancel = () => t = 0
     },
     ajoute: (id, r) => vole(id, r, 60, ...VOL)
+  },
+  26: { // le bon de commande : une ligne par produit, le total de chaque ligne et de chaque rayon se compte tout seul
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<div class="bon26"><h2 class="gros">Bon de commande</h2><p class="date26"></p><nav id="plan" aria-label="Rayons"></nav><div id="listes"></div><p class="somme26"><span>Total du bon</span><b></b></p></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const cents = p => Math.round(p.prix * (M.panier[p.id] || 0) * 100 + 1e-6) / 100, ligne = p => `<article class="art" data-id="${p.id}"><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${detoure(p.id)}" alt="" loading="lazy" width="200" height="200"></button><div><h3>${p.nom}</h3><p class="cout">${barre(p)}${prixUnite(p)}</p></div>${dose(p)}<output class="ligne26"></output></article>`, bloc = (id, nom, l) => `<section class="rayon" id="r-${id}">${nom ? `<div class="titre"><h2>${nom}</h2><b class="sous26"></b></div>` : ''}<div class="suite">${l.map(ligne).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('.date26').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      this.compte = () => { $$('.rayon').forEach(z => { let s = 0; $$('.art', z).forEach(a => { const v = cents(P[a.dataset.id]); s += v; a.classList.toggle('pris26', v > 0); $('.ligne26', a).textContent = v ? euros(v) : '' }); const b = $('.sous26', z); if (b) b.textContent = s ? euros(s) : '' }); $('.somme26 b').textContent = euros(M.total()) };
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); const q = $('#q').oninput; $('#q').oninput = () => { q(); this.compte() }; loupe($('#loupe')); suitBarre($('#plan'), '.rayon'); this.compte()
+    },
+    change() { this.compte?.() },
+    ajoute(id, r) { this.compte?.(); vole(id, r, 60, ...VOL) }
   }
 };
