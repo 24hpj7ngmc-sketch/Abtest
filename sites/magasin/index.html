@@ -9,6 +9,6 @@
 </head>
 <body>
 <script src="moteur.js"></script><script src="retraits.js"></script><script src="rayons.js"></script><script src="ouvertures.js"></script><script src="page.js"></script><script src="caisse.js"></script>
-<script>if (MIX.ouverture > 4) document.write('<script src="mer.js"><\/script>')</script><script src="depart.js"></script>
+<script>if (MIX.ouverture > 4) document.write(`<script src="${MIX.ouverture > 6 ? 'mondes' : 'mer'}.js"><\/script>`)</script><script src="depart.js"></script>
 </body>
 </html>

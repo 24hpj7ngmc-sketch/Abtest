@@ -1,0 +1,14 @@
+/* ce que partagent les ouvertures où l'on joue (7 et suivantes) */
+.om{--g:max(20px,4vw);--doux:cubic-bezier(.2,.8,.2,1);-webkit-text-size-adjust:100%;color:var(--encre);-webkit-tap-highlight-color:transparent}
+.om *{box-sizing:border-box;min-width:0;margin:0}.om button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}.om a{color:inherit;text-decoration:none}.om :focus-visible{outline:3px solid var(--encre);outline-offset:3px}.om [hidden]{display:none!important}
+.om .scene{position:sticky;top:0;height:100svh;overflow:hidden}.om #ecran{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}.om #film.sans3d{height:100svh}.om #film.sans3d canvas{display:none}
+.om .sur{color:var(--encre)}.om h1,.om h2{text-wrap:balance}
+.om .fixe{position:absolute;z-index:2;left:var(--g);right:var(--g);top:74px;pointer-events:none;transition:opacity .5s,transform .5s var(--doux)}
+.om .aide{position:absolute;z-index:2;left:var(--g);right:var(--g);bottom:104px;text-align:center;font-weight:700;pointer-events:none;transition:opacity .4s}
+.om .conduit .fixe,.om .conduit .aide{opacity:0}.om .conduit .fixe{transform:translateY(-24px)}
+.om .t{position:absolute;z-index:2;left:var(--g);right:var(--g);top:78px;opacity:0;pointer-events:none}
+.om .scene>.bouton{position:absolute;z-index:4;left:var(--g);right:var(--g);bottom:max(26px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;font-weight:700;font-size:17px;transition:transform .2s var(--doux)}.om .scene>.bouton:active{transform:scale(.97)}
+.om #abord{position:absolute;z-index:4;left:50%;bottom:98px;width:max-content;max-width:calc(100% - 40px);display:flex;align-items:center;gap:14px;min-height:50px;padding:0 18px;font-weight:700;opacity:0;pointer-events:none;transform:translate(-50%,14px);transition:.35s var(--doux)}.om #abord.la{opacity:1;pointer-events:auto;transform:translate(-50%,0)}.om #abord .lien{min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.om #bouees button{position:absolute;z-index:3;left:0;top:0;min-height:48px;padding:8px 16px 9px;line-height:1.2;white-space:nowrap;font-weight:700;text-align:center;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}.om #bouees .la{opacity:1;visibility:visible}.om #bouees span{display:block;font-weight:400;font-size:15px}.om #bouees b{font-size:20px}
+@media(min-width:700px){.om .scene>.bouton{right:auto;min-width:240px}.om #abord{bottom:34px}.om .aide{bottom:44px}}
+@media(prefers-reduced-motion:reduce){.om *{animation:none!important;transition:none!important}}

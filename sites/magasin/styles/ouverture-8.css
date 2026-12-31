@@ -1,0 +1,6 @@
+.o8{--encre:#2c1b5a;background:#b8b4ff;font:400 17px/1.4 Nunito,system-ui,sans-serif}.o8 #film{height:640svh}
+.o8 .scene{background:radial-gradient(120% 60% at 50% 62%,#ffe3c4 0,#ffc4cf 34%,#b8b4ff 78%)}
+.o8 .t{font:400 clamp(38px,10.6vw,96px)/1 Caprasimo,serif;letter-spacing:-.015em;max-width:9em}
+.o8 .scene>.bouton{border-radius:99px;background:var(--encre);color:#fff}.o8 #bouees button{border-radius:22px;background:#fff}.o8 #bouees b{font:400 21px Caprasimo}.o8 #bouees button{left:50%;top:auto;bottom:clamp(170px,27svh,230px);transform:translateX(-50%);min-width:170px}
+.o8 #abord{background:#ffd34d;border-radius:99px}.o8 #ecran{cursor:grab}
+@media(max-height:480px){.o8 .t{font-size:34px;top:58px;max-width:46%}}@media(min-width:700px){.o8 .t{max-width:6.2em}}

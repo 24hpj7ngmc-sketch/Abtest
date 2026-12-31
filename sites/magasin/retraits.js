@@ -67,6 +67,37 @@ const RETRAITS = {
   merci: (c, n) => `<div class="arrive"><img src="images/arrivee.webp" alt="Le voilier arrive au phare" style="object-position:50% ${[0, 20, 45, 70][n]}%"></div>`
  }
 };
+// le parasol vu de haut : son ombre tourne avec le soleil
+const PARASOL = Array.from({ length: 10 }, (_, i) => { const a = i / 10 * 2 * Math.PI, b = (i + 1) / 10 * 2 * Math.PI, R = 58; return `<path d="M0 0L${(Math.cos(a) * R).toFixed(1)} ${(Math.sin(a) * R).toFixed(1)}A${R} ${R} 0 0 1 ${(Math.cos(b) * R).toFixed(1)} ${(Math.sin(b) * R).toFixed(1)}Z" fill="${i % 2 ? '#fff6e6' : '#ff5a3c'}"/>` }).join('') + '<circle r="5" fill="#0b3a4a"/>';
+Object.assign(RETRAITS, {
+ 6: {
+  panier: 'Le ticket', vide: 'Ticket vide', quand: 'À quelle heure ?', qui: 'À quel nom ?',
+  heure: {
+    html: d => `<div class="rouleau"><ul tabindex="0" role="slider" aria-label="Heure de retrait" aria-valuemin="${d.de}" aria-valuemax="${d.a}">${Array.from({ length: (d.a - d.de) * 2 + 1 }, (_, i) => `<li data-t="${d.de + i / 2}">${heure(d.de + i / 2)}</li>`).join('')}</ul></div>`,
+    branche(regle) { const u = document.querySelector('.rouleau ul'), l = [...u.children]; let att; this.neuf = true; u.onscroll = () => { if (this.auto) { clearTimeout(att); att = setTimeout(() => this.auto = false, 140); return } const k = Math.max(0, Math.min(l.length - 1, Math.round(u.scrollTop / 70))); this.moi = true; regle(+l[k].dataset.t); this.moi = false }; u.onclick = e => { const t = e.target.closest('li'); if (t) regle(+t.dataset.t) }; u.onkeydown = e => { const s = { ArrowDown: .5, ArrowUp: -.5 }[e.key]; if (s) { e.preventDefault(); regle(this.h + s) } } },
+    peint(h) { this.h = h; const u = document.querySelector('.rouleau ul'); if (!u) return; const l = [...u.children], k = l.findIndex(x => +x.dataset.t === h); l.forEach((x, i) => x.classList.toggle('ici', i === k)); u.setAttribute('aria-valuenow', h); u.setAttribute('aria-valuetext', heure(h)); if (!this.moi && k >= 0) { this.auto = !this.neuf; u.scrollTo({ top: k * 70, behavior: this.neuf || calme ? 'auto' : 'smooth' }); if (this.auto) { clearTimeout(this.fin); this.fin = setTimeout(() => this.auto = false, 700) } this.neuf = false } }
+  },
+  merci: (c) => `<div class="bon"><h3>N° ${c.no}</h3>${Object.entries(c.panier).slice(0, 6).map(([id, q]) => `<p><span>${P[id].nom}</span><span>${combien(P[id], q)}</span></p>`).join('')}<i class="code"></i></div>`
+ },
+ 7: {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Vous passez quand ?', qui: 'À quel nom ?',
+  heure: {
+    html: d => `<div class="sable"><svg viewBox="-195 -170 390 350" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="ombre"><ellipse cx="0" cy="-70" rx="50" ry="62" fill="#c98f4a" opacity=".55"/><path d="M-3 0V-60H3V0" fill="#c98f4a" opacity=".55"/></g><g transform="translate(-96 70) rotate(-14)"><rect x="-34" y="-58" width="68" height="116" rx="4" fill="#0f86b8"/><path d="M-34 -40H34M-34 40H34" stroke="#fff6e6" stroke-width="7"/></g><g transform="scale(.82)">${PARASOL}</g><g id="astre"><circle r="24" fill="#ffc62e"/><circle r="33" fill="none" stroke="#ffc62e" stroke-width="5" stroke-dasharray="4 13"/></g></svg><output></output><input type="range" min="${d.de}" max="${d.a}" step=".5" aria-label="Heure de retrait"></div>`,
+    branche(regle) { const z = document.querySelector('.sable'), i = z.querySelector('input'); let t; const suis = e => { const r = z.getBoundingClientRect(); regle(8 + ((e.clientX - r.left) / r.width - .12) / .76 * 11) }; z.onpointerdown = e => { t = 1; try { z.setPointerCapture(e.pointerId) } catch {} suis(e) }; z.onpointermove = e => t && suis(e); z.onpointerup = z.onpointercancel = () => t = 0; i.oninput = () => regle(+i.value) },
+    peint(h) { const z = document.querySelector('.sable'); if (!z) return; const f = (h - 8) / 11, x = -148 + f * 296, y = -58 - Math.sin(f * Math.PI) * 78, a = Math.atan2(x, -y) * 180 / Math.PI + 180, l = .75 + Math.abs(f - .5) * 1.5; z.querySelector('#astre').style.transform = `translate(${x}px,${y}px)`; z.querySelector('#ombre').style.transform = `rotate(${a}deg) scaleY(${l})`; z.querySelector('output').textContent = heure(h); const i = z.querySelector('input'); i.value = h; i.setAttribute('aria-valuetext', heure(h)) }
+  },
+  merci: (c, n) => `<div class="arrive"><svg viewBox="-195 -120 390 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="p" style="transform:translate(-60px,24px) rotate(${n * 24}deg)">${PARASOL}</g><g transform="translate(${[0, 170, 110, 56][n]} 34)"><path d="M-34 -44H34L30 46H-30Z" fill="#c98f4a"/><path d="M-16 -44C-16 -72 16 -72 16 -44" fill="none" stroke="#9a6a2f" stroke-width="5"/><circle cx="-12" cy="-52" r="13" fill="#e2331c"/><path d="M10 -46L30 -96" stroke="#d99b52" stroke-width="13" stroke-linecap="round"/></g></svg></div>`
+ },
+ 8: {
+  panier: 'Votre panier', vide: 'Votre panier est vide', quand: 'Allumez votre heure', qui: 'À quel nom ?',
+  heure: {
+    html: d => { const l = []; for (let v = d.de; v <= d.a; v += .5) l.push(v); return `<div class="immeuble">${l.map(v => `<button data-c="${v}">${heure(v)}</button>`).join('')}</div><div class="rue"></div>` },
+    branche(regle) { document.querySelectorAll('.immeuble [data-c]').forEach(b => b.onclick = () => regle(+b.dataset.c)) },
+    peint(h) { document.querySelectorAll('.immeuble [data-c]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.c === h)) }
+  },
+  merci: (c, n) => `<div class="arrive n${n}"><p class="enseigne">${['', 'Reçu', 'On prépare', 'C’est prêt'][n]}</p></div>`
+ }
+});
 const IMG = {}; const img = id => IMG[id] ||= Object.assign(new Image(), { src: `f/${id}.webp` });
 
 // la commande passée : les courses flottent ensemble, de plus en plus haut

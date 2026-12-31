@@ -1,0 +1,7 @@
+.o7{--encre:#3b1230;background:#ff9a5c;font:400 17px/1.4 Rubik,system-ui,sans-serif}.o7 #film{height:100svh;background:#ff9a5c}
+.o7 .fixe{font-size:clamp(38px,11vw,120px);font-weight:900;line-height:.88;letter-spacing:-.045em;color:#fff3dc;top:auto;bottom:182px}
+.o7 .scene>.bouton{left:auto;right:var(--g);min-width:0;border-radius:99px;background:var(--encre);color:#fff3dc}.o7 .aide{bottom:122px;font-weight:500;font-size:17px;right:auto;text-align:left}
+.o7 #manche{position:absolute;z-index:4;left:var(--g);bottom:max(20px,env(safe-area-inset-bottom));width:88px;height:88px;border-radius:50%;background:#3b123026;touch-action:none;cursor:grab}.o7 #manche i{position:absolute;inset:18px;border-radius:50%;background:#fff3dc;transition:transform .12s}.o7 .scene:not(.x) #manche i{animation:montre-o7 2.6s 1.2s ease-in-out infinite}.o7 .conduit #manche i{animation:none!important}@keyframes montre-o7{0%,55%,100%{transform:none}70%{transform:translate(16px,-20px)}85%{transform:translate(-10px,-22px)}}
+.o7 #abord{background:#fff3dc;border-radius:99px;bottom:122px}
+@media(max-height:480px){.o7 .fixe{font-size:38px;bottom:92px;left:128px;max-width:4.6em}.o7 .aide{left:128px;bottom:34px}}
+@media(min-width:900px){.o7 .fixe{font-size:min(7vw,96px);max-width:4.6em;bottom:220px}}

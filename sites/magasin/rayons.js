@@ -36,6 +36,12 @@ const Vague = {
   }
 };
 
+// ce que partagent les rayons 6 et suivants
+const HAUT = () => `<header id="haut"><span class="nom" data-nom>Votre magasin</span><button class="lien" id="loupe">Chercher</button><button class="lien" data-ouvre-panier>Panier <b data-nb>0</b></button></header>`;
+const CHERCHE = `<div id="recherche" hidden><label for="q">Que vous faut-il ?</label><input id="q" class="champ" type="search" placeholder="Beurre, apéro, plage…" autocomplete="off"><p id="q-dit" role="status"></p></div>`;
+const PRET = `<section id="retrait"><h2>On prépare, vous passez.</h2><p>Choisissez votre heure. L’équipe remplit le sac, garde le frais au froid, et vous payez sur place.</p><p>${HEURES} Retrait en magasin uniquement.</p></section>`;
+const detoure = id => `f/${id}.webp`;
+const VOL = [(x, y) => [{ transform: 'none' }, { transform: `translate(${x * .35}px,${Math.min(-70, y * .2 - 90)}px) scale(.72) rotate(-9deg)`, offset: .38, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: `translate(${x}px,${y}px) scale(.12) rotate(14deg)`, opacity: .9 }], { duration: 620, easing: 'cubic-bezier(.2,.7,.4,1)' }];
 const RAYONS_VUS = {
   1: {
     html: () => `<header id="haut"><a href="#film" class="nom" data-nom>Votre magasin</a><button class="lien" id="loupe">Rechercher</button><button class="lien" data-ouvre-panier>Panier <b data-nb>0</b></button></header>
@@ -94,5 +100,38 @@ const RAYONS_VUS = {
     const b = document.querySelector('#barre'), z = b.getBoundingClientRect(), c = new Image(); c.src = photo(id); c.className = 'vole'; c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; (document.querySelector('dialog[open]') || document.body).append(c); const x = z.left + 50 - r.left - r.width / 2, y = z.top + 20 - r.top - r.height / 2;
     c.animate([{ transform: 'none' }, { transform: `translate(${x * .35}px,-46px) scale(.9) rotate(-10deg)`, offset: .35 }, { transform: `translate(${x}px,${y}px) scale(.2) rotate(14deg)`, opacity: .8 }], { duration: 620, easing: 'cubic-bezier(.4,0,.5,1)' }).onfinish = () => { c.remove(); b.classList.remove('saut'); void b.offsetWidth; b.classList.add('saut') }
   }
+  },
+  6: { // les cartes : une à la fois, on garde ou on passe
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<nav id="plan" aria-label="Rayons"></nav><section id="jeu" aria-label="Une carte à la fois"><div id="pile"></div><div class="choisir"><button id="passe">Passer</button><button id="garde">Je prends</button></div></section><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const ligne = p => `<article class="art" data-id="${p.id}">${vignette(p)}<div><h3>${p.nom}</h3><p>${barre(p)}${prixUnite(p)}</p></div>${dose(p)}</article>`, bloc = (id, nom, l) => `<section class="rayon" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}${l.map(ligne).join('')}</section>`, tous = () => '<h2 class="tout">Tout le magasin</h2>' + RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); const cache = $('#q').oninput; $('#q').oninput = () => { cache(); $('#jeu').hidden = !!$('#q').value.trim() };
+      let l = [], k = 0, r = RAYONS[0][0], prise; const pile = $('#pile');
+      const carte = (p, i) => `<article class="carte r-${p.rayon}" style="--i:${i}" data-id="${p.id}"><img src="${photo(p.id)}" alt=""><div><h3>${p.nom}</h3><p>${p.detail}</p><b>${barre(p)}${prixUnite(p)}</b></div><i class="oui">Je prends</i><i class="non">Je passe</i></article>`;
+      const peint = () => { const n = l.slice(k, k + 3); pile.innerHTML = n.length ? n.map(carte).reverse().join('') : `<div class="fini"><h3>Rayon terminé.</h3><button class="bouton" id="apres">Rayon suivant</button></div>`; $('.choisir').hidden = !n.length; $('#apres') && ($('#apres').onclick = () => va_(RAYONS[(RAYONS.findIndex(x => x[0] === r) + 1) % RAYONS.length][0])) };
+      const va_ = id => { r = id; l = duRayon(id); k = 0; $('#jeu').className = 'r-' + id; $$('#plan button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.r === id); if (b.dataset.r === id) b.parentElement.scrollTo({ left: b.offsetLeft - b.parentElement.clientWidth / 2 + b.offsetWidth / 2, behavior: calme ? 'auto' : 'smooth' }) }); peint() };
+      const sort = oui => { const c = pile.lastElementChild, p = l[k]; if (!c || !p) return; if (oui) M.ajoute(p.id); k++; c.classList.add('sort'); c.style.cssText = `--i:0;transform:translate(${oui ? 130 : -130}%,${oui ? 6 : -4}%) rotate(${oui ? 22 : -22}deg)`; $('.choisir').inert = true; setTimeout(() => { $('.choisir').inert = false; peint() }, calme ? 0 : 260) };
+      $('#passe').onclick = () => sort(false); $('#garde').onclick = () => sort(true); $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<button data-r="${id}">${nom}</button>`).join(''); $('#plan').onclick = e => e.target.dataset.r && va_(e.target.dataset.r);
+      pile.onpointerdown = e => { const c = e.target.closest('.carte'); if (c && c === pile.lastElementChild) prise = { c, x: e.clientX, d: 0 } }; addEventListener('pointermove', e => { if (!prise) return; const d = prise.d = e.clientX - prise.x; prise.c.style.transition = 'none'; prise.c.style.transform = `translateX(${d}px) rotate(${d * .06}deg)`; prise.c.style.setProperty('--o', Math.min(1, Math.max(0, d / 90))); prise.c.style.setProperty('--n', Math.min(1, Math.max(0, -d / 90))) });
+      const lache = e => { if (!prise) return; const { c, d } = prise; prise = null; c.style.transition = ''; if (e.type === 'pointerup' && Math.abs(d) > 80) sort(d > 0); else { if (e.type === 'pointerup' && Math.abs(d) < 5) ouvreFiche(c.dataset.id); c.style.transform = ''; c.style.setProperty('--o', 0); c.style.setProperty('--n', 0) } }; addEventListener('pointerup', lache); addEventListener('pointercancel', lache); va_(r)
+    },
+    ajoute: (id, r) => vole(id, r, 60, ...VOL)
+  },
+  7: { // le journal : la une, les colonnes, les petites annonces
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<div class="titre"><p id="date"></p><h2 data-nom>Votre magasin</h2><p>${HEURES} Retrait en magasin uniquement.</p></div><nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      $('#date').textContent = grand(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+      const art = (p, une) => `<article class="art ${une ? 'une' : ''}" data-id="${p.id}">${vignette(p)}<div><h3>${p.nom}</h3><p>${p.detail}</p><p class="cout">${barre(p)}${euros(p.prix)} <small>${p.kilo ? 'le kilo' : p.unite}</small></p>${dose(p)}</div></article>`, bloc = (id, nom, l) => `<section class="rayon" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}<div class="colonnes">${l.map((p, i) => art(p, !!nom && !i)).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon')
+    },
+    ajoute: (id, r) => vole(id, r, 60, ...VOL)
+  },
+  8: { // la nuit : chaque rayon est une vitrine éclairée, on glisse de produit en produit
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<nav id="plan" aria-label="Rayons"></nav><div id="listes"></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const art = p => `<article class="art" data-id="${p.id}"><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${detoure(p.id)}" alt="" loading="lazy"></button><h3>${p.nom}</h3><p>${barre(p)}<b>${euros(p.prix)}</b> ${p.kilo ? 'le kilo' : p.unite}</p>${dose(p)}</article>`, bloc = (id, nom, l) => `<section class="rayon r-${id}" id="r-${id}">${nom ? `<h2>${nom}</h2>${FIN(id)}` : ''}<div class="file">${l.map(art).join('')}</div></section>`, tous = () => RAYONS.map(([id, nom]) => bloc(id, nom, duRayon(id))).join('');
+      $('#plan').innerHTML = RAYONS.map(([id, nom]) => `<a href="#r-${id}">${nom}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, $('#plan')); loupe($('#loupe')); suitBarre($('#plan'), '.rayon')
+    },
+    ajoute: (id, r) => vole(id, r, 60, ...VOL)
   }
 };
