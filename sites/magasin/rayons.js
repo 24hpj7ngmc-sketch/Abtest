@@ -292,5 +292,15 @@ const RAYONS_VUS = {
     },
     change() { this.compte?.() },
     ajoute(id, r) { this.compte?.(); vole(id, r, 60, ...VOL) }
+  },
+  25: { // de A à Z : tout le magasin dans l'ordre, avec une réglette de lettres au bord
+    html: () => `${HAUT()}<main id="rayons">${CHERCHE}<h2 class="gros">De A à Z.</h2><div class="az"><div id="listes"></div><nav id="plan" aria-label="Lettres"></nav></div></main>${PRET}<footer><p>${EXEMPLE}</p>${REGLAGES}</footer>${BARRE('panier')}`,
+    lance() {
+      const nu = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/gi, 'oe'), tri = [...PRODUITS].sort((a, b) => nu(a.nom).localeCompare(nu(b.nom), 'fr')), L = {}; for (const p of tri) (L[nu(p.nom)[0].toUpperCase()] ??= []).push(p);
+      const ligne = p => `<article class="art" data-id="${p.id}"><button class="photo" data-fiche="${p.id}" aria-label="Voir ${p.nom}"><img src="${detoure(p.id)}" alt="" loading="lazy" width="200" height="200"></button><div class="etiq"><h3>${p.nom}</h3><p class="cout">${barre(p)}${prixUnite(p)}</p></div>${dose(p)}</article>`, bloc = (id, nom, l) => `<section class="rayon" id="r-${id}">${nom ? `<h2 class="lettre">${nom}</h2>` : ''}<div class="suite">${l.map(ligne).join('')}</div></section>`, tous = () => Object.entries(L).map(([k, l]) => bloc(k, k, l)).join(''), z = $('#plan');
+      z.innerHTML = Object.keys(L).map(k => `<a href="#r-${k}" aria-label="Lettre ${k}">${k}</a>`).join(''); $('#listes').innerHTML = tous(); chercheEn('#listes', bloc, tous, z); loupe($('#loupe')); suitBarre(z, '.rayon');
+      let t = 0, av; const suis = e => { const a = document.elementFromPoint(z.getBoundingClientRect().left + 20, e.clientY)?.closest('#plan a'); if (a && a !== av) { av = a; $(a.getAttribute('href')).scrollIntoView({ behavior: 'instant' }) } }; z.onpointerdown = e => { t = 1; av = null; try { z.setPointerCapture(e.pointerId) } catch {} suis(e) }; z.onpointermove = e => t && suis(e); z.onpointerup = z.onpointercancel = () => t = 0
+    },
+    ajoute: (id, r) => vole(id, r, 60, ...VOL)
   }
 };
